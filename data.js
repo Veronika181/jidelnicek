@@ -1,0 +1,897 @@
+// Vygenerováno z Excel jídelníčků. Hodnoty na 100 g jsou orientační.
+window.FOODS = [
+{
+"n": "Avokádo",
+"dep": "Ovoce a zelenina",
+"kcal": 160,
+"b": 2,
+"s": 9,
+"t": 15,
+"pack": 150,
+"packDesc": "1 ks cca 150 g",
+"pc": 150
+},
+{
+"n": "Banán (bez slupky)",
+"dep": "Ovoce a zelenina",
+"kcal": 89,
+"b": 1.1,
+"s": 23,
+"t": 0.3,
+"pack": 120,
+"packDesc": "1 ks cca 120 g",
+"pc": 120
+},
+{
+"n": "Batáty",
+"dep": "Ovoce a zelenina",
+"kcal": 86,
+"b": 1.6,
+"s": 20,
+"t": 0.1,
+"pack": 500,
+"packDesc": "cca 500 g",
+"pc": null
+},
+{
+"n": "Brambory",
+"dep": "Ovoce a zelenina",
+"kcal": 77,
+"b": 2,
+"s": 17,
+"t": 0.1,
+"pack": 2000,
+"packDesc": "2 kg",
+"pc": null
+},
+{
+"n": "Brokolice",
+"dep": "Ovoce a zelenina",
+"kcal": 34,
+"b": 2.8,
+"s": 4.5,
+"t": 0.4,
+"pack": 400,
+"packDesc": "1 růžice cca 400 g",
+"pc": null
+},
+{
+"n": "Cibule",
+"dep": "Ovoce a zelenina",
+"kcal": 40,
+"b": 1.1,
+"s": 9,
+"t": 0.1,
+"pack": 1000,
+"packDesc": "síťka 1 kg",
+"pc": null
+},
+{
+"n": "Cuketa",
+"dep": "Ovoce a zelenina",
+"kcal": 17,
+"b": 1.2,
+"s": 3,
+"t": 0.3,
+"pack": 300,
+"packDesc": "1 ks cca 300 g",
+"pc": 300
+},
+{
+"n": "Jablko",
+"dep": "Ovoce a zelenina",
+"kcal": 52,
+"b": 0.3,
+"s": 14,
+"t": 0.2,
+"pack": 150,
+"packDesc": "1 ks cca 150 g",
+"pc": 150
+},
+{
+"n": "Ledový salát",
+"dep": "Ovoce a zelenina",
+"kcal": 14,
+"b": 0.9,
+"s": 3,
+"t": 0.1,
+"pack": 400,
+"packDesc": "1 hlávka cca 400 g",
+"pc": null
+},
+{
+"n": "Mrkev",
+"dep": "Ovoce a zelenina",
+"kcal": 41,
+"b": 0.9,
+"s": 9.6,
+"t": 0.2,
+"pack": 1000,
+"packDesc": "1 kg",
+"pc": null
+},
+{
+"n": "Okurka salátová",
+"dep": "Ovoce a zelenina",
+"kcal": 15,
+"b": 0.7,
+"s": 3,
+"t": 0.1,
+"pack": 350,
+"packDesc": "1 ks cca 350 g",
+"pc": 350
+},
+{
+"n": "Paprika",
+"dep": "Ovoce a zelenina",
+"kcal": 30,
+"b": 1,
+"s": 6,
+"t": 0.3,
+"pack": 150,
+"packDesc": "1 ks cca 150 g",
+"pc": 150
+},
+{
+"n": "Pomeranč (bez slupky)",
+"dep": "Ovoce a zelenina",
+"kcal": 47,
+"b": 0.9,
+"s": 12,
+"t": 0.1,
+"pack": 150,
+"packDesc": "1 ks cca 150 g",
+"pc": 150
+},
+{
+"n": "Rajčata",
+"dep": "Ovoce a zelenina",
+"kcal": 18,
+"b": 0.9,
+"s": 3.9,
+"t": 0.2,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Celozrnná tortilla",
+"dep": "Pečivo",
+"kcal": 300,
+"b": 9,
+"s": 48,
+"t": 7,
+"pack": 360,
+"packDesc": "balení 6 ks",
+"pc": 60
+},
+{
+"n": "Celozrnný chléb",
+"dep": "Pečivo",
+"kcal": 240,
+"b": 9,
+"s": 41,
+"t": 3,
+"pack": 500,
+"packDesc": "bochník 500 g",
+"pc": null
+},
+{
+"n": "Cottage sýr",
+"dep": "Mléčné",
+"kcal": 95,
+"b": 12,
+"s": 3,
+"t": 4,
+"pack": 180,
+"packDesc": "kelímek 180 g",
+"pc": null
+},
+{
+"n": "Eidam 30 %",
+"dep": "Mléčné",
+"kcal": 260,
+"b": 28,
+"s": 0.5,
+"t": 16,
+"pack": 100,
+"packDesc": "plátky 100 g",
+"pc": null
+},
+{
+"n": "Mléko polotučné 1,5 %",
+"dep": "Mléčné",
+"kcal": 47,
+"b": 3.4,
+"s": 4.8,
+"t": 1.5,
+"pack": 1000,
+"packDesc": "1 l",
+"pc": null
+},
+{
+"n": "Mozzarella light",
+"dep": "Mléčné",
+"kcal": 160,
+"b": 19,
+"s": 1,
+"t": 9,
+"pack": 125,
+"packDesc": "kulička 125 g",
+"pc": null
+},
+{
+"n": "Skyr bílý",
+"dep": "Mléčné",
+"kcal": 63,
+"b": 11,
+"s": 4,
+"t": 0.2,
+"pack": 450,
+"packDesc": "kelímek 450 g",
+"pc": null
+},
+{
+"n": "Tvaroh netučný",
+"dep": "Mléčné",
+"kcal": 70,
+"b": 12,
+"s": 4,
+"t": 0.5,
+"pack": 250,
+"packDesc": "vanička 250 g",
+"pc": null
+},
+{
+"n": "Vejce",
+"dep": "Mléčné",
+"kcal": 143,
+"b": 12.6,
+"s": 0.7,
+"t": 9.5,
+"pack": 550,
+"packDesc": "plato 10 ks",
+"pc": 55
+},
+{
+"n": "Hummus",
+"dep": "Chlazené",
+"kcal": 250,
+"b": 7,
+"s": 14,
+"t": 18,
+"pack": 200,
+"packDesc": "vanička 200 g",
+"pc": null
+},
+{
+"n": "Hovězí mleté libové (syrové)",
+"dep": "Maso a ryby",
+"kcal": 130,
+"b": 21,
+"s": 0,
+"t": 5,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Krůtí šunka výběrová",
+"dep": "Maso a ryby",
+"kcal": 105,
+"b": 19,
+"s": 1.5,
+"t": 2.5,
+"pack": 100,
+"packDesc": "100 g",
+"pc": null
+},
+{
+"n": "Kuřecí prsa (syrová)",
+"dep": "Maso a ryby",
+"kcal": 110,
+"b": 23,
+"s": 0,
+"t": 1.5,
+"pack": 500,
+"packDesc": "tácek cca 500 g",
+"pc": null
+},
+{
+"n": "Losos filet (syrový)",
+"dep": "Maso a ryby",
+"kcal": 200,
+"b": 20,
+"s": 0,
+"t": 13,
+"pack": 250,
+"packDesc": "250 g",
+"pc": null
+},
+{
+"n": "Vepřová panenka (syrová)",
+"dep": "Maso a ryby",
+"kcal": 120,
+"b": 21,
+"s": 0,
+"t": 4,
+"pack": 500,
+"packDesc": "cca 500 g",
+"pc": null
+},
+{
+"n": "Lesní ovoce (mražené)",
+"dep": "Mražené",
+"kcal": 45,
+"b": 1,
+"s": 9,
+"t": 0.4,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Treska filé (mražená)",
+"dep": "Mražené",
+"kcal": 80,
+"b": 18,
+"s": 0,
+"t": 0.7,
+"pack": 400,
+"packDesc": "400 g",
+"pc": null
+},
+{
+"n": "Zeleninová směs na pánev (mražená)",
+"dep": "Mražené",
+"kcal": 45,
+"b": 2.5,
+"s": 7,
+"t": 0.5,
+"pack": 400,
+"packDesc": "400 g",
+"pc": null
+},
+{
+"n": "Zelené fazolky (mražené)",
+"dep": "Mražené",
+"kcal": 31,
+"b": 1.8,
+"s": 7,
+"t": 0.2,
+"pack": 450,
+"packDesc": "450 g",
+"pc": null
+},
+{
+"n": "Špenát listový (mražený)",
+"dep": "Mražené",
+"kcal": 23,
+"b": 2.9,
+"s": 3.6,
+"t": 0.4,
+"pack": 450,
+"packDesc": "450 g",
+"pc": null
+},
+{
+"n": "Arašídové máslo 100 %",
+"dep": "Trvanlivé",
+"kcal": 600,
+"b": 25,
+"s": 16,
+"t": 50,
+"pack": 350,
+"packDesc": "sklenice 350 g",
+"pc": null
+},
+{
+"n": "Celozrnné těstoviny (suché)",
+"dep": "Trvanlivé",
+"kcal": 350,
+"b": 13,
+"s": 65,
+"t": 2.5,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Med",
+"dep": "Trvanlivé",
+"kcal": 304,
+"b": 0.3,
+"s": 82,
+"t": 0,
+"pack": 250,
+"packDesc": "250 g",
+"pc": null
+},
+{
+"n": "Olivový olej",
+"dep": "Trvanlivé",
+"kcal": 884,
+"b": 0,
+"s": 0,
+"t": 100,
+"pack": 500,
+"packDesc": "500 ml",
+"pc": null
+},
+{
+"n": "Ovesné vločky",
+"dep": "Trvanlivé",
+"kcal": 370,
+"b": 13,
+"s": 60,
+"t": 7,
+"pack": 500,
+"packDesc": "sáček 500 g",
+"pc": null
+},
+{
+"n": "Rajčatové pasírované (passata)",
+"dep": "Trvanlivé",
+"kcal": 30,
+"b": 1.5,
+"s": 5.5,
+"t": 0.2,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Rýže basmati (suchá)",
+"dep": "Trvanlivé",
+"kcal": 350,
+"b": 8,
+"s": 78,
+"t": 0.6,
+"pack": 1000,
+"packDesc": "1 kg",
+"pc": null
+},
+{
+"n": "Rýžové chlebíčky",
+"dep": "Trvanlivé",
+"kcal": 380,
+"b": 8,
+"s": 80,
+"t": 3,
+"pack": 100,
+"packDesc": "balíček 100 g",
+"pc": 8
+},
+{
+"n": "Tuňák ve vlastní šťávě (okapaný)",
+"dep": "Trvanlivé",
+"kcal": 110,
+"b": 25,
+"s": 0,
+"t": 1,
+"pack": 120,
+"packDesc": "plechovka (120 g okap.)",
+"pc": null
+},
+{
+"n": "Vlašské ořechy",
+"dep": "Trvanlivé",
+"kcal": 654,
+"b": 15,
+"s": 14,
+"t": 65,
+"pack": 100,
+"packDesc": "100 g",
+"pc": null
+},
+{
+"n": "Červená čočka (suchá)",
+"dep": "Trvanlivé",
+"kcal": 340,
+"b": 24,
+"s": 56,
+"t": 1.5,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Bulgur (suchý)",
+"dep": "Trvanlivé",
+"kcal": 342,
+"b": 12,
+"s": 68,
+"t": 1.3,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Pohanka (suchá)",
+"dep": "Trvanlivé",
+"kcal": 343,
+"b": 13,
+"s": 72,
+"t": 3.4,
+"pack": 500,
+"packDesc": "500 g",
+"pc": null
+},
+{
+"n": "Červené fazole (okapané)",
+"dep": "Trvanlivé",
+"kcal": 110,
+"b": 7.5,
+"s": 15,
+"t": 0.5,
+"pack": 240,
+"packDesc": "plechovka 400 g (240 g okap.)",
+"pc": null
+},
+{
+"n": "Kukuřice (okapaná)",
+"dep": "Trvanlivé",
+"kcal": 80,
+"b": 2.5,
+"s": 15,
+"t": 1,
+"pack": 140,
+"packDesc": "plechovka (140 g okap.)",
+"pc": null
+},
+{
+"n": "Krůtí prsa (syrová)",
+"dep": "Maso a ryby",
+"kcal": 105,
+"b": 23,
+"s": 0,
+"t": 1.5,
+"pack": 500,
+"packDesc": "cca 500 g",
+"pc": null
+},
+{
+"n": "Kuřecí stehna bez kůže a kosti (syrová)",
+"dep": "Maso a ryby",
+"kcal": 120,
+"b": 20,
+"s": 0,
+"t": 4.5,
+"pack": 500,
+"packDesc": "tácek cca 500 g",
+"pc": null
+},
+{
+"n": "Hruška",
+"dep": "Ovoce a zelenina",
+"kcal": 57,
+"b": 0.4,
+"s": 15,
+"t": 0.1,
+"pack": 170,
+"packDesc": "1 ks cca 170 g",
+"pc": 170
+},
+{
+"n": "Toastový chléb celozrnný",
+"dep": "Pečivo",
+"kcal": 250,
+"b": 9,
+"s": 44,
+"t": 4,
+"pack": 500,
+"packDesc": "balení 500 g (cca 20 plátků)",
+"pc": 25
+},
+{
+"n": "Šunka vepřová nejvyšší jakosti",
+"dep": "Chlazené",
+"kcal": 110,
+"b": 20,
+"s": 1,
+"t": 3,
+"pack": 100,
+"packDesc": "plátky 100 g",
+"pc": null
+},
+{
+"n": "Kečup",
+"dep": "Trvanlivé",
+"kcal": 100,
+"b": 1.5,
+"s": 23,
+"t": 0.2,
+"pack": 500,
+"packDesc": "lahev 500 g",
+"pc": null
+},
+{
+"n": "Parmazán (Grana Padano)",
+"dep": "Mléčné",
+"kcal": 390,
+"b": 33,
+"s": 0,
+"t": 28,
+"pack": 100,
+"packDesc": "100 g",
+"pc": null
+}
+];
+window.WEEKS = [{"name": "Týden 1", "days": [{"day": "Pondělí", "meals": [{"meal": "Snídaně", "dish": "Ovesná kaše s lesním ovocem a skyrem", "note": "", "husband": false, "items": [["Ovesné vločky", 50], ["Mléko polotučné 1,5 %", 150], ["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Jablko s ořechy", "note": "", "husband": false, "items": [["Jablko", 150], ["Vlašské ořechy", 15]]}, {"meal": "Oběd", "dish": "Kuřecí prsa s rýží a brokolicí", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 150], ["Rýže basmati (suchá)", 60], ["Brokolice", 200], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Tvaroh s medem", "note": "", "husband": false, "items": [["Tvaroh netučný", 150], ["Med", 10]]}, {"meal": "Večeře", "dish": "Špenátová omeleta se sýrem a chlebem", "note": "", "husband": true, "items": [["Vejce", 110], ["Špenát listový (mražený)", 100], ["Eidam 30 %", 30], ["Celozrnný chléb", 50], ["Rajčata", 100]]}]}, {"day": "Úterý", "meals": [{"meal": "Snídaně", "dish": "Chléb s vejcem, cottage a paprikou", "note": "", "husband": false, "items": [["Celozrnný chléb", 60], ["Vejce", 110], ["Cottage sýr", 50], ["Paprika", 100]]}, {"meal": "Svačina", "dish": "Skyr s banánem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Banán (bez slupky)", 100]]}, {"meal": "Oběd", "dish": "Celozrnné špagety s boloňskou omáčkou", "note": "", "husband": true, "items": [["Hovězí mleté libové (syrové)", 120], ["Celozrnné těstoviny (suché)", 70], ["Rajčatové pasírované (passata)", 150], ["Cibule", 30], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Mrkev s hummusem", "note": "", "husband": false, "items": [["Mrkev", 100], ["Hummus", 40]]}, {"meal": "Večeře", "dish": "Pečený losos s batáty a fazolkami", "note": "", "husband": true, "items": [["Losos filet (syrový)", 120], ["Batáty", 150], ["Zelené fazolky (mražené)", 150]]}]}, {"day": "Středa", "meals": [{"meal": "Snídaně", "dish": "Ovesná kaše s lesním ovocem a skyrem", "note": "", "husband": false, "items": [["Ovesné vločky", 50], ["Mléko polotučné 1,5 %", 150], ["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Cottage s okurkou a chlebíčky", "note": "", "husband": false, "items": [["Cottage sýr", 120], ["Okurka salátová", 100], ["Rýžové chlebíčky", 16]]}, {"meal": "Oběd", "dish": "Kuřecí tortilla se zeleninou", "note": "", "husband": true, "items": [["Celozrnná tortilla", 60], ["Kuřecí prsa (syrová)", 120], ["Ledový salát", 50], ["Rajčata", 80], ["Paprika", 50], ["Skyr bílý", 50], ["Eidam 30 %", 20]]}, {"meal": "Svačina 2", "dish": "Pomeranč s ořechy", "note": "", "husband": false, "items": [["Pomeranč (bez slupky)", 150], ["Vlašské ořechy", 15]]}, {"meal": "Večeře", "dish": "Čočkový dál s chlebem", "note": "", "husband": true, "items": [["Červená čočka (suchá)", 70], ["Rajčatové pasírované (passata)", 100], ["Cibule", 50], ["Mrkev", 80], ["Olivový olej", 5], ["Celozrnný chléb", 40]]}]}, {"day": "Čtvrtek", "meals": [{"meal": "Snídaně", "dish": "Chléb s tvarohovou pomazánkou a vejcem", "note": "", "husband": false, "items": [["Celozrnný chléb", 70], ["Tvaroh netučný", 100], ["Vejce", 55], ["Paprika", 100], ["Rajčata", 100]]}, {"meal": "Svačina", "dish": "Skyr s lesním ovocem a medem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100], ["Med", 10]]}, {"meal": "Oběd", "dish": "Vepřová panenka s bramborem a mrkví", "note": "", "husband": true, "items": [["Vepřová panenka (syrová)", 140], ["Brambory", 250], ["Mrkev", 100], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Jablko s arašídovým máslem", "note": "", "husband": false, "items": [["Jablko", 150], ["Arašídové máslo 100 %", 15]]}, {"meal": "Večeře", "dish": "Tuňákový salát s vejcem a chlebem", "note": "", "husband": true, "items": [["Tuňák ve vlastní šťávě (okapaný)", 120], ["Ledový salát", 100], ["Rajčata", 150], ["Okurka salátová", 100], ["Vejce", 55], ["Olivový olej", 10], ["Celozrnný chléb", 40]]}]}, {"day": "Pátek", "meals": [{"meal": "Snídaně", "dish": "Ovesná kaše s lesním ovocem a skyrem", "note": "", "husband": false, "items": [["Ovesné vločky", 50], ["Mléko polotučné 1,5 %", 150], ["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Cottage s rajčaty a chlebíčky", "note": "", "husband": false, "items": [["Cottage sýr", 120], ["Rajčata", 100], ["Rýžové chlebíčky", 16]]}, {"meal": "Oběd", "dish": "Treska s bramborem a špenátem", "note": "", "husband": true, "items": [["Treska filé (mražená)", 180], ["Brambory", 250], ["Špenát listový (mražený)", 150], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Mrkev s hummusem", "note": "", "husband": false, "items": [["Mrkev", 100], ["Hummus", 40]]}, {"meal": "Večeře", "dish": "Kuřecí stir-fry se zeleninou a rýží", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 130], ["Zeleninová směs na pánev (mražená)", 250], ["Rýže basmati (suchá)", 50], ["Olivový olej", 5]]}]}, {"day": "Sobota", "meals": [{"meal": "Snídaně", "dish": "Míchaná vejce s chlebem a rajčaty", "note": "", "husband": true, "items": [["Vejce", 165], ["Celozrnný chléb", 50], ["Rajčata", 100]]}, {"meal": "Svačina", "dish": "Skyr s banánem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Banán (bez slupky)", 100]]}, {"meal": "Oběd", "dish": "Těstoviny s kuřecím, cuketou a mozzarellou", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 130], ["Celozrnné těstoviny (suché)", 60], ["Cuketa", 200], ["Rajčatové pasírované (passata)", 100], ["Mozzarella light", 30], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Pomeranč s ořechy", "note": "", "husband": false, "items": [["Pomeranč (bez slupky)", 150], ["Vlašské ořechy", 15]]}, {"meal": "Večeře", "dish": "Talíř se šunkou, cottage a zeleninou", "note": "", "husband": true, "items": [["Krůtí šunka výběrová", 80], ["Cottage sýr", 100], ["Paprika", 150], ["Okurka salátová", 150], ["Celozrnný chléb", 50]]}]}, {"day": "Neděle", "meals": [{"meal": "Snídaně", "dish": "Ovesné lívance s lesním ovocem", "note": "", "husband": true, "items": [["Ovesné vločky", 50], ["Vejce", 55], ["Skyr bílý", 100], ["Banán (bez slupky)", 50], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Tvaroh s medem", "note": "", "husband": false, "items": [["Tvaroh netučný", 150], ["Med", 10]]}, {"meal": "Oběd", "dish": "Pečené kuře s brambory a zeleninou", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 150], ["Brambory", 250], ["Mrkev", 100], ["Cuketa", 150], ["Olivový olej", 10]]}, {"meal": "Svačina 2", "dish": "Jablko s arašídovým máslem", "note": "", "husband": false, "items": [["Jablko", 150], ["Arašídové máslo 100 %", 15]]}, {"meal": "Večeře", "dish": "Salát s vejci a mozzarellou", "note": "", "husband": true, "items": [["Vejce", 110], ["Mozzarella light", 50], ["Rajčata", 150], ["Okurka salátová", 150], ["Paprika", 100], ["Olivový olej", 5]]}]}]}, {"name": "Týden 2", "days": [{"day": "Pondělí", "meals": [{"meal": "Snídaně", "dish": "Skyr miska s vločkami, banánem a ořechy", "note": "", "husband": false, "items": [["Skyr bílý", 200], ["Ovesné vločky", 40], ["Banán (bez slupky)", 80], ["Vlašské ořechy", 10]]}, {"meal": "Svačina", "dish": "Hruška a cottage", "note": "", "husband": false, "items": [["Hruška", 170], ["Cottage sýr", 100]]}, {"meal": "Oběd", "dish": "Krůtí prsa s bulgurem a zeleninou", "note": "", "husband": true, "items": [["Krůtí prsa (syrová)", 150], ["Bulgur (suchý)", 60], ["Cuketa", 150], ["Paprika", 100], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Chlebíčky se šunkou a okurkou", "note": "", "husband": false, "items": [["Rýžové chlebíčky", 16], ["Krůtí šunka výběrová", 50], ["Okurka salátová", 100]]}, {"meal": "Večeře", "dish": "Chilli con carne s rýží", "note": "uvař dvojitou dávku na úterní oběd", "husband": true, "items": [["Hovězí mleté libové (syrové)", 110], ["Červené fazole (okapané)", 80], ["Rajčatové pasírované (passata)", 150], ["Cibule", 40], ["Paprika", 50], ["Rýže basmati (suchá)", 40]]}]}, {"day": "Úterý", "meals": [{"meal": "Snídaně", "dish": "Chléb s vejcem, avokádem a rajčaty", "note": "", "husband": false, "items": [["Celozrnný chléb", 60], ["Vejce", 110], ["Avokádo", 40], ["Rajčata", 100]]}, {"meal": "Svačina", "dish": "Skyr s lesním ovocem a medem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100], ["Med", 5]]}, {"meal": "Oběd", "dish": "Chilli con carne s rýží", "note": "zbytek z pondělí", "husband": true, "items": [["Hovězí mleté libové (syrové)", 110], ["Červené fazole (okapané)", 80], ["Rajčatové pasírované (passata)", 150], ["Cibule", 40], ["Paprika", 50], ["Rýže basmati (suchá)", 40]]}, {"meal": "Svačina 2", "dish": "Jablko s ořechy", "note": "", "husband": false, "items": [["Jablko", 150], ["Vlašské ořechy", 15]]}, {"meal": "Večeře", "dish": "Treska s bramborem a fazolkami", "note": "", "husband": true, "items": [["Treska filé (mražená)", 180], ["Brambory", 200], ["Zelené fazolky (mražené)", 150], ["Olivový olej", 10]]}]}, {"day": "Středa", "meals": [{"meal": "Snídaně", "dish": "Ovesná kaše s lesním ovocem a skyrem", "note": "", "husband": false, "items": [["Ovesné vločky", 50], ["Mléko polotučné 1,5 %", 150], ["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Cottage s paprikou a chlebíčkem", "note": "", "husband": false, "items": [["Cottage sýr", 120], ["Paprika", 100], ["Rýžové chlebíčky", 8]]}, {"meal": "Oběd", "dish": "Kuřecí stehna s pohankou a mrkví", "note": "", "husband": true, "items": [["Kuřecí stehna bez kůže a kosti (syrová)", 150], ["Pohanka (suchá)", 60], ["Mrkev", 100], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Banán s arašídovým máslem", "note": "", "husband": false, "items": [["Banán (bez slupky)", 100], ["Arašídové máslo 100 %", 10]]}, {"meal": "Večeře", "dish": "Tortilla s tuňákem a kukuřicí", "note": "uvař i stehna na čtvrtek", "husband": true, "items": [["Celozrnná tortilla", 60], ["Tuňák ve vlastní šťávě (okapaný)", 100], ["Kukuřice (okapaná)", 40], ["Ledový salát", 50], ["Rajčata", 80], ["Skyr bílý", 50], ["Eidam 30 %", 20]]}]}, {"day": "Čtvrtek", "meals": [{"meal": "Snídaně", "dish": "Tvarohové lívance s lesním ovocem", "note": "", "husband": false, "items": [["Tvaroh netučný", 150], ["Vejce", 55], ["Ovesné vločky", 40], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Skyr s hruškou", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Hruška", 170]]}, {"meal": "Oběd", "dish": "Kuřecí stehna s pohankou a mrkví", "note": "zbytek ze středy", "husband": true, "items": [["Kuřecí stehna bez kůže a kosti (syrová)", 150], ["Pohanka (suchá)", 60], ["Mrkev", 100], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Mrkev s hummusem", "note": "", "husband": false, "items": [["Mrkev", 100], ["Hummus", 40]]}, {"meal": "Večeře", "dish": "Špenátová omeleta s mozzarellou", "note": "", "husband": true, "items": [["Vejce", 110], ["Špenát listový (mražený)", 100], ["Mozzarella light", 40], ["Olivový olej", 5], ["Celozrnný chléb", 50], ["Rajčata", 100]]}]}, {"day": "Pátek", "meals": [{"meal": "Snídaně", "dish": "Chléb se šunkou, cottage a zeleninou", "note": "", "husband": false, "items": [["Celozrnný chléb", 70], ["Krůtí šunka výběrová", 60], ["Cottage sýr", 80], ["Okurka salátová", 100], ["Paprika", 50], ["Rajčata", 100]]}, {"meal": "Svačina", "dish": "Skyr s banánem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Banán (bez slupky)", 100]]}, {"meal": "Oběd", "dish": "Losos s rýží a brokolicí", "note": "", "husband": true, "items": [["Losos filet (syrový)", 120], ["Rýže basmati (suchá)", 50], ["Brokolice", 200]]}, {"meal": "Svačina 2", "dish": "Pomeranč s ořechy", "note": "", "husband": false, "items": [["Pomeranč (bez slupky)", 150], ["Vlašské ořechy", 15]]}, {"meal": "Večeře", "dish": "Kuřecí salát s bulgurem", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 120], ["Bulgur (suchý)", 50], ["Okurka salátová", 100], ["Rajčata", 100], ["Olivový olej", 10]]}]}, {"day": "Sobota", "meals": [{"meal": "Snídaně", "dish": "Míchaná vejce se šunkou a chlebem", "note": "", "husband": true, "items": [["Vejce", 110], ["Krůtí šunka výběrová", 40], ["Celozrnný chléb", 50], ["Paprika", 100]]}, {"meal": "Svačina", "dish": "Tvaroh s lesním ovocem a medem", "note": "", "husband": false, "items": [["Tvaroh netučný", 150], ["Lesní ovoce (mražené)", 100], ["Med", 10]]}, {"meal": "Oběd", "dish": "Vepřová panenka na paprice s těstovinami", "note": "", "husband": true, "items": [["Vepřová panenka (syrová)", 140], ["Celozrnné těstoviny (suché)", 70], ["Paprika", 100], ["Cibule", 40], ["Rajčatové pasírované (passata)", 100], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Jablko s arašídovým máslem", "note": "", "husband": false, "items": [["Jablko", 150], ["Arašídové máslo 100 %", 15]]}, {"meal": "Večeře", "dish": "Pečené batáty s cottage a salátem", "note": "", "husband": true, "items": [["Batáty", 200], ["Cottage sýr", 150], ["Ledový salát", 100], ["Okurka salátová", 100], ["Olivový olej", 5]]}]}, {"day": "Neděle", "meals": [{"meal": "Snídaně", "dish": "Ovesné lívance s lesním ovocem", "note": "", "husband": true, "items": [["Ovesné vločky", 50], ["Vejce", 55], ["Skyr bílý", 100], ["Banán (bez slupky)", 50], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Cottage s rajčaty a chlebíčky", "note": "", "husband": false, "items": [["Cottage sýr", 100], ["Rajčata", 100], ["Rýžové chlebíčky", 16]]}, {"meal": "Oběd", "dish": "Krůtí prsa s bramborovou kaší a mrkví", "note": "", "husband": true, "items": [["Krůtí prsa (syrová)", 150], ["Brambory", 250], ["Mléko polotučné 1,5 %", 50], ["Mrkev", 150], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Hruška s ořechy", "note": "", "husband": false, "items": [["Hruška", 170], ["Vlašské ořechy", 10]]}, {"meal": "Večeře", "dish": "Tuňákový salát s fazolemi a chlebem", "note": "", "husband": true, "items": [["Tuňák ve vlastní šťávě (okapaný)", 100], ["Červené fazole (okapané)", 80], ["Kukuřice (okapaná)", 40], ["Ledový salát", 100], ["Rajčata", 100], ["Olivový olej", 5], ["Celozrnný chléb", 40]]}]}]}, {"name": "Týden 3", "days": [{"day": "Pondělí", "meals": [{"meal": "Snídaně", "dish": "Toasty se šunkou, sýrem a kečupem + skyr", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 50], ["Šunka vepřová nejvyšší jakosti", 50], ["Eidam 30 %", 20], ["Kečup", 15], ["Okurka salátová", 100], ["Skyr bílý", 100]]}, {"meal": "Svačina", "dish": "Jablko a sýr", "note": "", "husband": false, "items": [["Jablko", 150], ["Eidam 30 %", 30]]}, {"meal": "Oběd", "dish": "Kuřecí nudličky s rýží a zeleninou", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 150], ["Rýže basmati (suchá)", 70], ["Zeleninová směs na pánev (mražená)", 200], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Skyr s lesním ovocem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Večeře", "dish": "Těstoviny s rajčatovou omáčkou, šunkou a sýrem", "note": "", "husband": true, "items": [["Celozrnné těstoviny (suché)", 70], ["Šunka vepřová nejvyšší jakosti", 50], ["Rajčatové pasírované (passata)", 100], ["Cuketa", 100], ["Eidam 30 %", 30], ["Olivový olej", 5]]}]}, {"day": "Úterý", "meals": [{"meal": "Snídaně", "dish": "Toast s vejci, sýrem a kečupem", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 50], ["Vejce", 110], ["Eidam 30 %", 20], ["Rajčata", 100], ["Kečup", 10]]}, {"meal": "Svačina", "dish": "Skyr s banánem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Banán (bez slupky)", 100]]}, {"meal": "Oběd", "dish": "Těstoviny s kuřecím v rajčatové omáčce s parmazánem", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 130], ["Celozrnné těstoviny (suché)", 70], ["Rajčatové pasírované (passata)", 150], ["Cibule", 30], ["Parmazán (Grana Padano)", 10], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Šunkové rolky s cottage a okurkou", "note": "", "husband": false, "items": [["Šunka vepřová nejvyšší jakosti", 50], ["Cottage sýr", 80], ["Okurka salátová", 100]]}, {"meal": "Večeře", "dish": "Kuřecí tortilla se sýrem a kečupem", "note": "", "husband": true, "items": [["Celozrnná tortilla", 60], ["Kuřecí prsa (syrová)", 100], ["Ledový salát", 50], ["Rajčata", 80], ["Eidam 30 %", 20], ["Kečup", 15]]}]}, {"day": "Středa", "meals": [{"meal": "Snídaně", "dish": "Toast s cottage, šunkou a paprikou + jablko", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 50], ["Cottage sýr", 100], ["Šunka vepřová nejvyšší jakosti", 40], ["Paprika", 100], ["Jablko", 150]]}, {"meal": "Svačina", "dish": "Skyr s lesním ovocem a medem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Lesní ovoce (mražené)", 100], ["Med", 5]]}, {"meal": "Oběd", "dish": "Kuřecí rizoto s parmazánem", "note": "", "husband": true, "items": [["Rýže basmati (suchá)", 70], ["Kuřecí prsa (syrová)", 130], ["Zeleninová směs na pánev (mražená)", 150], ["Parmazán (Grana Padano)", 10], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Chlebíčky se šunkou a rajčaty", "note": "", "husband": false, "items": [["Rýžové chlebíčky", 16], ["Šunka vepřová nejvyšší jakosti", 40], ["Rajčata", 100]]}, {"meal": "Večeře", "dish": "Omeleta se šunkou a sýrem, toast s kečupem", "note": "", "husband": true, "items": [["Vejce", 110], ["Šunka vepřová nejvyšší jakosti", 40], ["Eidam 30 %", 20], ["Toastový chléb celozrnný", 50], ["Paprika", 100], ["Kečup", 10]]}]}, {"day": "Čtvrtek", "meals": [{"meal": "Snídaně", "dish": "Skyr miska s vločkami a banánem", "note": "", "husband": false, "items": [["Skyr bílý", 200], ["Ovesné vločky", 40], ["Banán (bez slupky)", 80], ["Med", 5]]}, {"meal": "Svačina", "dish": "Toast se sýrem a rajčaty", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 25], ["Eidam 30 %", 20], ["Rajčata", 100]]}, {"meal": "Oběd", "dish": "Špagety boloňské s parmazánem", "note": "", "husband": true, "items": [["Hovězí mleté libové (syrové)", 120], ["Celozrnné těstoviny (suché)", 70], ["Rajčatové pasírované (passata)", 150], ["Cibule", 30], ["Parmazán (Grana Padano)", 10], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Cottage s okurkou", "note": "", "husband": false, "items": [["Cottage sýr", 120], ["Okurka salátová", 100]]}, {"meal": "Večeře", "dish": "Sladkokyselé kuře s rýží", "note": "omáčka z kečupu", "husband": true, "items": [["Kuřecí prsa (syrová)", 130], ["Rýže basmati (suchá)", 50], ["Paprika", 100], ["Kečup", 20], ["Zeleninová směs na pánev (mražená)", 150], ["Olivový olej", 5]]}]}, {"day": "Pátek", "meals": [{"meal": "Snídaně", "dish": "Zapečené toasty se šunkou a sýrem + skyr", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 50], ["Šunka vepřová nejvyšší jakosti", 50], ["Eidam 30 %", 30], ["Kečup", 15], ["Okurka salátová", 100], ["Skyr bílý", 100]]}, {"meal": "Svačina", "dish": "Jablko s ořechy", "note": "", "husband": false, "items": [["Jablko", 150], ["Vlašské ořechy", 10]]}, {"meal": "Oběd", "dish": "Kuřecí prsa s rýží a brokolicí", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 150], ["Rýže basmati (suchá)", 70], ["Brokolice", 200], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Skyr s banánem", "note": "", "husband": false, "items": [["Skyr bílý", 150], ["Banán (bez slupky)", 100]]}, {"meal": "Večeře", "dish": "Pizza z tortilly se šunkou a mozzarellou", "note": "", "husband": true, "items": [["Celozrnná tortilla", 60], ["Rajčatové pasírované (passata)", 50], ["Šunka vepřová nejvyšší jakosti", 50], ["Mozzarella light", 80], ["Paprika", 50], ["Ledový salát", 100]]}]}, {"day": "Sobota", "meals": [{"meal": "Snídaně", "dish": "Míchaná vejce se šunkou a toastem", "note": "", "husband": true, "items": [["Vejce", 110], ["Šunka vepřová nejvyšší jakosti", 40], ["Toastový chléb celozrnný", 50], ["Rajčata", 100], ["Kečup", 10]]}, {"meal": "Svačina", "dish": "Tvaroh s lesním ovocem a medem", "note": "", "husband": false, "items": [["Tvaroh netučný", 150], ["Lesní ovoce (mražené)", 100], ["Med", 10]]}, {"meal": "Oběd", "dish": "Těstoviny s kuřecím, brokolicí a parmazánem", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 130], ["Celozrnné těstoviny (suché)", 70], ["Brokolice", 150], ["Parmazán (Grana Padano)", 15], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Jablko a sýr", "note": "", "husband": false, "items": [["Jablko", 150], ["Eidam 30 %", 20]]}, {"meal": "Večeře", "dish": "Domácí burger v toastu", "note": "hovězí karbanátek, sýr, kečup", "husband": true, "items": [["Hovězí mleté libové (syrové)", 110], ["Toastový chléb celozrnný", 50], ["Eidam 30 %", 20], ["Kečup", 15], ["Ledový salát", 50], ["Rajčata", 80], ["Okurka salátová", 50], ["Olivový olej", 5]]}]}, {"day": "Neděle", "meals": [{"meal": "Snídaně", "dish": "Ovesné lívance s lesním ovocem", "note": "", "husband": true, "items": [["Ovesné vločky", 50], ["Vejce", 55], ["Skyr bílý", 100], ["Banán (bez slupky)", 50], ["Lesní ovoce (mražené)", 100]]}, {"meal": "Svačina", "dish": "Toast s cottage a šunkou", "note": "", "husband": false, "items": [["Toastový chléb celozrnný", 25], ["Cottage sýr", 80], ["Šunka vepřová nejvyšší jakosti", 30]]}, {"meal": "Oběd", "dish": "Kuřecí prsa s rýží, mrkví a fazolkami", "note": "", "husband": true, "items": [["Kuřecí prsa (syrová)", 150], ["Rýže basmati (suchá)", 60], ["Mrkev", 100], ["Zelené fazolky (mražené)", 150], ["Olivový olej", 5]]}, {"meal": "Svačina 2", "dish": "Pomeranč s ořechy", "note": "", "husband": false, "items": [["Pomeranč (bez slupky)", 150], ["Vlašské ořechy", 10]]}, {"meal": "Večeře", "dish": "Těstovinový salát se šunkou, sýrem a kukuřicí", "note": "", "husband": true, "items": [["Celozrnné těstoviny (suché)", 50], ["Šunka vepřová nejvyšší jakosti", 50], ["Eidam 30 %", 20], ["Paprika", 100], ["Okurka salátová", 100], ["Kukuřice (okapaná)", 40], ["Skyr bílý", 50]]}]}]}];
+window.RECIPES = {
+"Ovesná kaše s lesním ovocem a skyrem": [
+"Vločky povař v mléce 3–4 minuty, až zhoustnou.",
+"Přidej rozmražené nebo ohřáté lesní ovoce.",
+"Navrch dej skyr. Večer předem se dá připravit i za studena, vločky nechej přes noc v mléce v lednici."
+],
+"Ovesné lívance s lesním ovocem": [
+"Vločky rozmixuj s vejcem, skyrem a banánem na husté těsto.",
+"Na nepřilnavé pánvi bez tuku (nebo s kapkou oleje) peč malé lívance z obou stran asi 2 minuty.",
+"Podávej s ohřátým lesním ovocem."
+],
+"Tvarohové lívance s lesním ovocem": [
+"Tvaroh, vejce a vločky promíchej na husté těsto (vločky můžeš rozmixovat).",
+"Peč malé lívance na nepřilnavé pánvi z obou stran do zlatova.",
+"Podávej s ohřátým lesním ovocem."
+],
+"Skyr miska s vločkami, banánem a ořechy": [
+"Skyr dej do misky, zasyp vločkami.",
+"Přidej nakrájený banán a nasekané ořechy."
+],
+"Skyr miska s vločkami a banánem": [
+"Skyr dej do misky, zasyp vločkami.",
+"Přidej nakrájený banán a pokapej medem."
+],
+"Chléb s vejcem, cottage a paprikou": [
+"Vejce uvař natvrdo (10 min) nebo připrav jako volské oko na kapce vody pod pokličkou.",
+"Chléb potři cottage, dej na něj vejce a přidej nakrájenou papriku."
+],
+"Chléb s tvarohovou pomazánkou a vejcem": [
+"Vejce uvař natvrdo a nasekej.",
+"Tvaroh smíchej s vejcem, solí, pepřem a pažitkou nebo cibulkou.",
+"Natři na chléb, přidej papriku a rajčata."
+],
+"Chléb s vejcem, avokádem a rajčaty": [
+"Avokádo rozmačkej vidličkou se solí a citronem a natři na chléb.",
+"Vejce připrav natvrdo nebo jako volské oko, dej navrch.",
+"Přidej plátky rajčat."
+],
+"Chléb se šunkou, cottage a zeleninou": [
+"Chléb potři cottage, oblož šunkou.",
+"Přidej okurku, papriku a rajčata."
+],
+"Míchaná vejce s chlebem a rajčaty": [
+"Vejce rozšlehej se solí a pepřem.",
+"Na nepřilnavé pánvi (bez tuku nebo s kapkou oleje) za stálého míchání zatáhni na mírném ohni.",
+"Podávej s chlebem a rajčaty."
+],
+"Míchaná vejce se šunkou a chlebem": [
+"Šunku nakrájej na kostičky a krátce opeč na pánvi.",
+"Přilej rozšlehaná vejce a za míchání zatáhni.",
+"Podávej s chlebem a paprikou."
+],
+"Míchaná vejce se šunkou a toastem": [
+"Šunku nakrájej a krátce opeč, přilej rozšlehaná vejce a zatáhni.",
+"Toast opeč v toustovači.",
+"Podávej s rajčaty a lžičkou kečupu."
+],
+"Toasty se šunkou, sýrem a kečupem + skyr": [
+"Toast potři kečupem, oblož šunkou a sýrem, přiklop druhým plátkem.",
+"Opeč v toustovači, sendvičovači nebo na suché pánvi z obou stran.",
+"K tomu okurka a skyr."
+],
+"Zapečené toasty se šunkou a sýrem + skyr": [
+"Toasty potři kečupem, oblož šunkou a sýrem.",
+"Zapeč v troubě na 200 °C asi 6–8 minut nebo v sendvičovači.",
+"K tomu okurka a skyr."
+],
+"Toast s vejci, sýrem a kečupem": [
+"Vejce připrav jako míchaná nebo volské oko na kapce oleje.",
+"Toast opeč, dej na něj plátek sýra a vejce.",
+"Přidej rajčata a lžičku kečupu."
+],
+"Toast s cottage, šunkou a paprikou + jablko": [
+"Toast opeč, potři cottage.",
+"Oblož šunkou a paprikou. Jablko na zakousnutí."
+],
+"Toast se sýrem a rajčaty": [
+"Toast oblož sýrem a rajčaty a krátce zapeč (sendvičovač, trouba nebo mikrovlnka)."
+],
+"Toast s cottage a šunkou": [
+"Toast opeč, potři cottage a oblož šunkou."
+],
+"Omeleta se šunkou a sýrem, toast s kečupem": [
+"Vejce rozšlehej se solí a pepřem, přidej nakrájenou šunku.",
+"Nalij na nepřilnavou pánev, na mírném ohni nech ztuhnout, navrch dej sýr a překlop napůl.",
+"Podávej s opečeným toastem, paprikou a kečupem."
+],
+"Špenátová omeleta se sýrem a chlebem": [
+"Špenát rozmraz na pánvi a odpař vodu, osol, přidej česnek.",
+"Přilej rozšlehaná vejce, nech ztuhnout, posyp sýrem a překlop.",
+"Podávej s chlebem a rajčaty."
+],
+"Špenátová omeleta s mozzarellou": [
+"Špenát na pánvi s olejem rozmraz a odpař vodu, osol, přidej česnek.",
+"Přilej rozšlehaná vejce, navrch natrhanou mozzarellu, pod pokličkou nech ztuhnout.",
+"Podávej s chlebem a rajčaty."
+],
+"Kuřecí prsa s rýží a brokolicí": [
+"Rýži uvař podle návodu (na 1 díl rýže 1,5 dílu vody, 12 min pod pokličkou).",
+"Kuřecí prsa osol, opepři, okořeň (paprika, česnek) a opeč na oleji 5–6 min z každé strany.",
+"Brokolici povař 4 minuty nebo dej na páru."
+],
+"Kuřecí nudličky s rýží a zeleninou": [
+"Rýži uvař.",
+"Kuřecí maso nakrájej na nudličky, okořeň a prudce opeč na oleji.",
+"Přidej mraženou zeleninu, 5–7 minut restuj, dochuť sójovou omáčkou.",
+"Podávej s rýží."
+],
+"Kuřecí stir-fry se zeleninou a rýží": [
+"Rýži uvař.",
+"Kuřecí maso nakrájej na kostky, prudce opeč na oleji.",
+"Přidej zeleninovou směs, restuj 5–7 minut, dochuť sójovou omáčkou, zázvorem a česnekem."
+],
+"Kuřecí rizoto s parmazánem": [
+"Kuřecí maso nakrájej na kostičky a opeč na oleji.",
+"Přidej rýži, krátce orestuj a podlij vodou nebo vývarem (asi 2,5× tolik co rýže).",
+"Po 10 minutách přidej zeleninovou směs a vař doměkka, občas zamíchej.",
+"Nakonec vmíchej strouhaný parmazán."
+],
+"Sladkokyselé kuře s rýží": [
+"Rýži uvař.",
+"Kuřecí kostky opeč na oleji, přidej papriku a zeleninovou směs, restuj 5 minut.",
+"Kečup rozmíchej se lžící vody, lžičkou octa a sójovou omáčkou, vlij k masu a krátce povař."
+],
+"Kuřecí prsa s rýží, mrkví a fazolkami": [
+"Rýži uvař.",
+"Kuřecí prsa okořeň a opeč na oleji (nebo upeč v troubě na 200 °C 20 min).",
+"Mrkev a fazolky povař 6–8 minut v osolené vodě."
+],
+"Pečené kuře s brambory a zeleninou": [
+"Brambory nakrájej na měsíčky, mrkev a cuketu na kousky.",
+"Vše promíchej s olejem, solí, kmínem a paprikou, rozlož na plech, navrch kuřecí prsa.",
+"Peč na 200 °C asi 30–35 minut."
+],
+"Kuřecí stehna s pohankou a mrkví": [
+"Pohanku propláchni a vař 12–15 minut (1 díl pohanky na 2 díly vody).",
+"Stehna okořeň (sůl, paprika, česnek) a upeč na 200 °C asi 30 minut nebo opeč na pánvi.",
+"Mrkev nakrájej a povař nebo upeč spolu s masem."
+],
+"Kuřecí tortilla se zeleninou": [
+"Kuřecí maso nakrájej na nudličky, okořeň a opeč.",
+"Tortillu krátce ohřej na suché pánvi.",
+"Potři skyrem (se solí a česnekem), dej salát, rajčata, papriku, maso a sýr a zabal."
+],
+"Kuřecí tortilla se sýrem a kečupem": [
+"Kuřecí nudličky okořeň a opeč.",
+"Ohřátou tortillu potři kečupem, dej salát, rajčata, maso a sýr a zabal.",
+"Můžeš ji krátce opéct na pánvi, aby se sýr rozpustil."
+],
+"Kuřecí salát s bulgurem": [
+"Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat pod pokličkou.",
+"Kuřecí maso okořeň, opeč a nakrájej.",
+"Smíchej s bulgurem, okurkou a rajčaty, zakápni olejem a citronem, osol."
+],
+"Krůtí prsa s bulgurem a zeleninou": [
+"Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat.",
+"Krůtí prsa okořeň a opeč na oleji.",
+"Cuketu a papriku nakrájej a orestuj na stejné pánvi."
+],
+"Krůtí prsa s bramborovou kaší a mrkví": [
+"Brambory uvař v osolené vodě a rozmačkej s teplým mlékem.",
+"Krůtí prsa okořeň a opeč na oleji.",
+"Mrkev povař nebo udus."
+],
+"Těstoviny s kuřecím, cuketou a mozzarellou": [
+"Těstoviny uvař al dente.",
+"Kuřecí kostky opeč na oleji, přidej nakrájenou cuketu a passatu, povař 5 minut, dochuť bazalkou a česnekem.",
+"Smíchej s těstovinami a navrch dej natrhanou mozzarellu."
+],
+"Těstoviny s rajčatovou omáčkou, šunkou a sýrem": [
+"Těstoviny uvař.",
+"Na oleji orestuj cuketu, přidej passatu, česnek, oregano a sůl, povař 5 minut.",
+"Vmíchej nakrájenou šunku, smíchej s těstovinami a posyp strouhaným sýrem."
+],
+"Těstoviny s kuřecím v rajčatové omáčce s parmazánem": [
+"Těstoviny uvař.",
+"Na oleji osmahni cibuli, přidej kuřecí kostky a opeč.",
+"Přilej passatu, okořeň (oregano, bazalka, česnek) a 10 minut povař.",
+"Smíchej s těstovinami a posyp parmazánem."
+],
+"Těstoviny s kuřecím, brokolicí a parmazánem": [
+"Těstoviny uvař, poslední 4 minuty k nim přidej růžičky brokolice.",
+"Kuřecí kostky opeč na oleji s česnekem.",
+"Vše smíchej, přidej lžíci vody z těstovin a posyp parmazánem."
+],
+"Celozrnné špagety s boloňskou omáčkou": [
+"Na oleji osmahni cibuli, přidej mleté maso a opeč do sypka.",
+"Přilej passatu, okořeň (oregano, bazalka, česnek, sůl) a vař aspoň 15 minut.",
+"Podávej se špagetami."
+],
+"Špagety boloňské s parmazánem": [
+"Na oleji osmahni cibuli, přidej mleté maso a opeč do sypka.",
+"Přilej passatu, okořeň (oregano, bazalka, česnek, sůl) a vař aspoň 15 minut.",
+"Podávej se špagetami a posyp parmazánem."
+],
+"Těstovinový salát se šunkou, sýrem a kukuřicí": [
+"Těstoviny uvař a nech vychladnout.",
+"Šunku, sýr, papriku a okurku nakrájej na kostičky, přidej kukuřici.",
+"Smíchej se skyrem, solí, pepřem a lžičkou hořčice."
+],
+"Domácí burger v toastu": [
+"Mleté maso osol, opepři, vytvaruj placku a opeč na oleji 3–4 minuty z každé strany. Nakonec na něj dej sýr.",
+"Toasty opeč.",
+"Slož: toast, salát, maso se sýrem, rajčata, okurka, kečup, toast."
+],
+"Pizza z tortilly se šunkou a mozzarellou": [
+"Tortillu dej na plech, potři passatou s oreganem.",
+"Oblož šunkou, paprikou a natrhanou mozzarellou.",
+"Peč na 220 °C asi 8–10 minut. K tomu ledový salát."
+],
+"Chilli con carne s rýží": [
+"Na pánvi opeč cibuli a mleté maso do sypka.",
+"Přidej papriku, passatu a fazole, okořeň (chilli, kmín, paprika, česnek, sůl) a duš 15–20 minut.",
+"Podávej s rýží. Uvař dvojitou dávku, druhá je na zítřejší oběd."
+],
+"Čočkový dál s chlebem": [
+"Na oleji osmahni cibuli, přidej nastrouhanou mrkev a kari koření.",
+"Přidej propláchnutou čočku, passatu a asi 300 ml vody.",
+"Vař 15–20 minut, až se čočka rozpadne. Osol a podávej s chlebem."
+],
+"Vepřová panenka s bramborem a mrkví": [
+"Panenku osol, opepři, opeč dozlatova ze všech stran a dopeč v troubě na 180 °C asi 15 minut.",
+"Brambory uvař v osolené vodě.",
+"Mrkev povař nebo upeč spolu s masem."
+],
+"Vepřová panenka na paprice s těstovinami": [
+"Panenku nakrájej na medailonky a opeč na oleji.",
+"Přidej cibuli a papriku, orestuj, přilij passatu a sladkou papriku, duš 10 minut.",
+"Podávej s těstovinami."
+],
+"Pečený losos s batáty a fazolkami": [
+"Batáty nakrájej na kostky a peč na 200 °C asi 25 minut.",
+"Posledních 12–15 minut přidej na plech osolený losos.",
+"Fazolky povař 6 minut v osolené vodě."
+],
+"Losos s rýží a brokolicí": [
+"Rýži uvař.",
+"Losos osol, opepři a upeč na 200 °C 12–15 minut (nebo opeč na pánvi kůží dolů).",
+"Brokolici povař nebo dej na páru."
+],
+"Treska s bramborem a špenátem": [
+"Brambory uvař v osolené vodě.",
+"Tresku rozmraz, osol, okořeň citronem a opeč na oleji 3–4 minuty z každé strany.",
+"Špenát rozmraz na pánvi s česnekem a solí."
+],
+"Treska s bramborem a fazolkami": [
+"Brambory uvař v osolené vodě.",
+"Tresku osol, okořeň a opeč na oleji 3–4 minuty z každé strany.",
+"Fazolky povař 6 minut."
+],
+"Tortilla s tuňákem a kukuřicí": [
+"Tuňáka okapej a smíchej se skyrem a kukuřicí, osol a opepři.",
+"Tortillu ohřej, dej salát, rajčata, tuňákovou směs a sýr a zabal."
+],
+"Tuňákový salát s vejcem a chlebem": [
+"Vejce uvař natvrdo.",
+"Salát, rajčata a okurku nakrájej, přidej okapaného tuňáka a vejce.",
+"Zakápni olejem a citronem, osol. K tomu chléb."
+],
+"Tuňákový salát s fazolemi a chlebem": [
+"Fazole a kukuřici propláchni a okapej.",
+"Smíchej se salátem, rajčaty a okapaným tuňákem.",
+"Zakápni olejem a citronem, osol. K tomu chléb."
+],
+"Salát s vejci a mozzarellou": [
+"Vejce uvař natvrdo.",
+"Rajčata, okurku a papriku nakrájej, přidej vejce a mozzarellu.",
+"Zakápni olejem, osol, přidej bazalku nebo oregano."
+],
+"Talíř se šunkou, cottage a zeleninou": [
+"Na talíř nachystej šunku, cottage, nakrájenou zeleninu a chléb."
+],
+"Pečené batáty s cottage a salátem": [
+"Batáty nakrájej, promíchej s olejem a solí a peč na 200 °C asi 25–30 minut.",
+"Podávej s cottage a salátem s okurkou."
+]
+};
