@@ -2,7 +2,7 @@
 
 Jednoduchá webová aplikace na týdenní jídelníčky. Funguje v mobilu i v počítači, jde nainstalovat na plochu a funguje i bez internetu.
 
-- **Jídelníček**: 3 týdny, 5 jídel denně, gramy, kalorie a makra. Gramy i potraviny jdou měnit.
+- **Jídelníček**: 4 týdny (Týden 4 s vařením na 2 dny dopředu), 5 jídel denně, gramy, kalorie a makra. Gramy i potraviny jdou měnit.
 - **Nákup**: nákupní seznam na týden pro dva, seřazený podle oddělení, s odškrtáváním.
 - **Postup**: zápis vážení, graf s plánem, mezicíle po 10 kg a odhad, kdy je dosáhneš.
 - **Recepty**: krátký postup ke každému jídlu.
