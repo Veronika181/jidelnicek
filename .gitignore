@@ -2,3 +2,4 @@
 *.json.bak
 jidelnicek-zaloha-*.json
 .claude/
+moje-data*.json

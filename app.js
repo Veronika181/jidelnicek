@@ -1,4 +1,5 @@
-/* Jídelníček – jednoduchá offline appka. Data se ukládají jen v tomto zařízení (localStorage). */
+/* Jídelníček – offline appka. Data zůstávají jen v tomhle počítači:
+   v prohlížeči (localStorage) a volitelně v souboru, který si vybereš (File System Access API). */
 (function () {
   "use strict";
 
@@ -12,17 +13,122 @@
   const defaults = {
     profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5 },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan",
-    plans: {}, shop: {}, weights: []
+    plans: {}, shop: {}, weights: [], savedAt: 0
   };
   let S = load();
-  function load() {
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY));
-      if (s) return Object.assign({}, defaults, s, { profile: Object.assign({}, defaults.profile, s.profile) });
-    } catch (e) { /* poškozená data, začneme znovu */ }
-    return JSON.parse(JSON.stringify(defaults));
+  function normalize(s) {
+    return Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return normalize(s); } catch (e) { /* poškozená data */ }
+    return normalize({});
+  }
+  // uiOnly = přepnutí záložky/dne; to se do souboru neukládá
+  function save(uiOnly) {
+    if (!uiOnly) S.savedAt = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(S));
+    if (!uiOnly) scheduleWrite();
+  }
+
+  // ---------- ukládání do souboru v počítači ----------
+  const FS_OK = "showSaveFilePicker" in window && "indexedDB" in window;
+  let fileHandle = null, fileState = FS_OK ? "none" : "unsupported", lastWrite = null, wTimer = null;
+  const idb = {
+    open: () => new Promise((res, rej) => {
+      const r = indexedDB.open("jidelnicek-soubor", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("h");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }),
+    async get() { const db = await idb.open(); return new Promise(res => { const q = db.transaction("h").objectStore("h").get("file"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); },
+    async set(v) { const db = await idb.open(); return new Promise(res => { const tx = db.transaction("h", "readwrite"); const st = tx.objectStore("h"); v ? st.put(v, "file") : st.delete("file"); tx.oncomplete = res; tx.onerror = res; }); }
+  };
+  const fileData = () => ({ app: "jidelnicek", verze: 1, ulozeno: new Date(S.savedAt || Date.now()).toISOString(),
+    savedAt: S.savedAt, profile: S.profile, weights: S.weights, plans: S.plans, shop: S.shop });
+  function scheduleWrite() { if (fileState !== "ok") return; clearTimeout(wTimer); wTimer = setTimeout(writeFile, 300); }
+  async function writeFile() {
+    try {
+      const w = await fileHandle.createWritable();
+      await w.write(JSON.stringify(fileData(), null, 1)); await w.close();
+      lastWrite = new Date(); fileState = "ok";
+    } catch (e) { fileState = e && e.name === "NotAllowedError" ? "permission" : "error"; }
+    updateChip(); if (S.tab === "profile") renderStorage();
+  }
+  async function readFileState() {
+    const txt = await (await fileHandle.getFile()).text();
+    if (!txt.trim()) return null;
+    const d = JSON.parse(txt);
+    if (!d || typeof d !== "object" || !d.profile) throw new Error("bad");
+    return d;
+  }
+  // Po připojení souboru: novější data vyhrávají (soubor nebo prohlížeč).
+  async function syncWithFile() {
+    try {
+      const d = await readFileState();
+      if (d && (d.savedAt || 0) >= (S.savedAt || 0)) {
+        S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab }));
+        localStorage.setItem(KEY, JSON.stringify(S));
+        fileState = "ok"; lastWrite = new Date(); updateChip(); render();
+      } else { fileState = "ok"; await writeFile(); render(); }
+    } catch (e) {
+      fileState = e && e.name === "NotFoundError" ? "missing" : e && e.message === "bad" ? "bad" : "error";
+      updateChip(); render();
+    }
+  }
+  async function initFile() {
+    if (!FS_OK) return updateChip();
+    try {
+      fileHandle = await idb.get();
+      if (!fileHandle) return updateChip();
+      const p = await fileHandle.queryPermission({ mode: "readwrite" });
+      if (p === "granted") await syncWithFile(); else { fileState = "permission"; updateChip(); }
+    } catch (e) { fileState = "none"; updateChip(); }
+  }
+  async function grantFile() {
+    if (!fileHandle) return;
+    try {
+      const p = await fileHandle.requestPermission({ mode: "readwrite" });
+      if (p === "granted") await syncWithFile();
+    } catch (e) { /* zrušeno */ }
+  }
+  const pickerTypes = [{ description: "Data jídelníčku", accept: { "application/json": [".json"] } }];
+  async function createFile() {
+    try {
+      fileHandle = await window.showSaveFilePicker({ suggestedName: "moje-data.json", startIn: "documents", types: pickerTypes });
+      await idb.set(fileHandle); fileState = "ok"; await writeFile(); render();
+    } catch (e) { /* zrušeno */ }
+  }
+  async function openFile() {
+    try {
+      [fileHandle] = await window.showOpenFilePicker({ startIn: "documents", types: pickerTypes });
+      const p = await fileHandle.requestPermission({ mode: "readwrite" });
+      if (p !== "granted") return;
+      await idb.set(fileHandle);
+      const d = await readFileState();
+      if (d) { S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab })); localStorage.setItem(KEY, JSON.stringify(S)); }
+      fileState = "ok"; lastWrite = new Date(); if (!d) await writeFile();
+      updateChip(); render();
+    } catch (e) { if (e && e.message === "bad") alert("Tenhle soubor neobsahuje data jídelníčku."); }
+  }
+  async function disconnectFile() {
+    if (!confirm("Odpojit soubor? Data zůstanou v souboru i v prohlížeči, jen se do souboru přestane ukládat.")) return;
+    fileHandle = null; fileState = "none"; await idb.set(null); updateChip(); render();
+  }
+  const chip = document.getElementById("saveChip");
+  function updateChip() {
+    const st = {
+      ok: ["ok", "💾", "Uloženo v souboru", "Všechno se ukládá do souboru " + (fileHandle ? fileHandle.name : "") + " v tvém počítači."],
+      permission: ["warn", "🔓", "Připojit soubor", "Klikni a povol appce zapisovat do tvého souboru."],
+      none: ["off", "💾", "Nastavit ukládání", "Data jsou zatím jen v prohlížeči. Klikni a nastav ukládání do souboru."],
+      missing: ["warn", "⚠️", "Soubor nenalezen", "Soubor se nepodařilo najít. Vyber ho znovu v Profilu."],
+      bad: ["warn", "⚠️", "Chyba souboru", "Soubor neobsahuje data jídelníčku."],
+      error: ["warn", "⚠️", "Neuloženo", "Do souboru se nepodařilo zapsat."],
+      unsupported: ["off", "🔒", "Jen v prohlížeči", "Tenhle prohlížeč neumí ukládat do souboru. Data jsou uložená jen v něm."]
+    }[fileState];
+    chip.className = "savechip " + st[0];
+    chip.innerHTML = `<span>${st[1]}</span><span class="t">${st[2]}</span>`;
+    chip.title = st[3];
+  }
+  chip.addEventListener("click", () => fileState === "permission" ? grantFile() : setTab("profile"));
 
   // ---------- výpočty ----------
   const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
@@ -61,8 +167,13 @@
   const r0 = x => Math.round(x).toLocaleString("cs-CZ");
   const r1 = x => (Math.round(x * 10) / 10).toLocaleString("cs-CZ");
   const grams = g => g >= 1000 ? r1(g / 1000) + " kg" : r0(g) + " g";
-  const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-  const fmtDate = iso => { const [y, m, d] = iso.split("-"); return `${+d}. ${+m}. ${y}`; };
+  const DAY_MS = 864e5;
+  const iso = d => { d = new Date(d); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const todayISO = () => iso(new Date());
+  const tOf = s => new Date(s + "T12:00:00").getTime();
+  const fmtDate = s => { const [y, m, d] = s.split("-"); return `${+d}. ${+m}. ${y}`; };
+  const fmtMonth = t => new Date(t).toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
+  const pct = (v, of) => of ? Math.max(0, Math.min(100, v / of * 100)) : 0;
   function sortedWeights() { return [...S.weights].sort((a, b) => a.date.localeCompare(b.date)); }
   function foodOptions(sel) {
     let html = sel ? "" : '<option value="">— vyber —</option>';
@@ -77,7 +188,7 @@
 
   // ---------- přepínání ----------
   function setTab(t) {
-    S.tab = t; save();
+    S.tab = t; save(true);
     document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     render();
     window.scrollTo(0, 0);
@@ -85,45 +196,51 @@
   document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
   const weekSel = $("#weekSel");
   weekSel.innerHTML = window.WEEKS.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join("");
-  weekSel.addEventListener("change", () => { S.week = +weekSel.value; save(); render(); });
+  weekSel.addEventListener("change", () => { S.week = +weekSel.value; save(true); render(); });
 
   function render() {
     if (S.week >= window.WEEKS.length) S.week = 0;
     weekSel.value = S.week;
     weekSel.style.visibility = (S.tab === "plan" || S.tab === "shop") ? "visible" : "hidden";
-    const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Váha", recipes: "Recepty", profile: "Profil" };
+    const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", profile: "Profil a ukládání" };
     $("#title").textContent = titles[S.tab];
+    document.body.dataset.tab = S.tab;
     ({ plan: renderPlan, shop: renderShop, weight: renderWeight, recipes: renderRecipes, profile: renderProfile })[S.tab]();
   }
 
   // ---------- jídelníček ----------
+  function macro(label, v, target, unit) {
+    return `<div class="macro"><div class="ml">${label}</div><div class="mv">${r0(v)}<span>${target ? " / " + r0(target) : ""} ${unit}</span></div>
+      <div class="mbar"><i style="width:${pct(v, target || v || 1)}%"></i></div></div>`;
+  }
   function renderPlan() {
     const T = targets();
     const wk = week(S.week);
     const day = wk.days[S.day];
     const tot = nutr(day.meals.flatMap(m => m.items));
-    let h = `<div class="days">` + wk.days.map((d, i) =>
-      `<button data-day="${i}" class="${i === S.day ? "active" : ""}" title="${esc(d.day)}">${DAY_SHORT[i]}</button>`).join("") + `</div>`;
+    let h = `<div class="days">` + wk.days.map((d, i) => {
+      const k = nutr(d.meals.flatMap(m => m.items)).kcal;
+      return `<button data-day="${i}" class="${i === S.day ? "active" : ""}" title="${esc(d.day)}"><b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span></b><small>${r0(k)} kcal</small></button>`;
+    }).join("") + `</div>`;
 
-    if (!T) h += `<div class="card note">Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst. <button class="btn" data-go="profile" style="margin-top:6px">Vyplnit profil</button></div>`;
+    if (!T) h += `<div class="card notice">Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst. <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
 
-    const pct = T ? Math.min(100, tot.kcal / T.kcal * 100) : 0;
-    const over = T && tot.kcal > T.kcal + 100;
-    h += `<div class="card"><h2>${esc(day.day)}</h2>
-      <div class="sum">
-        <div><div class="v">${r0(tot.kcal)}</div><div class="l">kcal${T ? " / " + r0(T.kcal) : ""}</div></div>
-        <div><div class="v">${r0(tot.b)}</div><div class="l">bílkoviny g${T ? " / " + T.b : ""}</div></div>
-        <div><div class="v">${r0(tot.s)}</div><div class="l">sacharidy g${T ? " / " + T.s : ""}</div></div>
-        <div><div class="v">${r0(tot.t)}</div><div class="l">tuky g${T ? " / " + T.t : ""}</div></div>
+    const diff = T ? tot.kcal - T.kcal : 0, over = T && diff > 100, fit = T && Math.abs(diff) <= 100;
+    h += `<div class="card hero">
+      <div class="hero-top">
+        <div><div class="eyebrow">${esc(wk.name)} · ${esc(day.day)}</div>
+        <div class="big">${r0(tot.kcal)}<span>${T ? " / " + r0(T.kcal) : ""} kcal</span></div></div>
+        ${T ? `<div class="pill ${fit ? "ok" : over ? "bad" : "mid"}">${fit ? "✓ Den sedí" : over ? `+${r0(diff)} kcal` : `−${r0(-diff)} kcal`}</div>` : ""}
       </div>
-      ${T ? `<div class="bar${over ? " over" : ""}"><i style="width:${pct}%"></i></div>
-      <div class="small muted">${Math.abs(tot.kcal - T.kcal) <= 100 ? "✓ Den sedí s tvým cílem." : tot.kcal > T.kcal ? `O ${r0(tot.kcal - T.kcal)} kcal nad cílem, uber gramy.` : `O ${r0(T.kcal - tot.kcal)} kcal pod cílem, můžeš přidat.`}</div>` : ""}
-    </div>`;
+      ${T ? `<div class="bar${over ? " over" : ""}"><i style="width:${pct(tot.kcal, T.kcal)}%"></i></div>` : ""}
+      <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}</div>
+      ${T && !fit ? `<div class="small muted" style="margin-top:8px">${over ? "Jsi nad cílem, uber trochu gramy." : "Jsi pod cílem, můžeš něco přidat."}</div>` : ""}
+    </div><div class="meals">`;
 
     day.meals.forEach((m, mi) => {
       const n = nutr(m.items);
-      h += `<div class="card">
-        <div class="meal-h"><span class="tag">${esc(m.meal)}</span><span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g B</span></div>
+      h += `<div class="card meal">
+        <div class="meal-h"><span class="tag">${esc(m.meal)}</span><span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
         <div class="dish">${esc(m.dish)}</div>
         ${m.note ? `<div class="note">💡 ${esc(m.note)}</div>` : ""}
         <table class="items">` +
@@ -144,7 +261,7 @@
         </div>
       </div>`;
     });
-    h += `<div class="small muted" style="text-align:center;margin:4px 0 14px">Gramy jsou tvoje porce: maso syrové, rýže a těstoviny suché, ovoce bez slupky.</div>`;
+    h += `</div><div class="small muted center" style="margin:4px 0 14px">Gramy jsou tvoje porce: maso syrové, rýže a těstoviny suché, ovoce bez slupky.</div>`;
     if (S.plans[S.week]) h += `<button class="btn sec wide" data-reset>Vrátit ${esc(wk.name.toLowerCase())} do původní podoby</button>`;
     $("#view").innerHTML = h;
   }
@@ -152,16 +269,22 @@
   $("#view").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.go) return setTab(t.dataset.go);
-    if (t.dataset.day != null) { S.day = +t.dataset.day; save(); return render(); }
+    if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
     if (t.dataset.hus != null) { const m = editableWeek(S.week).days[S.day].meals[+t.dataset.hus]; m.husband = !m.husband; save(); return render(); }
     if (t.dataset.add != null) { editableWeek(S.week).days[S.day].meals[+t.dataset.add].items.push(["", 0]); save(); return render(); }
     if (t.dataset.del != null) { const [mi, ii] = t.dataset.del.split(".").map(Number); editableWeek(S.week).days[S.day].meals[mi].items.splice(ii, 1); save(); return render(); }
     if (t.dataset.recipe != null) { const m = week(S.week).days[S.day].meals[+t.dataset.recipe]; return showRecipe(m.dish, m); }
     if (t.dataset.reset != null) { if (confirm("Opravdu vrátit všechny tvoje úpravy v tomhle týdnu?")) { delete S.plans[S.week]; save(); render(); } return; }
     if (t.dataset.openrec != null) return showRecipe(t.dataset.openrec);
-    if (t.dataset.wdel != null) { S.weights = S.weights.filter(w => w.date !== t.dataset.wdel); save(); return render(); }
+    if (t.dataset.wdel != null) { if (confirm(`Smazat vážení z ${fmtDate(t.dataset.wdel)}?`)) { S.weights = S.weights.filter(w => w.date !== t.dataset.wdel); save(); render(); } return; }
     if (t.dataset.shopreset != null) { delete S.shop[S.week]; save(); return render(); }
     if (t.dataset.export != null) return exportData();
+    const fa = t.dataset.file;
+    if (fa === "create") return createFile();
+    if (fa === "open") return openFile();
+    if (fa === "grant") return grantFile();
+    if (fa === "now") return writeFile();
+    if (fa === "off") return disconnectFile();
   });
   $("#view").addEventListener("change", e => {
     const t = e.target;
@@ -193,11 +316,11 @@
     })));
     const names = Object.keys(window.RECIPES).sort((a, b) => a.localeCompare(b, "cs"));
     $("#view").innerHTML = `<input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast)">
-      <div id="rlist"></div>`;
+      <div id="rlist" class="reclist"></div>`;
     const draw = q => {
       q = (q || "").toLowerCase();
       $("#rlist").innerHTML = names.filter(n => n.toLowerCase().includes(q)).map(n =>
-        `<button class="card rec" data-openrec="${esc(n)}" style="width:100%;text-align:left;font:inherit;color:inherit">
+        `<button class="card rec" data-openrec="${esc(n)}">
           <h3>${esc(n)}</h3><div class="muted">${where[n] ? [...where[n]].join(" · ") : ""}</div></button>`).join("") ||
         `<div class="empty muted">Nic nenalezeno.</div>`;
     };
@@ -220,12 +343,13 @@
     const byDep = {};
     Object.keys(agg).forEach(n => (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n));
     const total = Object.keys(agg).length, done = Object.keys(agg).filter(n => checked[n]).length;
-    let h = `<div class="card"><div class="row"><div style="flex:1"><b>${esc(week(S.week).name)}</b> · pro tebe i manžela<br>
-      <span class="small muted">V košíku ${done} z ${total} položek</span></div>
-      <button class="btn sec" data-shopreset>Odškrtnout vše</button></div></div><div class="card">`;
+    let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · pro tebe i manžela</div>
+      <div class="big">${done}<span> / ${total} v košíku</span></div></div>
+      <button class="btn sec" data-shopreset>Odškrtnout vše</button></div>
+      <div class="bar"><i style="width:${pct(done, total)}%"></i></div></div><div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
-      h += `<div class="shop-dep">${esc(d)}</div>`;
+      h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
       byDep[d].sort((a, b) => a.localeCompare(b, "cs")).forEach(n => {
         const f = FOOD[n], a = agg[n], g = a.me + a.hus;
         const packs = Math.ceil(g / f.pack - 1e-9);
@@ -235,40 +359,86 @@
           <span class="n">${esc(n)}<br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
           <span class="q"><b>${qty}</b></span></label>`;
       });
+      h += `</div>`;
     }
     h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden.</p>`;
     $("#view").innerHTML = h;
   }
 
-  // ---------- váha ----------
+  // ---------- váha a postup ----------
+  function progress(ws, goal) {
+    const first = ws[0], last = ws[ws.length - 1], start = first.kg;
+    const days = (tOf(last.date) - tOf(first.date)) / DAY_MS;
+    const T = targets();
+    const pace = days >= 7 && start > last.kg ? (start - last.kg) / days * 7 : null; // kg/týden
+    const planPace = T ? T.perWeek : null;
+    const usePace = pace || planPace;
+    // změna za poslední měsíc: poslední vážení starší než 28 dní, jinak první
+    const cut = tOf(last.date) - 28 * DAY_MS;
+    let base = first; for (const w of ws) if (tOf(w.date) <= cut) base = w;
+    const monthDays = Math.round((tOf(last.date) - tOf(base.date)) / DAY_MS);
+    // mezicíle po 10 kg od cíle nahoru
+    const ms = [];
+    if (goal && goal < start) for (let m = goal; m < start; m += 10) ms.unshift(m);
+    const items = ms.map(m => {
+      const hit = ws.find(w => w.kg <= m);
+      const eta = !hit && usePace ? tOf(last.date) + (last.kg - m) / usePace * 7 * DAY_MS : null;
+      return { m, hit, eta };
+    });
+    const next = items.find(i => !i.hit);
+    // plán: od prvního vážení tempem z profilu
+    const planNow = planPace ? start - planPace * days / 7 : null;
+    return { first, last, start, pace, planPace, usePace, base, monthDays, items, next, planNow };
+  }
   function renderWeight() {
-    const ws = sortedWeights(), goal = num(S.profile.goal), h = num(S.profile.height);
-    const first = ws[0], last = ws[ws.length - 1];
-    let html = `<div class="card"><h2>Zapsat vážení</h2>
+    const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
+    const form = `<div class="card"><h2>Zapsat vážení</h2>
       <form id="wform" class="row">
-        <input class="inp" type="date" id="wdate" value="${todayISO()}" required style="width:auto;text-align:left">
-        <input class="inp" type="number" id="wkg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" style="width:90px">
+        <input class="inp" type="date" id="wdate" value="${todayISO()}" max="${todayISO()}" required style="width:auto;text-align:left">
+        <input class="inp" type="number" id="wkg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" style="width:96px">
         <button class="btn">Uložit</button>
       </form>
-      <div class="small muted" style="margin-top:6px">Važ se jednou týdně, ve stejný den ráno nalačno.</div></div>`;
-    if (ws.length) {
-      const lost = first.kg - last.kg;
-      html += `<div class="card stat3">
-        <div><div class="v">${r1(last.kg)}</div><div class="small muted">kg teď</div></div>
-        <div><div class="v" style="color:var(--ok)">${lost >= 0 ? "−" : "+"}${r1(Math.abs(lost))}</div><div class="small muted">kg celkem</div></div>
-        <div><div class="v">${goal ? r1(Math.max(0, last.kg - goal)) : "–"}</div><div class="small muted">kg do cíle</div></div>
-      </div>`;
-      if (h) html += `<div class="small muted" style="text-align:center;margin:-4px 0 12px">BMI ${r1(last.kg / (h / 100) ** 2)}${goal && first.kg > goal ? ` · splněno ${r0(Math.min(100, Math.max(0, lost / (first.kg - goal) * 100)))} % cesty k cíli` : ""}</div>`;
-      if (ws.length >= 2) html += `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="chart"></div></div>`;
-      html += `<div class="card"><h2>Záznamy</h2><table class="wlist">` +
+      <div class="small muted" style="margin-top:8px">Važ se jednou týdně, ve stejný den ráno nalačno.</div></div>`;
+    const fileHint = fileState !== "ok" ? `<div class="card notice">${fileState === "permission"
+      ? `Tvůj soubor s daty je potřeba znovu připojit. <button class="btn" data-file="grant">Připojit soubor</button>`
+      : fileState === "unsupported" ? `Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.`
+      : `Vážení je zatím uložené jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš. <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
+    let html;
+    if (!ws.length) {
+      html = fileHint + form + `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
+    } else {
+      const P = progress(ws, goal), lost = P.start - P.last.kg, monthLost = P.base.kg - P.last.kg;
+      const toGoal = goal ? Math.max(0, P.last.kg - goal) : null;
+      const stat = (v, l, cls) => `<div class="stat"><div class="v ${cls || ""}">${v}</div><div class="l">${l}</div></div>`;
+      const sign = x => (x > 0 ? "−" : x < 0 ? "+" : "±") + r1(Math.abs(x));
+      let left = fileHint + `<div class="card stats">
+          ${stat(r1(P.last.kg), "kg teď")}
+          ${stat(sign(lost), "kg celkem", lost > 0 ? "good" : "")}
+          ${stat(P.monthDays ? sign(monthLost) : "–", P.monthDays ? `za posledních ${P.monthDays} dní` : "za poslední měsíc", monthLost > 0 ? "good" : "")}
+          ${stat(toGoal != null ? r1(toGoal) : "–", "kg do cíle")}
+        </div>`;
+      if (goal && P.start > goal) {
+        const done = pct(lost, P.start - goal);
+        left += `<div class="card"><h2>Cesta k cíli</h2>
+          <div class="journey"><div class="bar big"><i style="width:${done}%"></i></div>
+          <div class="row between small muted"><span>start ${r1(P.start)} kg</span><span><b>${r0(done)} %</b> hotovo</span><span>cíl ${r1(goal)} kg</span></div></div>
+          <ol class="milestones">${P.items.map(i => `<li class="${i.hit ? "done" : i === P.next ? "next" : ""}">
+            <span class="dot">${i.hit ? "✓" : ""}</span><span class="mk">${r1(i.m)} kg${i.m === goal ? " · cíl" : ""}</span>
+            <span class="md">${i.hit ? "splněno " + fmtDate(i.hit.date) : i.eta ? "odhad " + fmtMonth(i.eta) : ""}${i === P.next ? ` · zbývá ${r1(P.last.kg - i.m)} kg` : ""}</span></li>`).join("")}</ol>
+          <p class="small muted">${P.pace ? `Hubneš v průměru <b>${r1(P.pace)} kg za týden</b>.` : P.planPace ? `Odhad počítá s plánem ${r1(P.planPace)} kg za týden, dokud nebude víc vážení.` : ""}
+          ${P.planNow != null && P.pace ? (P.last.kg <= P.planNow ? ` Jsi o ${r1(P.planNow - P.last.kg)} kg napřed oproti plánu. 💪` : ` Oproti plánu je to o ${r1(P.last.kg - P.planNow)} kg pomaleji, nevadí, hlavně vydržet.`) : ""}
+          ${hgt ? ` BMI ${r1(P.last.kg / (hgt / 100) ** 2)}.` : ""}</p></div>`;
+      }
+      const right = (ws.length >= 2 ? `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="chart"></div>
+          <div class="legend small muted"><span><i class="lg-line"></i>moje váha</span>${P.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}</div></div>` : "") +
+        `<div class="card"><h2>Záznamy</h2><table class="wlist">` +
         ws.slice().reverse().map((w, i, arr) => {
           const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
           return `<tr><td>${fmtDate(w.date)}</td><td><b>${r1(w.kg)} kg</b></td>
             <td class="${diff > 0 ? "pos" : diff < 0 ? "neg" : ""}">${diff == null ? "start" : (diff > 0 ? "+" : diff < 0 ? "−" : "±") + r1(Math.abs(diff))}</td>
             <td><button class="icon-btn" data-wdel="${w.date}" aria-label="Smazat">✕</button></td></tr>`;
         }).join("") + `</table></div>`;
-    } else {
-      html += `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
+      html = `<div class="cols"><div>${form}${left}</div><div>${right}</div></div>`;
     }
     $("#view").innerHTML = html;
     $("#wform").addEventListener("submit", e => {
@@ -281,47 +451,60 @@
     if (ws.length >= 2) drawChart(ws, goal);
   }
   function drawChart(ws, goal) {
-    const W = Math.max(280, Math.round($("#chart").clientWidth || 600)), H = Math.round(Math.min(280, W * 0.6)), L = 34, R = 10, T = 14, B = 26;
-    const xs = ws.map(w => new Date(w.date).getTime());
-    let lo = Math.min(...ws.map(w => w.kg)), hi = Math.max(...ws.map(w => w.kg));
-    if (goal && goal >= lo - 6) lo = Math.min(lo, goal);
-    lo = Math.floor(lo - 1); hi = Math.ceil(hi + 1);
+    const box = $("#chart");
+    const W = Math.max(280, Math.round(box.clientWidth || 600)), H = Math.round(Math.min(300, Math.max(190, W * 0.5))), L = 36, R = 12, T = 16, B = 28;
+    const P = progress(ws, goal);
+    const xs = ws.map(w => tOf(w.date));
     const x0 = xs[0], x1 = xs[xs.length - 1];
+    const plan = P.planPace ? [[x0, P.start], [x1, P.start - P.planPace * (x1 - x0) / DAY_MS / 7]] : null;
+    const ref = P.next ? P.next.m : null;
+    let lo = Math.min(...ws.map(w => w.kg)), hi = Math.max(...ws.map(w => w.kg));
+    if (plan) lo = Math.min(lo, plan[1][1]);
+    if (ref && ref >= lo - 6) lo = Math.min(lo, ref);
+    lo = Math.floor(lo - 1); hi = Math.ceil(hi + 1);
     const X = t => L + (x1 === x0 ? 0.5 : (t - x0) / (x1 - x0)) * (W - L - R);
     const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
     const step = Math.max(1, Math.ceil((hi - lo) / 5));
-    let g = "";
+    let g = `<defs><linearGradient id="fillg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--green-2)" stop-opacity=".22"/><stop offset="1" stop-color="var(--green-2)" stop-opacity="0"/></linearGradient></defs>`;
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
-      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
-    if (goal && goal >= lo) g += `<line x1="${L}" x2="${W - R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${W - R}" y="${Y(goal) - 5}" text-anchor="end" font-size="11" fill="var(--muted)">cíl ${goal} kg</text>`;
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+    if (ref && ref >= lo) g += `<line x1="${L}" x2="${W - R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/><text x="${W - R}" y="${Y(ref) - 6}" text-anchor="end" font-size="11" fill="var(--muted)">mezicíl ${r1(ref)} kg</text>`;
+    if (plan) g += `<line x1="${X(plan[0][0])}" y1="${Y(plan[0][1])}" x2="${X(plan[1][0])}" y2="${Y(plan[1][1])}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
     const pts = ws.map((w, i) => [X(xs[i]), Y(w.kg)]);
     g += `<text x="${L}" y="${H - 8}" font-size="11" fill="var(--muted)">${fmtDate(ws[0].date)}</text><text x="${W - R}" y="${H - 8}" font-size="11" text-anchor="end" fill="var(--muted)">${fmtDate(ws[ws.length - 1].date)}</text>`;
-    g += `<polyline fill="none" stroke="var(--green-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    const line = pts.map(p => p.join(",")).join(" ");
+    g += `<polygon fill="url(#fillg)" points="${pts[0][0]},${H - B} ${line} ${pts[pts.length - 1][0]},${H - B}"/>`;
+    g += `<polyline fill="none" stroke="var(--green-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`;
     g += pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 5 : 4}" fill="var(--green-2)" stroke="var(--card)" stroke-width="2"/>`).join("");
-    g += `<circle id="hov" r="6" fill="none" stroke="var(--text)" stroke-width="2" style="display:none"/>`;
-    const box = $("#chart");
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf vývoje váhy">${g}<rect x="0" y="0" width="${W}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
-    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), hov = box.querySelector("#hov");
+    g += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" style="display:none"/><circle id="hov" r="7" fill="none" stroke="var(--text)" stroke-width="2" style="display:none"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf vývoje váhy">${g}<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), hov = box.querySelector("#hov"), cross = box.querySelector("#cross");
     const move = ev => {
       const rc = svg.getBoundingClientRect(), mx = (ev.clientX - rc.left) / rc.width * W;
       let bi = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - mx) < Math.abs(pts[bi][0] - mx)) bi = i; });
       const [px, py] = pts[bi];
       hov.setAttribute("cx", px); hov.setAttribute("cy", py); hov.style.display = "";
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.style.display = "";
       tip.style.display = "block"; tip.style.left = (px / W * rc.width) + "px"; tip.style.top = (py / H * rc.height) + "px";
-      tip.textContent = `${fmtDate(ws[bi].date)}: ${r1(ws[bi].kg)} kg`;
+      const prev = ws[bi - 1], d = prev ? ws[bi].kg - prev.kg : null;
+      tip.textContent = `${fmtDate(ws[bi].date)}: ${r1(ws[bi].kg)} kg${d != null ? ` (${d > 0 ? "+" : d < 0 ? "−" : "±"}${r1(Math.abs(d))})` : ""}`;
     };
     svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
-    svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; });
+    svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; cross.style.display = "none"; });
   }
 
   // ---------- profil ----------
   function renderProfile() {
     const p = S.profile;
     const f = (k, label, attrs, hint) => `<label for="p_${k}">${label}</label><input id="p_${k}" data-p="${k}" type="number" value="${esc(p[k])}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}`;
-    $("#view").innerHTML = `<div class="card"><h2>Moje údaje</h2><div class="form">
+    $("#view").innerHTML = `<div class="cols"><div>
+      <div class="card" id="storage"></div>
+      <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
+      </div><div>
+      <div class="card"><h2>Moje údaje</h2><div class="form">
         ${f("height", "Výška (cm)", 'min="120" max="230" inputmode="numeric"')}
         ${f("age", "Věk", 'min="15" max="100" inputmode="numeric"')}
-        ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním zápisu v záložce Váha se cíle počítají z posledního vážení.")}
+        ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním vážení se cíle počítají z posledního zápisu.")}
         ${f("goal", "Cílová váha (kg)", 'step="0.1" inputmode="decimal"')}
         <label for="p_act">Pohyb</label><select id="p_act" data-p="act">
           ${[[1.2, "Sedavě, bez cvičení"], [1.3, "Sedavá práce + 2× týdně cvičení"], [1.4, "3–4× týdně cvičení"], [1.55, "Aktivní práce / 5× týdně"]]
@@ -330,14 +513,34 @@
         ${f("prot", "Bílkoviny (g na kg cíle)", 'step="0.1" min="1" max="2.5"')}
         ${f("fatPct", "Tuky (% kalorií)", 'step="1" min="20" max="40"')}
         ${f("husband", "Porce manžela (× moje)", 'step="0.1" min="0" max="3"', "Podle toho se počítá nákup. 0 = vařím jen pro sebe.")}
-      </div></div>
-      <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
-      <div class="card"><h2>Záloha dat</h2>
-        <p class="small muted">Všechno (profil, úpravy jídelníčku, vážení) je uložené jen v tomhle zařízení. Nikam se neodesílá. Zálohu si můžeš stáhnout a nahrát třeba do telefonu.</p>
-        <div class="row"><button class="btn sec" data-export>Stáhnout zálohu</button>
-        <label class="btn sec" style="display:inline-block">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label></div>
-      </div>`;
+      </div></div></div></div>`;
+    renderStorage();
     renderProfileTargets();
+  }
+  function renderStorage() {
+    const el = $("#storage"); if (!el) return;
+    const name = fileHandle ? `<b>${esc(fileHandle.name)}</b>` : "";
+    let body;
+    if (fileState === "unsupported") {
+      body = `<p>Tenhle prohlížeč neumí ukládat do souboru, data jsou uložená jen v něm. Pro ukládání do souboru otevři appku v <b>Chromu</b> nebo <b>Edge</b> na počítači.</p>`;
+    } else if (fileState === "ok") {
+      body = `<div class="okline">✓ Všechno se samo ukládá do souboru ${name} v tvém počítači.</div>
+        <p class="small muted">Poslední uložení ${lastWrite ? lastWrite.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }) : "–"}. Soubor se nikam neposílá.</p>
+        <div class="row"><button class="btn sec" data-file="now">Uložit teď</button><button class="btn sec" data-file="open">Otevřít jiný soubor</button><button class="btn sec" data-file="off">Odpojit</button></div>`;
+    } else if (fileState === "permission") {
+      body = `<p>Tvůj soubor ${name} je potřeba po spuštění znovu povolit (prohlížeč se ptá kvůli bezpečí).</p>
+        <div class="row"><button class="btn" data-file="grant">Připojit soubor</button><button class="btn sec" data-file="off">Odpojit</button></div>`;
+    } else {
+      body = `${fileState === "missing" ? `<p class="warn">Soubor se nepodařilo najít, asi byl přesunutý nebo smazaný. Vyber ho znovu.</p>` : ""}
+        ${fileState === "error" ? `<p class="warn">Do souboru se nepodařilo zapsat. Zkus ho vybrat znovu.</p>` : ""}
+        <p>Data jsou teď jen v prohlížeči. Když ho vyčistíš, můžou zmizet. Ulož si je do souboru v počítači, třeba do složky <b>Fitness jídelníček</b>. Každé vážení i úprava se pak do něj uloží samy.</p>
+        <div class="row"><button class="btn" data-file="create">Vytvořit soubor s daty</button><button class="btn sec" data-file="open">Otevřít existující soubor</button></div>`;
+    }
+    el.innerHTML = `<h2>Kde jsou moje data</h2>${body}
+      <details class="small"><summary>Záloha a přenos do jiného zařízení</summary>
+        <p class="muted">Stáhne se soubor se vším (profil, vážení, úpravy). Nahráním ho dostaneš třeba do telefonu.</p>
+        <div class="row"><button class="btn sec" data-export>Stáhnout zálohu</button>
+        <label class="btn sec">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label></div></details>`;
   }
   function renderProfileTargets() {
     const T = targets(), el = $("#tg"); if (!el) return;
@@ -351,7 +554,7 @@
       <p class="small muted">Klidový výdej ${r0(T.bmr)} kcal, celkový výdej ${r0(T.tdee)} kcal. Tempo ${r1(T.perWeek)} kg za týden${left > 0 ? `, do cíle zbývá ${r1(left)} kg (asi ${Math.ceil(left / T.perWeek)} týdnů)` : ""}.</p>`;
   }
   function exportData() {
-    const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(fileData(), null, 1)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `jidelnicek-zaloha-${todayISO()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -361,13 +564,17 @@
     file.text().then(t => {
       const d = JSON.parse(t);
       if (!d || typeof d !== "object" || !d.profile) throw new Error();
-      if (!confirm("Nahrát zálohu? Přepíše data v tomhle zařízení.")) return;
-      localStorage.setItem(KEY, JSON.stringify(d)); S = load(); render();
+      if (!confirm("Nahrát zálohu? Přepíše současná data.")) return;
+      S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab }));
+      save(); render();
     }).catch(() => alert("Tohle není platná záloha."));
   }
 
   // ---------- start ----------
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+  updateChip();
   render();
+  initFile();
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === "weight") render(); }, 200); });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

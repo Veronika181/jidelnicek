@@ -4,11 +4,11 @@ Jednoduchá webová aplikace na týdenní jídelníčky. Funguje v mobilu i v po
 
 - **Jídelníček**: 3 týdny, 5 jídel denně, gramy, kalorie a makra. Gramy i potraviny jdou měnit.
 - **Nákup**: nákupní seznam na týden pro dva, seřazený podle oddělení, s odškrtáváním.
-- **Váha**: zápis vážení, graf a kolik zbývá do cíle.
+- **Postup**: zápis vážení, graf s plánem, mezicíle po 10 kg a odhad, kdy je dosáhneš.
 - **Recepty**: krátký postup ke každému jídlu.
 - **Profil**: výpočet denních kalorií a bílkovin.
 
-Osobní údaje (profil, váha, úpravy) se ukládají **jen v prohlížeči daného zařízení** a nikam se neodesílají.
+Osobní údaje (profil, váha, úpravy) zůstávají **jen v tvém počítači**: v prohlížeči a v Chromu či Edge i v souboru, který si vybereš (např. `moje-data.json`). Nikam se neodesílají.
 
 ## Spuštění u sebe
 

@@ -4,27 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jídelníček</title>
-<meta name="theme-color" content="#2e7d32">
+<meta name="theme-color" content="#2f7a45">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <h1 id="title">Jídelníček</h1>
-  <select id="weekSel" aria-label="Týden"></select>
-</header>
-
-<main id="view"></main>
-
 <nav class="tabs" aria-label="Sekce">
-  <button data-tab="plan" class="active"><span class="ico">🍽️</span>Jídelníček</button>
-  <button data-tab="shop"><span class="ico">🛒</span>Nákup</button>
-  <button data-tab="weight"><span class="ico">⚖️</span>Váha</button>
-  <button data-tab="recipes"><span class="ico">📖</span>Recepty</button>
-  <button data-tab="profile"><span class="ico">👤</span>Profil</button>
+  <div class="brand"><img src="icon.svg" alt="" width="32" height="32"><span>Jídelníček</span></div>
+  <button data-tab="plan" class="active"><span class="ico">🍽️</span><span>Jídelníček</span></button>
+  <button data-tab="shop"><span class="ico">🛒</span><span>Nákup</span></button>
+  <button data-tab="weight"><span class="ico">📉</span><span>Postup</span></button>
+  <button data-tab="recipes"><span class="ico">📖</span><span>Recepty</span></button>
+  <button data-tab="profile"><span class="ico">⚙️</span><span>Profil</span></button>
 </nav>
+
+<div class="page">
+  <header class="top">
+    <h1 id="title">Jídelníček</h1>
+    <button id="saveChip" class="savechip" type="button"></button>
+    <select id="weekSel" aria-label="Týden"></select>
+  </header>
+  <main id="view"></main>
+</div>
 
 <dialog id="modal"><div id="modalBody"></div><form method="dialog"><button class="btn wide">Zavřít</button></form></dialog>
 
