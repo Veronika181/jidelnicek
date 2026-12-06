@@ -7,8 +7,15 @@
   --shadow: 0 1px 2px rgba(25, 40, 25, .05), 0 6px 18px rgba(25, 40, 25, .05);
   --side: 232px;
 }
+:root[data-theme="dark"] {
+    --bg: #111410; --card: #1a1e19; --text: #e7ebe4; --muted: #9aa195; --line: #2b3129;
+    --green-bg: #1d2d20; --green-line: #2e4a34; --green: #6cc183; --green-2: #6cc183;
+    --accent: #f0a65a; --accent-bg: #33261a;
+    --warn: #f19a8e; --warn-bg: #3a201d; --ok: #6cc183;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #111410; --card: #1a1e19; --text: #e7ebe4; --muted: #9aa195; --line: #2b3129;
     --green-bg: #1d2d20; --green-line: #2e4a34; --green: #6cc183; --green-2: #6cc183;
     --accent: #f0a65a; --accent-bg: #33261a;
@@ -34,7 +41,8 @@ button, input, select { font: inherit; color: inherit; }
   background: linear-gradient(135deg, #2f7a45, #3f9a5c); color: #fff;
   box-shadow: 0 2px 10px rgba(30, 80, 40, .18);
 }
-@media (prefers-color-scheme: dark) { .top { background: linear-gradient(135deg, #18341f, #1f4228); } }
+:where(:root[data-theme="dark"]) .top { background: linear-gradient(135deg, #18341f, #1f4228); }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .top { background: linear-gradient(135deg, #18341f, #1f4228); } }
 .top h1 { font-size: 19px; margin: 0; flex: 1; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top select { border-radius: 10px; border: 0; padding: 7px 10px; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; }
 .top select option { color: #000; }
@@ -87,8 +95,6 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 12px; }
   .savechip.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
   .savechip.warn { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
   main { max-width: 1180px; padding: 14px 32px 40px; }
-  .meals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .meals .card { margin: 0; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
   .shop { columns: 2; column-gap: 14px; }
   .shop .card { break-inside: avoid; }
@@ -173,7 +179,8 @@ h3 { font-size: 15px; margin: 0 0 2px; }
 /* ---------- tlačítka a formuláře ---------- */
 .btn { border: 0; background: var(--green); color: #fff; font-weight: 600; border-radius: 11px; padding: 9px 15px; cursor: pointer; display: inline-block; }
 .btn:hover { filter: brightness(1.06); }
-@media (prefers-color-scheme: dark) { .btn { color: #0f1a12; } }
+:where(:root[data-theme="dark"]) .btn { color: #0f1a12; }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .btn { color: #0f1a12; } }
 .btn.sec { background: var(--card); color: var(--text); border: 1px solid var(--line); }
 .btn.sec:hover { background: var(--bg); filter: none; }
 .btn.wide { width: 100%; margin-top: 12px; }
@@ -262,3 +269,93 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .insert h3 { margin-bottom: 8px; }
 .insert .inp { width: auto; text-align: left; background: var(--card); }
 .insert .small { margin-top: 8px; }
+
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ---------- hledání potravin a +/- ---------- */
+.items input.food { width: 100%; border: 1px solid transparent; background: none; padding: 4px 6px; border-radius: 8px; text-overflow: ellipsis; }
+.items input.food:hover { border-color: var(--line); }
+.items input.food:focus { border-color: var(--green-2); background: var(--bg); outline: none; }
+.items td.g { width: 128px; }
+.gin { gap: 2px; }
+.gin input { width: 52px; text-align: center; -moz-appearance: textfield; }
+.gin input::-webkit-outer-spin-button, .gin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.step { width: 26px; height: 28px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--muted); padding: 0; line-height: 1; }
+.step:hover { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
+@media (max-width: 420px) { .items td.k { display: none; } .items td.g { width: 118px; } }
+
+/* ---------- Zpět ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--text); color: var(--card); border-radius: 12px; padding: 10px 10px 10px 16px; display: flex; gap: 14px; align-items: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 20; transition: .2s; max-width: 92vw; font-size: 14px;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#toast button { border: 0; background: none; color: var(--green-line); font-weight: 700; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+@media (min-width: 900px) { #toast { bottom: 28px; left: calc(50% + var(--side) / 2); } }
+
+/* ---------- přepínač den / týden, data a barvy dnů ---------- */
+.viewbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.seg button.on { background: var(--green); color: var(--card); }
+.days button .dm { font-weight: 400; font-size: 12px; opacity: .8; }
+.days button small { display: inline-flex; align-items: center; gap: 4px; }
+.sdot { width: 7px; height: 7px; border-radius: 50%; display: none; }
+.st-ok .sdot, .st-over .sdot, .st-under .sdot { display: inline-block; }
+.st-ok .sdot { background: var(--green-2); }
+.st-over .sdot { background: var(--warn); }
+.st-under .sdot { background: var(--accent); }
+.days button.today { box-shadow: inset 0 -3px 0 var(--accent); }
+.days button.active .sdot { box-shadow: 0 0 0 1.5px #fff; }
+
+/* ---------- týdenní tabulka ---------- */
+.wt-scroll { overflow-x: auto; }
+.weektable { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; table-layout: fixed; }
+.weektable th, .weektable td { border-top: 1px solid var(--line); padding: 4px; vertical-align: top; text-align: left; }
+.weektable thead th { border-top: 0; font-size: 13px; padding-bottom: 8px; }
+.weektable thead th small { color: var(--muted); font-weight: 400; }
+.weektable thead th.today { color: var(--accent); }
+.weektable tbody th { width: 86px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--green); padding-top: 10px; }
+.weektable thead th:first-child { width: 86px; }
+.cellbtn { width: 100%; text-align: left; border: 0; background: none; padding: 6px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.cellbtn:hover { background: var(--green-bg); }
+.cellbtn .wd { font-weight: 600; line-height: 1.25; }
+.cellbtn small { color: var(--muted); }
+.pitems { display: none; }
+.weektable .tot td { padding: 8px 6px; }
+.weektable .tot td.st-ok b { color: var(--ok); }
+.weektable .tot td.st-over b { color: var(--warn); }
+.weektable .tot td.st-under b { color: var(--accent); }
+.print-only { display: none; }
+
+/* ---------- boční tlačítka ---------- */
+.side-extra { display: none; }
+@media (min-width: 900px) {
+  .side-extra { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+  .tabs .side-btn { font-size: 13px; color: var(--muted); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; justify-content: flex-start; }
+  .tabs .side-btn[hidden] { display: none; }
+  .tabs .side-btn#installBtn { background: var(--green); color: #fff; border-color: var(--green); }
+}
+
+/* ---------- tisk ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  :root { --bg: #fff; --card: #fff; --text: #000; --muted: #444; --line: #bbb; --green: #1d5c30; --green-bg: #fff; }
+  body { padding: 0 !important; background: #fff; font-size: 10px; }
+  .tabs, .top, .viewbar, .notice, .no-print, #toast, dialog { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .card { box-shadow: none; border: 0; padding: 0; }
+  .print-only { display: block; margin-bottom: 6px; font-size: 13px; }
+  .wt-scroll { overflow: visible; }
+  .weektable { min-width: 0; font-size: 9.5px; }
+  .weektable th, .weektable td { border: 1px solid #999; }
+  .cellbtn { padding: 2px; }
+  .pitems { display: block; color: #333; margin-top: 3px; font-size: 9px; line-height: 1.3; }
+}
+
+@media (min-width: 1250px) {
+  .meals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .meals .card { margin: 0; }
+}

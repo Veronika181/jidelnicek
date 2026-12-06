@@ -11,8 +11,8 @@
 
   // ---------- stav ----------
   const defaults = {
-    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5 },
-    week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan",
+    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "" },
+    week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
     plans: {}, shop: {}, weights: [], savedAt: 0
   };
   let S = load();
@@ -175,31 +175,92 @@
   const fmtMonth = t => new Date(t).toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
   const pct = (v, of) => of ? Math.max(0, Math.min(100, v / of * 100)) : 0;
   function sortedWeights() { return [...S.weights].sort((a, b) => a.date.localeCompare(b.date)); }
-  function foodOptions(sel) {
-    let html = sel ? "" : '<option value="">— vyber —</option>';
-    const byDep = {};
-    for (const n of FOOD_NAMES) (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n);
-    for (const d of DEP_ORDER) {
-      if (!byDep[d]) continue;
-      html += `<optgroup label="${esc(d)}">` + byDep[d].map(n => `<option${n === sel ? " selected" : ""}>${esc(n)}</option>`).join("") + "</optgroup>";
-    }
-    return html;
+  // seznam potravin pro hledání (datalist)
+  const dl = document.createElement("datalist"); dl.id = "foodlist";
+  dl.innerHTML = FOOD_NAMES.map(n => `<option value="${esc(n)}">${esc(FOOD[n].dep)}</option>`).join("");
+  document.body.appendChild(dl);
+
+  // napíšeš "sunka" nebo "šunka" a najde se potravina (bez ohledu na diakritiku)
+  const fold = x => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  function matchFood(v) {
+    if (FOOD[v]) return v;
+    const q = fold(v); if (!q) return null;
+    const all = FOOD_NAMES.filter(n => fold(n).includes(q));
+    if (all.length === 1) return all[0];
+    const exact = all.find(n => fold(n) === q); if (exact) return exact;
+    const starts = all.filter(n => fold(n).startsWith(q));
+    return starts.length ? starts[0] : all[0] || null;
+  }
+  // ---------- kalendář: Týden 1 začíná v den, který si nastavíš ----------
+  const mondayOf = t => t - ((new Date(t).getDay() + 6) % 7) * DAY_MS;
+  const fmtDM = t => { const d = new Date(t); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
+  function planInfo() {
+    const ps = S.profile.planStart; if (!ps || !/^\d{4}-\d{2}-\d{2}$/.test(ps)) return null;
+    const start = mondayOf(tOf(ps)), n = window.WEEKS.length;
+    const since = Math.round((tOf(todayISO()) - start) / DAY_MS);
+    return { start, n, since, cycle: since >= 0 ? Math.floor(since / 7 / n) : 0 };
+  }
+  function dayDate(w, d) { const P = planInfo(); return P ? P.start + ((P.cycle * P.n + w) * 7 + d) * DAY_MS : null; }
+  function isToday(w, d) { const t = dayDate(w, d); return t != null && iso(t) === todayISO(); }
+  function goToday() {
+    const P = planInfo(); if (!P || P.since < 0) return false;
+    S.week = Math.floor(P.since / 7) % P.n; S.day = P.since % 7; return true;
+  }
+
+  // ---------- Zpět ----------
+  const toast = document.createElement("div"); toast.id = "toast"; toast.setAttribute("role", "status"); document.body.appendChild(toast);
+  let toastT;
+  function withUndo(label, fn) {
+    const snap = JSON.stringify({ profile: S.profile, weights: S.weights, plans: S.plans, shop: S.shop });
+    fn(); save(); render();
+    toast.innerHTML = `<span>${esc(label)}</span><button type="button">Zpět</button>`;
+    toast.className = "show";
+    toast.querySelector("button").onclick = () => {
+      Object.assign(S, JSON.parse(snap)); save(); render();
+      toast.className = ""; clearTimeout(toastT);
+    };
+    clearTimeout(toastT); toastT = setTimeout(() => { toast.className = ""; }, 7000);
+  }
+
+  // ---------- vzhled a instalace ----------
+  function applyTheme() {
+    if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
+    else delete document.documentElement.dataset.theme;
+    const b = document.getElementById("themeBtn");
+    if (b) b.innerHTML = { auto: "🌗 Vzhled: podle systému", light: "☀️ Vzhled: světlý", dark: "🌙 Vzhled: tmavý" }[S.theme] || "";
+  }
+  let installEvt = null;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  function updateInstall() {
+    const b = document.getElementById("installBtn"); if (b) b.hidden = !installEvt;
+    if (S.tab === "profile") renderApp();
+  }
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; updateInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; updateInstall(); });
+  async function doInstall() {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) { /* nic */ }
+    installEvt = null; updateInstall();
   }
 
   // ---------- přepínání ----------
   function setTab(t) {
     S.tab = t; save(true);
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     render();
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
   const weekSel = $("#weekSel");
-  weekSel.innerHTML = window.WEEKS.map((w, i) => `<option value="${i}">${esc(w.name)}</option>`).join("");
   weekSel.addEventListener("change", () => { S.week = +weekSel.value; save(true); render(); });
 
   function render() {
     if (S.week >= window.WEEKS.length) S.week = 0;
+    weekSel.innerHTML = window.WEEKS.map((w, i) => {
+      const a = dayDate(i, 0), b = dayDate(i, 6);
+      return `<option value="${i}">${esc(w.name)}${a != null ? ` (${fmtDM(a)}–${fmtDM(b)})` : ""}</option>`;
+    }).join("");
     weekSel.value = S.week;
     weekSel.style.visibility = (S.tab === "plan" || S.tab === "shop") ? "visible" : "hidden";
     const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", profile: "Profil a ukládání" };
@@ -213,22 +274,34 @@
     return `<div class="macro"><div class="ml">${label}</div><div class="mv">${r0(v)}<span>${target ? " / " + r0(target) : ""} ${unit}</span></div>
       <div class="mbar"><i style="width:${pct(v, target || v || 1)}%"></i></div></div>`;
   }
+  function dayStatus(k, T) { if (!T) return ""; const d = k - T.kcal; return Math.abs(d) <= 100 ? "st-ok" : d > 0 ? "st-over" : "st-under"; }
   function renderPlan() {
     const T = targets();
     const wk = week(S.week);
+    const P = planInfo();
+    let h = `<div class="viewbar">
+      <div class="seg" role="tablist"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
+      ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
+      ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
+    </div>`;
+    if (!P) h += `<div class="card notice small">Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data a appka po otevření skočí na dnešek. <button class="btn sec" data-go="profile">Nastavit</button></div>`;
+    if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
+
     const day = wk.days[S.day];
     const tot = nutr(day.meals.flatMap(m => m.items));
-    let h = `<div class="days">` + wk.days.map((d, i) => {
-      const k = nutr(d.meals.flatMap(m => m.items)).kcal;
-      return `<button data-day="${i}" class="${i === S.day ? "active" : ""}" title="${esc(d.day)}"><b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span></b><small>${r0(k)} kcal</small></button>`;
+    h += `<div class="days">` + wk.days.map((d, i) => {
+      const k = nutr(d.meals.flatMap(m => m.items)).kcal, dt = dayDate(S.week, i);
+      return `<button data-day="${i}" class="${i === S.day ? "active " : ""}${dayStatus(k, T)}${isToday(S.week, i) ? " today" : ""}" title="${esc(d.day)}${dt != null ? " " + fmtDM(dt) : ""}">
+        <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
     }).join("") + `</div>`;
 
     if (!T) h += `<div class="card notice">Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst. <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
 
     const diff = T ? tot.kcal - T.kcal : 0, over = T && diff > 100, fit = T && Math.abs(diff) <= 100;
+    const dt = dayDate(S.week, S.day);
     h += `<div class="card hero">
       <div class="hero-top">
-        <div><div class="eyebrow">${esc(wk.name)} · ${esc(day.day)}</div>
+        <div><div class="eyebrow">${esc(wk.name)} · ${esc(day.day)}${dt != null ? " " + fmtDM(dt) : ""}${isToday(S.week, S.day) ? " · dnes" : ""}</div>
         <div class="big">${r0(tot.kcal)}<span>${T ? " / " + r0(T.kcal) : ""} kcal</span></div></div>
         ${T ? `<div class="pill ${fit ? "ok" : over ? "bad" : "mid"}">${fit ? "✓ Den sedí" : over ? `+${r0(diff)} kcal` : `−${r0(-diff)} kcal`}</div>` : ""}
       </div>
@@ -245,12 +318,12 @@
         ${m.note ? `<div class="note">💡 ${esc(m.note)}</div>` : ""}
         <table class="items">` +
         m.items.map(([fn, g], ii) => {
-          const f = FOOD[fn];
+          const f = FOOD[fn], id = `${mi}.${ii}`;
           return `<tr>
-            <td><select data-food="${mi}.${ii}" aria-label="Potravina">${foodOptions(fn)}</select></td>
-            <td class="g"><span class="gin"><input type="number" inputmode="numeric" min="0" step="5" value="${g}" data-g="${mi}.${ii}" aria-label="Gramy"> g</span></td>
+            <td><input class="food" list="foodlist" value="${esc(fn)}" data-food="${id}" placeholder="Napiš potravinu…" aria-label="Potravina" autocomplete="off"></td>
+            <td class="g"><span class="gin"><button class="step" data-step="${id}.-10" aria-label="Ubrat 10 g">−</button><input type="number" inputmode="numeric" min="0" step="5" value="${g}" data-g="${id}" aria-label="Gramy"><button class="step" data-step="${id}.10" aria-label="Přidat 10 g">+</button></span></td>
             <td class="k">${f ? r0(f.kcal * g / 100) : 0}</td>
-            <td class="x"><button class="icon-btn" data-del="${mi}.${ii}" aria-label="Odebrat">✕</button></td>
+            <td class="x"><button class="icon-btn" data-del="${id}" aria-label="Odebrat">✕</button></td>
           </tr>`;
         }).join("") +
         `</table>
@@ -263,21 +336,61 @@
     });
     h += `</div><div class="small muted center" style="margin:4px 0 14px">Gramy jsou tvoje porce: maso syrové, rýže a těstoviny suché, ovoce bez slupky.</div>`;
     if (S.plans[S.week]) h += `<button class="btn sec wide" data-reset>Vrátit ${esc(wk.name.toLowerCase())} do původní podoby</button>`;
-    $("#view").innerHTML = h;
+    $("#view").innerHTML = h;    const box = $(".days"), ad = box && box.querySelector(".active");
+    if (ad) box.scrollLeft = ad.offsetLeft - box.offsetLeft - (box.clientWidth - ad.offsetWidth) / 2;
+  }
+  function weekTable(wk, T) {
+    const slots = wk.days[0].meals.map(m => m.meal);
+    const a = dayDate(S.week, 0), b = dayDate(S.week, 6);
+    let h = `<div class="card wt-card"><div class="print-only print-head"><b>${esc(wk.name)}</b>${a != null ? ` · ${fmtDM(a)}–${fmtDM(b)}` : ""}${T ? ` · cíl ${r0(T.kcal)} kcal, ${T.b} g bílkovin` : ""}</div>
+      <div class="wt-scroll"><table class="weektable"><thead><tr><th></th>` +
+      wk.days.map((d, i) => { const dt = dayDate(S.week, i); return `<th class="${isToday(S.week, i) ? "today" : ""}">${esc(d.day)}${dt != null ? `<br><small>${fmtDM(dt)}</small>` : ""}</th>`; }).join("") +
+      `</tr></thead><tbody>` +
+      slots.map((s, mi) => `<tr><th>${esc(s)}</th>` + wk.days.map((d, di) => {
+        const m = d.meals[mi]; if (!m) return "<td></td>";
+        const n = nutr(m.items);
+        return `<td><button class="cellbtn" data-cell="${di}"><span class="wd">${esc(m.dish)}</span><small>${r0(n.kcal)} kcal${m.husband ? " · 👫" : ""}</small>
+          <span class="pitems">${m.items.filter(i => i[0] && i[1]).map(([fn, g]) => `${esc(fn.replace(/ \(.*\)$/, ""))} ${r0(g)} g`).join("<br>")}</span></button></td>`;
+      }).join("") + `</tr>`).join("") +
+      `<tr class="tot"><th>Celkem</th>` + wk.days.map(d => {
+        const n = nutr(d.meals.flatMap(m => m.items));
+        return `<td class="${dayStatus(n.kcal, T)}"><b>${r0(n.kcal)} kcal</b><br><small>${r0(n.b)} g bílk.</small></td>`;
+      }).join("") + `</tr></tbody></table></div>
+      <div class="small muted no-print" style="margin-top:8px">Klikni na jídlo a otevře se den s gramy. 👫 = vaříš i pro manžela. Při tisku se ke každému jídlu vypíšou gramy.</div></div>`;
+    return h;
   }
 
   $("#view").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.go) return setTab(t.dataset.go);
+    if (t.dataset.pv) { S.planView = t.dataset.pv; save(true); return render(); }
+    if (t.dataset.today != null) { goToday(); S.planView = "day"; save(true); return render(); }
+    if (t.dataset.print != null) return window.print();
+    if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
+    if (t.dataset.step) {
+      const [mi, ii, d] = t.dataset.step.split(".").map(Number);
+      const it = editableWeek(S.week).days[S.day].meals[mi].items[ii];
+      it[1] = Math.max(0, (+it[1] || 0) + d); save(); return render();
+    }
     if (t.dataset.hus != null) { const m = editableWeek(S.week).days[S.day].meals[+t.dataset.hus]; m.husband = !m.husband; save(); return render(); }
-    if (t.dataset.add != null) { editableWeek(S.week).days[S.day].meals[+t.dataset.add].items.push(["", 0]); save(); return render(); }
-    if (t.dataset.del != null) { const [mi, ii] = t.dataset.del.split(".").map(Number); editableWeek(S.week).days[S.day].meals[mi].items.splice(ii, 1); save(); return render(); }
+    if (t.dataset.add != null) {
+      const mi = +t.dataset.add; editableWeek(S.week).days[S.day].meals[mi].items.push(["", 100]); save(); render();
+      const ins = document.querySelectorAll(`.meals .meal:nth-child(${mi + 1}) input.food`); if (ins.length) ins[ins.length - 1].focus();
+      return;
+    }
+    if (t.dataset.del != null) {
+      const [mi, ii] = t.dataset.del.split(".").map(Number);
+      const name = week(S.week).days[S.day].meals[mi].items[ii][0] || "potravina";
+      return withUndo(`Odebráno: ${name}`, () => editableWeek(S.week).days[S.day].meals[mi].items.splice(ii, 1));
+    }
     if (t.dataset.recipe != null) { const m = week(S.week).days[S.day].meals[+t.dataset.recipe]; return showRecipe(m.dish, m); }
-    if (t.dataset.reset != null) { if (confirm("Opravdu vrátit všechny tvoje úpravy v tomhle týdnu?")) { delete S.plans[S.week]; save(); render(); } return; }
+    if (t.dataset.reset != null) { const w = S.week; return withUndo(`${week(w).name} vrácen do původní podoby`, () => { delete S.plans[w]; }); }
     if (t.dataset.openrec != null) return showRecipe(t.dataset.openrec);
-    if (t.dataset.wdel != null) { if (confirm(`Smazat vážení z ${fmtDate(t.dataset.wdel)}?`)) { S.weights = S.weights.filter(w => w.date !== t.dataset.wdel); save(); render(); } return; }
-    if (t.dataset.shopreset != null) { delete S.shop[S.week]; save(); return render(); }
+    if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { S.weights = S.weights.filter(w => w.date !== dd); }); }
+    if (t.dataset.shopreset != null) { const w = S.week; return withUndo("Odškrtnuto vše", () => { delete S.shop[w]; }); }
+    if (t.dataset.theme) { S.theme = t.dataset.theme; save(true); applyTheme(); return renderApp(); }
+    if (t.dataset.install != null) return doInstall();
     if (t.dataset.export != null) return exportData();
     const fa = t.dataset.file;
     if (fa === "create") return createFile();
@@ -289,9 +402,14 @@
   $("#view").addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.g) { const [mi, ii] = t.dataset.g.split(".").map(Number); editableWeek(S.week).days[S.day].meals[mi].items[ii][1] = Math.max(0, +t.value || 0); save(); return render(); }
-    if (t.dataset.food) { const [mi, ii] = t.dataset.food.split(".").map(Number); editableWeek(S.week).days[S.day].meals[mi].items[ii][0] = t.value; save(); return render(); }
+    if (t.dataset.food) {
+      const [mi, ii] = t.dataset.food.split(".").map(Number);
+      const hit = matchFood(t.value);
+      if (hit) { editableWeek(S.week).days[S.day].meals[mi].items[ii][0] = hit; save(); }
+      return render();
+    }
     if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return; }
-    if (t.dataset.p) { S.profile[t.dataset.p] = t.value; save(); return renderProfileTargets(); }
+    if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
     if (t.id === "importFile") return importData(t.files[0]);
   });
 
@@ -343,12 +461,15 @@
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("#insGo"); if (!b) return;
     const entry = CAT_BY_DISH.get(b.dataset.dish), d = +$("#insDay").value, mi = +$("#insMeal").value;
-    const m = editableWeek(S.week).days[d].meals[mi];
-    m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
-    m.husband = /Oběd|Večeře/.test(m.meal);
-    S.day = d; save();
     $("#modal").close();
-    setTab("plan");
+    S.day = d; S.planView = "day"; S.tab = "plan";
+    document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === "plan"));
+    withUndo(`Vloženo: ${entry.dish}`, () => {
+      const m = editableWeek(S.week).days[d].meals[mi];
+      m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
+      m.husband = /Oběd|Večeře/.test(m.meal);
+    });
+    window.scrollTo(0, 0);
   });
   function renderRecipes() {
     const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "Nové"];
@@ -548,11 +669,14 @@
     const f = (k, label, attrs, hint) => `<label for="p_${k}">${label}</label><input id="p_${k}" data-p="${k}" type="number" value="${esc(p[k])}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}`;
     $("#view").innerHTML = `<div class="cols"><div>
       <div class="card" id="storage"></div>
+      <div class="card" id="appcard"></div>
       <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
       </div><div>
       <div class="card"><h2>Moje údaje</h2><div class="form">
         ${f("height", "Výška (cm)", 'min="120" max="230" inputmode="numeric"')}
         ${f("age", "Věk", 'min="15" max="100" inputmode="numeric"')}
+        <label for="p_planStart">Týden 1 začíná</label><input id="p_planStart" data-p="planStart" type="date" value="${esc(p.planStart || "")}" style="width:auto">
+        <div class="hint">Pondělí, kdy jsi začala podle jídelníčku. Týdny se pak opakují 1, 2, 3, 1, 2, 3…</div>
         ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním vážení se cíle počítají z posledního zápisu.")}
         ${f("goal", "Cílová váha (kg)", 'step="0.1" inputmode="decimal"')}
         <label for="p_act">Pohyb</label><select id="p_act" data-p="act">
@@ -564,7 +688,17 @@
         ${f("husband", "Porce manžela (× moje)", 'step="0.1" min="0" max="3"', "Podle toho se počítá nákup. 0 = vařím jen pro sebe.")}
       </div></div></div></div>`;
     renderStorage();
+    renderApp();
     renderProfileTargets();
+  }
+  function renderApp() {
+    const el = $("#appcard"); if (!el) return;
+    const th = [["auto", "🌗 Podle systému"], ["light", "☀️ Světlý"], ["dark", "🌙 Tmavý"]];
+    el.innerHTML = `<h2>Vzhled a aplikace</h2>
+      <div class="row">${th.map(([k, l]) => `<button class="chip${S.theme === k ? " on" : ""}" data-theme="${k}">${l}</button>`).join("")}</div>
+      <div style="margin-top:14px">${standalone() ? `<div class="okline">✓ Appka je nainstalovaná jako program.</div>`
+        : installEvt ? `<button class="btn" data-install>💻 Nainstalovat do počítače</button><p class="small muted">Otevře se ve vlastním okně z plochy nebo Startu, jako normální program. Funguje i bez internetu.</p>`
+        : `<p class="small muted">Instalace jako program: v Chromu nebo Edge klikni vpravo nahoře na ⋮ (nebo …) → <b>Nainstalovat stránku jako aplikaci</b> / <b>Aplikace → Nainstalovat</b>.</p>`}</div>`;
   }
   function renderStorage() {
     const el = $("#storage"); if (!el) return;
@@ -620,10 +754,16 @@
   }
 
   // ---------- start ----------
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+  document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
+  applyTheme();
+  if (goToday()) save(true);
   updateChip();
   render();
   initFile();
+  $("#view").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
+  const tb = document.getElementById("themeBtn");
+  if (tb) tb.addEventListener("click", () => { S.theme = { auto: "light", light: "dark", dark: "auto" }[S.theme] || "auto"; save(true); applyTheme(); renderApp(); });
+  const ib = document.getElementById("installBtn"); if (ib) ib.addEventListener("click", doInstall);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.tab === "weight") render(); }, 200); });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
