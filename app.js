@@ -296,9 +296,29 @@
   });
 
   // ---------- recepty ----------
+  const recCat = m => m.startsWith("Svačina") ? "Svačina" : m === "Snídaně" ? "Snídaně" : "Oběd / večeře";
+  const CATALOG = (() => {
+    const map = new Map();
+    (window.MORE_RECIPES || []).forEach(r => map.set(r.dish, Object.assign({}, r, { isNew: true, where: new Set() })));
+    window.WEEKS.forEach((w, wi) => w.days.forEach(d => d.meals.forEach(m => {
+      let e = map.get(m.dish);
+      if (!e) map.set(m.dish, e = { dish: m.dish, meal: recCat(m.meal), items: m.items, steps: window.RECIPES[m.dish], isNew: false, where: new Set() });
+      e.where.add(`T${wi + 1} ${d.day.slice(0, 2)}`);
+    })));
+    return [...map.values()].sort((a, b) => a.dish.localeCompare(b.dish, "cs"));
+  })();
+  const CAT_BY_DISH = new Map(CATALOG.map(e => [e.dish, e]));
+  let recFilter = "Vše", recQuery = "";
   function showRecipe(dish, meal) {
-    const steps = window.RECIPES[dish];
+    const entry = CAT_BY_DISH.get(dish);
+    const steps = (entry && entry.steps) || window.RECIPES[dish];
+    const fromCatalog = !meal;
+    if (!meal && entry) meal = { items: entry.items, husband: entry.meal === "Oběd / večeře" };
     let h = `<h2>${esc(dish)}</h2>`;
+    if (meal) {
+      const n = nutr(meal.items);
+      h += `<div class="small muted" style="margin:-6px 0 8px">Moje porce: <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>`;
+    }
     if (meal) {
       const k = +S.profile.husband || 1.5;
       h += `<table class="items"><tr><td class="muted small">Surovina</td><td class="k">já</td>${meal.husband ? '<td class="k">manžel</td><td class="k">celkem</td>' : ""}</tr>` +
@@ -306,26 +326,55 @@
         `</table>`;
     }
     h += steps ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
+    if (fromCatalog && entry) {
+      const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
+      const defSlot = entry.meal === "Snídaně" ? 0 : entry.meal === "Svačina" ? 1 : 2;
+      h += `<div class="insert"><h3>Dát do jídelníčku</h3>
+        <div class="row">
+          <select class="inp" id="insDay" aria-label="Den">${wk.days.map((d, i) => `<option value="${i}"${i === S.day ? " selected" : ""}>${esc(d.day)}</option>`).join("")}</select>
+          <select class="inp" id="insMeal" aria-label="Jídlo">${slots.map((s, i) => `<option value="${i}"${i === defSlot ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          <button class="btn" type="button" id="insGo" data-dish="${esc(dish)}">Vložit</button>
+        </div>
+        <div class="small muted">Nahradí jídlo v ${esc(wk.name.toLowerCase())}. Nákupní seznam se sám přepočítá. Původní jídelníček jde vrátit tlačítkem dole na stránce Jídelníček.</div></div>`;
+    }
     $("#modalBody").innerHTML = h;
     $("#modal").showModal();
   }
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("#insGo"); if (!b) return;
+    const entry = CAT_BY_DISH.get(b.dataset.dish), d = +$("#insDay").value, mi = +$("#insMeal").value;
+    const m = editableWeek(S.week).days[d].meals[mi];
+    m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
+    m.husband = /Oběd|Večeře/.test(m.meal);
+    S.day = d; save();
+    $("#modal").close();
+    setTab("plan");
+  });
   function renderRecipes() {
-    const where = {};
-    window.WEEKS.forEach((w, wi) => w.days.forEach(d => d.meals.forEach(m => {
-      (where[m.dish] = where[m.dish] || new Set()).add(`T${wi + 1} ${d.day.slice(0, 2)}`);
-    })));
-    const names = Object.keys(window.RECIPES).sort((a, b) => a.localeCompare(b, "cs"));
-    $("#view").innerHTML = `<input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast)">
+    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "Nové"];
+    $("#view").innerHTML = `<input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}">
+      <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c}</button>`).join("")}</div>
+      <div id="rcount" class="small muted"></div>
       <div id="rlist" class="reclist"></div>`;
-    const draw = q => {
-      q = (q || "").toLowerCase();
-      $("#rlist").innerHTML = names.filter(n => n.toLowerCase().includes(q)).map(n =>
-        `<button class="card rec" data-openrec="${esc(n)}">
-          <h3>${esc(n)}</h3><div class="muted">${where[n] ? [...where[n]].join(" · ") : ""}</div></button>`).join("") ||
-        `<div class="empty muted">Nic nenalezeno.</div>`;
+    const draw = () => {
+      const q = recQuery.toLowerCase();
+      const list = CATALOG.filter(e => (recFilter === "Vše" || (recFilter === "Nové" ? e.isNew : e.meal === recFilter)) &&
+        (e.dish.toLowerCase().includes(q) || e.items.some(([n]) => n.toLowerCase().includes(q))));
+      $("#rcount").textContent = `${list.length} ${list.length === 1 ? "recept" : list.length >= 2 && list.length <= 4 ? "recepty" : "receptů"}`;
+      $("#rlist").innerHTML = list.map(e => {
+        const n = nutr(e.items);
+        return `<button class="card rec" data-openrec="${esc(e.dish)}">
+          <div class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isNew ? `<span class="new">nové</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
+          <h3>${esc(e.dish)}</h3><div class="muted">${e.where.size ? "V jídelníčku: " + [...e.where].join(" · ") : "Zatím není v jídelníčku"}</div></button>`;
+      }).join("") || `<div class="empty muted">Nic nenalezeno.</div>`;
     };
-    $("#rsearch").addEventListener("input", e => draw(e.target.value));
-    draw("");
+    $("#rsearch").addEventListener("input", e => { recQuery = e.target.value; draw(); });
+    $("#view").querySelectorAll("[data-rf]").forEach(b => b.addEventListener("click", () => {
+      recFilter = b.dataset.rf;
+      $("#view").querySelectorAll("[data-rf]").forEach(x => x.classList.toggle("on", x === b));
+      draw();
+    }));
+    draw();
   }
 
   // ---------- nákup ----------

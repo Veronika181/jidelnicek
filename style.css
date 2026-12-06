@@ -250,3 +250,15 @@ ol.steps { padding-left: 20px; margin: 10px 0; } ol.steps li { margin-bottom: 6p
 dialog { border: 0; border-radius: var(--radius); padding: 18px; width: min(560px, 94vw); background: var(--card); color: var(--text); max-height: 86vh; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog::backdrop { background: rgba(0,0,0,.45); }
 .empty { text-align: center; padding: 26px 10px; }
+
+/* ---------- katalog receptů ---------- */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+#rcount { margin: 0 0 8px 2px; }
+.rec-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rec-top .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--green); font-weight: 700; background: var(--green-bg); padding: 2px 8px; border-radius: 999px; }
+.rec-top .new { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-bg); padding: 2px 8px; border-radius: 999px; }
+.rec-top .kc { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.insert { margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--green-bg); }
+.insert h3 { margin-bottom: 8px; }
+.insert .inp { width: auto; text-align: left; background: var(--card); }
+.insert .small { margin-top: 8px; }
