@@ -284,7 +284,7 @@
       ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
     </div>`;
-    if (!P) h += `<div class="card notice small">Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data a appka po otevření skočí na dnešek. <button class="btn sec" data-go="profile">Nastavit</button></div>`;
+    if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data a appka po otevření skočí na dnešek.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -295,7 +295,7 @@
         <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
     }).join("") + `</div>`;
 
-    if (!T) h += `<div class="card notice">Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst. <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
+    if (!T) h += `<div class="card notice"><span>Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst.</span> <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
 
     const diff = T ? tot.kcal - T.kcal : 0, over = T && diff > 100, fit = T && Math.abs(diff) <= 100;
     const dt = dayDate(S.week, S.day);
@@ -570,9 +570,9 @@
       </form>
       <div class="small muted" style="margin-top:8px">Važ se jednou týdně, ve stejný den ráno nalačno.</div></div>`;
     const fileHint = fileState !== "ok" ? `<div class="card notice">${fileState === "permission"
-      ? `Tvůj soubor s daty je potřeba znovu připojit. <button class="btn" data-file="grant">Připojit soubor</button>`
+      ? `<span>Tvůj soubor s daty je potřeba znovu připojit.</span> <button class="btn" data-file="grant">Připojit soubor</button>`
       : fileState === "unsupported" ? `Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.`
-      : `Vážení je zatím uložené jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš. <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
+      : `<span>Vážení je zatím uložené jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš.</span> <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
     let html;
     if (!ws.length) {
       html = fileHint + form + `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
