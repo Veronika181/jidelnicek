@@ -360,3 +360,74 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   .meals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .meals .card { margin: 0; }
 }
+
+/* ---------- snědeno, voda, vaření ---------- */
+.eatline { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.okbadge { background: var(--green-bg); color: var(--green); font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.chip.eat.on { background: var(--green); border-color: var(--green); color: var(--card); }
+.meal.eaten { border-color: var(--green-line); }
+.meal.eaten .dish::before { content: "✓ "; color: var(--green); }
+.todaygrid { display: grid; gap: 12px; margin-bottom: 12px; }
+.todaygrid .card { margin: 0; }
+@media (min-width: 900px) { .todaygrid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } .todaygrid > .water:only-child { grid-column: 1 / -1; } }
+.cookrow { display: block; padding: 8px 0; border-top: 1px solid var(--line); }
+.cook h2 + .cookrow { border-top: 0; }
+.cookrow summary, .cookrow.plain { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; list-style: none; color: var(--text); }
+.cookrow summary::-webkit-details-marker { display: none; }
+.cookrow.plain { cursor: default; }
+.cookrow .ci { font-size: 20px; line-height: 1.2; }
+.cookrow > div { margin: 6px 0 2px 32px; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
+.cookrow > div .row { padding: 2px 0; }
+.glasses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; align-items: center; }
+.glass { border: 0; background: none; font-size: 24px; cursor: pointer; filter: grayscale(1); opacity: .3; padding: 2px; border-radius: 8px; transition: .15s; }
+.glass.full { filter: none; opacity: 1; }
+.glass:hover { opacity: .8; }
+.portion { background: var(--green-bg); }
+
+/* ---------- postup: dodržování a míry ---------- */
+.week7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 6px; }
+.d7 { position: relative; height: 54px; background: var(--bg); border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.d7 i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--green-line); }
+.d7.full i { background: var(--green-2); }
+.d7 span { position: relative; font-size: 11px; font-weight: 600; padding-bottom: 4px; color: var(--text); }
+.mform { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end; }
+.mform label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.mform .inp { width: 100%; text-align: left; }
+.mchg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.mchg .v { font-size: 20px; }
+
+/* ---------- recepty: oblíbené, vlastní, editor ---------- */
+.favrow { margin: -4px 0 4px; }
+.chip.on.bad { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
+.mine { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-bg); padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.rec-top .new.mine { color: #7a4fc4; background: rgba(122, 79, 196, .12); }
+.rec.disliked { opacity: .55; }
+.ed { display: flex; flex-direction: column; gap: 10px; }
+.ed label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.ed .edin { width: 100%; text-align: left; }
+.ed textarea { font: inherit; resize: vertical; }
+.ed .items td.g { width: 96px; }
+
+/* ---------- nákup ---------- */
+.shop-item .icon-btn { margin-left: auto; }
+
+/* ---------- fitko ---------- */
+.gx { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.gx:first-child { border-top: 0; }
+.gn { flex: 1 1 200px; }
+.gset { gap: 4px; flex-wrap: wrap; }
+.gset input { width: 54px; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.cols2 label { display: flex; flex-direction: column; gap: 4px; }
+.cols2 textarea { width: 100%; text-align: left; font: inherit; resize: vertical; }
+@media (max-width: 520px) { .cols2 { grid-template-columns: 1fr; } }
+.tabs button[data-tab] { min-width: 0; }
+@media (max-width: 420px) { .tabs button { font-size: 10px; } }
+
+/* ---------- tisk nákupu ---------- */
+@media print {
+  body[data-tab="shop"] .shop { columns: 2; }
+  body[data-tab="shop"] .shop-item { padding: 3px 0; }
+  body[data-tab="shop"] .hero { margin-bottom: 6px; }
+  body[data-tab="shop"] p.small { display: none; }
+}

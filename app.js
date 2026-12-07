@@ -5,24 +5,36 @@
 
   const KEY = "jidelnicek-v1";
   const DAY_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
+  const DAY_NAMES = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"];
   const DEP_ORDER = ["Ovoce a zelenina", "Pečivo", "Mléčné", "Chlazené", "Maso a ryby", "Mražené", "Trvanlivé"];
   const FOOD = Object.fromEntries(window.FOODS.map(f => [f.n, f]));
   const FOOD_NAMES = window.FOODS.map(f => f.n).sort((a, b) => a.localeCompare(b, "cs"));
+  const WATER_GOAL = 8; // sklenic po 250 ml
+  const DEFAULT_TRAIN = {
+    A: ["Leg press", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Rumunský mrtvý tah s jednoručkami", "Hip thrust (zvedání pánve)", "Plank (sekundy)"],
+    B: ["Goblet dřep s jednoručkou", "Veslování na spodní kladce vsedě", "Tlaky s jednoručkami nad hlavu vsedě", "Zakopávání na stroji", "Výpady s jednoručkami", "Plank (sekundy)"]
+  };
 
   // ---------- stav ----------
   const defaults = {
     profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "" },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
-    plans: {}, shop: {}, weights: [], savedAt: 0
+    plans: {}, shop: {}, weights: [], savedAt: 0,
+    eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
+    workouts: [], train: null, portionBase: null
   };
+  const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt"];
   let S = load();
   function normalize(s) {
-    return Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
+    const o = Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
+    delete o.app; delete o.verze; delete o.ulozeno;
+    return o;
   }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return normalize(s); } catch (e) { /* poškozená data */ }
     return normalize({});
   }
+  const dataOf = () => { const o = {}; for (const k in S) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.parse(JSON.stringify(o)); };
   // uiOnly = přepnutí záložky/dne; to se do souboru neukládá
   function save(uiOnly) {
     if (!uiOnly) S.savedAt = Date.now();
@@ -42,8 +54,8 @@
     async get() { const db = await idb.open(); return new Promise(res => { const q = db.transaction("h").objectStore("h").get("file"); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); },
     async set(v) { const db = await idb.open(); return new Promise(res => { const tx = db.transaction("h", "readwrite"); const st = tx.objectStore("h"); v ? st.put(v, "file") : st.delete("file"); tx.oncomplete = res; tx.onerror = res; }); }
   };
-  const fileData = () => ({ app: "jidelnicek", verze: 1, ulozeno: new Date(S.savedAt || Date.now()).toISOString(),
-    savedAt: S.savedAt, profile: S.profile, weights: S.weights, plans: S.plans, shop: S.shop });
+  const fileData = () => Object.assign({ app: "jidelnicek", verze: 2, ulozeno: new Date(S.savedAt || Date.now()).toISOString(), savedAt: S.savedAt }, dataOf());
+  const keepUI = () => ({ week: S.week, day: S.day, tab: S.tab, planView: S.planView, theme: S.theme });
   function scheduleWrite() { if (fileState !== "ok") return; clearTimeout(wTimer); wTimer = setTimeout(writeFile, 300); }
   async function writeFile() {
     try {
@@ -65,7 +77,7 @@
     try {
       const d = await readFileState();
       if (d && (d.savedAt || 0) >= (S.savedAt || 0)) {
-        S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab }));
+        S = normalize(Object.assign({}, d, keepUI()));
         localStorage.setItem(KEY, JSON.stringify(S));
         fileState = "ok"; lastWrite = new Date(); updateChip(); render();
       } else { fileState = "ok"; await writeFile(); render(); }
@@ -104,7 +116,7 @@
       if (p !== "granted") return;
       await idb.set(fileHandle);
       const d = await readFileState();
-      if (d) { S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab })); localStorage.setItem(KEY, JSON.stringify(S)); }
+      if (d) { S = normalize(Object.assign({}, d, keepUI())); localStorage.setItem(KEY, JSON.stringify(S)); }
       fileState = "ok"; lastWrite = new Date(); if (!d) await writeFile();
       updateChip(); render();
     } catch (e) { if (e && e.message === "bad") alert("Tenhle soubor neobsahuje data jídelníčku."); }
@@ -155,10 +167,45 @@
     }
     return r;
   }
-  function week(w) { return S.plans[w] || window.WEEKS[w]; }
+  const BUILTIN = window.WEEKS.length;
+  const allWeeks = () => window.WEEKS.concat(S.customWeeks);
+  function week(w) { return S.plans[w] || allWeeks()[w]; }
   function editableWeek(w) {
+    if (w >= BUILTIN) return S.customWeeks[w - BUILTIN];
     if (!S.plans[w]) S.plans[w] = JSON.parse(JSON.stringify(window.WEEKS[w]));
     return S.plans[w];
+  }
+  // Porce: potraviny pod 60 kcal/100 g (zelenina, ovoce) zůstávají, ostatní se zmenší/zvětší tak, aby dny seděly na cíl.
+  function fitDays(days, target) {
+    let fixed = 0, rest = 0;
+    for (const d of days) for (const m of d.meals) for (const [n, g] of m.items) {
+      const f = FOOD[n]; if (!f || !g) continue;
+      const k = f.kcal * g / 100; if (f.kcal < 60) fixed += k; else rest += k;
+    }
+    if (!rest) return;
+    const fac = Math.max(0.6, Math.min(1.35, (target * days.length - fixed) / rest));
+    for (const d of days) for (const m of d.meals) for (const it of m.items) {
+      const f = FOOD[it[0]]; if (f && it[1] && f.kcal >= 60) it[1] = Math.max(5, Math.round(it[1] * fac / 5) * 5);
+    }
+  }
+  const weekAvgKcal = wk => wk.days.reduce((a, d) => a + nutr(d.meals.flatMap(m => m.items)).kcal, 0) / wk.days.length;
+  function portionBase() {
+    if (S.portionBase) return S.portionBase;
+    const w = sortedWeights(); return w.length ? w[0].kg : num(S.profile.weight);
+  }
+  function portionAdvice() {
+    const T = targets(); if (!T) return null;
+    const cur = currentWeight(), base = portionBase(), avg = weekAvgKcal(week(S.week));
+    const lost5 = cur && base && base - cur >= 5;
+    if (!lost5 && Math.abs(avg - T.kcal) <= 120) return null;
+    return { T, lost: lost5 ? base - cur : 0, avg };
+  }
+  function scaleAllWeeks() {
+    const T = targets(); if (!T) return;
+    withUndo(`Porce upravené na ${r0(T.kcal)} kcal denně`, () => {
+      allWeeks().forEach((_, w) => { const wk = editableWeek(w); fitDays(wk.days, T.kcal); });
+      S.portionBase = currentWeight();
+    });
   }
 
   // ---------- pomocné ----------
@@ -174,6 +221,7 @@
   const fmtDate = s => { const [y, m, d] = s.split("-"); return `${+d}. ${+m}. ${y}`; };
   const fmtMonth = t => new Date(t).toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
   const pct = (v, of) => of ? Math.max(0, Math.min(100, v / of * 100)) : 0;
+  const plural = (n, one, few, many) => n === 1 ? one : n >= 2 && n <= 4 ? few : many;
   function sortedWeights() { return [...S.weights].sort((a, b) => a.date.localeCompare(b.date)); }
   // seznam potravin pro hledání (datalist)
   const dl = document.createElement("datalist"); dl.id = "foodlist";
@@ -196,7 +244,7 @@
   const fmtDM = t => { const d = new Date(t); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
   function planInfo() {
     const ps = S.profile.planStart; if (!ps || !/^\d{4}-\d{2}-\d{2}$/.test(ps)) return null;
-    const start = mondayOf(tOf(ps)), n = window.WEEKS.length;
+    const start = mondayOf(tOf(ps)), n = allWeeks().length;
     const since = Math.round((tOf(todayISO()) - start) / DAY_MS);
     return { start, n, since, cycle: since >= 0 ? Math.floor(since / 7 / n) : 0 };
   }
@@ -206,20 +254,22 @@
     const P = planInfo(); if (!P || P.since < 0) return false;
     S.week = Math.floor(P.since / 7) % P.n; S.day = P.since % 7; return true;
   }
+  const dayKey = (w, d) => { const t = dayDate(w, d); return t != null ? iso(t) : `t${w}d${d}`; };
+  const eatenCount = key => Object.values(S.eaten[key] || {}).filter(Boolean).length;
 
-  // ---------- Zpět ----------
+  // ---------- Zpět a krátké zprávy ----------
   const toast = document.createElement("div"); toast.id = "toast"; toast.setAttribute("role", "status"); document.body.appendChild(toast);
   let toastT;
-  function withUndo(label, fn) {
-    const snap = JSON.stringify({ profile: S.profile, weights: S.weights, plans: S.plans, shop: S.shop });
-    fn(); save(); render();
-    toast.innerHTML = `<span>${esc(label)}</span><button type="button">Zpět</button>`;
+  function say(label, undoFn) {
+    toast.innerHTML = `<span>${esc(label)}</span>${undoFn ? `<button type="button">Zpět</button>` : ""}`;
     toast.className = "show";
-    toast.querySelector("button").onclick = () => {
-      Object.assign(S, JSON.parse(snap)); save(); render();
-      toast.className = ""; clearTimeout(toastT);
-    };
-    clearTimeout(toastT); toastT = setTimeout(() => { toast.className = ""; }, 7000);
+    if (undoFn) toast.querySelector("button").onclick = () => { undoFn(); toast.className = ""; clearTimeout(toastT); };
+    clearTimeout(toastT); toastT = setTimeout(() => { toast.className = ""; }, undoFn ? 7000 : 3500);
+  }
+  function withUndo(label, fn) {
+    const snap = dataOf();
+    fn(); save(); render();
+    say(label, () => { Object.assign(S, snap); save(); render(); });
   }
 
   // ---------- vzhled a instalace ----------
@@ -256,17 +306,19 @@
   weekSel.addEventListener("change", () => { S.week = +weekSel.value; save(true); render(); });
 
   function render() {
-    if (S.week >= window.WEEKS.length) S.week = 0;
-    weekSel.innerHTML = window.WEEKS.map((w, i) => {
+    const W = allWeeks();
+    if (S.week >= W.length) S.week = 0;
+    weekSel.innerHTML = W.map((w, i) => {
       const a = dayDate(i, 0), b = dayDate(i, 6);
-      return `<option value="${i}">${esc(w.name)}${a != null ? ` (${fmtDM(a)}–${fmtDM(b)})` : ""}</option>`;
+      return `<option value="${i}">${esc(week(i).name)}${a != null ? ` (${fmtDM(a)}–${fmtDM(b)})` : ""}</option>`;
     }).join("");
     weekSel.value = S.week;
     weekSel.style.visibility = (S.tab === "plan" || S.tab === "shop") ? "visible" : "hidden";
-    const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", profile: "Profil a ukládání" };
+    const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", gym: "Fitko", profile: "Profil a ukládání" };
+    if (!titles[S.tab]) S.tab = "plan";
     $("#title").textContent = titles[S.tab];
     document.body.dataset.tab = S.tab;
-    ({ plan: renderPlan, shop: renderShop, weight: renderWeight, recipes: renderRecipes, profile: renderProfile })[S.tab]();
+    ({ plan: renderPlan, shop: renderShop, weight: renderWeight, recipes: renderRecipes, gym: renderGym, profile: renderProfile })[S.tab]();
   }
 
   // ---------- jídelníček ----------
@@ -275,6 +327,38 @@
       <div class="mbar"><i style="width:${pct(v, target || v || 1)}%"></i></div></div>`;
   }
   function dayStatus(k, T) { if (!T) return ""; const d = k - T.kcal; return Math.abs(d) <= 100 ? "st-ok" : d > 0 ? "st-over" : "st-under"; }
+  function portionBanner() {
+    const A = portionAdvice(); if (!A) return "";
+    const msg = A.lost ? `Zhubla jsi ${r1(A.lost)} kg od posledního nastavení porcí. 🎉 Tvůj nový cíl je <b>${r0(A.T.kcal)} kcal</b> denně, jídelníček má v průměru ${r0(A.avg)} kcal.`
+      : `Jídelníček má v průměru ${r0(A.avg)} kcal, tvůj cíl je <b>${r0(A.T.kcal)} kcal</b>.`;
+    return `<div class="card notice portion"><span>${msg} Gramy masa, příloh a sýrů upravím, zeleninu a ovoce nechám.</span><button class="btn" data-scale>Upravit porce</button></div>`;
+  }
+  function cookInfo(wk, di) {
+    const day = wk.days[di], prev = wk.days[di - 1], next = wk.days[di + 1], k = +S.profile.husband || 0;
+    const cook = [], box = [];
+    day.meals.forEach((m, mi) => {
+      const same = d => d && d.meals[mi] && d.meals[mi].dish === m.dish;
+      if (same(prev)) { box.push(m); return; }
+      const days = same(next) ? 2 : 1;
+      if (days === 2 || m.husband) cook.push({ m, days, people: m.husband && k ? 2 : 1, mult: (1 + (m.husband ? k : 0)) * days });
+    });
+    return { cook, box };
+  }
+  function cookCard(wk) {
+    const { cook, box } = cookInfo(wk, S.day);
+    if (!cook.length && !box.length) return "";
+    return `<div class="card cook"><h2>${isToday(S.week, S.day) ? "Dnes" : "Tenhle den"} v kuchyni</h2>
+      ${cook.map(c => `<details class="cookrow"><summary><span class="ci">🍳</span><span><b>${esc(c.m.dish)}</b><br><span class="small muted">${esc(c.m.meal)} · ${c.days === 2 ? "uvař na 2 dny" : "uvař na dnes"}${c.people === 2 ? " · pro vás dva" : ""}</span></span></summary>
+        <div class="small"><div class="muted" style="margin:4px 0">Celkem uvař:</div>${c.m.items.filter(i => i[0] && i[1]).map(([n, g]) => `<div class="row between"><span>${esc(n)}</span><b>${grams(g * c.mult)}</b></div>`).join("")}</div></details>`).join("")}
+      ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · z krabičky, jen ohřát</span></span></div>`).join("")}
+    </div>`;
+  }
+  function waterCard() {
+    const k = todayISO(), n = S.water[k] || 0;
+    return `<div class="card water"><div class="row between"><h2 style="margin:0">💧 Voda dnes</h2><span class="small muted">${n} / ${WATER_GOAL} sklenic · ${r1(n * 0.25)} l</span></div>
+      <div class="glasses">${Array.from({ length: Math.max(WATER_GOAL, n) }, (_, i) => `<button class="glass${i < n ? " full" : ""}" data-water="${i + 1}" aria-label="${i + 1}. sklenice">🥛</button>`).join("")}
+      <button class="step" data-water="${n + 1}" aria-label="Přidat sklenici">+</button></div></div>`;
+  }
   function renderPlan() {
     const T = targets();
     const wk = week(S.week);
@@ -283,16 +367,21 @@
       <div class="seg" role="tablist"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
       ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
+      <button class="chip" data-gen>✨ Nový týden</button>
     </div>`;
-    if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data a appka po otevření skočí na dnešek.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
+    if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
+    h += portionBanner();
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
     const tot = nutr(day.meals.flatMap(m => m.items));
+    const key = dayKey(S.week, S.day), eaten = S.eaten[key] || {};
+    const eatenItems = day.meals.filter((m, mi) => eaten[mi]).flatMap(m => m.items);
+    const ek = nutr(eatenItems).kcal, en = day.meals.filter((m, mi) => eaten[mi]).length;
     h += `<div class="days">` + wk.days.map((d, i) => {
-      const k = nutr(d.meals.flatMap(m => m.items)).kcal, dt = dayDate(S.week, i);
+      const k = nutr(d.meals.flatMap(m => m.items)).kcal, dt = dayDate(S.week, i), done = eatenCount(dayKey(S.week, i)) >= d.meals.length;
       return `<button data-day="${i}" class="${i === S.day ? "active " : ""}${dayStatus(k, T)}${isToday(S.week, i) ? " today" : ""}" title="${esc(d.day)}${dt != null ? " " + fmtDM(dt) : ""}">
-        <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
+        <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}${done ? " ✓" : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
     }).join("") + `</div>`;
 
     if (!T) h += `<div class="card notice"><span>Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst.</span> <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
@@ -307,13 +396,17 @@
       </div>
       ${T ? `<div class="bar${over ? " over" : ""}"><i style="width:${pct(tot.kcal, T.kcal)}%"></i></div>` : ""}
       <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}</div>
-      ${T && !fit ? `<div class="small muted" style="margin-top:8px">${over ? "Jsi nad cílem, uber trochu gramy." : "Jsi pod cílem, můžeš něco přidat."}</div>` : ""}
-    </div><div class="meals">`;
+      <div class="eatline small"><span>🍽️ Snědeno <b>${en} z ${day.meals.length}</b> jídel · ${r0(ek)} kcal</span>${en === day.meals.length ? `<span class="okbadge">Den splněný 🎉</span>` : ""}</div>
+    </div>`;
+    const showWater = !P || isToday(S.week, S.day);
+    const cc = cookCard(wk);
+    if (cc || showWater) h += `<div class="todaygrid">${cc}${showWater ? waterCard() : ""}</div>`;
+    h += `<div class="meals">`;
 
     day.meals.forEach((m, mi) => {
-      const n = nutr(m.items);
-      h += `<div class="card meal">
-        <div class="meal-h"><span class="tag">${esc(m.meal)}</span><span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
+      const n = nutr(m.items), isEaten = !!eaten[mi];
+      h += `<div class="card meal${isEaten ? " eaten" : ""}">
+        <div class="meal-h"><span class="tag">${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
         <div class="dish">${esc(m.dish)}</div>
         ${m.note ? `<div class="note">💡 ${esc(m.note)}</div>` : ""}
         <table class="items">` +
@@ -328,6 +421,7 @@
         }).join("") +
         `</table>
         <div class="meal-f">
+          <button class="chip eat${isEaten ? " on" : ""}" data-eat="${mi}">${isEaten ? "✓ Snědeno" : "Snědla jsem"}</button>
           <button class="chip${m.husband ? " on" : ""}" data-hus="${mi}">${m.husband ? "✓ " : ""}Manžel jí taky</button>
           <button class="chip" data-add="${mi}">+ potravina</button>
           <button class="chip" data-recipe="${mi}">📖 Postup</button>
@@ -336,7 +430,9 @@
     });
     h += `</div><div class="small muted center" style="margin:4px 0 14px">Gramy jsou tvoje porce: maso syrové, rýže a těstoviny suché, ovoce bez slupky.</div>`;
     if (S.plans[S.week]) h += `<button class="btn sec wide" data-reset>Vrátit ${esc(wk.name.toLowerCase())} do původní podoby</button>`;
-    $("#view").innerHTML = h;    const box = $(".days"), ad = box && box.querySelector(".active");
+    if (S.week >= BUILTIN) h += `<button class="btn sec wide" data-delweek>Smazat ${esc(wk.name.toLowerCase())}</button>`;
+    $("#view").innerHTML = h;
+    const box = $(".days"), ad = box && box.querySelector(".active");
     if (ad) box.scrollLeft = ad.offsetLeft - box.offsetLeft - (box.clientWidth - ad.offsetWidth) / 2;
   }
   function weekTable(wk, T) {
@@ -348,16 +444,59 @@
       `</tr></thead><tbody>` +
       slots.map((s, mi) => `<tr><th>${esc(s)}</th>` + wk.days.map((d, di) => {
         const m = d.meals[mi]; if (!m) return "<td></td>";
-        const n = nutr(m.items);
-        return `<td><button class="cellbtn" data-cell="${di}"><span class="wd">${esc(m.dish)}</span><small>${r0(n.kcal)} kcal${m.husband ? " · 👫" : ""}</small>
+        const n = nutr(m.items), ate = (S.eaten[dayKey(S.week, di)] || {})[mi];
+        return `<td><button class="cellbtn${ate ? " ate" : ""}" data-cell="${di}"><span class="wd">${ate ? "✓ " : ""}${esc(m.dish)}</span><small>${r0(n.kcal)} kcal${m.husband ? " · 👫" : ""}</small>
           <span class="pitems">${m.items.filter(i => i[0] && i[1]).map(([fn, g]) => `${esc(fn.replace(/ \(.*\)$/, ""))} ${r0(g)} g`).join("<br>")}</span></button></td>`;
       }).join("") + `</tr>`).join("") +
       `<tr class="tot"><th>Celkem</th>` + wk.days.map(d => {
         const n = nutr(d.meals.flatMap(m => m.items));
         return `<td class="${dayStatus(n.kcal, T)}"><b>${r0(n.kcal)} kcal</b><br><small>${r0(n.b)} g bílk.</small></td>`;
       }).join("") + `</tr></tbody></table></div>
-      <div class="small muted no-print" style="margin-top:8px">Klikni na jídlo a otevře se den s gramy. 👫 = vaříš i pro manžela. Při tisku se ke každému jídlu vypíšou gramy.</div></div>`;
+      <div class="small muted no-print" style="margin-top:8px">Klikni na jídlo a otevře se den s gramy. 👫 = vaříš i pro manžela. ✓ = snědeno. Při tisku se ke každému jídlu vypíšou gramy.</div></div>`;
     return h;
+  }
+
+  // ---------- nový týden tlačítkem ----------
+  function genWeek(prep) {
+    const T = targets(), target = T ? T.kcal : 1630;
+    const pools = { "Snídaně": [], "Svačina": [], "Oběd / večeře": [] };
+    catalog().forEach(e => { if (S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
+    const used = new Set();
+    const pick = cat => {
+      let pool = pools[cat].filter(e => !used.has(e.dish)); if (!pool.length) pool = pools[cat];
+      const wts = pool.map(e => S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1);
+      let r = Math.random() * wts.reduce((a, b) => a + b, 0);
+      let e = pool[pool.length - 1];
+      for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r <= 0) { e = pool[i]; break; } }
+      used.add(e.dish); return e;
+    };
+    const mk = (slot, e, hus, note) => ({ meal: slot, dish: e.dish, note: note || "", husband: hus, items: JSON.parse(JSON.stringify(e.items)) });
+    const groups = prep ? [[0, 1], [2, 3], [4, 5], [6]] : [[0], [1], [2], [3], [4], [5], [6]];
+    const days = DAY_NAMES.map(d => ({ day: d, meals: [] }));
+    for (const g of groups) {
+      const b = pick("Snídaně"), l = pick("Oběd / večeře"), dn = pick("Oběd / večeře");
+      g.forEach((di, j) => {
+        const two = g.length === 2, first = j === 0;
+        const cook = two ? (first ? "Vař dvojnásobek (pro 2 dny), půlku dej do krabiček." : "Ze včerejška, stačí ohřát.") : "";
+        days[di].meals = [
+          mk("Snídaně", b, false, two ? (first ? "Připrav rovnou na 2 rána." : "Připraveno ze včerejška.") : ""),
+          mk("Svačina", pick("Svačina"), false),
+          mk("Oběd", l, true, cook),
+          mk("Svačina 2", pick("Svačina"), false),
+          mk("Večeře", dn, true, cook)];
+      });
+      fitDays(g.map(i => days[i]), target);
+    }
+    return { name: `Týden ${allWeeks().length + 1}${prep ? " – vaření na 2 dny" : ""}`, days };
+  }
+  function showGen() {
+    const nf = Object.values(S.fav).filter(v => v === 1).length, nd = Object.values(S.fav).filter(v => v === -1).length;
+    $("#modalBody").innerHTML = `<h2>✨ Nový týden</h2>
+      <p>Sestavím nový týden z receptů v appce a gramy nastavím tak, aby každý den seděl na tvůj cíl${targets() ? ` (${r0(targets().kcal)} kcal)` : ""}.</p>
+      <label class="row" style="margin:10px 0"><input type="checkbox" id="genPrep" checked> Vaření na 2 dny dopředu (obědy a večeře do krabiček)</label>
+      <p class="small muted">Častěji vyberu recepty s ❤️ (máš jich ${nf}) a tvoje vlastní. Recepty s 👎 (${nd}) vynechám. Nový týden se přidá za ostatní a můžeš ho upravovat jako kterýkoli jiný.</p>
+      <button class="btn" type="button" data-m="gen">Sestavit týden</button>`;
+    $("#modal").showModal();
   }
 
   $("#view").addEventListener("click", e => {
@@ -366,8 +505,23 @@
     if (t.dataset.pv) { S.planView = t.dataset.pv; save(true); return render(); }
     if (t.dataset.today != null) { goToday(); S.planView = "day"; save(true); return render(); }
     if (t.dataset.print != null) return window.print();
+    if (t.dataset.gen != null) return showGen();
+    if (t.dataset.scale != null) return scaleAllWeeks();
     if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
+    if (t.dataset.eat != null) {
+      const key = dayKey(S.week, S.day), mi = t.dataset.eat;
+      const o = S.eaten[key] = S.eaten[key] || {}; o[mi] = !o[mi]; if (!o[mi]) delete o[mi];
+      if (!Object.keys(o).length) delete S.eaten[key];
+      save(); render();
+      if (o[mi] && eatenCount(key) === week(S.week).days[S.day].meals.length) say("Celý den splněný, skvělá práce! 🎉");
+      return;
+    }
+    if (t.dataset.water) {
+      const k = todayISO(), n = +t.dataset.water, cur = S.water[k] || 0;
+      S.water[k] = n === cur ? n - 1 : n; if (!S.water[k]) delete S.water[k];
+      save(); return render();
+    }
     if (t.dataset.step) {
       const [mi, ii, d] = t.dataset.step.split(".").map(Number);
       const it = editableWeek(S.week).days[S.day].meals[mi].items[ii];
@@ -386,9 +540,28 @@
     }
     if (t.dataset.recipe != null) { const m = week(S.week).days[S.day].meals[+t.dataset.recipe]; return showRecipe(m.dish, m); }
     if (t.dataset.reset != null) { const w = S.week; return withUndo(`${week(w).name} vrácen do původní podoby`, () => { delete S.plans[w]; }); }
+    if (t.dataset.delweek != null) {
+      const w = S.week, name = week(w).name;
+      return withUndo(`Smazán: ${name}`, () => {
+        S.customWeeks.splice(w - BUILTIN, 1);
+        const shop = {}, extra = {};
+        for (const k in S.shop) { const i = +k; if (i < w) shop[i] = S.shop[k]; else if (i > w) shop[i - 1] = S.shop[k]; }
+        for (const k in S.shopExtra) { const i = +k; if (i < w) extra[i] = S.shopExtra[k]; else if (i > w) extra[i - 1] = S.shopExtra[k]; }
+        S.shop = shop; S.shopExtra = extra; S.week = Math.max(0, w - 1);
+      });
+    }
     if (t.dataset.openrec != null) return showRecipe(t.dataset.openrec);
+    if (t.dataset.newrec != null) return openEditor(null);
     if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { S.weights = S.weights.filter(w => w.date !== dd); }); }
-    if (t.dataset.shopreset != null) { const w = S.week; return withUndo("Odškrtnuto vše", () => { delete S.shop[w]; }); }
+    if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { S.measures = S.measures.filter(w => w.date !== dd); }); }
+    if (t.dataset.shopreset != null) { const w = S.week; return withUndo("Odškrtnuto vše", () => { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }); }
+    if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
+    if (t.dataset.share != null) return shareShop();
+    if (t.dataset.shopprint != null) return window.print();
+    if (t.dataset.gymsel) { gymSel = t.dataset.gymsel; return render(); }
+    if (t.dataset.gdel != null) { const i = +t.dataset.gdel; return withUndo("Trénink smazán", () => { S.workouts.splice(i, 1); }); }
+    if (t.dataset.gymsave != null) return saveWorkout();
+    if (t.dataset.trainsave != null) return saveTrain();
     if (t.dataset.theme) { S.theme = t.dataset.theme; save(true); applyTheme(); return renderApp(); }
     if (t.dataset.install != null) return doInstall();
     if (t.dataset.export != null) return exportData();
@@ -408,42 +581,66 @@
       if (hit) { editableWeek(S.week).days[S.day].meals[mi].items[ii][0] = hit; save(); }
       return render();
     }
-    if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return; }
+    if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
+    if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
     if (t.id === "importFile") return importData(t.files[0]);
+  });
+  $("#view").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.id === "wform") {
+      const date = $("#wdate").value, kg = parseFloat($("#wkg").value.replace(",", "."));
+      if (!date || !kg) return;
+      S.weights = S.weights.filter(w => w.date !== date).concat({ date, kg });
+      save(); render();
+    } else if (f.id === "mform") {
+      const date = $("#mdate").value, v = id => { const x = parseFloat(($(id).value || "").replace(",", ".")); return isNaN(x) ? null : x; };
+      const m = { date, pas: v("#mpas"), boky: v("#mboky"), stehno: v("#msteh") };
+      if (!date || (m.pas == null && m.boky == null && m.stehno == null)) return;
+      S.measures = S.measures.filter(x => x.date !== date).concat(m);
+      save(); render();
+    } else if (f.id === "xform") {
+      const n = $("#xname").value.trim(); if (!n) return;
+      (S.shopExtra[S.week] = S.shopExtra[S.week] || []).push({ n, done: false });
+      save(); render(); $("#xname").focus();
+    }
   });
 
   // ---------- recepty ----------
   const recCat = m => m.startsWith("Svačina") ? "Svačina" : m === "Snídaně" ? "Snídaně" : "Oběd / večeře";
-  const CATALOG = (() => {
+  function catalog() {
     const map = new Map();
-    (window.MORE_RECIPES || []).forEach(r => map.set(r.dish, Object.assign({}, r, { isNew: true, where: new Set() })));
-    window.WEEKS.forEach((w, wi) => w.days.forEach(d => d.meals.forEach(m => {
+    S.myRecipes.forEach(r => map.set(r.dish, Object.assign({}, r, { isMine: true, where: new Set() })));
+    (window.MORE_RECIPES || []).forEach(r => { if (!map.has(r.dish)) map.set(r.dish, Object.assign({}, r, { isNew: true, where: new Set() })); });
+    allWeeks().forEach((_, wi) => week(wi).days.forEach(d => d.meals.forEach(m => {
       let e = map.get(m.dish);
-      if (!e) map.set(m.dish, e = { dish: m.dish, meal: recCat(m.meal), items: m.items, steps: window.RECIPES[m.dish], isNew: false, where: new Set() });
+      if (!e) map.set(m.dish, e = { dish: m.dish, meal: recCat(m.meal), items: m.items, steps: window.RECIPES[m.dish], where: new Set() });
       e.where.add(`T${wi + 1} ${d.day.slice(0, 2)}`);
     })));
     return [...map.values()].sort((a, b) => a.dish.localeCompare(b.dish, "cs"));
-  })();
-  const CAT_BY_DISH = new Map(CATALOG.map(e => [e.dish, e]));
+  }
+  const catEntry = dish => catalog().find(e => e.dish === dish);
   let recFilter = "Vše", recQuery = "";
   function showRecipe(dish, meal) {
-    const entry = CAT_BY_DISH.get(dish);
+    const entry = catEntry(dish);
     const steps = (entry && entry.steps) || window.RECIPES[dish];
     const fromCatalog = !meal;
     if (!meal && entry) meal = { items: entry.items, husband: entry.meal === "Oběd / večeře" };
-    let h = `<h2>${esc(dish)}</h2>`;
+    const fav = S.fav[dish] || 0;
+    let h = `<h2>${esc(dish)}${entry && entry.isMine ? ` <span class="mine">můj recept</span>` : ""}</h2>
+      <div class="row favrow"><button class="chip${fav === 1 ? " on" : ""}" type="button" data-m="fav" data-v="1" data-dish="${esc(dish)}">❤️ Chutná mi</button>
+      <button class="chip${fav === -1 ? " on bad" : ""}" type="button" data-m="fav" data-v="-1" data-dish="${esc(dish)}">👎 Nechutná</button>
+      ${entry && entry.isMine ? `<button class="chip" type="button" data-m="edit" data-dish="${esc(dish)}">✏️ Upravit</button><button class="chip" type="button" data-m="delmine" data-dish="${esc(dish)}">🗑 Smazat</button>` : ""}</div>`;
     if (meal) {
       const n = nutr(meal.items);
-      h += `<div class="small muted" style="margin:-6px 0 8px">Moje porce: <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>`;
-    }
-    if (meal) {
+      h += `<div class="small muted" style="margin:8px 0">Moje porce: <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>`;
       const k = +S.profile.husband || 1.5;
       h += `<table class="items"><tr><td class="muted small">Surovina</td><td class="k">já</td>${meal.husband ? '<td class="k">manžel</td><td class="k">celkem</td>' : ""}</tr>` +
         meal.items.filter(i => i[0]).map(([n, g]) => `<tr><td>${esc(n)}</td><td class="k">${r0(g)} g</td>${meal.husband ? `<td class="k">${r0(g * k)} g</td><td class="k"><b>${r0(g * (1 + k))} g</b></td>` : ""}</tr>`).join("") +
         `</table>`;
     }
-    h += steps ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
+    h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
     if (fromCatalog && entry) {
       const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
       const defSlot = entry.meal === "Snídaně" ? 0 : entry.meal === "Svačina" ? 1 : 2;
@@ -453,49 +650,124 @@
           <select class="inp" id="insMeal" aria-label="Jídlo">${slots.map((s, i) => `<option value="${i}"${i === defSlot ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
           <button class="btn" type="button" id="insGo" data-dish="${esc(dish)}">Vložit</button>
         </div>
-        <div class="small muted">Nahradí jídlo v ${esc(wk.name.toLowerCase())}. Nákupní seznam se sám přepočítá. Původní jídelníček jde vrátit tlačítkem dole na stránce Jídelníček.</div></div>`;
+        <div class="small muted">Nahradí jídlo v ${esc(wk.name.toLowerCase())}. Nákupní seznam se sám přepočítá. Změnu jde vrátit tlačítkem Zpět.</div></div>`;
     }
     $("#modalBody").innerHTML = h;
-    $("#modal").showModal();
+    if (!$("#modal").open) $("#modal").showModal();
   }
-  $("#modal").addEventListener("click", e => {
-    const b = e.target.closest("#insGo"); if (!b) return;
-    const entry = CAT_BY_DISH.get(b.dataset.dish), d = +$("#insDay").value, mi = +$("#insMeal").value;
-    $("#modal").close();
-    S.day = d; S.planView = "day"; S.tab = "plan";
-    document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === "plan"));
-    withUndo(`Vloženo: ${entry.dish}`, () => {
-      const m = editableWeek(S.week).days[d].meals[mi];
-      m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
-      m.husband = /Oběd|Večeře/.test(m.meal);
-    });
-    window.scrollTo(0, 0);
+
+  // --- editor vlastního receptu ---
+  let ED = null;
+  function openEditor(dish) {
+    const src = dish ? S.myRecipes.find(r => r.dish === dish) : null;
+    ED = src ? { orig: src.dish, dish: src.dish, meal: src.meal, items: JSON.parse(JSON.stringify(src.items)), steps: (src.steps || []).join("\n") }
+      : { orig: null, dish: "", meal: "Oběd / večeře", items: [["", 100]], steps: "" };
+    drawEditor();
+    if (!$("#modal").open) $("#modal").showModal();
+  }
+  function drawEditor() {
+    const n = nutr(ED.items);
+    $("#modalBody").innerHTML = `<h2>${ED.orig ? "Upravit recept" : "Nový vlastní recept"}</h2>
+      <p class="small muted">Uloží se jen u tebe (v prohlížeči a ve tvém souboru s daty), na internet nejde.</p>
+      <div class="ed">
+        <label>Název<input class="inp edin" id="edName" value="${esc(ED.dish)}" placeholder="např. Kuřecí nudle podle mě"></label>
+        <label>Typ jídla<select class="inp edin" id="edMeal">${["Snídaně", "Svačina", "Oběd / večeře"].map(c => `<option${c === ED.meal ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+        <div><b>Suroviny</b> <span class="small muted">(moje porce)</span></div>
+        <table class="items">${ED.items.map(([fn, g], i) => `<tr>
+          <td><input class="food" list="foodlist" value="${esc(fn)}" data-edf="${i}" placeholder="Napiš potravinu…" autocomplete="off"></td>
+          <td class="g"><span class="gin"><input type="number" min="0" step="5" value="${g}" data-edg="${i}"> g</span></td>
+          <td class="x"><button class="icon-btn" type="button" data-m="edDel" data-i="${i}" aria-label="Odebrat">✕</button></td></tr>`).join("")}</table>
+        <button class="chip" type="button" data-m="edAdd">+ surovina</button>
+        <div class="small" id="edKcal" style="margin-top:6px">Celkem <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>
+        <label>Postup <span class="small muted">(každý krok na nový řádek)</span><textarea class="inp edin" id="edSteps" rows="5">${esc(ED.steps)}</textarea></label>
+        <div class="small muted">Potravinu vyber ze seznamu. Když tam nějaká chybí, napiš mi a přidám ji.</div>
+        <button class="btn" type="button" data-m="edSave">Uložit recept</button>
+      </div>`;
+  }
+  function edSync() {
+    if (!ED || !$("#edName")) return;
+    ED.dish = $("#edName").value; ED.meal = $("#edMeal").value; ED.steps = $("#edSteps").value;
+  }
+  $("#modal").addEventListener("change", e => {
+    const t = e.target; if (!ED) return;
+    if (t.dataset.edf != null) { const hit = matchFood(t.value); ED.items[+t.dataset.edf][0] = hit || ""; edSync(); drawEditor(); }
+    if (t.dataset.edg != null) { ED.items[+t.dataset.edg][1] = Math.max(0, +t.value || 0); edSync(); drawEditor(); }
   });
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "insGo") {
+      const entry = catEntry(b.dataset.dish), d = +$("#insDay").value, mi = +$("#insMeal").value;
+      $("#modal").close();
+      S.day = d; S.planView = "day"; S.tab = "plan";
+      document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === "plan"));
+      withUndo(`Vloženo: ${entry.dish}`, () => {
+        const m = editableWeek(S.week).days[d].meals[mi];
+        m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
+        m.husband = /Oběd|Večeře/.test(m.meal);
+      });
+      return window.scrollTo(0, 0);
+    }
+    const a = b.dataset.m; if (!a) return;
+    if (a === "fav") {
+      const v = +b.dataset.v, d = b.dataset.dish;
+      if (S.fav[d] === v) delete S.fav[d]; else S.fav[d] = v;
+      save(); showRecipe(d); if (S.tab === "recipes") drawRecList();
+    } else if (a === "edit") { openEditor(b.dataset.dish); }
+    else if (a === "delmine") {
+      const d = b.dataset.dish; $("#modal").close();
+      withUndo(`Recept smazán: ${d}`, () => { S.myRecipes = S.myRecipes.filter(r => r.dish !== d); });
+    } else if (a === "edAdd") { edSync(); ED.items.push(["", 100]); drawEditor(); const f = document.querySelectorAll("[data-edf]"); f[f.length - 1].focus(); }
+    else if (a === "edDel") { edSync(); ED.items.splice(+b.dataset.i, 1); if (!ED.items.length) ED.items.push(["", 100]); drawEditor(); }
+    else if (a === "edSave") {
+      edSync();
+      const dish = ED.dish.trim(), items = ED.items.filter(i => i[0] && i[1]);
+      if (!dish) return alert("Napiš název receptu.");
+      if (!items.length) return alert("Přidej aspoň jednu surovinu s gramy.");
+      if (dish !== ED.orig && catEntry(dish)) return alert("Recept s tímhle názvem už existuje, zvol jiný.");
+      const rec = { dish, meal: ED.meal, items, steps: ED.steps.split("\n").map(s => s.trim()).filter(Boolean) };
+      S.myRecipes = S.myRecipes.filter(r => r.dish !== ED.orig).concat(rec);
+      if (ED.orig && ED.orig !== dish && S.fav[ED.orig]) { S.fav[dish] = S.fav[ED.orig]; delete S.fav[ED.orig]; }
+      ED = null; save();
+      if (S.tab === "recipes") render();
+      showRecipe(dish); say("Recept uložený");
+    } else if (a === "gen") {
+      const prep = $("#genPrep").checked; $("#modal").close();
+      withUndo("Nový týden je hotový", () => {
+        S.customWeeks.push(genWeek(prep));
+        S.week = allWeeks().length - 1; S.day = 0; S.planView = "day"; S.tab = "plan";
+        document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === "plan"));
+      });
+      window.scrollTo(0, 0);
+    }
+  });
+  $("#modal").addEventListener("close", () => { ED = null; });
   function renderRecipes() {
-    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "Nové"];
-    $("#view").innerHTML = `<input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}">
-      <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c}</button>`).join("")}</div>
+    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "❤️ Oblíbené", "Moje", "Nové"];
+    $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}" style="flex:1;margin:0">
+      <button class="btn" data-newrec>+ Vlastní recept</button></div>
+      <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c === "Moje" ? "✍️ Moje" : c}</button>`).join("")}</div>
       <div id="rcount" class="small muted"></div>
       <div id="rlist" class="reclist"></div>`;
-    const draw = () => {
-      const q = recQuery.toLowerCase();
-      const list = CATALOG.filter(e => (recFilter === "Vše" || (recFilter === "Nové" ? e.isNew : e.meal === recFilter)) &&
-        (e.dish.toLowerCase().includes(q) || e.items.some(([n]) => n.toLowerCase().includes(q))));
-      $("#rcount").textContent = `${list.length} ${list.length === 1 ? "recept" : list.length >= 2 && list.length <= 4 ? "recepty" : "receptů"}`;
-      $("#rlist").innerHTML = list.map(e => {
-        const n = nutr(e.items);
-        return `<button class="card rec" data-openrec="${esc(e.dish)}">
-          <div class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isNew ? `<span class="new">nové</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
-          <h3>${esc(e.dish)}</h3><div class="muted">${e.where.size ? "V jídelníčku: " + [...e.where].join(" · ") : "Zatím není v jídelníčku"}</div></button>`;
-      }).join("") || `<div class="empty muted">Nic nenalezeno.</div>`;
-    };
-    $("#rsearch").addEventListener("input", e => { recQuery = e.target.value; draw(); });
+    $("#rsearch").addEventListener("input", e => { recQuery = e.target.value; drawRecList(); });
     $("#view").querySelectorAll("[data-rf]").forEach(b => b.addEventListener("click", () => {
       recFilter = b.dataset.rf;
       $("#view").querySelectorAll("[data-rf]").forEach(x => x.classList.toggle("on", x === b));
-      draw();
+      drawRecList();
     }));
-    draw();
+    drawRecList();
+  }
+  function drawRecList() {
+    if (!$("#rlist")) return;
+    const q = fold(recQuery);
+    const ok = e => recFilter === "Vše" || (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
+    const list = catalog().filter(e => ok(e) && (fold(e.dish).includes(q) || e.items.some(([n]) => fold(n).includes(q))));
+    $("#rcount").textContent = `${list.length} ${plural(list.length, "recept", "recepty", "receptů")}`;
+    $("#rlist").innerHTML = list.map(e => {
+      const n = nutr(e.items), f = S.fav[e.dish];
+      return `<button class="card rec${f === -1 ? " disliked" : ""}" data-openrec="${esc(e.dish)}">
+        <div class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isMine ? `<span class="new mine">můj</span>` : e.isNew ? `<span class="new">nové</span>` : ""}${f === 1 ? "❤️" : f === -1 ? "👎" : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
+        <h3>${esc(e.dish)}</h3><div class="muted">${e.where.size ? "V jídelníčku: " + [...e.where].slice(0, 6).join(" · ") + (e.where.size > 6 ? " …" : "") : "Zatím není v jídelníčku"}</div></button>`;
+    }).join("") || `<div class="empty muted">${recFilter === "Moje" ? "Zatím nemáš žádný vlastní recept. Přidej ho tlačítkem + Vlastní recept." : recFilter === "❤️ Oblíbené" ? "Zatím nic. Otevři recept a dej mu ❤️." : "Nic nenalezeno."}</div>`;
   }
 
   // ---------- nákup ----------
@@ -508,31 +780,68 @@
     }
     return agg;
   }
+  function qtyOf(n, g) {
+    const f = FOOD[n];
+    return f.pc ? `cca ${Math.ceil(g / f.pc - 1e-9)} ks` : `${Math.ceil(g / f.pack - 1e-9)}× ${f.packDesc}`;
+  }
+  function shopCounts() {
+    const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
+    const names = Object.keys(agg);
+    return { total: names.length + extra.length, done: names.filter(n => checked[n]).length + extra.filter(x => x.done).length };
+  }
+  function updateShopCount() {
+    const c = shopCounts(), el = $("#shopCount"), bar = $("#shopBar");
+    if (el) el.innerHTML = `${c.done}<span> / ${c.total} v košíku</span>`;
+    if (bar) bar.style.width = pct(c.done, c.total) + "%";
+  }
   function renderShop() {
-    const agg = shoppingList(S.week), checked = S.shop[S.week] || {};
+    const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
     const byDep = {};
     Object.keys(agg).forEach(n => (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n));
-    const total = Object.keys(agg).length, done = Object.keys(agg).filter(n => checked[n]).length;
+    const c = shopCounts();
     let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · pro tebe i manžela</div>
-      <div class="big">${done}<span> / ${total} v košíku</span></div></div>
-      <button class="btn sec" data-shopreset>Odškrtnout vše</button></div>
-      <div class="bar"><i style="width:${pct(done, total)}%"></i></div></div><div class="shop">`;
+      <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div></div>
+      <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
+      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset>Odškrtnout vše</button></div></div><div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
       byDep[d].sort((a, b) => a.localeCompare(b, "cs")).forEach(n => {
-        const f = FOOD[n], a = agg[n], g = a.me + a.hus;
-        const packs = Math.ceil(g / f.pack - 1e-9);
-        const qty = f.pc ? `cca ${Math.ceil(g / f.pc - 1e-9)} ks` : `${packs}× ${esc(f.packDesc)}`;
+        const a = agg[n], g = a.me + a.hus;
         h += `<label class="shop-item${checked[n] ? " done" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
           <span class="n">${esc(n)}<br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${qty}</b></span></label>`;
+          <span class="q"><b>${esc(qtyOf(n, g))}</b></span></label>`;
       });
       h += `</div>`;
     }
+    h += `<div class="card shop-card"><div class="shop-dep">Vlastní položky</div>` +
+      extra.map((x, i) => `<label class="shop-item${x.done ? " done" : ""}"><input type="checkbox" data-xshop="${i}"${x.done ? " checked" : ""}><span class="n">${esc(x.n)}</span>
+        <button class="icon-btn no-print" type="button" data-xdel="${i}" aria-label="Smazat">✕</button></label>`).join("") +
+      `<form id="xform" class="row no-print" style="margin-top:8px"><input class="inp" id="xname" placeholder="např. pečivo, drogerie…" style="flex:1;text-align:left;width:auto"><button class="btn sec">Přidat</button></form></div>`;
     h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden.</p>`;
     $("#view").innerHTML = h;
+  }
+  function shopText() {
+    const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
+    const byDep = {};
+    Object.keys(agg).filter(n => !checked[n]).forEach(n => (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n));
+    let t = `🛒 Nákup – ${week(S.week).name}\n`;
+    for (const d of DEP_ORDER) {
+      if (!byDep[d]) continue;
+      t += `\n${d}:\n` + byDep[d].sort((a, b) => a.localeCompare(b, "cs")).map(n => `▢ ${n.replace(/ \(.*\)$/, "")} – ${qtyOf(n, agg[n].me + agg[n].hus)}`).join("\n") + "\n";
+    }
+    const ex = extra.filter(x => !x.done);
+    if (ex.length) t += `\nDalší:\n` + ex.map(x => `▢ ${x.n}`).join("\n") + "\n";
+    return t;
+  }
+  async function shareShop() {
+    const text = shopText();
+    if (navigator.share) {
+      try { await navigator.share({ title: "Nákup", text }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text); say("Seznam je zkopírovaný. Vlož ho do zprávy (Ctrl+V)."); }
+    catch (e) { $("#modalBody").innerHTML = `<h2>Nákupní seznam</h2><p class="small muted">Označ text a zkopíruj ho.</p><textarea class="inp" rows="16" style="width:100%;text-align:left">${esc(text)}</textarea>`; $("#modal").showModal(); }
   }
 
   // ---------- váha a postup ----------
@@ -543,11 +852,9 @@
     const pace = days >= 7 && start > last.kg ? (start - last.kg) / days * 7 : null; // kg/týden
     const planPace = T ? T.perWeek : null;
     const usePace = pace || planPace;
-    // změna za poslední měsíc: poslední vážení starší než 28 dní, jinak první
     const cut = tOf(last.date) - 28 * DAY_MS;
     let base = first; for (const w of ws) if (tOf(w.date) <= cut) base = w;
     const monthDays = Math.round((tOf(last.date) - tOf(base.date)) / DAY_MS);
-    // mezicíle po 10 kg od cíle nahoru
     const ms = [];
     if (goal && goal < start) for (let m = goal; m < start; m += 10) ms.unshift(m);
     const items = ms.map(m => {
@@ -556,9 +863,56 @@
       return { m, hit, eta };
     });
     const next = items.find(i => !i.hit);
-    // plán: od prvního vážení tempem z profilu
     const planNow = planPace ? start - planPace * days / 7 : null;
     return { first, last, start, pace, planPace, usePace, base, monthDays, items, next, planNow };
+  }
+  function adherenceCard() {
+    const P = planInfo();
+    if (!P) return `<div class="card"><h2>Jak dodržuju plán</h2><p class="small muted">Nastav v Profilu, kdy začíná Týden 1. Pak tu uvidíš, kolik jídel jsi snědla podle plánu a kolik dní v řadě ti to vychází.</p></div>`;
+    const today = tOf(todayISO());
+    const dayOf = t => { const s = Math.round((t - P.start) / DAY_MS); if (s < 0) return null; const w = Math.floor(s / 7) % P.n; return week(w).days[s % 7]; };
+    const cells = [];
+    for (let i = 6; i >= 0; i--) {
+      const t = today - i * DAY_MS, d = dayOf(t), total = d ? d.meals.length : 5, n = eatenCount(iso(t));
+      cells.push({ t, n, total });
+    }
+    let streak = 0;
+    for (let i = 0; i < 400; i++) {
+      const t = today - i * DAY_MS, d = dayOf(t); if (!d) break;
+      const full = eatenCount(iso(t)) >= d.meals.length;
+      if (full) streak++; else if (i > 0) break;
+    }
+    const meals = cells.reduce((a, c) => a + c.n, 0), all = cells.reduce((a, c) => a + c.total, 0);
+    const wdays = []; for (let i = 0; i < 7; i++) wdays.push(S.water[iso(today - i * DAY_MS)] || 0);
+    const wavg = wdays.reduce((a, b) => a + b, 0) / 7;
+    return `<div class="card"><h2>Jak dodržuju plán</h2>
+      <div class="stats">
+        <div class="stat"><div class="v good">${streak} 🔥</div><div class="l">${plural(streak, "den", "dny", "dní")} v řadě podle plánu</div></div>
+        <div class="stat"><div class="v">${r0(pct(meals, all))} %</div><div class="l">jídel za posledních 7 dní</div></div>
+      </div>
+      <div class="week7">${cells.map(c => `<div class="d7${c.n >= c.total ? " full" : c.n ? " part" : ""}" title="${fmtDM(c.t)}: ${c.n} z ${c.total}"><i style="height:${pct(c.n, c.total)}%"></i><span>${DAY_SHORT[(new Date(c.t).getDay() + 6) % 7]}</span></div>`).join("")}</div>
+      <p class="small muted">Jídla si odškrtáváš v Jídelníčku tlačítkem „Snědla jsem“. Voda za posledních 7 dní: v průměru ${r1(wavg)} sklenic denně.</p></div>`;
+  }
+  function measuresCard() {
+    const ms = [...S.measures].sort((a, b) => a.date.localeCompare(b.date));
+    const first = ms[0], last = ms[ms.length - 1];
+    const cols = [["pas", "Pas"], ["boky", "Boky"], ["stehno", "Stehno"]];
+    const firstOf = k => { const x = ms.find(m => m[k] != null); return x ? x[k] : null; };
+    const lastOf = k => { for (let i = ms.length - 1; i >= 0; i--) if (ms[i][k] != null) return ms[i][k]; return null; };
+    let sum = "";
+    if (ms.length >= 2) sum = `<div class="mchg">${cols.map(([k, l]) => { const a = firstOf(k), b = lastOf(k); if (a == null || b == null) return ""; const d = b - a; return `<div class="stat"><div class="v ${d < 0 ? "good" : ""}">${d < 0 ? "−" : d > 0 ? "+" : "±"}${r1(Math.abs(d))}</div><div class="l">${l} (cm) od ${fmtDM(tOf(first.date))}</div></div>`; }).join("")}</div>`;
+    return `<div class="card"><h2>Míry</h2>
+      <form id="mform" class="mform">
+        <label>Datum<input class="inp" type="date" id="mdate" value="${todayISO()}" max="${todayISO()}"></label>
+        <label>Pas (cm)<input class="inp" type="number" id="mpas" step="0.5" inputmode="decimal" placeholder="${last && last.pas != null ? r1(last.pas) : ""}"></label>
+        <label>Boky (cm)<input class="inp" type="number" id="mboky" step="0.5" inputmode="decimal" placeholder="${last && last.boky != null ? r1(last.boky) : ""}"></label>
+        <label>Stehno (cm)<input class="inp" type="number" id="msteh" step="0.5" inputmode="decimal" placeholder="${last && last.stehno != null ? r1(last.stehno) : ""}"></label>
+        <button class="btn">Uložit</button>
+      </form>
+      <div class="small muted" style="margin:6px 0 10px">Měř se jednou za 2 týdny ráno: pas v úrovni pupíku, boky v nejširším místě, stehno uprostřed. I když váha stojí, centimetry často ubývají.</div>
+      ${sum}
+      ${ms.length ? `<table class="wlist"><tr class="muted small"><td>Datum</td><td>Pas</td><td>Boky</td><td>Stehno</td><td></td></tr>${ms.slice().reverse().map(m => `<tr><td>${fmtDate(m.date)}</td>${cols.map(([k]) => `<td>${m[k] != null ? r1(m[k]) : "–"}</td>`).join("")}<td><button class="icon-btn" data-mdel="${m.date}" aria-label="Smazat">✕</button></td></tr>`).join("")}</table>` : ""}
+    </div>`;
   }
   function renderWeight() {
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
@@ -571,17 +925,17 @@
       <div class="small muted" style="margin-top:8px">Važ se jednou týdně, ve stejný den ráno nalačno.</div></div>`;
     const fileHint = fileState !== "ok" ? `<div class="card notice">${fileState === "permission"
       ? `<span>Tvůj soubor s daty je potřeba znovu připojit.</span> <button class="btn" data-file="grant">Připojit soubor</button>`
-      : fileState === "unsupported" ? `Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.`
-      : `<span>Vážení je zatím uložené jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš.</span> <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
-    let html;
+      : fileState === "unsupported" ? `<span>Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.</span>`
+      : `<span>Tvoje data jsou zatím uložená jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš.</span> <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
+    let left = fileHint + form + portionBanner(), right = "";
     if (!ws.length) {
-      html = fileHint + form + `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
+      left += `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
     } else {
       const P = progress(ws, goal), lost = P.start - P.last.kg, monthLost = P.base.kg - P.last.kg;
       const toGoal = goal ? Math.max(0, P.last.kg - goal) : null;
       const stat = (v, l, cls) => `<div class="stat"><div class="v ${cls || ""}">${v}</div><div class="l">${l}</div></div>`;
       const sign = x => (x > 0 ? "−" : x < 0 ? "+" : "±") + r1(Math.abs(x));
-      let left = fileHint + `<div class="card stats">
+      left += `<div class="card stats">
           ${stat(r1(P.last.kg), "kg teď")}
           ${stat(sign(lost), "kg celkem", lost > 0 ? "good" : "")}
           ${stat(P.monthDays ? sign(monthLost) : "–", P.monthDays ? `za posledních ${P.monthDays} dní` : "za poslední měsíc", monthLost > 0 ? "good" : "")}
@@ -599,25 +953,19 @@
           ${P.planNow != null && P.pace ? (P.last.kg <= P.planNow ? ` Jsi o ${r1(P.planNow - P.last.kg)} kg napřed oproti plánu. 💪` : ` Oproti plánu je to o ${r1(P.last.kg - P.planNow)} kg pomaleji, nevadí, hlavně vydržet.`) : ""}
           ${hgt ? ` BMI ${r1(P.last.kg / (hgt / 100) ** 2)}.` : ""}</p></div>`;
       }
-      const right = (ws.length >= 2 ? `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="chart"></div>
-          <div class="legend small muted"><span><i class="lg-line"></i>moje váha</span>${P.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}</div></div>` : "") +
-        `<div class="card"><h2>Záznamy</h2><table class="wlist">` +
-        ws.slice().reverse().map((w, i, arr) => {
-          const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
-          return `<tr><td>${fmtDate(w.date)}</td><td><b>${r1(w.kg)} kg</b></td>
-            <td class="${diff > 0 ? "pos" : diff < 0 ? "neg" : ""}">${diff == null ? "start" : (diff > 0 ? "+" : diff < 0 ? "−" : "±") + r1(Math.abs(diff))}</td>
-            <td><button class="icon-btn" data-wdel="${w.date}" aria-label="Smazat">✕</button></td></tr>`;
-        }).join("") + `</table></div>`;
-      html = `<div class="cols"><div>${form}${left}</div><div>${right}</div></div>`;
+      right += (ws.length >= 2 ? `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="chart"></div>
+          <div class="legend small muted"><span><i class="lg-line"></i>moje váha</span>${P.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}</div></div>` : "");
     }
-    $("#view").innerHTML = html;
-    $("#wform").addEventListener("submit", e => {
-      e.preventDefault();
-      const date = $("#wdate").value, kg = parseFloat($("#wkg").value.replace(",", "."));
-      if (!date || !kg) return;
-      S.weights = S.weights.filter(w => w.date !== date).concat({ date, kg });
-      save(); render();
-    });
+    left += adherenceCard();
+    right += measuresCard();
+    if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
+      ws.slice().reverse().map((w, i, arr) => {
+        const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
+        return `<tr><td>${fmtDate(w.date)}</td><td><b>${r1(w.kg)} kg</b></td>
+          <td class="${diff > 0 ? "pos" : diff < 0 ? "neg" : ""}">${diff == null ? "start" : (diff > 0 ? "+" : diff < 0 ? "−" : "±") + r1(Math.abs(diff))}</td>
+          <td><button class="icon-btn" data-wdel="${w.date}" aria-label="Smazat">✕</button></td></tr>`;
+      }).join("") + `</table></div>`;
+    $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
     if (ws.length >= 2) drawChart(ws, goal);
   }
   function drawChart(ws, goal) {
@@ -663,20 +1011,88 @@
     svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; cross.style.display = "none"; });
   }
 
+  // ---------- fitko ----------
+  let gymSel = null;
+  const isTime = n => /sekund/i.test(n);
+  function renderGym() {
+    const tr = S.train || DEFAULT_TRAIN;
+    const ws = S.workouts.map((w, i) => Object.assign({ i }, w)).sort((a, b) => a.date.localeCompare(b.date));
+    const lastW = ws[ws.length - 1];
+    const sel = gymSel || (lastW && lastW.plan === "A" ? "B" : "A");
+    const lastOf = n => { for (let i = ws.length - 1; i >= 0; i--) { const e = ws[i].ex.find(x => x.n === n); if (e) return { w: ws[i], e }; } return null; };
+    const monday = iso(mondayOf(tOf(todayISO())));
+    const thisWeek = ws.filter(w => w.date >= monday).length;
+    let left = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">Tenhle týden</div>
+        <div class="big">${thisWeek}<span> / 2 tréninky</span></div></div>${thisWeek >= 2 ? `<div class="pill ok">✓ Splněno</div>` : ""}</div>
+        <div class="bar"><i style="width:${pct(thisWeek, 2)}%"></i></div></div>
+      <div class="card"><div class="row between"><h2 style="margin:0">Dnešní trénink</h2>
+        <div class="seg"><button data-gymsel="A" class="${sel === "A" ? "on" : ""}">Trénink A</button><button data-gymsel="B" class="${sel === "B" ? "on" : ""}">Trénink B</button></div></div>
+        <div class="row" style="margin:10px 0"><label class="small">Datum <input class="inp" type="date" id="gdate" value="${todayISO()}" max="${todayISO()}" style="width:auto"></label></div>
+        <div class="gymlist">${tr[sel].map((n, i) => {
+          const L = lastOf(n), t = isTime(n);
+          return `<div class="gx"><div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div></div>
+            <div class="gin gset">${t ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(L.e.kg) : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
+            ${[0, 1, 2].map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : "12"}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div></div>`;
+        }).join("")}</div>
+        <button class="btn wide" data-gymsave>Uložit trénink</button>
+        <p class="small muted">3 série po 10–12 opakováních, mezi sériemi 1–2 minuty pauza. Když zvládneš ve všech sériích 12, příště přidej trochu váhy. Prázdné políčko = použije se hodnota z minula.</p></div>`;
+    const exNames = [...new Set(tr.A.concat(tr.B))];
+    const prog = exNames.map(n => {
+      const recs = ws.filter(w => w.ex.some(x => x.n === n)).map(w => w.ex.find(x => x.n === n));
+      if (!recs.length) return "";
+      const f = recs[0], l = recs[recs.length - 1], t = isTime(n);
+      const a = t ? Math.max(...f.reps) : f.kg, b = t ? Math.max(...l.reps) : l.kg, d = b - a;
+      return `<tr><td>${esc(n)}</td><td>${r1(a)} → <b>${r1(b)}</b> ${t ? "s" : "kg"}</td><td class="${d > 0 ? "neg" : ""}">${d > 0 ? "+" + r1(d) : d < 0 ? "−" + r1(-d) : "±0"}</td></tr>`;
+    }).join("");
+    let right = `<div class="card"><h2>Jak se zlepšuju</h2>${prog ? `<table class="wlist">${prog}</table>` : `<p class="small muted">Po prvních trénincích tu uvidíš, jak rostou váhy.</p>`}</div>
+      <div class="card"><h2>Historie</h2>${ws.length ? `<table class="wlist">${ws.slice().reverse().slice(0, 12).map(w => `<tr><td>${fmtDate(w.date)}</td><td>Trénink ${esc(w.plan)}</td><td>${w.ex.length} ${plural(w.ex.length, "cvik", "cviky", "cviků")}</td><td><button class="icon-btn" data-gdel="${w.i}" aria-label="Smazat">✕</button></td></tr>`).join("")}</table>` : `<p class="small muted">Zatím žádný trénink.</p>`}</div>
+      <div class="card"><details><summary>✏️ Upravit cviky</summary>
+        <p class="small muted">Jeden cvik na řádek. Když je v názvu „sekundy“, zapisuje se čas místo váhy.</p>
+        <div class="cols2"><label><b>Trénink A</b><textarea class="inp" id="trA" rows="7">${esc(tr.A.join("\n"))}</textarea></label>
+        <label><b>Trénink B</b><textarea class="inp" id="trB" rows="7">${esc(tr.B.join("\n"))}</textarea></label></div>
+        <button class="btn sec" data-trainsave>Uložit cviky</button></details></div>`;
+    $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
+  }
+  function saveWorkout() {
+    const tr = S.train || DEFAULT_TRAIN, sel = $("[data-gymsel].on").dataset.gymsel, date = $("#gdate").value || todayISO();
+    const ws = [...S.workouts].sort((a, b) => a.date.localeCompare(b.date));
+    const lastOf = n => { for (let i = ws.length - 1; i >= 0; i--) { const e = ws[i].ex.find(x => x.n === n); if (e) return e; } return null; };
+    const ex = [];
+    tr[sel].forEach((n, i) => {
+      const L = lastOf(n), kgIn = $(`[data-gkg="${i}"]`);
+      const reps = [0, 1, 2].map(s => { const v = $(`[data-grep="${i}.${s}"]`).value; return v !== "" ? +v : null; });
+      const kgV = kgIn && kgIn.value !== "" ? +kgIn.value.replace(",", ".") : null;
+      if (reps.every(r => r == null) && kgV == null) {
+        if (!L) return; // bez záznamu a bez zadání = vynechat
+        ex.push({ n, kg: L.kg, reps: L.reps.slice() }); return;
+      }
+      const filled = reps.map((r, s) => r != null ? r : L && L.reps[s] != null ? L.reps[s] : isTime(n) ? 30 : 12);
+      ex.push({ n, kg: isTime(n) ? 0 : kgV != null ? kgV : L ? L.kg : 0, reps: filled });
+    });
+    if (!ex.length) return alert("Vyplň aspoň jeden cvik.");
+    withUndo(`Trénink ${sel} uložený 💪`, () => { S.workouts.push({ date, plan: sel, ex }); });
+    gymSel = null;
+  }
+  function saveTrain() {
+    const A = $("#trA").value.split("\n").map(s => s.trim()).filter(Boolean), B = $("#trB").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!A.length || !B.length) return alert("Každý trénink potřebuje aspoň jeden cvik.");
+    withUndo("Cviky uložené", () => { S.train = { A, B }; });
+  }
+
   // ---------- profil ----------
   function renderProfile() {
     const p = S.profile;
     const f = (k, label, attrs, hint) => `<label for="p_${k}">${label}</label><input id="p_${k}" data-p="${k}" type="number" value="${esc(p[k])}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}`;
     $("#view").innerHTML = `<div class="cols"><div>
       <div class="card" id="storage"></div>
-      <div class="card" id="appcard"></div>
       <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
+      <div class="card" id="appcard"></div>
       </div><div>
       <div class="card"><h2>Moje údaje</h2><div class="form">
         ${f("height", "Výška (cm)", 'min="120" max="230" inputmode="numeric"')}
         ${f("age", "Věk", 'min="15" max="100" inputmode="numeric"')}
         <label for="p_planStart">Týden 1 začíná</label><input id="p_planStart" data-p="planStart" type="date" value="${esc(p.planStart || "")}" style="width:auto">
-        <div class="hint">Pondělí, kdy jsi začala podle jídelníčku. Týdny se pak opakují 1, 2, 3, 1, 2, 3…</div>
+        <div class="hint">Pondělí, kdy jsi začala podle jídelníčku. Týdny se pak opakují 1, 2, 3, 4, 1, 2…</div>
         ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním vážení se cíle počítají z posledního zápisu.")}
         ${f("goal", "Cílová váha (kg)", 'step="0.1" inputmode="decimal"')}
         <label for="p_act">Pohyb</label><select id="p_act" data-p="act">
@@ -716,12 +1132,12 @@
     } else {
       body = `${fileState === "missing" ? `<p class="warn">Soubor se nepodařilo najít, asi byl přesunutý nebo smazaný. Vyber ho znovu.</p>` : ""}
         ${fileState === "error" ? `<p class="warn">Do souboru se nepodařilo zapsat. Zkus ho vybrat znovu.</p>` : ""}
-        <p>Data jsou teď jen v prohlížeči. Když ho vyčistíš, můžou zmizet. Ulož si je do souboru v počítači, třeba do složky <b>Fitness jídelníček</b>. Každé vážení i úprava se pak do něj uloží samy.</p>
+        <p>Data jsou teď jen v prohlížeči. Když ho vyčistíš, můžou zmizet. Ulož si je do souboru v počítači, třeba do složky <b>Fitness jídelníček</b>. Každé vážení, míry, tréninky i úpravy se pak do něj uloží samy.</p>
         <div class="row"><button class="btn" data-file="create">Vytvořit soubor s daty</button><button class="btn sec" data-file="open">Otevřít existující soubor</button></div>`;
     }
     el.innerHTML = `<h2>Kde jsou moje data</h2>${body}
       <details class="small"><summary>Záloha a přenos do jiného zařízení</summary>
-        <p class="muted">Stáhne se soubor se vším (profil, vážení, úpravy). Nahráním ho dostaneš třeba do telefonu.</p>
+        <p class="muted">Stáhne se soubor se vším (profil, vážení, míry, tréninky, vlastní recepty, úpravy). Nahráním ho dostaneš třeba do telefonu.</p>
         <div class="row"><button class="btn sec" data-export>Stáhnout zálohu</button>
         <label class="btn sec">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label></div></details>`;
   }
@@ -734,7 +1150,9 @@
       <div><b>${T.b} g</b><span class="small">bílkoviny</span></div>
       <div><b>${T.s} g</b><span class="small">sacharidy</span></div>
       <div><b>${T.t} g</b><span class="small">tuky</span></div></div>
-      <p class="small muted">Klidový výdej ${r0(T.bmr)} kcal, celkový výdej ${r0(T.tdee)} kcal. Tempo ${r1(T.perWeek)} kg za týden${left > 0 ? `, do cíle zbývá ${r1(left)} kg (asi ${Math.ceil(left / T.perWeek)} týdnů)` : ""}.</p>`;
+      <p class="small muted">Klidový výdej ${r0(T.bmr)} kcal, celkový výdej ${r0(T.tdee)} kcal. Tempo ${r1(T.perWeek)} kg za týden${left > 0 ? `, do cíle zbývá ${r1(left)} kg (asi ${Math.ceil(left / T.perWeek)} týdnů)` : ""}.</p>
+      <button class="btn sec" data-scale>Přizpůsobit porce v jídelníčku tomuhle cíli</button>
+      <p class="small muted">Po každých zhubnutých 5 kg ti to appka sama připomene.</p>`;
   }
   function exportData() {
     const blob = new Blob([JSON.stringify(fileData(), null, 1)], { type: "application/json" });
@@ -748,7 +1166,7 @@
       const d = JSON.parse(t);
       if (!d || typeof d !== "object" || !d.profile) throw new Error();
       if (!confirm("Nahrát zálohu? Přepíše současná data.")) return;
-      S = normalize(Object.assign({}, d, { week: S.week, day: S.day, tab: S.tab }));
+      S = normalize(Object.assign({}, d, keepUI()));
       save(); render();
     }).catch(() => alert("Tohle není platná záloha."));
   }
@@ -761,6 +1179,7 @@
   render();
   initFile();
   $("#view").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
+  $("#modal").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
   const tb = document.getElementById("themeBtn");
   if (tb) tb.addEventListener("click", () => { S.theme = { auto: "light", light: "dark", dark: "auto" }[S.theme] || "auto"; save(true); applyTheme(); renderApp(); });
   const ib = document.getElementById("installBtn"); if (ib) ib.addEventListener("click", doInstall);
