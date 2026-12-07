@@ -505,6 +505,7 @@
     if (t.dataset.pv) { S.planView = t.dataset.pv; save(true); return render(); }
     if (t.dataset.today != null) { goToday(); S.planView = "day"; save(true); return render(); }
     if (t.dataset.print != null) return window.print();
+    if (t.dataset.report != null) return printReport();
     if (t.dataset.gen != null) return showGen();
     if (t.dataset.scale != null) return scaleAllWeeks();
     if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
@@ -957,6 +958,7 @@
           <div class="legend small muted"><span><i class="lg-line"></i>moje váha</span>${P.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}</div></div>` : "");
     }
     left += adherenceCard();
+    right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
     right += measuresCard();
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
       ws.slice().reverse().map((w, i, arr) => {
@@ -1009,6 +1011,76 @@
     };
     svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
     svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; cross.style.display = "none"; });
+  }
+
+  // ---------- přehled do PDF ----------
+  function reportChart(ws, goal) {
+    const W = 680, H = 220, L = 40, R = 14, T = 12, B = 26;
+    const xs = ws.map(w => tOf(w.date)), x0 = xs[0], x1 = xs[xs.length - 1];
+    let lo = Math.min(...ws.map(w => w.kg)), hi = Math.max(...ws.map(w => w.kg));
+    lo = Math.floor(lo - 1); hi = Math.ceil(hi + 1);
+    const X = t => L + (x1 === x0 ? 0.5 : (t - x0) / (x1 - x0)) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const step = Math.max(1, Math.ceil((hi - lo) / 5));
+    let g = "";
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#555">${v}</text>`;
+    const pts = ws.map((w, i) => `${X(xs[i])},${Y(w.kg)}`).join(" ");
+    g += `<polyline fill="none" stroke="#2e7d46" stroke-width="2" stroke-linejoin="round" points="${pts}"/>`;
+    g += ws.map((w, i) => `<circle cx="${X(xs[i])}" cy="${Y(w.kg)}" r="3.5" fill="#2e7d46"/>`).join("");
+    g += `<text x="${L}" y="${H - 6}" font-size="11" fill="#555">${fmtDate(ws[0].date)}</text><text x="${W - R}" y="${H - 6}" font-size="11" text-anchor="end" fill="#555">${fmtDate(ws[ws.length - 1].date)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`;
+  }
+  function reportHTML() {
+    const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
+    const sign = x => (x > 0 ? "−" : x < 0 ? "+" : "±") + r1(Math.abs(x));
+    let h = `<header class="rp-head"><h1>Můj postup</h1><div>Přehled ke dni ${fmtDate(todayISO())}</div></header>`;
+    if (ws.length) {
+      const P = progress(ws, goal), lost = P.start - P.last.kg;
+      const cell = (v, l) => `<div class="rp-stat"><b>${v}</b><span>${l}</span></div>`;
+      h += `<section><h2>Váha</h2><div class="rp-stats">
+        ${cell(r1(P.start) + " kg", "start " + fmtDate(ws[0].date))}${cell(r1(P.last.kg) + " kg", "teď")}${cell(sign(lost) + " kg", "celkem")}
+        ${goal ? cell(r1(Math.max(0, P.last.kg - goal)) + " kg", "do cíle " + r1(goal) + " kg") : ""}${P.pace ? cell(r1(P.pace) + " kg", "průměrně za týden") : ""}${hgt ? cell(r1(P.last.kg / (hgt / 100) ** 2), "BMI") : ""}
+      </div>${ws.length >= 2 ? reportChart(ws, goal) : ""}
+      <table class="rp-t"><tr><th>Datum</th><th>Váha</th><th>Změna</th></tr>${ws.map((w, i) => { const d = i ? w.kg - ws[i - 1].kg : null; return `<tr><td>${fmtDate(w.date)}</td><td>${r1(w.kg)} kg</td><td>${d == null ? "start" : (d > 0 ? "+" : d < 0 ? "−" : "±") + r1(Math.abs(d))}</td></tr>`; }).join("")}</table></section>`;
+    }
+    const ms = [...S.measures].sort((a, b) => a.date.localeCompare(b.date));
+    if (ms.length) {
+      const cols = [["pas", "Pas"], ["boky", "Boky"], ["stehno", "Stehno"]];
+      const ch = k => { const v = ms.filter(m => m[k] != null); if (v.length < 2) return "–"; return sign(v[0][k] - v[v.length - 1][k]) + " cm"; };
+      h += `<section><h2>Míry (cm)</h2><table class="rp-t"><tr><th>Datum</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>
+        ${ms.map(m => `<tr><td>${fmtDate(m.date)}</td>${cols.map(([k]) => `<td>${m[k] != null ? r1(m[k]) : "–"}</td>`).join("")}</tr>`).join("")}
+        <tr class="rp-sum"><td>Změna</td>${cols.map(([k]) => `<td>${ch(k)}</td>`).join("")}</tr></table></section>`;
+    }
+    const Pi = planInfo();
+    if (Pi) {
+      const today = tOf(todayISO()); let meals = 0, all = 0, full = 0, days = 0, water = 0;
+      const marked = Object.keys(S.eaten).filter(k => /^\d{4}-/.test(k) && eatenCount(k)).sort()[0];
+      for (let i = 0; i < 30; i++) {
+        const t = today - i * DAY_MS, s = Math.round((t - Pi.start) / DAY_MS); if (s < 0 || !marked || iso(t) < marked) break;
+        const d = week(Math.floor(s / 7) % Pi.n).days[s % 7], n = eatenCount(iso(t));
+        days++; meals += n; all += d.meals.length; if (n >= d.meals.length) full++; water += S.water[iso(t)] || 0;
+      }
+      if (days) h += `<section><h2>Dodržování plánu (posledních ${days} ${plural(days, "den", "dny", "dní")})</h2><div class="rp-stats">
+        <div class="rp-stat"><b>${r0(pct(meals, all))} %</b><span>snědených jídel podle plánu</span></div>
+        <div class="rp-stat"><b>${full}</b><span>${plural(full, "den", "dny", "dní")} celý podle plánu</span></div>
+        <div class="rp-stat"><b>${r1(water / days)}</b><span>sklenic vody denně</span></div></div></section>`;
+    }
+    const wo = [...S.workouts].sort((a, b) => a.date.localeCompare(b.date));
+    if (wo.length) {
+      const names = [...new Set(wo.flatMap(w => w.ex.map(e => e.n)))];
+      const rows = names.map(n => { const v = wo.map(w => w.ex.find(e => e.n === n)).filter(Boolean); const f = v[0], l = v[v.length - 1]; const u = isTime(n) ? " s" : " kg"; const val = e => isTime(n) ? Math.max(...e.reps) : e.kg; return `<tr><td>${esc(n)}</td><td>${r1(val(f))}${u}</td><td>${r1(val(l))}${u}</td><td>${v.length}×</td></tr>`; }).join("");
+      h += `<section><h2>Fitko · ${wo.length} ${plural(wo.length, "trénink", "tréninky", "tréninků")} od ${fmtDate(wo[0].date)}</h2>
+        <table class="rp-t"><tr><th>Cvik</th><th>Na začátku</th><th>Teď</th><th>Odcvičeno</th></tr>${rows}</table></section>`;
+    }
+    if (h.indexOf("<section>") < 0) h += `<p>Zatím tu nic není. Zapiš si vážení, míry nebo trénink.</p>`;
+    return h;
+  }
+  function printReport() {
+    let r = $("#report"); if (!r) { r = document.createElement("div"); r.id = "report"; document.body.appendChild(r); }
+    r.innerHTML = reportHTML();
+    document.body.classList.add("printing-report");
+    const done = () => { document.body.classList.remove("printing-report"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(() => window.print(), 50);
   }
 
   // ---------- fitko ----------

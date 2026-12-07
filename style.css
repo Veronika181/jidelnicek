@@ -431,3 +431,25 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   body[data-tab="shop"] .hero { margin-bottom: 6px; }
   body[data-tab="shop"] p.small { display: none; }
 }
+
+/* ---------- přehled do PDF ---------- */
+#report { display: none; }
+@media print {
+  @page report { size: A4 portrait; margin: 12mm; }
+  #report { page: report; }
+  body.printing-report > *:not(#report) { display: none !important; }
+  body.printing-report #report { display: block; color: #000; font-size: 11pt; }
+  body.printing-report { font-size: 11pt; }
+  #report h1 { font-size: 20pt; margin: 0; }
+  #report h2 { font-size: 13pt; margin: 14px 0 6px; border-bottom: 2px solid #2e7d46; padding-bottom: 3px; }
+  #report section { break-inside: avoid; }
+  .rp-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .rp-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .rp-stat { border: 1px solid #bbb; border-radius: 6px; padding: 6px 10px; min-width: 90px; }
+  .rp-stat b { display: block; font-size: 14pt; }
+  .rp-stat span { font-size: 9pt; color: #444; }
+  .rp-t { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 10pt; }
+  .rp-t th, .rp-t td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; }
+  .rp-t th { background: #eef5f0; }
+  .rp-sum td { font-weight: 700; }
+}
