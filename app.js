@@ -21,9 +21,9 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], train: null, portionBase: null
+    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0
   };
-  const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt"];
+  const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt", "lastBackup", "backupSnooze"];
   let S = load();
   function normalize(s) {
     const o = Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
@@ -41,6 +41,36 @@
     localStorage.setItem(KEY, JSON.stringify(S));
     if (!uiOnly) scheduleWrite();
   }
+
+  // ---------- spojení dat ze dvou zařízení ----------
+  // Nic se neztratí: vážení, míry, tréninky, snědená jídla, voda i vlastní recepty se sečtou.
+  // Nastavení, jídelníčky a nákup se vezmou z novější verze. Smazané věci si pamatujeme v "del".
+  const wKey = w => "w:" + w.date, mKey = m => "m:" + m.date, gKey = g => "g:" + g.date + ":" + g.plan, rKey = r => "r:" + r.dish;
+  function tomb(k) { S.del[k] = Date.now(); }
+  function mergeData(cur, inc) {
+    cur = normalize(cur); inc = normalize(inc);
+    const newer = (inc.savedAt || 0) > (cur.savedAt || 0) ? inc : cur, older = newer === inc ? cur : inc;
+    const out = normalize(Object.assign({}, newer));
+    const del = Object.assign({}, older.del, newer.del); out.del = del;
+    const union = (field, key, mix) => {
+      const m = new Map();
+      for (const x of older[field]) m.set(key(x), x);
+      for (const x of newer[field]) m.set(key(x), mix && m.has(key(x)) ? mix(m.get(key(x)), x) : x);
+      return [...m.values()].filter(x => !del[key(x)]);
+    };
+    out.weights = union("weights", wKey);
+    out.measures = union("measures", mKey, (a, b) => Object.assign({}, a, b));
+    out.workouts = union("workouts", gKey);
+    out.myRecipes = union("myRecipes", rKey);
+    out.eaten = {};
+    for (const src of [older.eaten, newer.eaten]) for (const k in src) out.eaten[k] = Object.assign({}, out.eaten[k], src[k]);
+    out.water = Object.assign({}, older.water);
+    for (const k in newer.water) out.water[k] = Math.max(out.water[k] || 0, newer.water[k]);
+    out.fav = Object.assign({}, older.fav, newer.fav);
+    out.savedAt = Math.max(cur.savedAt || 0, inc.savedAt || 0);
+    return out;
+  }
+  const sameData = (a, b) => JSON.stringify(Object.assign({}, a, { savedAt: 0 })) === JSON.stringify(Object.assign({}, b, { savedAt: 0 }));
 
   // ---------- ukládání do souboru v počítači ----------
   const FS_OK = "showSaveFilePicker" in window && "indexedDB" in window;
@@ -72,15 +102,17 @@
     if (!d || typeof d !== "object" || !d.profile) throw new Error("bad");
     return d;
   }
-  // Po připojení souboru: novější data vyhrávají (soubor nebo prohlížeč).
+  // Po připojení souboru: data ze souboru a z prohlížeče se spojí.
   async function syncWithFile() {
     try {
       const d = await readFileState();
-      if (d && (d.savedAt || 0) >= (S.savedAt || 0)) {
-        S = normalize(Object.assign({}, d, keepUI()));
-        localStorage.setItem(KEY, JSON.stringify(S));
-        fileState = "ok"; lastWrite = new Date(); updateChip(); render();
-      } else { fileState = "ok"; await writeFile(); render(); }
+      const ui = keepUI();
+      if (d) S = normalize(Object.assign(mergeData(S, d), ui));
+      localStorage.setItem(KEY, JSON.stringify(S));
+      fileState = "ok";
+      if (!d || !sameData(dataOf(), (() => { const o = normalize(d); UI_KEYS.forEach(k => delete o[k]); return o; })())) await writeFile();
+      else { lastWrite = new Date(); updateChip(); }
+      render();
     } catch (e) {
       fileState = e && e.name === "NotFoundError" ? "missing" : e && e.message === "bad" ? "bad" : "error";
       updateChip(); render();
@@ -116,8 +148,8 @@
       if (p !== "granted") return;
       await idb.set(fileHandle);
       const d = await readFileState();
-      if (d) { S = normalize(Object.assign({}, d, keepUI())); localStorage.setItem(KEY, JSON.stringify(S)); }
-      fileState = "ok"; lastWrite = new Date(); if (!d) await writeFile();
+      if (d) { S = normalize(Object.assign(mergeData(S, d), keepUI())); localStorage.setItem(KEY, JSON.stringify(S)); }
+      fileState = "ok"; await writeFile();
       updateChip(); render();
     } catch (e) { if (e && e.message === "bad") alert("Tenhle soubor neobsahuje data jídelníčku."); }
   }
@@ -370,7 +402,7 @@
       <button class="chip" data-gen>✨ Nový týden</button>
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
-    h += portionBanner();
+    h += backupBanner() + portionBanner();
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -553,19 +585,21 @@
     }
     if (t.dataset.openrec != null) return showRecipe(t.dataset.openrec);
     if (t.dataset.newrec != null) return openEditor(null);
-    if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { S.weights = S.weights.filter(w => w.date !== dd); }); }
-    if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { S.measures = S.measures.filter(w => w.date !== dd); }); }
+    if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { tomb("w:" + dd); S.weights = S.weights.filter(w => w.date !== dd); }); }
+    if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { tomb("m:" + dd); S.measures = S.measures.filter(w => w.date !== dd); }); }
     if (t.dataset.shopreset != null) { const w = S.week; return withUndo("Odškrtnuto vše", () => { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }); }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
     if (t.dataset.share != null) return shareShop();
     if (t.dataset.shopprint != null) return window.print();
     if (t.dataset.gymsel) { gymSel = t.dataset.gymsel; return render(); }
-    if (t.dataset.gdel != null) { const i = +t.dataset.gdel; return withUndo("Trénink smazán", () => { S.workouts.splice(i, 1); }); }
+    if (t.dataset.gdel != null) { const i = +t.dataset.gdel; return withUndo("Trénink smazán", () => { const g = S.workouts[i]; if (g) tomb(gKey(g)); S.workouts.splice(i, 1); }); }
     if (t.dataset.gymsave != null) return saveWorkout();
     if (t.dataset.trainsave != null) return saveTrain();
     if (t.dataset.theme) { S.theme = t.dataset.theme; save(true); applyTheme(); return renderApp(); }
     if (t.dataset.install != null) return doInstall();
     if (t.dataset.export != null) return exportData();
+    if (t.dataset.send != null) return sendData();
+    if (t.dataset.snooze != null) { S.backupSnooze = Date.now(); save(true); return render(); }
     const fa = t.dataset.file;
     if (fa === "create") return createFile();
     if (fa === "open") return openFile();
@@ -585,7 +619,7 @@
     if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
-    if (t.id === "importFile") return importData(t.files[0]);
+    if (t.id === "importFile") { const f = t.files[0]; t.value = ""; return importData(f); }
   });
   $("#view").addEventListener("submit", e => {
     e.preventDefault();
@@ -716,7 +750,7 @@
     } else if (a === "edit") { openEditor(b.dataset.dish); }
     else if (a === "delmine") {
       const d = b.dataset.dish; $("#modal").close();
-      withUndo(`Recept smazán: ${d}`, () => { S.myRecipes = S.myRecipes.filter(r => r.dish !== d); });
+      withUndo(`Recept smazán: ${d}`, () => { tomb("r:" + d); S.myRecipes = S.myRecipes.filter(r => r.dish !== d); });
     } else if (a === "edAdd") { edSync(); ED.items.push(["", 100]); drawEditor(); const f = document.querySelectorAll("[data-edf]"); f[f.length - 1].focus(); }
     else if (a === "edDel") { edSync(); ED.items.splice(+b.dataset.i, 1); if (!ED.items.length) ED.items.push(["", 100]); drawEditor(); }
     else if (a === "edSave") {
@@ -1208,10 +1242,16 @@
         <div class="row"><button class="btn" data-file="create">Vytvořit soubor s daty</button><button class="btn sec" data-file="open">Otevřít existující soubor</button></div>`;
     }
     el.innerHTML = `<h2>Kde jsou moje data</h2>${body}
-      <details class="small"><summary>Záloha a přenos do jiného zařízení</summary>
-        <p class="muted">Stáhne se soubor se vším (profil, vážení, míry, tréninky, vlastní recepty, úpravy). Nahráním ho dostaneš třeba do telefonu.</p>
-        <div class="row"><button class="btn sec" data-export>Stáhnout zálohu</button>
-        <label class="btn sec">Nahrát zálohu<input type="file" id="importFile" accept="application/json" hidden></label></div></details>`;
+      <h3 style="margin-top:16px">Mobil a počítač</h3>
+      <p class="small">Každé zařízení si data drží u sebe. Když chceš mít všechno na jednom místě:</p>
+      <ol class="small steps">
+        <li>Na mobilu dej <b>📤 Poslat data</b> a pošli si soubor sama sobě (e-mailem, do WhatsAppu nebo na Google Disk).</li>
+        <li>Na počítači dej <b>📥 Načíst data</b> a vyber ten soubor.</li>
+      </ol>
+      <p class="small muted">Data se <b>spojí</b>, nic se nepřepíše: vážení, míry, tréninky, snědená jídla i vlastní recepty z obou zařízení zůstanou. Nastavení a jídelníček se vezmou z toho, kde jsi naposledy něco měnila. Stejně to jde i opačně, z počítače do mobilu.</p>
+      <div class="row"><button class="btn" data-send>📤 Poslat data</button>
+        <label class="btn sec">📥 Načíst data<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
+      ${S.lastBackup ? `<p class="small muted">Naposledy posláno ${fmtDate(iso(S.lastBackup))}.</p>` : ""}`;
   }
   function renderProfileTargets() {
     const T = targets(), el = $("#tg"); if (!el) return;
@@ -1226,21 +1266,43 @@
       <button class="btn sec" data-scale>Přizpůsobit porce v jídelníčku tomuhle cíli</button>
       <p class="small muted">Po každých zhubnutých 5 kg ti to appka sama připomene.</p>`;
   }
+  function backupDone() { S.lastBackup = Date.now(); S.backupSnooze = 0; save(true); }
   function exportData() {
     const blob = new Blob([JSON.stringify(fileData(), null, 1)], { type: "application/json" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `jidelnicek-zaloha-${todayISO()}.json`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `jidelnicek-data-${todayISO()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    backupDone(); say("Data jsou stažená ve složce Stažené soubory.");
+  }
+  // Poslat data jinam (Disk, e-mail sobě…) přes sdílení v telefonu; jinak se soubor stáhne.
+  async function sendData() {
+    const file = new File([JSON.stringify(fileData(), null, 1)], `jidelnicek-data-${todayISO()}.json`, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Data jídelníčku" }); backupDone(); say("Data jsou odeslaná."); render(); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    exportData(); render();
   }
   function importData(file) {
     if (!file) return;
     file.text().then(t => {
       const d = JSON.parse(t);
       if (!d || typeof d !== "object" || !d.profile) throw new Error();
-      if (!confirm("Nahrát zálohu? Přepíše současná data.")) return;
-      S = normalize(Object.assign({}, d, keepUI()));
-      save(); render();
-    }).catch(() => alert("Tohle není platná záloha."));
+      const m = normalize(Object.assign(mergeData(S, d), keepUI(), { lastBackup: S.lastBackup, backupSnooze: S.backupSnooze }));
+      const n = (m.weights.length - S.weights.length) + (m.measures.length - S.measures.length) + (m.workouts.length - S.workouts.length);
+      withUndo(n > 0 ? `Data jsou spojená, přibylo ${n} ${plural(n, "záznam", "záznamy", "záznamů")}.` : "Data jsou spojená.", () => { S = m; });
+    }).catch(() => alert("Tohle není soubor s daty jídelníčku."));
+  }
+  function backupBanner() {
+    if (fileState === "ok") return "";
+    const has = S.weights.length + S.measures.length + S.workouts.length + Object.keys(S.eaten).length;
+    if (!has) return "";
+    const ref = Math.max(S.lastBackup || 0, S.backupSnooze || 0);
+    if (!ref) { S.backupSnooze = Date.now(); save(true); return ""; }
+    const days = Math.floor((Date.now() - ref) / DAY_MS);
+    if (days < 7) return "";
+    return `<div class="card notice small"><span>💾 Tvoje data jsou jen v tomhle prohlížeči${S.lastBackup ? `, naposledy jsi je poslala ${fmtDate(iso(S.lastBackup))}` : ""}. Pošli si je pro jistotu do počítače nebo na Disk.</span>
+      <button class="btn" data-send>📤 Poslat data</button><button class="btn sec" data-snooze>Později</button></div>`;
   }
 
   // ---------- start ----------
