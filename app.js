@@ -21,7 +21,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: ""
+    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt", "lastBackup", "backupSnooze", "sumSeen"];
   let S = load();
@@ -70,6 +70,7 @@
     out.ate = {};
     for (const src of [older.ate, newer.ate]) for (const k in src) out.ate[k] = Object.assign({}, out.ate[k], src[k]);
     out.badges = Object.assign({}, newer.badges, older.badges);
+    out.prices = Object.assign({}, older.prices, newer.prices);
     out.savedAt = Math.max(cur.savedAt || 0, inc.savedAt || 0);
     return out;
   }
@@ -416,6 +417,7 @@
       ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
       <button class="chip" data-gen>✨ Nový týden</button>
+      <button class="chip" data-out>🍴 Jím venku</button>
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     h += summaryBanner() + backupBanner() + portionBanner();
@@ -675,6 +677,7 @@
       });
     }
     if (t.dataset.even != null) return evenOut();
+    if (t.dataset.out != null) return showOut(0);
     if (t.dataset.sumnav != null) { sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
     if (t.dataset.sumhide != null) { S.sumSeen = iso(defaultSumMonday()); save(true); return render(); }
     if (t.dataset.sumshow != null) { S.sumSeen = iso(defaultSumMonday()); save(true); sumMon = null; render(); $("#modalBody").innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(defaultSumMonday())}`; return $("#modal").showModal(); }
@@ -724,6 +727,7 @@
     }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
     if (t.dataset.share != null) return shareShop();
+    if (t.dataset.price != null) { e.preventDefault(); return editPrice(t.dataset.price); }
     if (t.dataset.shopprint != null) return window.print();
     if (t.dataset.gymsel) { gymSel = t.dataset.gymsel; return render(); }
     if (t.dataset.gdel != null) { const i = +t.dataset.gdel; return withUndo("Trénink smazán", () => { const g = S.workouts[i]; if (g) tomb(gKey(g)); S.workouts.splice(i, 1); }); }
@@ -953,6 +957,15 @@
     const f = FOOD[n];
     return f.pc ? `cca ${Math.ceil(g / f.pc - 1e-9)} ks` : `${Math.ceil(g / f.pack - 1e-9)}× ${f.packDesc}`;
   }
+  // Cena: kupuješ celá balení, takže se počítá zaokrouhleno nahoru na balení.
+  const pricePerKg = n => S.prices[n] != null ? S.prices[n] : (window.PRICES || {})[n];
+  function costOf(n, g) { const f = FOOD[n], p = pricePerKg(n); if (p == null) return null; return Math.ceil(g / f.pack - 1e-9) * f.pack / 1000 * p; }
+  function shopCost() {
+    const agg = shoppingList(S.week), checked = S.shop[S.week] || {}; let total = 0, left = 0, missing = 0;
+    for (const n in agg) { const c = costOf(n, agg[n].me + agg[n].hus); if (c == null) { missing++; continue; } total += c; if (!checked[n]) left += c; }
+    return { total, left, missing };
+  }
+  const kc = x => r0(Math.round(x / 10) * 10) + " Kč";
   function shopCounts() {
     const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
     const names = Object.keys(agg);
@@ -963,6 +976,7 @@
     if (el) el.innerHTML = `${c.done}<span> / ${c.total} v košíku</span>`;
     if (bar) bar.style.width = pct(c.done, c.total) + "%";
     const all = $("#shopAll"); if (all) all.textContent = c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše";
+    const pc = $("#shopPrice"); if (pc) pc.innerHTML = priceLine();
   }
   function renderShop() {
     const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
@@ -970,7 +984,8 @@
     Object.keys(agg).forEach(n => (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n));
     const c = shopCounts();
     let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · pro tebe i manžela</div>
-      <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div></div>
+      <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
+      <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
       <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div><div class="shop">`;
     for (const d of DEP_ORDER) {
@@ -981,7 +996,7 @@
         h += `<label class="shop-item${checked[n] ? " done" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
           <span class="n">${esc(n)}<br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${esc(qtyOf(n, g))}</b></span></label>`;
+          <span class="q"><b>${esc(qtyOf(n, g))}</b>${(() => { const c = costOf(n, g); return `<button type="button" class="pricebtn" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button>`; })()}</span></label>`;
       });
       h += `</div>`;
     }
@@ -989,8 +1004,21 @@
       extra.map((x, i) => `<label class="shop-item${x.done ? " done" : ""}"><input type="checkbox" data-xshop="${i}"${x.done ? " checked" : ""}><span class="n">${esc(x.n)}</span>
         <button class="icon-btn no-print" type="button" data-xdel="${i}" aria-label="Smazat">✕</button></label>`).join("") +
       `<form id="xform" class="row no-print" style="margin-top:8px"><input class="inp" id="xname" placeholder="např. pečivo, drogerie…" style="flex:1;text-align:left;width:auto"><button class="btn sec">Přidat</button></form></div>`;
-    h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden.</p>`;
+    h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden. Ceny jsou orientační průměr supermarketů. Když znáš svou cenu, klikni na ni a přepiš ji.</p>`;
     $("#view").innerHTML = h;
+  }
+  function priceLine() {
+    const P = shopCost(); if (!P.total) return "";
+    return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
+  }
+  function editPrice(n) {
+    const f = FOOD[n], cur = pricePerKg(n), per = cur != null ? Math.round(cur * f.pack / 1000) : "";
+    const v = prompt(`Kolik stojí ${n} (${f.packDesc})? Napiš cenu v Kč.
+Prázdné = vrátit původní odhad.`, per);
+    if (v === null) return;
+    const x = parseFloat(String(v).replace(",", "."));
+    if (String(v).trim() === "") delete S.prices[n]; else if (x > 0) S.prices[n] = x / f.pack * 1000; else return;
+    save(); render();
   }
   function shopText() {
     const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
@@ -1003,6 +1031,7 @@
     }
     const ex = extra.filter(x => !x.done);
     if (ex.length) t += `\nDalší:\n` + ex.map(x => `▢ ${x.n}`).join("\n") + "\n";
+    const P = shopCost(); if (P.left) t += `\nOdhad ceny: ~${kc(P.left)}\n`;
     return t;
   }
   async function shareShop() {
@@ -1181,6 +1210,61 @@
     svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
     svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; cross.style.display = "none"; });
   }
+
+  // ---------- tipy, když jím venku ----------
+  const OUT_TIPS = [
+    { i: "🍺", n: "Česká hospoda",
+      good: ["Kuřecí steak nebo plátek na grilu s grilovanou zeleninou nebo vařenými brambory", "Vývar nebo hovězí polévka místo předkrmu", "Ryba na másle s bramborem, máslo klidně nech na talíři", "Utopenec nebo tvarůžky k pivu jen jako malá porce"],
+      avoid: ["Smažený sýr nebo řízek s hranolky a tatarkou (klidně 1 200 kcal i víc)", "Svíčková a guláš se 6 knedlíky", "Druhé a třetí pivo, každé má kolem 200 kcal"],
+      tip: "Řekni si o půl porce přílohy nebo o zeleninu navíc místo knedlíku. U piva si dej jedno a pak vodu nebo nealko." },
+    { i: "🍔", n: "Fast food",
+      good: ["Obyčejný hamburger nebo cheeseburger místo dvojitého", "Wrap nebo burger s grilovaným kuřetem místo smaženého", "Malý salát nebo zelenina místo hranolků", "Voda, neslazený čaj nebo kola bez cukru"],
+      avoid: ["Menu ve velké velikosti (hranolky a sladké pití snadno dají 700 kcal navíc)", "Dvojité a trojité burgery s omáčkou a slaninou", "Shake a dezert k menu"],
+      tip: "Objednej si zvlášť, ne menu. Jeden burger s malými hranolky a vodou se do dne ještě vejde." },
+    { i: "🍕", n: "Pizzerie a italská kuchyně",
+      good: ["Pizza s tenkým těstem a šunkou, zeleninou nebo tuňákem, sněz půlku a zbytek si vezmi s sebou", "Těstoviny s rajčatovou omáčkou (pomodoro, arrabbiata)", "Grilované kuře nebo ryba se salátem", "Minestrone polévka"],
+      avoid: ["Pizza se čtyřmi sýry, salámem a extra sýrem", "Carbonara a smetanové omáčky", "Česnekové pečivo jako předkrm, to je klidně 400 kcal navíc"],
+      tip: "Půl pizzy plus velký salát bez dresinku je skvělá volba. Druhou půlku máš na zítřejší oběd." },
+    { i: "🥢", n: "Asijská kuchyně",
+      good: ["Kuře nebo krevety s rýží a zeleninou (wok bez smažení)", "Polévka pho nebo miso", "Sushi s rybou a zeleninou, hlavně maki a nigiri", "Kuře teriyaki, omáčku si nech zvlášť"],
+      avoid: ["Smažené závitky, tempura a kuře v těstíčku", "Smažená rýže a nudle se spoustou oleje", "Sladkokyselá omáčka a majonézové sushi rolky"],
+      tip: "Řekni si o víc zeleniny a omáčku zvlášť. Rýži stačí polovina misky." },
+    { i: "🥙", n: "Kebab a bistro",
+      good: ["Kebab na talíři se zeleninou a malou porcí příloh", "Kebab v tortille s jednou omáčkou (jogurtovou nebo česnekovou s mírou)", "Falafel se salátem a hummusem"],
+      avoid: ["Kebab box s hranolky a omáčkami (běžně přes 1 000 kcal)", "Extra sýr a dvě omáčky", "Langoš se vším"],
+      tip: "V tortille si zapiš asi 600–700 kcal. Večeře pak může být lehčí, třeba tvaroh nebo šunka se zeleninou." },
+    { i: "🎂", n: "Oslava a narozeniny",
+      good: ["Talíř si naplň do poloviny zeleninou a masem, až pak ostatním", "Chlebíček nebo dva, ne celý tác", "Jeden kousek dortu, ten si opravdu vychutnej", "Před oslavou se normálně najez, ať nepřijdeš hladová"],
+      avoid: ["Ujídání u stolu jen tak z misek (chipsy, oříšky, sladkosti)", "Sladké přípitky a míchané drinky", "Pocit, že už je to stejně jedno a den je ztracený"],
+      tip: "Jeden den nic nezkazí. Hlídej hlavně to, ať se z jednoho večera nestane celý víkend." },
+    { i: "☕", n: "Kavárna a cukrárna",
+      good: ["Káva s mlékem bez sirupu (cappuccino, flat white)", "Ovocný salát nebo jogurt s ovocem", "Jeden menší zákusek místo dvou", "Toast se šunkou a sýrem jako svačina"],
+      avoid: ["Frappé a latte se sirupem a šlehačkou (i 400 kcal)", "Croissant s náplní a dort ke kávě dohromady", "Horká čokoláda se šlehačkou"],
+      tip: "Zákusek si zapiš jako svačinu, ať víš, kolik ti zbývá. Cukr do kávy klidně vynech." },
+    { i: "🍷", n: "Alkohol",
+      good: ["Suché víno nebo vinný střik", "Pivo malé nebo nealko pivo", "Destilát s vodou nebo kolou bez cukru", "Mezi každým drinkem sklenice vody"],
+      avoid: ["Míchané koktejly (piña colada, mojito se sirupem)", "Pivo jedno za druhým", "Jídlo po půlnoci (hranolky, pizza, kebab)"],
+      tip: "Alkohol zpomaluje spalování tuků a zvyšuje chuť k jídlu. Nejlíp ho držet na 1–2 skleničkách." }
+  ];
+  function showOut(i) {
+    const o = OUT_TIPS[i];
+    $("#modalBody").innerHTML = `<h2>🍴 Jím venku</h2>
+      <div class="outtabs">${OUT_TIPS.map((x, k) => `<button class="chip${k === i ? " on" : ""}" type="button" data-outi="${k}">${x.i} ${esc(x.n)}</button>`).join("")}</div>
+      <div class="outcard">
+        <h3>${o.i} ${esc(o.n)}</h3>
+        <div class="outgood"><b>👍 Dobrá volba</b><ul>${o.good.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="outbad"><b>⚠️ Pozor na</b><ul>${o.avoid.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <p class="small"><b>💡 Tip:</b> ${esc(o.tip)}</p>
+      </div>
+      <p class="small muted">Platí všude: bílkoviny a zelenina napřed, omáčky a dresinky zvlášť, sladké pití jen bez cukru. Když se den nepovede, nic nedoháněj hladověním, zítra jeď normálně podle plánu.</p>
+      <button class="btn" type="button" data-outlog>📝 Zapsat, co jsem snědla</button>`;
+    if (!$("#modal").open) $("#modal").showModal();
+  }
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.outi != null) return showOut(+b.dataset.outi);
+    if (b.dataset.outlog != null) { $("#modal").close(); S.tab = "plan"; S.planView = "day"; if (goToday()) save(true); render(); openAlt("x"); }
+  });
 
   // ---------- týden v kostce ----------
   function planDay(t) { const P = planInfo(); if (!P) return null; const s = Math.round((t - P.start) / DAY_MS); if (s < 0) return null; return week(Math.floor(s / 7) % P.n).days[s % 7]; }
