@@ -715,7 +715,13 @@
     if (t.dataset.newrec != null) return openEditor(null);
     if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { tomb("w:" + dd); S.weights = S.weights.filter(w => w.date !== dd); }); }
     if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { tomb("m:" + dd); S.measures = S.measures.filter(w => w.date !== dd); }); }
-    if (t.dataset.shopreset != null) { const w = S.week; return withUndo("Odškrtnuto vše", () => { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }); }
+    if (t.dataset.shopreset != null) {
+      const w = S.week, any = shopCounts().done > 0;
+      return withUndo(any ? "Zaškrtnutí zrušeno" : "Všechno zaškrtnuté", () => {
+        if (any) { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }
+        else { S.shop[w] = {}; Object.keys(shoppingList(w)).forEach(n => { S.shop[w][n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
+      });
+    }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
     if (t.dataset.share != null) return shareShop();
     if (t.dataset.shopprint != null) return window.print();
@@ -956,6 +962,7 @@
     const c = shopCounts(), el = $("#shopCount"), bar = $("#shopBar");
     if (el) el.innerHTML = `${c.done}<span> / ${c.total} v košíku</span>`;
     if (bar) bar.style.width = pct(c.done, c.total) + "%";
+    const all = $("#shopAll"); if (all) all.textContent = c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše";
   }
   function renderShop() {
     const agg = shoppingList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
@@ -965,7 +972,7 @@
     let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · pro tebe i manžela</div>
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
-      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset>Odškrtnout vše</button></div></div><div class="shop">`;
+      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div><div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
