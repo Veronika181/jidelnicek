@@ -491,3 +491,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .outbad { background: var(--warn-bg); }
 .shop-item .rohlik { font-size: 12px; color: var(--green); text-decoration: none; font-weight: 600; }
 .shop-item .rohlik:hover { text-decoration: underline; }
+/* ---------- mám doma ---------- */
+.homebtn { background: none; border: 0; padding: 0 4px; margin-left: 4px; font-size: 13px; cursor: pointer; opacity: .45; vertical-align: 1px; }
+.homebtn:hover { opacity: 1; }
+.shop-item.home { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
