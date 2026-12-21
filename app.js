@@ -996,7 +996,7 @@
         h += `<label class="shop-item${checked[n] ? " done" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
           <span class="n">${esc(n)}<br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${esc(qtyOf(n, g))}</b>${(() => { const c = costOf(n, g); return `<button type="button" class="pricebtn" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button>`; })()}</span></label>`;
+          <span class="q"><b>${esc(qtyOf(n, g))}</b><a class="rohlik no-print" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a>${(() => { const c = costOf(n, g); return `<button type="button" class="pricebtn" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button>`; })()}</span></label>`;
       });
       h += `</div>`;
     }
@@ -1007,6 +1007,8 @@
     h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden. Ceny jsou orientační průměr supermarketů. Když znáš svou cenu, klikni na ni a přepiš ji.</p>`;
     $("#view").innerHTML = h;
   }
+  // Odkaz na hledání na Rohlik.cz (bez "(syrová)" apod., ať hledání najde zboží)
+  const rohlikUrl = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";
     return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
