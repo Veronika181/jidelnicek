@@ -21,7 +21,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}
+    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip"];
   let S = load();
@@ -71,6 +71,7 @@
     for (const src of [older.ate, newer.ate]) for (const k in src) out.ate[k] = Object.assign({}, out.ate[k], src[k]);
     out.badges = Object.assign({}, newer.badges, older.badges);
     out.prices = Object.assign({}, older.prices, newer.prices);
+    out.sale = Object.assign({}, older.sale, newer.sale);
     out.pantry = Object.assign({}, older.pantry, newer.pantry);
     out.gymAdd = Object.assign({}, older.gymAdd, newer.gymAdd);
     for (const k in out.pantry) if (!newer.pantry[k] && (newer.del || {})["p:" + k]) delete out.pantry[k];
@@ -656,7 +657,8 @@
     const used = new Set();
     const pick = cat => {
       let pool = pools[cat].filter(e => !used.has(e.dish)); if (!pool.length) pool = pools[cat];
-      const wts = pool.map(e => S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1);
+      const sl = saleList();
+      const wts = pool.map(e => (S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1) * (sl.length && e.items.some(([n]) => sl.includes(n)) ? 3 : 1));
       let r = Math.random() * wts.reduce((a, b) => a + b, 0);
       let e = pool[pool.length - 1];
       for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r <= 0) { e = pool[i]; break; } }
@@ -686,6 +688,7 @@
     $("#modalBody").innerHTML = `<h2>✨ Nový týden</h2>
       <p>Sestavím nový týden z receptů v appce a gramy nastavím tak, aby každý den seděl na tvůj cíl${targets() ? ` (${r0(targets().kcal)} kcal)` : ""}.</p>
       <label class="row" style="margin:10px 0"><input type="checkbox" id="genPrep" checked> Vaření na 2 dny dopředu (obědy a večeře do krabiček)</label>
+      ${saleList().length ? `<p class="small">🏷️ Přednost dostanou jídla s tím, co je v akci: <b>${saleList().map(n => esc(searchName(n))).join(", ")}</b>.</p>` : `<p class="small muted">🏷️ Tip: v Nákupu si označ, co je v akci, a já dám přednost jídlům s tím.</p>`}
       <p class="small muted">Častěji vyberu recepty s ❤️ (máš jich ${nf}) a tvoje vlastní. Recepty s 👎 (${nd}) vynechám. Nový týden se přidá za ostatní a můžeš ho upravovat jako kterýkoli jiný.</p>
       <button class="btn" type="button" data-m="gen">Sestavit týden</button>`;
     $("#modal").showModal();
@@ -786,6 +789,7 @@
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
     if (t.dataset.share != null) return shareShop();
     if (t.dataset.price != null) { e.preventDefault(); return editPrice(t.dataset.price); }
+    if (t.dataset.sale != null) { e.preventDefault(); return editSale(t.dataset.sale); }
     if (t.dataset.home != null) {
       e.preventDefault(); const n = t.dataset.home, was = !!S.pantry[n];
       return withUndo(was ? `${n.replace(/ \(.*\)$/, "")} je zpátky v nákupu` : `${n.replace(/ \(.*\)$/, "")}: mám doma`, () => {
@@ -1049,8 +1053,43 @@
     return f.pc ? `cca ${Math.ceil(g / f.pc - 1e-9)} ks` : `${Math.ceil(g / f.pack - 1e-9)}× ${f.packDesc}`;
   }
   // Cena: kupuješ celá balení, takže se počítá zaokrouhleno nahoru na balení.
-  const pricePerKg = n => S.prices[n] != null ? S.prices[n] : (window.PRICES || {})[n];
-  function costOf(n, g) { const f = FOOD[n], p = pricePerKg(n); if (p == null) return null; return Math.ceil(g / f.pack - 1e-9) * f.pack / 1000 * p; }
+  const basePerKg = n => S.prices[n] != null ? S.prices[n] : (window.PRICES || {})[n];
+  // Akce: platí do data "until" (standardně týden), cena v akci je v Kč/kg
+  const onSale = n => { const x = S.sale[n]; return x && x.until >= todayISO() ? x : null; };
+  const pricePerKg = n => { const x = onSale(n); return x && x.p ? x.p : basePerKg(n); };
+  const packs = (n, g) => Math.ceil(g / FOOD[n].pack - 1e-9) * FOOD[n].pack / 1000;
+  function costOf(n, g) { const p = pricePerKg(n); if (p == null) return null; return packs(n, g) * p; }
+  function saleSaved() {
+    const agg = buyList(S.week); let x = 0;
+    for (const n in agg) { const sl = onSale(n), b = basePerKg(n); if (sl && sl.p && b && b > sl.p) x += packs(n, agg[n].me + agg[n].hus) * (b - sl.p); }
+    return x;
+  }
+  const saleList = () => Object.keys(S.sale).filter(n => FOOD[n] && onSale(n));
+  // hledání v akčních letácích všech obchodů (jen zboží v akci)
+  const kupiUrl = n => "https://www.kupi.cz/hledej?f=" + encodeURIComponent(searchName(n)) + "&vse=0";
+  const searchName = n => n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").replace(/ (výběrová|nejvyšší jakosti|bez kůže a kosti|filé|filet|natural|okapaná|okapané|okapaný)(\s.*)?$/, "").trim();
+  function editSale(n) {
+    const f = FOOD[n], cur = onSale(n);
+    if (cur) return withUndo(`${searchName(n)} už není v akci`, () => { delete S.sale[n]; });
+    const base = basePerKg(n), per = base != null ? Math.round(base * f.pack / 1000) : null;
+    const v = prompt(`${n} je v akci? Za kolik (${f.packDesc})?${per ? `\nBěžně asi ${per} Kč.` : ""}\nNech prázdné, pokud cenu nevíš – jen se to označí.`, "");
+    if (v === null) return;
+    const x = parseFloat(String(v).replace(",", "."));
+    S.sale[n] = { p: x > 0 ? x / f.pack * 1000 : null, until: iso(tOf(todayISO()) + 6 * DAY_MS) };
+    save(); render();
+    say(`🏷️ ${searchName(n)}: v akci do ${fmtDM(tOf(S.sale[n].until))} ✨ Nový týden ho teď vybere častěji.`);
+  }
+  function saleCard(agg) {
+    const top = Object.keys(agg).map(n => [n, costOf(n, agg[n].me + agg[n].hus) || 0]).filter(x => x[1] >= 40).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const sl = saleList(), sv = saleSaved();
+    return `<div class="card salecard no-print"><div class="row between"><h2 style="margin:0">🏷️ Ušetřit podle akcí</h2><a class="btn sec" href="https://www.kupi.cz/letaky" target="_blank" rel="noopener">Letáky ↗</a></div>
+      <p class="small muted" style="margin:6px 0 8px">Nejdražší položky tohoto týdne. Klikni na <b>Akce ↗</b> – ukáže, kde jsou zrovna ve slevě (Lidl, Kaufland, Albert, Billa, Penny…). Když najdeš akci, dej <b>🏷️ V akci</b> a napiš cenu.</p>
+      ${top.map(([n, c]) => `<div class="saleitem${onSale(n) ? " on" : ""}"><span class="n">${esc(searchName(n))}<br><span class="small muted">${onSale(n) ? `v akci do ${fmtDM(tOf(onSale(n).until))}` : `asi ${kc(c)}`}</span></span>
+        <a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener">Akce ↗</a><button type="button" class="chip${onSale(n) ? " on" : ""}" data-sale="${esc(n)}">${onSale(n) ? "🏷️ v akci ✓" : "🏷️ V akci"}</button></div>`).join("")}
+      ${sv >= 5 ? `<div class="okline" style="margin-top:8px">Díky akcím ušetříš tenhle týden asi <b>${kc(sv)}</b>. 🎉</div>` : ""}
+      ${sl.length ? `<p class="small muted" style="margin:8px 0 0">V akci máš: ${sl.map(n => esc(searchName(n))).join(", ")}. ✨ Nový týden dá přednost jídlům s nimi.</p>` : ""}
+      <p class="small muted" style="margin:8px 0 0">💡 Maso, rybu a sýr v akci klidně kup do zásoby a zamraz (sýr nastrouhaný). Vydrží 2–3 měsíce.</p></div>`;
+  }
   function shopCost() {
     const agg = buyList(S.week), checked = S.shop[S.week] || {}; let total = 0, left = 0, missing = 0;
     for (const n in agg) { const c = costOf(n, agg[n].me + agg[n].hus); if (c == null) { missing++; continue; } total += c; if (!checked[n]) left += c; }
@@ -1078,7 +1117,7 @@
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
-      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div><div class="shop">`;
+      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div>${saleCard(agg)}<div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
@@ -1087,7 +1126,7 @@
         h += `<label class="shop-item${checked[n] ? " done" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
           <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${esc(qtyOf(n, g))}</b><a class="rohlik no-print" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a>${(() => { const c = costOf(n, g); return `<button type="button" class="pricebtn" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button>`; })()}</span></label>`;
+          <span class="q"><b>${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a><a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener" title="Kde je to teď v akci (Kupi.cz)">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? "V akci – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span></label>`;
       });
       h += `</div>`;
     }
@@ -1106,7 +1145,8 @@
   const rohlikUrl = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";
-    return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
+    const sv = saleSaved();
+    return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${sv >= 5 ? `<div class="small okt">🏷️ s akcemi −${kc(sv)}</div>` : ""}${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
   }
   function editPrice(n) {
     const f = FOOD[n], cur = pricePerKg(n), per = cur != null ? Math.round(cur * f.pack / 1000) : "";
