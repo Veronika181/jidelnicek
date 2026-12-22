@@ -1806,6 +1806,17 @@ Prázdné = vrátit původní odhad.`, per);
   updateChip();
   render();
   initFile();
+  // Appka otevřená ve dvou oknech (ikona na ploše + Chrome): druhé okno převezme změny, ať starší data nepřepíšou novější.
+  window.addEventListener("storage", e => {
+    if (e.key !== KEY || !e.newValue) return;
+    try { S = normalize(Object.assign(JSON.parse(e.newValue), keepUI(), { weighSkip: S.weighSkip, sumSeen: S.sumSeen, lastBackup: S.lastBackup, backupSnooze: S.backupSnooze })); } catch (x) { return; }
+    if (!$("#modal").open) render();
+  });
+  // Po návratu do okna znovu načti soubor (mohl ho mezitím změnit jiný prohlížeč).
+  let lastSync = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && fileState === "ok" && Date.now() - lastSync > 30000 && !$("#modal").open) { lastSync = Date.now(); syncWithFile(); }
+  });
   $("#view").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
   $("#modal").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
   const tb = document.getElementById("themeBtn");

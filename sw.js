@@ -1,5 +1,5 @@
 // Offline cache. Při změně souborů zvyš verzi.
-const CACHE = "jidelnicek-v17";
+const CACHE = "jidelnicek-v18";
 const FILES = ["./", "index.html", "style.css", "app.js", "data.js", "recepty.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
@@ -8,7 +8,9 @@ self.addEventListener("activate", e => e.waitUntil(
 // Nejdřív síť (ať jsou vidět nové jídelníčky), bez signálu z cache.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => {
-    const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
-  }).catch(() => caches.match(e.request)));
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
