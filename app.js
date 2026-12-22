@@ -17,11 +17,11 @@
 
   // ---------- stav ----------
   const defaults = {
-    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "", weighDay: "" },
+    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "", weighDay: "", gymDays: "" },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}
+    workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip"];
   let S = load();
@@ -72,6 +72,7 @@
     out.badges = Object.assign({}, newer.badges, older.badges);
     out.prices = Object.assign({}, older.prices, newer.prices);
     out.pantry = Object.assign({}, older.pantry, newer.pantry);
+    out.gymAdd = Object.assign({}, older.gymAdd, newer.gymAdd);
     for (const k in out.pantry) if (!newer.pantry[k] && (newer.del || {})["p:" + k]) delete out.pantry[k];
     out.savedAt = Math.max(cur.savedAt || 0, inc.savedAt || 0);
     return out;
@@ -433,7 +434,7 @@
     h += `<div class="days">` + wk.days.map((d, i) => {
       const k = nutr(d.meals.flatMap(m => m.items)).kcal, dt = dayDate(S.week, i), done = eatenCount(dayKey(S.week, i)) >= d.meals.length;
       return `<button data-day="${i}" class="${i === S.day ? "active " : ""}${dayStatus(k, T)}${isToday(S.week, i) ? " today" : ""}" title="${esc(d.day)}${dt != null ? " " + fmtDM(dt) : ""}">
-        <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}${done ? " ✓" : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
+        <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}${done ? " ✓" : ""}${isGymDay(S.week, i) ? ` <span class="gd" title="Fitko">🏋️</span>` : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
     }).join("") + `</div>`;
 
     if (!T) h += `<div class="card notice"><span>Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst.</span> <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
@@ -451,6 +452,7 @@
       <div class="eatline small"><span>🍽️ Snědeno <b>${en} z ${day.meals.length}</b> jídel · ${r0(ek)} kcal</span>${en === day.meals.length ? `<span class="okbadge">Den splněný 🎉</span>` : ""}</div>
       ${altAdvice(day, key, T, tot)}
     </div>`;
+    h += gymCard(day, key);
     const showWater = !P || isToday(S.week, S.day);
     const cc = cookCard(wk);
     if (cc || showWater) h += `<div class="todaygrid">${cc}${showWater ? waterCard() : ""}</div>`;
@@ -685,6 +687,14 @@
     }
     if (t.dataset.even != null) return evenOut();
     if (t.dataset.pdel != null) { if (!confirm("Smazat tuhle fotku? Nejde to vrátit.")) return; return photoDel(+t.dataset.pdel).then(drawPhotos); }
+    if (t.dataset.gymadd != null) {
+      const key = dayKey(S.week, S.day), G = gymPlan(week(S.week).days[S.day]); if (!G) return;
+      return withUndo(`Přidáno ${r0(G.g)} g ${G.food.toLowerCase()} 💪`, () => {
+        const m = editableWeek(S.week).days[S.day].meals[G.mi], it = m.items.find(i => i[0] === G.food);
+        if (it) it[1] += G.g; else m.items.push([G.food, G.g]);
+        S.gymAdd[key] = true;
+      });
+    }
     if (t.dataset.wskip != null) { S.weighSkip = todayISO(); save(true); return render(); }
     if (t.dataset.out != null) return showOut(0);
     if (t.dataset.sumnav != null) { sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
@@ -774,6 +784,7 @@
     }
     if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
+    if (t.dataset.gd != null) { const set = new Set(gymDayList()); t.checked ? set.add(+t.dataset.gd) : set.delete(+t.dataset.gd); S.profile.gymDays = [...set].sort().join(","); t.parentElement.classList.toggle("on", t.checked); return save(); }
     if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
     if (t.id === "importFile") { const f = t.files[0]; t.value = ""; return importData(f); }
     if (t.id === "photoIn") { const f = t.files[0]; t.value = ""; return addPhoto(f); }
@@ -1261,6 +1272,29 @@ Prázdné = vrátit původní odhad.`, per);
     svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.style.display = "none"; cross.style.display = "none"; });
   }
 
+  // ---------- dny s fitkem: víc bílkovin ----------
+  const gymDayList = () => String(S.profile.gymDays || "").split(",").filter(x => x !== "").map(Number);
+  function isGymDay(w, d) {
+    if (gymDayList().includes(d)) return true;
+    const t = dayDate(w, d); return t != null && S.workouts.some(x => x.date === iso(t));
+  }
+  const PROT_SRC = ["Skyr bílý", "Tvaroh netučný", "Tvaroh polotučný", "Cottage sýr", "Řecký jogurt 2 %"];
+  function gymPlan(day) {
+    const mi = day.meals.findIndex(m => /^Svačina 2/.test(m.meal)) >= 0 ? day.meals.findIndex(m => /^Svačina 2/.test(m.meal)) : day.meals.findIndex(m => /^Svačina/.test(m.meal));
+    if (mi < 0) return null;
+    const m = day.meals[mi], has = m.items.find(i => PROT_SRC.includes(i[0]));
+    const food = has ? has[0] : "Skyr bílý", g = has ? 100 : 150, f = FOOD[food];
+    return { mi, m, food, g, kcal: f.kcal * g / 100, b: f.b * g / 100 };
+  }
+  function gymCard(day, key) {
+    if (!isGymDay(S.week, S.day)) return "";
+    const G = gymPlan(day), done = S.gymAdd[key];
+    return `<div class="card gymtip"><div class="row between"><div><b>🏋️ ${isToday(S.week, S.day) ? "Dnes je" : "Tenhle den je"} fitko</b>
+      <div class="small muted">Po tréninku svaly potřebují bílkoviny. Pomůže to hubnout tuk, ne svaly.</div></div>
+      ${done ? `<span class="pill ok">✓ Bílkoviny přidané</span>` : G ? `<button class="btn" data-gymadd>+ ${r0(G.g)} g ${esc(G.food.toLowerCase())} ke svačině</button>` : ""}</div>
+      ${!done && G ? `<div class="small" style="margin-top:6px">Přidá to ${r0(G.b)} g bílkovin a ${r0(G.kcal)} kcal do jídla ${esc(G.m.meal.toLowerCase())} (${esc(G.m.dish)}). Trénink spálí víc, takže se to do dne v klidu vejde.</div>` : ""}</div>`;
+  }
+
   // ---------- připomínka vážení ----------
   function weighDayNum() {
     if (S.profile.weighDay !== "" && S.profile.weighDay != null) return +S.profile.weighDay;
@@ -1657,6 +1691,8 @@ Prázdné = vrátit původní odhad.`, per);
           <option value=""${p.weighDay === "" || p.weighDay == null ? " selected" : ""}>Podle posledního vážení</option>
           ${DAY_NAMES.map((d, i) => `<option value="${i}"${p.weighDay !== "" && +p.weighDay === i ? " selected" : ""}>${d}</option>`).join("")}</select>
         <div class="hint">V tenhle den ti Jídelníček připomene vážení.</div>
+        <label>Dny fitka</label><div class="gdays">${DAY_SHORT.map((d, i) => `<label class="chip${gymDayList().includes(i) ? " on" : ""}"><input type="checkbox" data-gd="${i}"${gymDayList().includes(i) ? " checked" : ""} hidden>${d}</label>`).join("")}</div>
+        <div class="hint">V tyhle dny ti Jídelníček poradí, jak přidat bílkoviny. Funguje to i v den, kdy zapíšeš trénink.</div>
         ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním vážení se cíle počítají z posledního zápisu.")}
         ${f("goal", "Cílová váha (kg)", 'step="0.1" inputmode="decimal"')}
         <label for="p_act">Pohyb</label><select id="p_act" data-p="act">

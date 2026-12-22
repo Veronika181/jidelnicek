@@ -508,3 +508,9 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .thumbs figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
 .notice.weigh form { gap: 6px; flex-wrap: wrap; }
 @media print { #photos { display: none; } }
+/* ---------- dny s fitkem ---------- */
+.gymtip { border-left: 4px solid var(--green-2); }
+.gymtip .row { gap: 10px; flex-wrap: wrap; }
+.gdays { display: flex; flex-wrap: wrap; gap: 6px; }
+.gdays .chip { cursor: pointer; }
+.days .gd { font-size: 11px; }
