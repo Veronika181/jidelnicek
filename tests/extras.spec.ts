@@ -1,0 +1,131 @@
+import type { Page } from '@playwright/test';
+import { test, expect, openApp, openTab, stored, TODAY } from './fixtures';
+
+test.describe('Přehled do PDF', () => {
+  test('tisk dostane správná čísla a po něm se appka vrátí', async ({ page }) => {
+    // Okno tisku je mimo stránku, proto se jen zaznamená, že se otevřelo.
+    await page.addInitScript(() => { window.print = () => { (window as any).__printed = true; }; });
+    await openApp(page, {
+      weights: [{ date: '2026-12-28', kg: 91 }, { date: '2027-01-04', kg: 90 }, { date: TODAY, kg: 89.5 }],
+      measures: [{ date: '2026-12-28', pas: 100 }, { date: TODAY, pas: 98 }],
+    });
+    await openTab(page, 'weight');
+    await page.locator('[data-report]').first().click();
+    await expect.poll(() => page.evaluate(() => (window as any).__printed)).toBe(true);
+
+    await page.emulateMedia({ media: 'print' });
+    const report = page.locator('#report');
+    await expect(report).toBeVisible();
+    await expect(page.locator('#view')).toBeHidden();
+    await expect(report.locator('.rp-stat', { hasText: 'celkem' })).toContainText('−1,5 kg');
+    await expect(report.locator('.rp-stat', { hasText: 'do cíle' })).toContainText('14,5 kg');
+    await expect(report.locator('.rp-stat', { hasText: 'BMI' })).toContainText('31'); // 89,5 / 1,7²
+    await expect(report.locator('.rp-sum')).toContainText('−2 cm');
+
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(report).toBeHidden();
+    await expect(page.locator('#view')).toBeVisible();
+  });
+});
+
+test.describe('Fotky', () => {
+  /** Obrázek vyrobený přímo v testu, větší než limit 1200 px. */
+  const image = async (page: Page) => Buffer.from(await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 2400; c.height = 1200;
+    c.getContext('2d')!.fillRect(0, 0, 2400, 1200);
+    return c.toDataURL('image/png').split(',')[1];
+  }), 'base64');
+  const add = async (page: Page) => page.locator('#photoIn').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: await image(page) });
+  const thumbs = (page: Page) => page.locator('.thumbs img');
+
+  test('fotka se zmenší, zůstane po obnovení a není v datech', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'weight');
+    await add(page);
+    await expect(thumbs(page)).toHaveCount(1);
+    await expect.poll(() => thumbs(page).evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1200, 600]);
+    await page.reload();
+    await openTab(page, 'weight');
+    await expect(thumbs(page)).toHaveCount(1);
+    expect(JSON.stringify(await stored(page))).not.toMatch(/data:image|blob:/);
+  });
+
+  test('smazání se zeptá a při zrušení fotka zůstane', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'weight');
+    await add(page);
+    await expect(thumbs(page)).toHaveCount(1);
+    page.once('dialog', d => d.dismiss());
+    await page.getByLabel('Smazat fotku').click();
+    await expect(thumbs(page)).toHaveCount(1);
+    page.once('dialog', d => d.accept());
+    await page.getByLabel('Smazat fotku').click();
+    await expect(thumbs(page)).toHaveCount(0);
+  });
+});
+
+test.describe('Fitko', () => {
+  const workout = { date: '2027-01-04', plan: 'A', ex: [{ n: 'Dřep', kg: 20, reps: [12, 12, 10] }] };
+  const train = { A: ['Dřep', 'Prkno (sekundy)'], B: ['Mrtvý tah'] };
+  const history = (page: Page) => page.locator('[data-gdel]');
+
+  test('trénink se uloží a prázdná políčka se doplní z minula', async ({ page }) => {
+    await openApp(page, { train, workouts: [workout] });
+    await openTab(page, 'gym');
+    await page.locator('[data-gymsel="A"]').click();
+    await page.locator('[data-gkg="0"]').fill('22.5');
+    await page.locator('[data-gymsave]').click();
+    await expect(history(page)).toHaveCount(2);
+    // Prkno nemá žádný záznam ani zadání, proto se vynechá.
+    expect((await stored(page)).workouts[1]).toEqual({ date: TODAY, plan: 'A', ex: [{ n: 'Dřep', kg: 22.5, reps: [12, 12, 10] }] });
+  });
+
+  test('prázdný trénink se neuloží', async ({ page }) => {
+    await openApp(page, { train });
+    await openTab(page, 'gym');
+    const message = new Promise<string>(done => page.once('dialog', d => { done(d.message()); d.accept(); }));
+    await page.locator('[data-gymsave]').click();
+    expect(await message).toBe('Vyplň aspoň jeden cvik.');
+    expect((await stored(page)).workouts ?? []).toEqual([]);
+  });
+
+  test('smazaný trénink jde vrátit', async ({ page }) => {
+    await openApp(page, { train, workouts: [workout] });
+    await openTab(page, 'gym');
+    await history(page).click();
+    await expect(history(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Zpět', exact: true }).click();
+    await expect(history(page)).toHaveCount(1);
+    expect((await stored(page)).workouts).toEqual([workout]);
+  });
+});
+
+test('dny fitka a procházek z Profilu se ukážou v týdnu', async ({ page }) => {
+  await openApp(page);
+  await openTab(page, 'profile');
+  const pick = (label: string, day: string) => page.locator(`label:text-is("${label}") + .gdays`).getByText(day, { exact: true }).click();
+  await pick('Dny fitka', 'St');
+  await pick('Dny fitka', 'Pá');
+  await pick('Dny procházek', 'Po');
+  await page.reload();
+  await openTab(page, 'plan');
+  const marked = (title: string) => page.locator('.days [data-day]').filter({ has: page.locator(`[title="${title}"]`) })
+    .evaluateAll(days => days.map(d => (d as HTMLElement).dataset.day));
+  expect(await marked('Fitko')).toEqual(['2', '4']);
+  expect(await marked('Procházka')).toEqual(['0']);
+  await expect(page.locator('[data-tile="gym"]')).toBeVisible(); // dnes je středa
+  await expect(page.locator('.walk-tile')).toHaveCount(0);
+  await page.locator('[data-day="0"]').click();
+  await expect(page.locator('.walk-tile')).toBeVisible();
+});
+
+test('rozepsaná váha nezmizí, když se změní velikost okna', async ({ page }) => {
+  await openApp(page);
+  await openTab(page, 'weight');
+  await page.locator('#wkg').fill('89.4');
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: Math.round(height / 2) }); // jako když se vysune klávesnice
+  await page.waitForTimeout(400); // překreslení grafu má zpoždění 200 ms
+  await expect(page.locator('#wkg')).toHaveValue('89.4');
+});
