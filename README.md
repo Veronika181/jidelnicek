@@ -1,21 +1,46 @@
-# Jídelníček na hubnutí
+# Meal Planner (Jídelníček)
 
-Jednoduchá webová aplikace na týdenní jídelníčky. Funguje v mobilu i v počítači, jde nainstalovat na plochu a funguje i bez internetu.
+[![Playwright tests](https://github.com/Veronika181/jidelnicek/actions/workflows/tests.yml/badge.svg)](https://github.com/Veronika181/jidelnicek/actions/workflows/tests.yml)
 
-- **Jídelníček**: 4 týdny (Týden 4 s vařením na 2 dny dopředu), 5 jídel denně, gramy, kalorie a makra. Gramy i potraviny jdou měnit.
-- **Nákup**: nákupní seznam na týden pro dva, seřazený podle oddělení, s odškrtáváním.
-- **Postup**: zápis vážení, graf s plánem, mezicíle po 10 kg a odhad, kdy je dosáhneš.
-- **Recepty**: krátký postup ke každému jídlu.
-- **Profil**: výpočet denních kalorií a bílkovin.
+A weekly meal planner that works on phones and computers, can be installed like an app and runs offline. Vanilla JavaScript, no framework, no backend. The user interface is in Czech.
 
-Osobní údaje (profil, váha, úpravy) zůstávají **jen v tvém počítači**: v prohlížeči a v Chromu či Edge i v souboru, který si vybereš (např. `moje-data.json`). Nikam se neodesílají.
+**[Live demo](https://veronika181.github.io/jidelnicek/)**
 
-## Spuštění u sebe
+## What it does
+
+- **Meal plan:** four built-in weeks with grams, calories and macros, plus a generator that builds a new week from the recipes.
+- **Shopping list:** calculated from the plan for two people, grouped by department, with a price estimate, items you already have at home and discounts.
+- **Progress:** weigh-ins, measurements, charts and a PDF report.
+- **Recipes:** portions for one or two people, for one or two days.
+
+## Privacy
+
+There is no account and no server. Everything you enter stays in your browser, and in Chrome or Edge also in a file you choose yourself.
+
+## Tests
+
+Playwright + TypeScript, run on desktop and mobile viewports in GitHub Actions on every push.
+
+| Area | What is checked |
+|---|---|
+| Data | every ingredient exists, each day has 5 meals and a sensible calorie total, no duplicates |
+| Meal plan | calorie target, checking off meals, water, generating a new week, data kept after reload |
+| Shopping list | checking items, "at home" items, discounts and their expiry, HTML in user input shown as text |
+| Progress | saving a weigh-in, weekly change chart |
+| Reliability | two open windows do not overwrite each other, the app loads offline |
+| Accessibility | WCAG A/AA checks with axe on every tab, contrast in all colour themes, no horizontal overflow |
+
+Tests use a fixed date and made-up data. Any JavaScript error in the page fails the test.
+
+## Run it locally
 
 ```
-python -m http.server 8000
+npm ci
+npm start                          # http://localhost:4174
+npx playwright install chromium
+npm test
 ```
-Pak otevři http://localhost:8000.
 
-## Úpravy jídelníčků
-Potraviny, týdny a recepty jsou v souboru `data.js`. Hodnoty potravin na 100 g jsou orientační průměry z nutričních tabulek.
+Foods and weekly plans are in `data.js`, more recipes in `recepty.js`. Nutrition values are approximate averages per 100 g.
+
+Built with the help of an AI assistant (Claude).

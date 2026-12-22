@@ -623,3 +623,10 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   input, select, textarea { font-size: 16px; } /* iPhone pak při psaní nepřibližuje stránku */
 }
 @media (pointer: coarse), (max-width: 600px) { .top h1 { font-size: 17px; min-width: 5.5em; } .top select { min-width: 0; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; } }
+
+/* ---------- čitelnost (kontrast podle WCAG AA) ---------- */
+.days button.active .dm { opacity: 1; }
+.days button.active small { color: inherit; }
+.rec-top .new:not(.mine) { color: var(--text); }
+:root[data-theme="dark"] :is(.days button.active, .wbtns .step.plus) { color: #0f1a12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.days button.active, .wbtns .step.plus) { color: #0f1a12; } }

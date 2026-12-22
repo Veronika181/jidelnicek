@@ -442,7 +442,7 @@
     const wk = week(S.week);
     const P = planInfo();
     let h = `<div class="viewbar">
-      <div class="seg" role="tablist"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
+      <div class="seg" role="group" aria-label="Zobrazení"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
       ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
       <button class="chip" data-gen>✨ Nový týden</button>
@@ -1261,8 +1261,8 @@ Prázdné = vrátit původní odhad.`, per);
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
     const form = `<div class="card"><h2>Zapsat vážení</h2>
       <form id="wform" class="row">
-        <input class="inp" type="date" id="wdate" value="${todayISO()}" max="${todayISO()}" required style="width:auto;text-align:left">
-        <input class="inp" type="number" id="wkg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" style="width:96px">
+        <input class="inp" type="date" id="wdate" aria-label="Datum vážení" value="${todayISO()}" max="${todayISO()}" required style="width:auto;text-align:left">
+        <input class="inp" type="number" id="wkg" aria-label="Váha v kg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" style="width:96px">
         <button class="btn">Uložit</button>
       </form>
       <div class="small muted" style="margin-top:8px">Važ se jednou týdně, ve stejný den ráno nalačno.</div></div>`;
