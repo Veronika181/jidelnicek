@@ -18,12 +18,12 @@
   // ---------- stav ----------
   const defaults = {
     profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "", weighDay: "", gymDays: "" },
-    week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto",
+    week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
     workouts: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}
   };
-  const UI_KEYS = ["tab", "week", "day", "planView", "theme", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip"];
+  const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip"];
   let S = load();
   function normalize(s) {
     const o = Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
@@ -92,7 +92,7 @@
     async set(v) { const db = await idb.open(); return new Promise(res => { const tx = db.transaction("h", "readwrite"); const st = tx.objectStore("h"); v ? st.put(v, "file") : st.delete("file"); tx.oncomplete = res; tx.onerror = res; }); }
   };
   const fileData = () => Object.assign({ app: "jidelnicek", verze: 2, ulozeno: new Date(S.savedAt || Date.now()).toISOString(), savedAt: S.savedAt }, dataOf());
-  const keepUI = () => ({ week: S.week, day: S.day, tab: S.tab, planView: S.planView, theme: S.theme });
+  const keepUI = () => ({ week: S.week, day: S.day, tab: S.tab, planView: S.planView, theme: S.theme, accent: S.accent });
   function scheduleWrite() { if (fileState !== "ok") return; clearTimeout(wTimer); wTimer = setTimeout(writeFile, 300); }
   async function writeFile() {
     try {
@@ -317,6 +317,18 @@
     if (undoFn) toast.querySelector("button").onclick = () => { undoFn(); toast.className = ""; clearTimeout(toastT); };
     clearTimeout(toastT); toastT = setTimeout(() => { toast.className = ""; }, undoFn ? 7000 : 3500);
   }
+  // krátké konfety při úspěchu (vypnuté, když má systém omezené animace)
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+    const cols = ["#3f9a5c", "#e9a23b", "#e2667f", "#6b6fd6", "#4aa3df", "#f3c27a"];
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement("i");
+      p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * .35}s;animation-duration:${1.6 + Math.random() * 1.2}s;--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px`;
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 3200);
+  }
   function withUndo(label, fn) {
     const snap = dataOf();
     fn(); save(); render();
@@ -324,9 +336,12 @@
   }
 
   // ---------- vzhled a instalace ----------
+  const ACCENTS = { green: ["Zelená", "#2f7a45"], pink: ["Růžová", "#c2185b"], blue: ["Modrá", "#1f6fb2"], purple: ["Fialová", "#6a3fb5"] };
   function applyTheme() {
     if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
     else delete document.documentElement.dataset.theme;
+    if (S.accent && S.accent !== "green") document.documentElement.dataset.accent = S.accent; else delete document.documentElement.dataset.accent;
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = ACCENTS[S.accent] ? ACCENTS[S.accent][1] : "#2f7a45";
     const b = document.getElementById("themeBtn");
     if (b) b.innerHTML = { auto: "🌗 Vzhled: podle systému", light: "☀️ Vzhled: světlý", dark: "🌙 Vzhled: tmavý" }[S.theme] || "";
   }
@@ -378,6 +393,12 @@
     return `<div class="macro"><div class="ml">${label}</div><div class="mv">${r0(v)}<span>${target ? " / " + r0(target) : ""} ${unit}</span></div>
       <div class="mbar"><i style="width:${pct(v, target || v || 1)}%"></i></div></div>`;
   }
+  function ring(v, of) {
+    const R = 46, C = 2 * Math.PI * R, p = of ? Math.min(1, v / of) : 0, over = of && v > of + 50;
+    return `<div class="ring${over ? " over" : ""}" role="img" aria-label="Snědeno ${r0(v)} z ${r0(of)} kcal">
+      <svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" class="rt"/><circle cx="55" cy="55" r="${R}" class="rv" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}"/></svg>
+      <div class="rc"><b>${r0(v)}</b><span>z ${r0(of)} kcal</span></div></div>`;
+  }
   function dayStatus(k, T) { if (!T) return ""; const d = k - T.kcal; return Math.abs(d) <= 100 ? "st-ok" : d > 0 ? "st-over" : "st-under"; }
   function portionBanner() {
     const A = portionAdvice(); if (!A) return "";
@@ -411,6 +432,9 @@
       <div class="glasses">${Array.from({ length: Math.max(WATER_GOAL, n) }, (_, i) => `<button class="glass${i < n ? " full" : ""}" data-water="${i + 1}" aria-label="${i + 1}. sklenice">🥛</button>`).join("")}
       <button class="step" data-water="${n + 1}" aria-label="Přidat sklenici">+</button></div></div>`;
   }
+  const mealKind = n => /^Snídaně/.test(n) ? "mk-snid" : /^Svačina/.test(n) ? "mk-svac" : /^Oběd/.test(n) ? "mk-obed" : /^Večeře/.test(n) ? "mk-vec" : "mk-svac";
+  const MEAL_ICON = { "mk-snid": "🌅", "mk-svac": "🍎", "mk-obed": "🍲", "mk-vec": "🌙" };
+  let openTile = null;
   function renderPlan() {
     const T = targets();
     const wk = week(S.week);
@@ -435,33 +459,43 @@
       const k = nutr(d.meals.flatMap(m => m.items)).kcal, dt = dayDate(S.week, i), done = eatenCount(dayKey(S.week, i)) >= d.meals.length;
       return `<button data-day="${i}" class="${i === S.day ? "active " : ""}${dayStatus(k, T)}${isToday(S.week, i) ? " today" : ""}" title="${esc(d.day)}${dt != null ? " " + fmtDM(dt) : ""}">
         <b><span class="short">${DAY_SHORT[i]}</span><span class="long">${esc(d.day)}</span>${dt != null ? ` <span class="dm">${fmtDM(dt)}</span>` : ""}${done ? " ✓" : ""}${isGymDay(S.week, i) ? ` <span class="gd" title="Fitko">🏋️</span>` : ""}</b><small><i class="sdot"></i>${r0(k)} kcal</small></button>`;
-    }).join("") + `</div>`;
+    }).join("") + `</div>` + (T ? `<div class="dlegend small muted"><span><i class="sdot ok"></i>sedí na cíl</span><span><i class="sdot over"></i>víc kalorií</span><span><i class="sdot under"></i>míň kalorií</span><span>🏋️ fitko</span></div>` : "");
 
     if (!T) h += `<div class="card notice"><span>Vyplň si v <b>Profilu</b> výšku, věk, váhu a cílovou váhu. Pak ti ukážu, kolik kalorií a bílkovin máš denně jíst.</span> <button class="btn" data-go="profile">Vyplnit profil</button></div>`;
 
     const diff = T ? tot.kcal - T.kcal : 0, over = T && diff > 100, fit = T && Math.abs(diff) <= 100;
-    const dt = dayDate(S.week, S.day);
+    const dt = dayDate(S.week, S.day), goalK = T ? T.kcal : tot.kcal, left = goalK - ek;
     h += `<div class="card hero">
-      <div class="hero-top">
-        <div><div class="eyebrow">${esc(wk.name)} · ${esc(day.day)}${dt != null ? " " + fmtDM(dt) : ""}${isToday(S.week, S.day) ? " · dnes" : ""}</div>
-        <div class="big">${r0(tot.kcal)}<span>${T ? " / " + r0(T.kcal) : ""} kcal</span></div></div>
-        ${T ? `<div class="pill ${fit ? "ok" : over ? "bad" : "mid"}">${fit ? "✓ Den sedí" : over ? `+${r0(diff)} kcal` : `−${r0(-diff)} kcal`}</div>` : ""}
+      <div class="eyebrow">${esc(wk.name)} · ${esc(day.day)}${dt != null ? " " + fmtDM(dt) : ""}${isToday(S.week, S.day) ? " · dnes" : ""}</div>
+      <div class="hero-main">
+        ${ring(ek, goalK)}
+        <div class="hero-side">
+          <div class="hs-big">${left > 50 ? `Zbývá <b>${r0(left)}</b> kcal` : left >= -100 ? `<b class="okt">✓ Cíl splněný</b>` : `Přes cíl <b>+${r0(-left)}</b> kcal`}</div>
+          <div class="small muted">Snědeno ${en} z ${day.meals.length} jídel${en === day.meals.length ? " · <b class=\"okt\">den splněný 🎉</b>" : ""}</div>
+          <div class="small hs-plan">Plán dne ${r0(tot.kcal)} kcal${T ? ` <span class="pill ${fit ? "ok" : over ? "bad" : "mid"}">${fit ? "✓ sedí na cíl" : over ? `+${r0(diff)}` : `−${r0(-diff)}`}</span>` : ""}</div>
+        </div>
       </div>
-      ${T ? `<div class="bar${over ? " over" : ""}"><i style="width:${pct(tot.kcal, T.kcal)}%"></i></div>` : ""}
       <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}</div>
-      <div class="eatline small"><span>🍽️ Snědeno <b>${en} z ${day.meals.length}</b> jídel · ${r0(ek)} kcal</span>${en === day.meals.length ? `<span class="okbadge">Den splněný 🎉</span>` : ""}</div>
+      <div class="small muted" style="margin-top:4px">Makra jsou za celý den podle plánu.</div>
       ${altAdvice(day, key, T, tot)}
     </div>`;
-    h += gymCard(day, key);
-    const showWater = !P || isToday(S.week, S.day);
-    const cc = cookCard(wk);
-    if (cc || showWater) h += `<div class="todaygrid">${cc}${showWater ? waterCard() : ""}</div>`;
+    const showWater = !P || isToday(S.week, S.day), gc = gymCard(day, key), cc = cookCard(wk), CI = cookInfo(wk, S.day);
+    const tiles = [];
+    if (gc) tiles.push(["gym", "🏋️", "Fitko", S.gymAdd[key] ? "bílkoviny ✓" : "+ bílkoviny"]);
+    if (cc) tiles.push(["cook", "🍳", "V kuchyni", [CI.cook.length ? `uvařit ${CI.cook.length}` : "", CI.box.length ? `📦 ${CI.box.length}` : ""].filter(Boolean).join(" · ")]);
+    if (tiles.length || showWater) {
+      if (openTile && !tiles.some(t => t[0] === openTile)) openTile = null;
+      const wn = S.water[todayISO()] || 0;
+      h += `<div class="strip">${tiles.map(t => `<button class="tile${openTile === t[0] ? " on" : ""}" data-tile="${t[0]}" aria-expanded="${openTile === t[0]}"><span class="ti">${t[1]}</span><span><b>${t[2]}</b><small>${t[3]}</small></span><span class="chev">▾</span></button>`).join("")}
+        ${showWater ? `<div class="tile water-tile"><span class="ti">💧</span><span><b>Voda ${wn}/${WATER_GOAL}</b><small>${r1(wn * 0.25)} l</small></span><span class="wbtns"><button class="step" data-water="${Math.max(0, wn - 1)}" aria-label="Ubrat sklenici"${wn ? "" : " disabled"}>−</button><button class="step plus" data-water="${wn + 1}" aria-label="Přidat sklenici">+</button></span><i class="wbar" style="width:${pct(wn, WATER_GOAL)}%"></i></div>` : ""}</div>`;
+      if (openTile === "gym") h += gc; else if (openTile === "cook") h += cc;
+    }
     h += `<div class="meals">`;
 
     day.meals.forEach((m, mi) => {
       const n = nutr(m.items), isEaten = !!eaten[mi], a = alt[mi];
-      h += `<div class="card meal${isEaten ? " eaten" : ""}${a ? " swapped" : ""}">
-        <div class="meal-h"><span class="tag">${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
+      h += `<div class="card meal ${mealKind(m.meal)}${isEaten ? " eaten" : ""}${a ? " swapped" : ""}">
+        <div class="meal-h"><span class="tag">${MEAL_ICON[mealKind(m.meal)]} ${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
         <div class="dish">${esc(m.dish)}</div>
         ${m.note ? `<div class="note">💡 ${esc(m.note)}</div>` : ""}
         ${a ? `<div class="altbox"><span>🔄 Místo toho jsem jedla: <b>${esc(a.name || altLabel(a))}</b> · ${r0(entryN(a).kcal)} kcal</span><span><button class="chip" data-alt="${mi}">Upravit</button><button class="icon-btn" data-altdel="${mi}" aria-label="Zrušit">✕</button></span></div>` : ""}
@@ -673,7 +707,7 @@
       const o = S.eaten[key] = S.eaten[key] || {}; o[mi] = !o[mi]; if (!o[mi]) delete o[mi];
       if (!Object.keys(o).length) delete S.eaten[key];
       save(); render();
-      if (o[mi] && eatenCount(key) === week(S.week).days[S.day].meals.length) say("Celý den splněný, skvělá práce! 🎉");
+      if (o[mi] && eatenCount(key) === week(S.week).days[S.day].meals.length) { say("Celý den splněný, skvělá práce! 🎉"); confetti(); }
       return;
     }
     if (t.dataset.alt != null) return openAlt(t.dataset.alt);
@@ -700,6 +734,7 @@
     if (t.dataset.sumnav != null) { sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
     if (t.dataset.sumhide != null) { S.sumSeen = iso(defaultSumMonday()); save(true); return render(); }
     if (t.dataset.sumshow != null) { S.sumSeen = iso(defaultSumMonday()); save(true); sumMon = null; render(); $("#modalBody").innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(defaultSumMonday())}`; return $("#modal").showModal(); }
+    if (t.dataset.tile) { openTile = openTile === t.dataset.tile ? null : t.dataset.tile; return render(); }
     if (t.dataset.water) {
       const k = todayISO(), n = +t.dataset.water, cur = S.water[k] || 0;
       S.water[k] = n === cur ? n - 1 : n; if (!S.water[k]) delete S.water[k];
@@ -762,6 +797,7 @@
     if (t.dataset.gymsave != null) return saveWorkout();
     if (t.dataset.trainsave != null) return saveTrain();
     if (t.dataset.theme) { S.theme = t.dataset.theme; save(true); applyTheme(); return renderApp(); }
+    if (t.dataset.accent) { S.accent = t.dataset.accent; save(true); applyTheme(); return renderApp(); }
     if (t.dataset.install != null) return doInstall();
     if (t.dataset.export != null) return exportData();
     if (t.dataset.send != null) return sendData();
@@ -1478,6 +1514,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (!fresh.length) return;
     fresh.forEach(b => { S.badges[b[0]] = todayISO(); });
     save();
+    confetti();
     say(`🏅 Nový odznak: ${fresh[fresh.length - 1][2]}${fresh.length > 1 ? ` (a ${fresh.length - 1} ${plural(fresh.length - 1, "další", "další", "dalších")})` : ""}`);
   }
   function badgesCard() {
@@ -1712,6 +1749,8 @@ Prázdné = vrátit původní odhad.`, per);
     const th = [["auto", "🌗 Podle systému"], ["light", "☀️ Světlý"], ["dark", "🌙 Tmavý"]];
     el.innerHTML = `<h2>Vzhled a aplikace</h2>
       <div class="row">${th.map(([k, l]) => `<button class="chip${S.theme === k ? " on" : ""}" data-theme="${k}">${l}</button>`).join("")}</div>
+      <div class="small muted" style="margin:12px 0 6px">Barva appky</div>
+      <div class="row accents">${Object.entries(ACCENTS).map(([k, [l, c]]) => `<button class="chip acc${(S.accent || "green") === k ? " on" : ""}" data-accent="${k}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
       <div style="margin-top:14px">${standalone() ? `<div class="okline">✓ Appka je nainstalovaná jako program.</div>`
         : installEvt ? `<button class="btn" data-install>💻 Nainstalovat do počítače</button><p class="small muted">Otevře se ve vlastním okně z plochy nebo Startu, jako normální program. Funguje i bez internetu.</p>`
         : `<p class="small muted">Instalace jako program: v Chromu nebo Edge klikni vpravo nahoře na ⋮ (nebo …) → <b>Nainstalovat stránku jako aplikaci</b> / <b>Aplikace → Nainstalovat</b>.</p>`}</div>`;
