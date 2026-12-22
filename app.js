@@ -3,6 +3,7 @@
 (function () {
   "use strict";
 
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), MOBILE = IOS || /Android|Mobile/.test(navigator.userAgent);
   const KEY = "jidelnicek-v1";
   const DAY_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
   const DAY_NAMES = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"];
@@ -381,7 +382,7 @@
     }).join("");
     weekSel.value = S.week;
     weekSel.style.visibility = (S.tab === "plan" || S.tab === "shop") ? "visible" : "hidden";
-    const titles = { plan: "Jídelníček", shop: "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", gym: "Fitko", profile: "Profil a ukládání" };
+    const titles = { plan: "Jídelníček", shop: MOBILE ? "Nákup" : "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", gym: "Fitko", profile: MOBILE ? "Profil" : "Profil a ukládání" };
     if (!titles[S.tab]) S.tab = "plan";
     $("#title").textContent = titles[S.tab];
     document.body.dataset.tab = S.tab;
@@ -583,7 +584,7 @@
         <div><b>Suroviny</b> <span class="small muted">(kolik jsi snědla)</span></div>
         <table class="items">${AL.items.map(([fn, g], i) => `<tr>
           <td><input class="food" list="foodlist" value="${esc(fn)}" data-alf="${i}" placeholder="Napiš potravinu…" autocomplete="off"></td>
-          <td class="g"><span class="gin"><input type="number" min="0" step="5" value="${g}" data-alg="${i}"> g</span></td>
+          <td class="g"><span class="gin"><input type="number" inputmode="numeric" min="0" step="5" value="${g}" data-alg="${i}"> g</span></td>
           <td class="x"><button class="icon-btn" type="button" data-m="alDel" data-i="${i}" aria-label="Odebrat">✕</button></td></tr>`).join("")}</table>
         <button class="chip" type="button" data-m="alAdd">+ surovina</button>
         <label>Nevíš přesně? Napiš odhad kcal <span class="small muted">(přičte se)</span><input class="inp edin" id="alKcal" type="number" min="0" step="10" inputmode="numeric" value="${esc(AL.kcal)}" placeholder="např. 400"></label>
@@ -622,7 +623,12 @@
     if (b.dataset.m === "rc2") RC.two = b.dataset.v === "1"; else if (b.dataset.m === "rcd") RC.days = +b.dataset.v; else return;
     $("#rcBox").innerHTML = rcTable();
   });
-  $("#modal").addEventListener("close", () => { AL = null; if (S.tab !== "weight") sumMon = null; });
+  $("#modal").addEventListener("close", () => { AL = null; if (S.tab !== "weight") sumMon = null; releaseWake(); });
+  // Při vaření podle receptu nezhasne obrazovka (mobil). Po zavření receptu se to vrátí.
+  let wake = null;
+  async function keepAwake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) { wake = null; } }
+  function releaseWake() { if (wake) { wake.release().catch(() => {}); wake = null; } }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts")) keepAwake(); });
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-sumnav]"); if (!b) return;
     sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+b.dataset.sumnav) * 7 * DAY_MS;
@@ -918,8 +924,9 @@
         </div>
         <div class="small muted">Nahradí jídlo v ${esc(wk.name.toLowerCase())}. Nákupní seznam se sám přepočítá. Změnu jde vrátit tlačítkem Zpět.</div></div>`;
     }
+    if ("wakeLock" in navigator) h += `<p class="small muted" style="margin-top:10px">📱 Dokud máš recept otevřený, obrazovka nezhasne.</p>`;
     $("#modalBody").innerHTML = h;
-    if (!$("#modal").open) $("#modal").showModal();
+    if (!$("#modal").open) $("#modal").showModal(); keepAwake();
   }
 
   // --- editor vlastního receptu ---
@@ -941,7 +948,7 @@
         <div><b>Suroviny</b> <span class="small muted">(moje porce)</span></div>
         <table class="items">${ED.items.map(([fn, g], i) => `<tr>
           <td><input class="food" list="foodlist" value="${esc(fn)}" data-edf="${i}" placeholder="Napiš potravinu…" autocomplete="off"></td>
-          <td class="g"><span class="gin"><input type="number" min="0" step="5" value="${g}" data-edg="${i}"> g</span></td>
+          <td class="g"><span class="gin"><input type="number" inputmode="numeric" min="0" step="5" value="${g}" data-edg="${i}"> g</span></td>
           <td class="x"><button class="icon-btn" type="button" data-m="edDel" data-i="${i}" aria-label="Odebrat">✕</button></td></tr>`).join("")}</table>
         <button class="chip" type="button" data-m="edAdd">+ surovina</button>
         <div class="small" id="edKcal" style="margin-top:6px">Celkem <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>
@@ -1117,7 +1124,7 @@
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
-      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>📤 Poslat do mobilu</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div>${saleCard(agg)}<div class="shop">`;
+      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div></div>${saleCard(agg)}<div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
@@ -1781,7 +1788,7 @@ Prázdné = vrátit původní odhad.`, per);
     const ws = S.workouts.map((w, i) => Object.assign({ i }, w)).sort((a, b) => a.date.localeCompare(b.date));
     const lastW = ws[ws.length - 1];
     const sel = gymSel || (lastW && lastW.plan === "A" ? "B" : "A");
-    const lastOf = n => { for (let i = ws.length - 1; i >= 0; i--) { const e = ws[i].ex.find(x => x.n === n); if (e) return { w: ws[i], e }; } return null; };
+    const lastOf = n => { for (let i = ws.length - 1; i >= 0; i--) { const e = (ws[i].ex || []).find(x => x.n === n); if (e) return { w: ws[i], e }; } return null; };
     const monday = iso(mondayOf(tOf(todayISO())));
     const thisWeek = ws.filter(w => w.date >= monday).length;
     let left = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">Tenhle týden</div>
@@ -1883,15 +1890,20 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="small muted" style="margin:12px 0 6px">Barva appky</div>
       <div class="row accents">${Object.entries(ACCENTS).map(([k, [l, c]]) => `<button class="chip acc${(S.accent || "green") === k ? " on" : ""}" data-accent="${k}"><i style="background:${c}"></i>${l}</button>`).join("")}</div>
       <div style="margin-top:14px">${standalone() ? `<div class="okline">✓ Appka je nainstalovaná jako program.</div>`
-        : installEvt ? `<button class="btn" data-install>💻 Nainstalovat do počítače</button><p class="small muted">Otevře se ve vlastním okně z plochy nebo Startu, jako normální program. Funguje i bez internetu.</p>`
+        : installEvt ? (MOBILE ? `<button class="btn" data-install>📱 Přidat na plochu telefonu</button><p class="small muted">Na ploše budeš mít ikonu, appka se otevře přes celou obrazovku a funguje i bez signálu.</p>`
+          : `<button class="btn" data-install>💻 Nainstalovat do počítače</button><p class="small muted">Otevře se ve vlastním okně z plochy nebo Startu, jako normální program. Funguje i bez internetu.</p>`)
+        : IOS ? `<p class="small muted">Přidání na plochu iPhonu: v Safari klepni dole na <b>Sdílet</b> (čtvereček se šipkou) → <b>Přidat na plochu</b>.</p>`
+        : MOBILE ? `<p class="small muted">Přidání na plochu telefonu: v Chromu klepni vpravo nahoře na <b>⋮</b> → <b>Přidat na plochu</b> nebo <b>Nainstalovat aplikaci</b>.</p>`
         : `<p class="small muted">Instalace jako program: v Chromu nebo Edge klikni vpravo nahoře na ⋮ (nebo …) → <b>Nainstalovat stránku jako aplikaci</b> / <b>Aplikace → Nainstalovat</b>.</p>`}</div>`;
   }
+  let persisted = null;
   function renderStorage() {
     const el = $("#storage"); if (!el) return;
     const name = fileHandle ? `<b>${esc(fileHandle.name)}</b>` : "";
     let body;
     if (fileState === "unsupported") {
-      body = `<p>Tenhle prohlížeč neumí ukládat do souboru, data jsou uložená jen v něm. Pro ukládání do souboru otevři appku v <b>Chromu</b> nebo <b>Edge</b> na počítači.</p>`;
+      body = `<p>Tenhle prohlížeč neumí ukládat do souboru, data jsou uložená jen v něm. Pro ukládání do souboru otevři appku v <b>Chromu</b> nebo <b>Edge</b> na počítači.</p>
+        ${persisted ? `<div class="okline">🛡️ Prohlížeč má data appky chráněná, sám je nesmaže ani při nedostatku místa.</div>` : persisted === false ? `<p class="small muted">🛡️ Aby prohlížeč data nikdy nesmazal sám, <b>nainstaluj si appku na plochu</b> (níž v části Vzhled a aplikace). Pozor: v nastavení Chromu nemaž „Data webů“, smazalo by to i jídelníček.</p>` : ""}`;
     } else if (fileState === "ok") {
       body = `<div class="okline">✓ Všechno se samo ukládá do souboru ${name} v tvém počítači.</div>
         <p class="small muted">Poslední uložení ${lastWrite ? lastWrite.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }) : "–"}. Soubor se nikam neposílá.</p>
@@ -1976,6 +1988,8 @@ Prázdné = vrátit původní odhad.`, per);
   updateChip();
   render();
   initFile();
+  // Požádej prohlížeč, ať data appky nemaže, když v mobilu dochází místo.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(v => { persisted = v; if (S.tab === "profile") renderStorage(); }).catch(() => {});
   // Appka otevřená ve dvou oknech (ikona na ploše + Chrome): druhé okno převezme změny, ať starší data nepřepíšou novější.
   window.addEventListener("storage", e => {
     if (e.key !== KEY || !e.newValue) return;
