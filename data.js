@@ -1079,3 +1079,17 @@ window.PRICES = {
 "Corn flakes": 160,
 "Müsli s ořechy": 160
 };
+
+// Jak cvičit: [příprava, pohyb, na co si dát pozor]
+window.GYM_HOWTO = {
+  "Leg press": ["Opři celá záda i zadek o opěrku. Chodidla dej doprostřed plošiny na šířku boků.", "Pomalu pokrč nohy, kam to jde pohodlně, a zatlač zpátky přes celá chodidla.", "Nahoře kolena úplně nepropínej. Zadek se nesmí zvedat ze sedačky."],
+  "Přítahy horní kladky k hrudníku": ["Nastav válec tak, aby držel stehna. Tyč chyť o kousek šířeji než ramena.", "Stáhni ramena dolů a přitáhni tyč k horní části hrudníku. Pomalu ji pusť zpátky nahoru.", "Nezakláněj se a tyč netahej za hlavu."],
+  "Tlaky na hrudník na stroji": ["Nastav sedačku tak, aby madla byla ve výšce středu hrudníku. Záda opři.", "Zatlač madla před sebe a pomalu se vrať, až ucítíš lehké protažení hrudníku.", "Ramena drž dole, ne u uší. Lokty úplně nepropínej."],
+  "Veslování na spodní kladce vsedě": ["Sedni si rovně, nohy opři a lehce pokrč.", "Přitáhni madlo k břichu, lokty vedle těla a lopatky k sobě. Pomalu natáhni ruce zpátky.", "Nehoupej se tělem, pracují jen ruce a záda."],
+  "Zakopávání na stroji": ["Nastav stroj tak, aby kolena byla v ose otáčení a válec kousek nad patami.", "Pokrč nohy proti válci, chvilku podrž a pomalu je vrať.", "Nešvihej. Když se zvedá zadek nebo pánev, uber váhu."],
+  "Plank s rukama na lavičce (sekundy)": ["Opři dlaně o pevnou lavičku, ruce pod rameny, a nohy dej dozadu.", "Zpevni břicho a zadek a drž tělo v rovné linii. Normálně dýchej.", "Když se prohýbají záda, skonči. Lehčí je to s rukama výš, třeba o zeď."],
+  "Goblet dřep s jednoručkou": ["Drž činku oběma rukama u hrudníku, nohy na šířku ramen, špičky lehce ven.", "Sedni si dozadu jako na židli a postav se přes celá chodidla.", "Kolena míří stejně jako špičky. Klidně si za sebe dej lavičku a jen se jí dotkni."],
+  "Tlaky s jednoručkami nad hlavu vsedě": ["Opři záda, činky drž u ramen.", "Vytlač je nad hlavu a pomalu vrať k ramenům.", "Neprohýbej se v zádech. Když to nejde, vezmi lehčí činky."],
+  "Rumunský mrtvý tah s jednoručkami": ["Stůj na šířku boků, činky před stehny, kolena lehce pokrčená.", "Posuň zadek dozadu a sjeď činkami podél nohou ke kolenům. Pak se narovnej.", "Záda drž rovná. Poprvé si ho nech ukázat od trenéra."],
+  "Hip thrust (zvedání pánve)": ["Opři lopatky o lavičku nebo použij stroj. Chodidla na šířku boků.", "Zvedni pánev do roviny s tělem, stáhni zadek a pomalu ji spusť.", "Nahoře se neprohýbej v zádech. Začni bez závaží."]
+};

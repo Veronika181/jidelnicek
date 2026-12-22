@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openApp, openTab, stored, TODAY } from './fixtures';
+import { test, expect, openApp, openTab, profile, stored, TODAY } from './fixtures';
 
 test.describe('Přehled do PDF', () => {
   test('tisk dostane správná čísla a po něm se appka vrátí', async ({ page }) => {
@@ -128,4 +128,34 @@ test('rozepsaná váha nezmizí, když se změní velikost okna', async ({ page 
   await page.setViewportSize({ width, height: Math.round(height / 2) }); // jako když se vysune klávesnice
   await page.waitForTimeout(400); // překreslení grafu má zpoždění 200 ms
   await expect(page.locator('#wkg')).toHaveValue('89.4');
+});
+
+test.describe('Trénink s trenérem', () => {
+  const withTrainer = { profile: { ...profile, trainerDays: '2', gymDays: '4' } };
+
+  test('v den s trenérem se zapíše jedním klepnutím a jen jednou', async ({ page }) => {
+    await openApp(page, withTrainer); // dnes je středa
+    await openTab(page, 'gym');
+    const save = page.getByRole('button', { name: 'Zapsat trénink s trenérem' });
+    await save.click();
+    await expect(page.locator('.hero .big')).toContainText('1 / 2 tréninky');
+    await save.click();
+    await expect(page.getByText('Tenhle trénink už zapsaný máš.')).toBeVisible();
+    expect((await stored(page)).workouts).toEqual([{ date: TODAY, plan: 'T', ex: [] }]);
+  });
+
+  test('v pátek je vždy trénink A a každý cvik má návod', async ({ page }) => {
+    await openApp(page, { ...withTrainer, workouts: [{ date: '2027-01-01', plan: 'A', ex: [] }] });
+    await page.clock.setFixedTime(new Date('2027-01-08T09:00:00+01:00'));
+    await page.reload();
+    await openTab(page, 'gym');
+    await expect(page.locator('[data-gymsel="A"]')).toHaveClass(/on/);
+    for (const plan of ['A', 'B']) {
+      await page.locator(`[data-gymsel="${plan}"]`).click();
+      await expect(page.locator('.gx')).toHaveCount(6);
+      await expect(page.locator('.gx .howto')).toHaveCount(6);
+    }
+    await page.locator('.howto summary').first().click();
+    await expect(page.locator('.howto li').first()).toBeVisible();
+  });
 });
