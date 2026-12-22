@@ -734,6 +734,7 @@
     if (t.dataset.sumnav != null) { sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
     if (t.dataset.sumhide != null) { S.sumSeen = iso(defaultSumMonday()); save(true); return render(); }
     if (t.dataset.sumshow != null) { S.sumSeen = iso(defaultSumMonday()); save(true); sumMon = null; render(); $("#modalBody").innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(defaultSumMonday())}`; return $("#modal").showModal(); }
+    if (t.dataset.cm) { chartMode = t.dataset.cm; return render(); }
     if (t.dataset.tile) { openTile = openTile === t.dataset.tile ? null : t.dataset.tile; return render(); }
     if (t.dataset.water) {
       const k = todayISO(), n = +t.dataset.water, cur = S.water[k] || 0;
@@ -1248,8 +1249,18 @@ Prázdné = vrátit původní odhad.`, per);
           ${P.planNow != null && P.pace ? (P.last.kg <= P.planNow ? ` Jsi o ${r1(P.planNow - P.last.kg)} kg napřed oproti plánu. 💪` : ` Oproti plánu je to o ${r1(P.last.kg - P.planNow)} kg pomaleji, nevadí, hlavně vydržet.`) : ""}
           ${hgt ? ` BMI ${r1(P.last.kg / (hgt / 100) ** 2)}.` : ""}</p></div>`;
       }
-      right += (ws.length >= 2 ? `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="chart"></div>
-          <div class="legend small muted"><span><i class="lg-line"></i>moje váha</span>${P.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}</div></div>` : "");
+    }
+    const modes = chartModes(ws);
+    if (modes.length) {
+      if (!modes.some(m => m[0] === chartMode)) chartMode = modes[0][0];
+      const Pw = ws.length >= 2 ? progress(ws, goal) : {};
+      const leg = chartMode === "w" ? `<span><i class="lg-line"></i>moje váha</span>${Pw.planPace ? `<span><i class="lg-dash"></i>plán</span>` : ""}${goal ? `<span><i class="lg-goal"></i>další mezicíl</span>` : ""}`
+        : chartMode === "t" ? `<span><i class="lg-bar good"></i>dole za týden</span><span><i class="lg-bar bad"></i>nahoru</span>`
+        : MEAS_SER.filter(([k]) => S.measures.some(m => m[k] != null)).map(([k, l, c]) => `<span><i class="lg-line" style="border-color:${c}"></i>${l}</span>`).join("");
+      right += `<div class="card"><div class="row between"><h2 style="margin:0">${chartMode === "m" ? "Úbytek centimetrů" : chartMode === "t" ? "Změna po týdnech" : "Vývoj váhy"}</h2>
+          ${modes.length > 1 ? `<div class="seg">${modes.map(([k, l]) => `<button type="button" data-cm="${k}" class="${chartMode === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}</div>
+          <div class="chart" id="chart" style="margin-top:10px"></div><div class="legend small muted">${leg}</div>
+          ${chartMode === "t" ? `<p class="small muted" style="margin:6px 0 0">Výkyv nahoru o pár set gramů je normální (voda, sůl, cyklus). Rozhoduje trend za víc týdnů.</p>` : ""}</div>`;
     }
     left += summaryCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
@@ -1262,8 +1273,88 @@ Prázdné = vrátit původní odhad.`, per);
           <td><button class="icon-btn" data-wdel="${w.date}" aria-label="Smazat">✕</button></td></tr>`;
       }).join("") + `</table></div>`;
     $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
-    if (ws.length >= 2) drawChart(ws, goal);
+    if ($("#chart")) chartMode === "t" ? drawWeekBars(ws) : chartMode === "m" ? drawMeasures() : drawChart(ws, goal);
     drawPhotos();
+  }
+  let chartMode = "w";
+  const MEAS_SER = [["pas", "Pas", "#3f9a5c"], ["boky", "Boky", "#6b6fd6"], ["stehno", "Stehno", "#d98a1f"]];
+  function weekSteps(ws) {
+    const by = new Map(); ws.forEach(w => by.set(mondayOf(tOf(w.date)), w));
+    const g = [...by.entries()].sort((a, b) => a[0] - b[0]), out = [];
+    for (let i = 1; i < g.length; i++) out.push({ t: g[i][0], kg: g[i][1].kg, d: g[i][1].kg - g[i - 1][1].kg });
+    return out.slice(-12);
+  }
+  function chartModes(ws) {
+    const m = [];
+    if (ws.length >= 2) m.push(["w", "Váha"]);
+    if (weekSteps(ws).length >= 1) m.push(["t", "Po týdnech"]);
+    if (MEAS_SER.some(([k]) => S.measures.filter(x => x[k] != null).length >= 2)) m.push(["m", "Míry"]);
+    return m;
+  }
+  // společné najetí myší / prstem: nejbližší bod podle x
+  function chartHover(box, W, H, T, B, pts, text) {
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip"), hov = box.querySelector("#hov"), cross = box.querySelector("#cross");
+    const move = ev => {
+      const rc = svg.getBoundingClientRect(), mx = (ev.clientX - rc.left) / rc.width * W;
+      let bi = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - mx) < Math.abs(pts[bi][0] - mx)) bi = i; });
+      const [px, py] = pts[bi];
+      if (hov) { hov.setAttribute("cx", px); hov.setAttribute("cy", py); hov.style.display = ""; }
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.style.display = "";
+      tip.textContent = text(bi); tip.style.display = "block"; tip.style.top = (py / H * rc.height) + "px";
+      const tw = tip.offsetWidth / 2; tip.style.left = Math.max(tw, Math.min(rc.width - tw, px / W * rc.width)) + "px";
+    };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
+    svg.addEventListener("pointerleave", () => { tip.style.display = "none"; if (hov) hov.style.display = "none"; cross.style.display = "none"; });
+  }
+  const sgn = d => (d > 0 ? "+" : d < 0 ? "−" : "±") + r1(Math.abs(d));
+  function drawWeekBars(ws) {
+    const box = $("#chart"), st = weekSteps(ws);
+    const W = Math.max(280, Math.round(box.clientWidth || 600)), H = Math.round(Math.min(260, Math.max(180, W * 0.42))), L = 36, R = 12, T = 18, B = 28;
+    const raw = Math.max(...st.map(x => Math.abs(x.d))), mx = raw <= 1 ? 1 : Math.ceil(raw);
+    const Y = v => T + (mx - v) / (2 * mx) * (H - T - B), slot = (W - L - R) / st.length, bw = Math.min(34, slot * 0.6);
+    let g = "";
+    const tk = mx <= 1 ? 0.5 : mx <= 4 ? 1 : 2, ticks = []; for (let v = -mx; v <= mx + 1e-9; v += tk) ticks.push(Math.round(v * 10) / 10);
+    for (const v of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v === 0 ? ' stroke-width="1.5" stroke="var(--muted)"' : ""}/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v > 0 ? "+" : v < 0 ? "−" : ""}${r1(Math.abs(v))}</text>`;
+    const pts = st.map((x, i) => {
+      const cx = L + slot * (i + .5), y0 = Y(0), y1 = Y(x.d), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0)), c = x.d > 0 ? "var(--warn)" : "var(--ok)";
+      const rr = Math.min(4, h / 2);
+      // zaoblený jen konec sloupce, u nuly rovně
+      const path = x.d > 0 ? `M${cx - bw / 2},${y0} V${top + rr} Q${cx - bw / 2},${top} ${cx - bw / 2 + rr},${top} H${cx + bw / 2 - rr} Q${cx + bw / 2},${top} ${cx + bw / 2},${top + rr} V${y0} Z`
+        : `M${cx - bw / 2},${y0} V${top + h - rr} Q${cx - bw / 2},${top + h} ${cx - bw / 2 + rr},${top + h} H${cx + bw / 2 - rr} Q${cx + bw / 2},${top + h} ${cx + bw / 2},${top + h - rr} V${y0} Z`;
+      g += `<path d="${path}" fill="${c}"/>`;
+      if (st.length <= 8 || i === st.length - 1) g += `<text x="${cx}" y="${x.d > 0 ? top - 5 : top + h + 13}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">${sgn(x.d)}</text>`;
+      if (st.length <= 8 || i === 0 || i === st.length - 1) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmtDM(x.t)}</text>`;
+      return [cx, y1];
+    });
+    g += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" style="display:none"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Změna váhy po týdnech">${g}<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+    chartHover(box, W, H, T, B, pts, i => `Týden od ${fmtDM(st[i].t)}: ${sgn(st[i].d)} kg (${r1(st[i].kg)} kg)`);
+  }
+  function drawMeasures() {
+    const box = $("#chart"), ms = [...S.measures].sort((a, b) => a.date.localeCompare(b.date));
+    // od prvního měření (pas, boky a stehno mají jiné rozsahy, takže se porovnává úbytek)
+    const ser = MEAS_SER.map(([k, l, c]) => { const f = ms.filter(m => m[k] != null); return { k, l, c, p: f.map(m => [tOf(m.date), m[k] - f[0][k]]) }; }).filter(x => x.p.length);
+    const W = Math.max(280, Math.round(box.clientWidth || 600)), H = Math.round(Math.min(300, Math.max(190, W * 0.5))), L = 36, R = 82, T = 14, B = 28;
+    const all = ser.flatMap(x => x.p), x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0]));
+    const lo = Math.floor(Math.min(-1, ...all.map(p => p[1])) - 0.5), hi = Math.max(1, Math.ceil(Math.max(...all.map(p => p[1])) + 0.5));
+    const X = t => L + (x1 === x0 ? .5 : (t - x0) / (x1 - x0)) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const step = Math.max(1, Math.ceil((hi - lo) / 5));
+    let g = "";
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1.5"/>`;
+    g += `<text x="${L}" y="${H - 8}" font-size="11" fill="var(--muted)">${fmtDate(ms[0].date)}</text><text x="${W - R}" y="${H - 8}" font-size="11" text-anchor="end" fill="var(--muted)">${fmtDate(ms[ms.length - 1].date)}</text>`;
+    const labY = [];
+    for (const x of ser) {
+      const pts = x.p.map(p => [X(p[0]), Y(p[1])]);
+      g += `<polyline fill="none" stroke="${x.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+      g += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${x.c}" stroke="var(--card)" stroke-width="2"/>`).join("");
+      let ly = pts[pts.length - 1][1] + 4; while (labY.some(y => Math.abs(y - ly) < 13)) ly += 13; labY.push(ly);
+      g += `<text x="${pts[pts.length - 1][0] + 8}" y="${ly}" font-size="11" fill="var(--text)">${x.l} ${sgn(x.p[x.p.length - 1][1])} cm</text>`;
+    }
+    g += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" style="display:none"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf vývoje měr">${g}<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+    const dates = ms.map(m => [X(tOf(m.date)), T + 10]);
+    chartHover(box, W, H, T, B, dates, i => `${fmtDate(ms[i].date)}: ` + MEAS_SER.filter(([k]) => ms[i][k] != null).map(([k, l]) => `${l.toLowerCase()} ${r1(ms[i][k])}`).join(", ") + " cm");
   }
   function drawChart(ws, goal) {
     const box = $("#chart");

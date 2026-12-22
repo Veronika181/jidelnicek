@@ -594,3 +594,5 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 }
 @media (max-width: 600px) { .strip { grid-template-columns: 1fr 1fr; } .water-tile { grid-column: 1 / -1; } .water-tile b { white-space: nowrap; } }
 .st-ok .sdot, .sdot.ok { background: var(--ok); }
+.legend .lg-bar { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.lg-bar.good { background: var(--ok); } .lg-bar.bad { background: var(--warn); }

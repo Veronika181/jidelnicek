@@ -1119,3 +1119,764 @@ window.MORE_RECIPES = [
   ]
  }
 ];
+
+/* Další recepty (prosinec 2026) */
+window.MORE_RECIPES.push(...[
+ {
+  "meal": "Snídaně",
+  "dish": "Krůtí toast s vejcem a cherry rajčaty",
+  "items": [
+   [
+    "Toastový chléb celozrnný",
+    50
+   ],
+   [
+    "Krůtí šunka výběrová",
+    40
+   ],
+   [
+    "Vejce",
+    55
+   ],
+   [
+    "Eidam 30 %",
+    15
+   ],
+   [
+    "Cherry rajčata",
+    100
+   ]
+  ],
+  "steps": [
+   "Vejce usmaž jako volské oko nebo míchané.",
+   "Na toast dej šunku, sýr a vejce, krátce zapeč, ať se sýr rozpustí.",
+   "K tomu cherry rajčata."
+  ]
+ },
+ {
+  "meal": "Snídaně",
+  "dish": "Řecký jogurt s jahodami a müsli",
+  "items": [
+   [
+    "Řecký jogurt 2 %",
+    200
+   ],
+   [
+    "Jahody",
+    120
+   ],
+   [
+    "Müsli s ořechy",
+    30
+   ]
+  ],
+  "steps": [
+   "Jogurt dej do misky, přidej nakrájené jahody (mražené nech rozmrazit).",
+   "Navrch posyp müsli až těsně před jídlem, ať zůstane křupavé."
+  ]
+ },
+ {
+  "meal": "Snídaně",
+  "dish": "Ovesná kaše s jablkem, skořicí a tvarohem",
+  "items": [
+   [
+    "Ovesné vločky",
+    45
+   ],
+   [
+    "Mléko polotučné 1,5 %",
+    150
+   ],
+   [
+    "Jablko",
+    120
+   ],
+   [
+    "Tvaroh netučný",
+    100
+   ],
+   [
+    "Med",
+    5
+   ]
+  ],
+  "steps": [
+   "Jablko nastrouhej nebo nakrájej na kostičky a povař s vločkami v mléce asi 4 minuty.",
+   "Odstav, vmíchej tvaroh, posyp skořicí a pokapej medem."
+  ]
+ },
+ {
+  "meal": "Snídaně",
+  "dish": "Chléb s balkánským sýrem, vejcem a okurkou",
+  "items": [
+   [
+    "Chléb pšenično-žitný",
+    60
+   ],
+   [
+    "Balkánský sýr",
+    30
+   ],
+   [
+    "Vejce",
+    55
+   ],
+   [
+    "Okurka salátová",
+    100
+   ],
+   [
+    "Rajčata",
+    80
+   ]
+  ],
+  "steps": [
+   "Vejce uvař natvrdo (10 minut).",
+   "Chléb obal plátky okurky, rozdrobeným sýrem a vejcem, k tomu rajčata."
+  ]
+ },
+ {
+  "meal": "Snídaně",
+  "dish": "Grahamový rohlík s kuřecí šunkou a cottage",
+  "items": [
+   [
+    "Grahamový rohlík",
+    70
+   ],
+   [
+    "Kuřecí šunka výběrová",
+    50
+   ],
+   [
+    "Cottage sýr",
+    80
+   ],
+   [
+    "Paprika",
+    100
+   ]
+  ],
+  "steps": [
+   "Rohlík rozkroj, namaž cottage a dej šunku.",
+   "K tomu paprika na proužky."
+  ]
+ },
+ {
+  "meal": "Snídaně",
+  "dish": "Chia pudink se skyrem a lesním ovocem",
+  "items": [
+   [
+    "Chia semínka",
+    20
+   ],
+   [
+    "Mléko polotučné 1,5 %",
+    200
+   ],
+   [
+    "Skyr bílý",
+    100
+   ],
+   [
+    "Lesní ovoce (mražené)",
+    100
+   ],
+   [
+    "Med",
+    5
+   ]
+  ],
+  "steps": [
+   "Večer zamíchej chia do mléka, po 10 minutách znovu promíchej a nech přes noc v lednici.",
+   "Ráno vmíchej skyr, navrch ovoce a med. Jde připravit rovnou na 2 rána."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Skyr s kiwi",
+  "items": [
+   [
+    "Skyr bílý",
+    150
+   ],
+   [
+    "Kiwi",
+    150
+   ]
+  ],
+  "steps": [
+   "Kiwi oloupej, nakrájej a dej ke skyru."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Mandarinky s mandlemi",
+  "items": [
+   [
+    "Mandarinka (bez slupky)",
+    150
+   ],
+   [
+    "Mandle",
+    15
+   ]
+  ],
+  "steps": [
+   "Dvě mandarinky a hrstka mandlí (asi 12 kusů)."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Rýžové chlebíčky s hummusem a rajčaty",
+  "items": [
+   [
+    "Rýžové chlebíčky",
+    20
+   ],
+   [
+    "Hummus",
+    40
+   ],
+   [
+    "Cherry rajčata",
+    100
+   ]
+  ],
+  "steps": [
+   "Na 2 chlebíčky namaž hummus, navrch půlky cherry rajčat."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Jahodový koktejl s jogurtem",
+  "items": [
+   [
+    "Bílý jogurt 3 %",
+    150
+   ],
+   [
+    "Jahody",
+    150
+   ],
+   [
+    "Mléko polotučné 1,5 %",
+    100
+   ]
+  ],
+  "steps": [
+   "Všechno rozmixuj. S mraženými jahodami je to jako ledový koktejl."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Tvaroh s banánem",
+  "items": [
+   [
+    "Tvaroh netučný",
+    150
+   ],
+   [
+    "Banán (bez slupky)",
+    80
+   ]
+  ],
+  "steps": [
+   "Tvaroh rozmíchej s rozmačkaným banánem, ten ho přirozeně osladí. Můžeš přidat skořici."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Šunka, sýr a cherry rajčata",
+  "items": [
+   [
+    "Kuřecí šunka výběrová",
+    40
+   ],
+   [
+    "Eidam 30 %",
+    20
+   ],
+   [
+    "Cherry rajčata",
+    150
+   ]
+  ],
+  "steps": [
+   "Šunku a sýr nakrájej na proužky, k tomu cherry rajčata. Dobré i do krabičky s sebou."
+  ]
+ },
+ {
+  "meal": "Svačina",
+  "dish": "Cottage s hroznovým vínem",
+  "items": [
+   [
+    "Cottage sýr",
+    100
+   ],
+   [
+    "Hroznové víno",
+    100
+   ]
+  ],
+  "steps": [
+   "Cottage do misky, k tomu hrozny. Sladké se slaným, chutná to víc, než by se zdálo."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Kuřecí kari s jasmínovou rýží a hráškem",
+  "items": [
+   [
+    "Kuřecí prsa (syrová)",
+    140
+   ],
+   [
+    "Jasmínová rýže (suchá)",
+    60
+   ],
+   [
+    "Hrášek (mražený)",
+    80
+   ],
+   [
+    "Cibule",
+    40
+   ],
+   [
+    "Bílý jogurt 3 %",
+    50
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Uvař rýži.",
+   "Na oleji osmahni cibuli, přidej kuře na kostky a 1–2 lžičky kari koření, opeč dozlatova.",
+   "Přidej hrášek a trochu vody, duste 5 minut. Odstav a vmíchej jogurt (už nevař, jinak se srazí)."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Krevety s česnekem, těstovinami a rajčaty",
+  "items": [
+   [
+    "Krevety (mražené)",
+    150
+   ],
+   [
+    "Těstoviny klasické (suché)",
+    70
+   ],
+   [
+    "Česnek",
+    10
+   ],
+   [
+    "Cherry rajčata",
+    150
+   ],
+   [
+    "Olivový olej",
+    8
+   ],
+   [
+    "Parmazán (Grana Padano)",
+    10
+   ]
+  ],
+  "steps": [
+   "Uvař těstoviny.",
+   "Na oleji krátce osmahni česnek, přidej půlky rajčat a po 2 minutách rozmražené krevety, stačí 3–4 minuty.",
+   "Smíchej s těstovinami a posyp parmazánem."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Vepřová panenka s kysaným zelím a bramborem",
+  "items": [
+   [
+    "Vepřová panenka (syrová)",
+    130
+   ],
+   [
+    "Kysané zelí",
+    150
+   ],
+   [
+    "Brambory",
+    200
+   ],
+   [
+    "Cibule",
+    30
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Brambory uvař ve slupce nebo oloupané.",
+   "Panenku nakrájej na medailonky, osol, opepři a opeč na oleji z obou stran.",
+   "Na stejné pánvi osmahni cibuli, přidej zelí s kmínem a trochou vody a duste 10 minut."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Kuřecí řízek z trouby s bramborovým salátem nalehko",
+  "items": [
+   [
+    "Kuřecí prsa (syrová)",
+    140
+   ],
+   [
+    "Corn flakes",
+    15
+   ],
+   [
+    "Vejce",
+    30
+   ],
+   [
+    "Brambory",
+    200
+   ],
+   [
+    "Okurka salátová",
+    80
+   ],
+   [
+    "Bílý jogurt 3 %",
+    60
+   ],
+   [
+    "Hořčice",
+    10
+   ]
+  ],
+  "steps": [
+   "Corn flakes rozdrť. Kuřecí plátky osol, obal ve vejci a v drti a peč na pečicím papíře při 200 °C asi 20 minut.",
+   "Brambory uvař ve slupce, oloupej a nakrájej. Smíchej s okurkou, jogurtem a hořčicí, osol a opepři."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Hovězí na rajčatech s paprikou a bulgurem",
+  "items": [
+   [
+    "Hovězí zadní (syrové)",
+    130
+   ],
+   [
+    "Rajčatové pasírované (passata)",
+    150
+   ],
+   [
+    "Cibule",
+    50
+   ],
+   [
+    "Paprika",
+    100
+   ],
+   [
+    "Bulgur (suchý)",
+    60
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Hovězí nakrájej na nudličky a opeč na oleji s cibulí.",
+   "Přidej papriku a passatu, podlij vodou a duste pod pokličkou 40–60 minut doměkka.",
+   "Bulgur zalij dvojnásobkem horké vody a nech 10 minut nabobtnat."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Zapečený květák se šunkou a sýrem",
+  "items": [
+   [
+    "Květák",
+    300
+   ],
+   [
+    "Šunka vepřová nejvyšší jakosti",
+    70
+   ],
+   [
+    "Vejce",
+    55
+   ],
+   [
+    "Eidam 30 %",
+    40
+   ],
+   [
+    "Brambory",
+    150
+   ]
+  ],
+  "steps": [
+   "Květák a brambory uvař doměkka (asi 12 minut), slij.",
+   "Dej do pekáčku se šunkou na kostičky, zalij rozšlehaným vejcem a posyp sýrem.",
+   "Zapeč na 200 °C asi 15 minut dozlatova."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Kuskus s kuřetem, cuketou a balkánským sýrem",
+  "items": [
+   [
+    "Kuřecí prsa (syrová)",
+    120
+   ],
+   [
+    "Kuskus (suchý)",
+    60
+   ],
+   [
+    "Cuketa",
+    150
+   ],
+   [
+    "Balkánský sýr",
+    25
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Kuskus zalij stejným množstvím horké vody, přikryj a nech 5 minut.",
+   "Kuře a cuketu na kostky opeč na oleji, osol a opepři.",
+   "Smíchej s kuskusem a navrch rozdrob sýr."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Treska v rajčatové omáčce s bramborem",
+  "items": [
+   [
+    "Treska filé (mražená)",
+    180
+   ],
+   [
+    "Rajčatové pasírované (passata)",
+    150
+   ],
+   [
+    "Cibule",
+    30
+   ],
+   [
+    "Brambory",
+    220
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Brambory uvař.",
+   "Na oleji osmahni cibuli, přidej passatu, bazalku nebo oregano a krátce povař.",
+   "Vlož do omáčky rozmraženou tresku a pod pokličkou duste 8–10 minut."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Kuřecí stehna s kuskusem a pečenou mrkví",
+  "items": [
+   [
+    "Kuřecí stehna bez kůže a kosti (syrová)",
+    140
+   ],
+   [
+    "Kuskus (suchý)",
+    60
+   ],
+   [
+    "Mrkev",
+    150
+   ],
+   [
+    "Olivový olej",
+    5
+   ]
+  ],
+  "steps": [
+   "Stehna a mrkev na hranolky dej na plech, pokapej olejem, osol a okořeň paprikou.",
+   "Peč na 200 °C asi 30 minut.",
+   "Kuskus zalij horkou vodou a nech 5 minut nabobtnat."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Těstoviny s pestem, kuřetem a cherry rajčaty",
+  "items": [
+   [
+    "Kuřecí prsa (syrová)",
+    120
+   ],
+   [
+    "Celozrnné těstoviny (suché)",
+    70
+   ],
+   [
+    "Pesto bazalkové",
+    15
+   ],
+   [
+    "Cherry rajčata",
+    150
+   ],
+   [
+    "Parmazán (Grana Padano)",
+    5
+   ]
+  ],
+  "steps": [
+   "Uvař těstoviny.",
+   "Kuře na nudličky opeč na suché nebo lehce potřené pánvi.",
+   "Smíchej s pestem a půlkami rajčat, posyp parmazánem."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Mexické fazole s mletým masem a tortillou",
+  "items": [
+   [
+    "Hovězí mleté libové (syrové)",
+    100
+   ],
+   [
+    "Červené fazole (okapané)",
+    100
+   ],
+   [
+    "Kukuřice (okapaná)",
+    50
+   ],
+   [
+    "Rajčatové pasírované (passata)",
+    100
+   ],
+   [
+    "Cibule",
+    30
+   ],
+   [
+    "Celozrnná tortilla",
+    60
+   ]
+  ],
+  "steps": [
+   "Mleté maso orestuj s cibulí, okořeň kmínem, paprikou a trochou chilli.",
+   "Přidej fazole, kukuřici a passatu a duste 10 minut.",
+   "Podávej s ohřátou tortillou."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Losos s kuskusem a česnekovým špenátem",
+  "items": [
+   [
+    "Losos filet (syrový)",
+    120
+   ],
+   [
+    "Kuskus (suchý)",
+    50
+   ],
+   [
+    "Špenát listový (mražený)",
+    150
+   ],
+   [
+    "Česnek",
+    5
+   ]
+  ],
+  "steps": [
+   "Lososa osol a peč na 200 °C asi 15 minut (nebo opeč na pánvi).",
+   "Špenát rozmraz na pánvi s česnekem, osol.",
+   "Kuskus zalij horkou vodou a nech 5 minut nabobtnat."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Toastový sendvič s kuřetem, sýrem a kečupem",
+  "items": [
+   [
+    "Toastový chléb celozrnný",
+    75
+   ],
+   [
+    "Kuřecí prsa (syrová)",
+    100
+   ],
+   [
+    "Eidam 30 %",
+    25
+   ],
+   [
+    "Kečup",
+    15
+   ],
+   [
+    "Ledový salát",
+    80
+   ],
+   [
+    "Rajčata",
+    100
+   ]
+  ],
+  "steps": [
+   "Kuře na tenké plátky opeč a okořeň.",
+   "Na toast dej kečup, kuře a sýr, přiklop a zapeč v toastovači nebo na pánvi.",
+   "K tomu salát s rajčaty."
+  ]
+ },
+ {
+  "meal": "Oběd / večeře",
+  "dish": "Krůtí karbanátky s bramborovou kaší a okurkou",
+  "items": [
+   [
+    "Krůtí prsa (syrová)",
+    140
+   ],
+   [
+    "Ovesné vločky",
+    15
+   ],
+   [
+    "Vejce",
+    30
+   ],
+   [
+    "Brambory",
+    250
+   ],
+   [
+    "Mléko polotučné 1,5 %",
+    50
+   ],
+   [
+    "Okurka salátová",
+    100
+   ]
+  ],
+  "steps": [
+   "Krůtí maso umel nebo nasekej nadrobno, smíchej s vločkami, vejcem, solí, pepřem a česnekem.",
+   "Vytvaruj 4 karbanátky a peč na 200 °C asi 20 minut (nebo opeč na kapce oleje).",
+   "Brambory uvař a rozšťouchej s teplým mlékem, osol. K tomu okurkový salát."
+  ]
+ }
+]);
