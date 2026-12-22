@@ -495,3 +495,16 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .homebtn { background: none; border: 0; padding: 0 4px; margin-left: 4px; font-size: 13px; cursor: pointer; opacity: .45; vertical-align: 1px; }
 .homebtn:hover { opacity: 1; }
 .shop-item.home { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* ---------- recept pro dva ---------- */
+.rcopts { gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.rctable td.k { white-space: nowrap; }
+/* ---------- fotky ---------- */
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.cmp img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; margin-top: 6px; background: var(--bg); }
+.cmp select { width: 100%; text-align: left; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
+.thumbs figure { margin: 0; }
+.thumbs img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; display: block; }
+.thumbs figcaption { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+.notice.weigh form { gap: 6px; flex-wrap: wrap; }
+@media print { #photos { display: none; } }
