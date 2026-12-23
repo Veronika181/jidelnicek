@@ -756,3 +756,9 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .gparts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .gpart { padding: 4px 10px; border-radius: 99px; background: var(--green-bg); border: 1px solid var(--green-line); font: inherit; font-size: 13px; color: var(--text); }
 .gpart.miss { background: none; border: 1px dashed var(--muted); cursor: pointer; min-height: 32px; }
+
+/* ---------- roční období ---------- */
+#season .seg { display: flex; max-width: 100%; }
+#season .seg button { flex: 1; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
+.seaslist { margin: 4px 0 10px; padding-left: 18px; }
+.seaslist li { margin: 3px 0; }
