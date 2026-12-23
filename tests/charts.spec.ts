@@ -68,3 +68,21 @@ test.describe('Obrázky strojů a videa', () => {
     await expect(page.locator('.gpic')).toHaveCount(0);
   });
 });
+
+test.describe('Prázdné grafy', () => {
+  test('bez dat je vidět plán váhy a označené ukázky', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'weight');
+    await expect(page.locator('#planChart svg')).toHaveAttribute('aria-label', /^Plán váhy: 4\. 1\. 2027/);
+    await expect(page.locator('.demotag')).toHaveCount(2);
+    await expect(page.locator('#foodDemo .hbar')).toHaveCount(7);
+  });
+
+  test('s vlastními daty ukázky zmizí', async ({ page }) => {
+    await openApp(page, { eaten: { '2027-01-04': all }, walks: [{ id: 1, date: '2027-01-04', min: 30, kind: 'ven' }],
+      weights: [{ date: '2027-01-04', kg: 80 }, { date: '2027-01-06', kg: 79.5 }] });
+    await openTab(page, 'weight');
+    await expect(page.locator('#chart svg')).toBeVisible();
+    await expect(page.locator('.demotag, #planChart')).toHaveCount(0);
+  });
+});

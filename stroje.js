@@ -218,3 +218,24 @@ Object.assign(window.GYM_HOWTO, {
   "Biceps s činkami 1,5 kg": ["Stůj rovně, lokty u těla, dlaně dopředu.", "Zvedni činky k ramenům a asi 3 vteřiny je spouštěj.", "Lokty se nehýbou dopředu a tělo se nehoupe."],
   "Triceps s činkou 1,5 kg": ["Opři se jednou rukou o židli, záda měj rovná. Loket s činkou drž u těla.", "Natáhni ruku dozadu, až je rovná, a pomalu ji pokrč. Pak ruce vyměň.", "Hýbe se jen předloktí. Opakování počítej na každou ruku."]
 });
+// Cvičení podle videa na YouTube. Podle popisu od autorek jsou všechna bez skákání.
+// [id videa, název, minuty, kdo, co čekat]
+window.VIDEOS = {
+  "Začni tady": [
+    ["40e8lHzT5sI", "Celé tělo ve stoje", 15, "Zuzana Hoferica", "slovensky, nic nepotřebuješ, asi 1 800 kroků"],
+    ["fVMIrf1o1CQ", "Chůze na místě", 16, "Lucy Wyndham-Read", "anglicky, lehké, když se nechce ven"],
+    ["xCSaHRtgw1w", "Celé tělo pro úplné začátečníky", 16, "MadFit", "anglicky, nic nepotřebuješ"]
+  ],
+  "Pamela Reif": [
+    ["FGFfqCjtmS8", "Celé tělo s přestávkami", 11, "Pamela Reif", "pomalé cviky, ale zabere"],
+    ["nG69wuXHwxg", "Nohy a zadek s přestávkami", 11, "Pamela Reif", "hlavně na zemi, trochu dřepů"],
+    ["ggSfmY8gmO4", "Zadek, šetrné ke kolenům", 11, "Pamela Reif", "bez dřepů a výpadů"],
+    ["1f8yoFFdkcY", "Břicho pro začátečníky", 10, "Pamela Reif", "na zemi, s přestávkami"],
+    ["UTPLeo6WAUc", "Zadek a břicho pomalu", 11, "Pamela Reif", "celé na zemi, šetrné ke kolenům"],
+    ["60tyjz_EHjU", "Celé tělo na zemi", 16, "Pamela Reif", "těžší, nech si ho až po pár týdnech"]
+  ],
+  "S gumou a protažení": [
+    ["68cxVosCKcI", "Celé tělo s krátkou gumou", 20, "Zuzana Hoferica", "slovensky, jde i bez gumy"],
+    ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "po cvičení nebo večer"]
+  ]
+};

@@ -208,3 +208,30 @@ test.describe('Doma s gumou a činkami', () => {
     await expect(page.locator('[data-pick="Vstávání ze židle"]')).toBeVisible();
   });
 });
+
+test.describe('Cvičení podle videa', () => {
+  test('video se zapíše jednou za den a nepočítá se do fitka', async ({ page }) => {
+    await open(page, {}, 'D');
+    await page.locator('[data-homemode="video"]').click();
+    const first = page.locator('.vid').first();
+    await expect(first.locator('a')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=40e8lHzT5sI');
+    await first.locator('[data-viddone]').click();
+    await expect(first).toContainText('✓ 1×');
+    await first.locator('[data-viddone]').click();
+    const w = (await stored(page)).workouts;
+    expect(w).toEqual([{ date: w[0].date, plan: 'D', ex: [], note: 'Celé tělo ve stoje (Zuzana Hoferica)' }]);
+    await expect(page.locator('.hero .big').first()).toContainText('0 / 2');
+    await expect(page.locator('.wnote')).toContainText('Celé tělo ve stoje');
+    const r = await new AxeBuilder({ page }).include('#todayGym').analyze();
+    expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => v.id)).toEqual([]);
+    await page.locator('[data-homemode="own"]').click();
+    await expect(page.locator('.gx')).toHaveCount(6);
+  });
+
+  test('videa mají platné a neopakované odkazy', async ({ page }) => {
+    await openApp(page);
+    const ids = await page.evaluate(() => Object.values((window as any).VIDEOS).flat().map((v: any) => v[0]));
+    expect(ids.every((x: string) => /^[\w-]{11}$/.test(x))).toBe(true);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
