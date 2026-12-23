@@ -140,3 +140,81 @@ window.GYM_LOAD = {
   "Bicepsový zdvih s jednoručkami": ["ruce", "2–4 kg v každé ruce", 1], "Stahování kladky na triceps": ["ruce", "5–10 kg", 2.5],
   "Plank s rukama na lavičce (sekundy)": ["bricho", "", 0], "Mrtvý brouk": ["bricho", "bez závaží", 0]
 };
+// Cvičení doma: guma, činky 1,5 kg a vlastní váha. Váha se tu nepřidává, roste počet opakování nebo síla gumy.
+Object.assign(window.GYM_INFO, {
+  "Dřep s gumou nad koleny": {
+    find: "Krátká guma do kruhu kousek nad koleny. Za sebe si dej židli.",
+    video: ["Z4QcYTkOjmo", "slovensky, víc cviků s gumou"],
+    pic: { m: "M20 100H140M24 40V100M24 74H50V100", w: "M66 62L86 58L94 72L74 76Z", h: [82, 20], p: ["M76 36L54 66L90 68L84 98", "M76 40L92 52L108 46"], a: "M126 48V76" }
+  },
+  "Veslování s gumou vsedě": {
+    find: "Dlouhá guma. Sedni si na zem a dej ji kolem chodidel.",
+    video: ["eOKwM5nHzj4", "anglicky, stačí se dívat"],
+    pic: { m: "M10 100H148", w: "M66 64L126 78L126 92", h: [48, 26], p: ["M48 42V88H122V74", "M48 46L36 66L66 64"], a: "M104 50H78" }
+  },
+  "Tlaky na hrudník s gumou": {
+    find: "Dlouhá guma vedená přes záda pod pažemi. Konce drž v rukou.",
+    video: ["WHSlwHqCO6Q", "anglicky, stačí se dívat"],
+    pic: { m: "M30 100H130", w: "M112 46L70 50L60 44L70 40L112 42", h: [74, 16], p: ["M72 32V62L60 98M72 62L86 98", "M74 40L92 50L112 44"], a: "M120 58H142" }
+  },
+  "Zvedání pánve s gumou": {
+    find: "Podložka a krátká guma kousek nad koleny.",
+    video: ["91uayvdKAQY", "anglicky, stačí se dívat"],
+    pic: { m: "M12 100H146", w: "M88 52L98 50L100 66L90 68Z", h: [22, 82], p: ["M36 86L78 62L106 58L108 90", "M36 88L68 90"], a: "M66 46V24" }
+  },
+  "Úkroky do stran s gumou": {
+    find: "Krátká guma nad koleny a kousek volného místa.",
+    video: ["g0O6nPe0piY", "anglicky, stačí se dívat"],
+    pic: { m: "M20 100H140", w: "M60 72H96", h: [78, 16], p: ["M78 32V56L58 74L54 98M78 56L98 74L102 98", "M78 38L62 50L76 54M78 38L94 50L80 54"], a: "M116 74H142" }
+  },
+  "Roztahování gumy před tělem": {
+    find: "Dlouhá, spíš lehčí guma. Drž ji před sebou ve výšce hrudníku.",
+    video: ["2fmxGGtdbog", "anglicky, stačí se dívat"],
+    pic: { m: "M40 100H116", w: "M36 44H120", h: [78, 16], p: ["M78 32V62L68 98M78 62L88 98", "M36 44L58 38H98L120 44"], a: "M126 62H148" }
+  },
+  "Tlaky nad hlavu s činkami 1,5 kg": {
+    find: "Pevná židle a dvě činky.",
+    video: ["2Qw8KD-vX1A", "česky"],
+    pic: { m: "M46 40V80H84M50 80V100M82 80V100M36 100H124", w: "M66 14H92M66 8V20M92 8V20", h: [62, 34], p: ["M64 50V76L92 78V98", "M64 52L84 44L80 18"], a: "M108 44V16" }
+  },
+  "Upažování s činkami 1,5 kg": {
+    find: "Dvě činky. Stoj rovně.",
+    video: ["Uqg7sJVEtA0", "česky"],
+    pic: { m: "M40 100H116", w: "M32 30V46M124 30V46", h: [78, 16], p: ["M78 32V60L68 98M78 60L88 98", "M34 40L56 36H100L122 40"], a: "M136 66Q142 50 138 36" }
+  },
+  "Biceps s činkami 1,5 kg": {
+    find: "Dvě činky. Stoj rovně.",
+    video: ["60VlYVRa5MI", "česky"],
+    pic: { m: "M40 100H116", w: "M92 36H112M92 31V41M112 31V41", h: [74, 16], p: ["M74 32V62L72 98", "M74 36L76 56L100 40"], a: "M122 72Q132 54 122 34" }
+  },
+  "Triceps s činkou 1,5 kg": {
+    find: "Jedna činka a židle, o kterou se opřeš druhou rukou.",
+    video: ["RBwHi2KsMFo", "anglicky, stačí se dívat"],
+    pic: { m: "M96 70H132M100 70V100M130 70V100M16 100H146", w: "M22 32V52M16 32H28M16 52H28", h: [112, 28], p: ["M96 40L56 46L60 72L50 98", "M96 42L108 68M92 42L60 36L26 42"], a: "M40 72Q22 74 20 62" }
+  }
+});
+Object.assign(window.GYM_BODY, {
+  "Dřep s gumou nad koleny": ["Nohy", "Zadek"], "Zvedání pánve s gumou": ["Zadek"], "Úkroky do stran s gumou": ["Zadek"], "Veslování s gumou vsedě": ["Záda", "Paže"],
+  "Roztahování gumy před tělem": ["Záda", "Ramena"], "Tlaky na hrudník s gumou": ["Hrudník", "Paže"], "Tlaky nad hlavu s činkami 1,5 kg": ["Ramena", "Paže"],
+  "Upažování s činkami 1,5 kg": ["Ramena"], "Biceps s činkami 1,5 kg": ["Paže"], "Triceps s činkou 1,5 kg": ["Paže"]
+});
+Object.assign(window.GYM_LOAD, {
+  "Dřep s gumou nad koleny": ["nohy", "guma", 0], "Zvedání pánve s gumou": ["nohy", "guma", 0], "Úkroky do stran s gumou": ["nohy", "guma", 0],
+  "Veslování s gumou vsedě": ["zada", "guma", 0], "Roztahování gumy před tělem": ["zada", "guma", 0], "Tlaky na hrudník s gumou": ["hrud", "guma", 0],
+  "Tlaky nad hlavu s činkami 1,5 kg": ["hrud", "1,5 kg v každé ruce", 0], "Upažování s činkami 1,5 kg": ["hrud", "1,5 kg v každé ruce", 0],
+  "Biceps s činkami 1,5 kg": ["ruce", "1,5 kg v každé ruce", 0], "Triceps s činkou 1,5 kg": ["ruce", "1,5 kg", 0]
+});
+// Co jde cvičit doma. Nabízí se v plánu Doma; cviky s gumou a malými činkami se do fitka nenabízejí.
+window.GYM_HOME = Object.keys(window.GYM_LOAD).filter(n => /gum|1,5 kg/.test(n)).concat("Vstávání ze židle", "Kliky o zeď", "Zvedání pánve vleže", "Výpony na lýtka", "Mrtvý brouk");
+Object.assign(window.GYM_HOWTO, {
+  "Dřep s gumou nad koleny": ["Stoupni si před židli, nohy na šířku boků, guma kousek nad koleny.", "Tlač kolena lehce do stran, sedni si zadkem k židli a zase vstaň.", "Kolena nesmí padat dovnitř. Když je to těžké, na židli si pokaždé sedni."],
+  "Veslování s gumou vsedě": ["Sedni si na zem, nohy natáhni nebo trochu pokrč a gumu dej kolem chodidel.", "Přitáhni ruce k břichu, lopatky k sobě a pomalu je pusť zpátky.", "Guma musí držet na středu chodidel, ať nevystřelí. Nezakláněj se."],
+  "Tlaky na hrudník s gumou": ["Dej gumu přes záda pod pažemi a chyť konce u hrudníku. Jednu nohu dej dopředu.", "Zatlač ruce před sebe a pomalu je vrať.", "Ramena drž dole a neprohýbej se v zádech."],
+  "Zvedání pánve s gumou": ["Lehni si na záda, pokrč nohy a gumu dej kousek nad kolena.", "Zvedni pánev, kolena drž od sebe, nahoře chvilku vydrž a pomalu ji polož.", "Tlač přes paty a neprohýbej se v zádech."],
+  "Úkroky do stran s gumou": ["Guma nad koleny, nohy na šířku boků, kolena lehce pokrčená.", "Udělej krok do strany a druhou nohu pomalu přisuň. Pak se vracej zpátky.", "Guma má být pořád napnutá. Opakování počítej na každou stranu."],
+  "Roztahování gumy před tělem": ["Drž gumu před sebou ve výšce hrudníku, lokty skoro natažené.", "Roztáhni ruce do stran, lopatky k sobě, a pomalu se vrať.", "Ramena netahej k uším. Když to nejde, chyť gumu víc od sebe."],
+  "Tlaky nad hlavu s činkami 1,5 kg": ["Sedni si rovně na židli, činky drž u ramen.", "Vytlač je nad hlavu a pomalu, asi 3 vteřiny, je vracej dolů.", "Neprohýbej se v zádech, břicho drž zpevněné."],
+  "Upažování s činkami 1,5 kg": ["Stůj rovně, činky podél těla, lokty lehce pokrčené.", "Zvedni ruce do stran, nejvýš do výšky ramen, a pomalu je spusť.", "Nehoupej se. Když se zvedají ramena k uším, zvedej míň."],
+  "Biceps s činkami 1,5 kg": ["Stůj rovně, lokty u těla, dlaně dopředu.", "Zvedni činky k ramenům a asi 3 vteřiny je spouštěj.", "Lokty se nehýbou dopředu a tělo se nehoupe."],
+  "Triceps s činkou 1,5 kg": ["Opři se jednou rukou o židli, záda měj rovná. Loket s činkou drž u těla.", "Natáhni ruku dozadu, až je rovná, a pomalu ji pokrč. Pak ruce vyměň.", "Hýbe se jen předloktí. Opakování počítej na každou ruku."]
+});

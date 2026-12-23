@@ -127,10 +127,10 @@ test.describe('Průvodce tréninkem', () => {
 test.describe('Doma a můj týden', () => {
   test('cvičení doma se nepočítá do dvou tréninků ve fitku', async ({ page }) => {
     await open(page, {}, 'D');
-    await expect(page.locator('.gx')).toHaveCount(5);
+    await expect(page.locator('.gx')).toHaveCount(6);
     await start(page);
     await act(page, 'done').click();
-    for (let i = 0; i < 4; i++) await act(page, 'next').click();
+    for (let i = 0; i < 5; i++) await act(page, 'next').click();
     await act(page, 'save').click();
     await expect(page.locator('.hero .big').first()).toContainText('0 / 2');
     expect((await stored(page)).workouts[0].plan).toBe('D');
@@ -149,5 +149,62 @@ test.describe('Doma a můj týden', () => {
     await sat.click();
     await expect(sat).toContainText('volno');
     expect((await stored(page)).profile).toMatchObject({ walkDays: '0', homeDays: '' });
+  });
+});
+
+test.describe('Doma s gumou a činkami', () => {
+  test('domácí trénink procvičí celé tělo a má návod na válec', async ({ page }) => {
+    await open(page, {}, 'D');
+    await expect(page.locator('.gbody')).toContainText('Procvičíš celé tělo');
+    await page.locator('#roller summary').click();
+    await expect(page.locator('#roller')).toContainText('Nejezdi po bedrech');
+  });
+
+  test('u gumy se nepíše váha a pauza je 45 sekund', async ({ page }) => {
+    await open(page, {}, 'D');
+    await expect(page.locator('[data-gkg]')).toHaveCount(2); // jen činky a mrtvý brouk
+    await start(page);
+    await expect(page.locator('#guide h2')).toHaveText('Dřep s gumou nad koleny');
+    await expect(page.locator('#gwKg')).toHaveCount(0);
+    await expect(page.locator('#gwReps')).toHaveText('15');
+    await act(page, 'done').click();
+    await expect(page.locator('.gwclock')).toHaveText(/0:4\d/);
+    for (let i = 0; i < 4; i++) await act(page, 'next').click();
+    await expect(page.locator('#gwKg')).toHaveText('1,5 kg');
+  });
+
+  const n = 'Tlaky nad hlavu s činkami 1,5 kg', band = 'Veslování s gumou vsedě';
+  const done = (date: string) => ({ workouts: [{ date, plan: 'D', ex: [{ n, kg: 1.5, reps: [15, 15, 15] }, { n: band, kg: 0, reps: [15, 15, 15] }] }] });
+  const tipOf = (page: Page, x: string) => page.locator('.gx', { hasText: x }).locator('.gtip');
+
+  test('s lehkými činkami neradí přidat váhu', async ({ page }) => {
+    const tip = (x: string) => tipOf(page, x);
+    await open(page, done('2027-01-01'), 'D');
+    await expect(tip(n)).toContainText('Cvič pomaleji nebo přidej 2 opakování');
+    await expect(tip(band)).toContainText('silnější gumu');
+    await expect(page.locator('.gx', { hasText: band })).not.toContainText('kg');
+  });
+
+  test('po dlouhé pauze začne s méně opakováními, ne s menší činkou', async ({ page }) => {
+    await open(page, done('2026-12-01'), 'D');
+    await expect(tipOf(page, n)).toContainText('stačí 10 opakování');
+  });
+
+  test('bez napsané váhy se uloží činky 1,5 kg', async ({ page }) => {
+    await open(page, {}, 'D');
+    await page.locator('[data-grep="4.0"]').fill('12');
+    await page.locator('[data-gymsave]').click();
+    expect((await stored(page)).workouts[0].ex).toEqual([{ n, kg: 1.5, reps: [12, 15, 15] }]);
+  });
+
+  test('nabídka doma má jen domácí cviky a ve fitku gumy nejsou', async ({ page }) => {
+    await open(page, {}, 'D');
+    await page.locator('[data-gadd=""]').click();
+    await expect(page.locator('[data-pick="Biceps s činkami 1,5 kg"]')).toBeVisible();
+    await expect(page.locator('[data-pick="Leg press"]')).toHaveCount(0);
+    await open(page);
+    await page.locator('[data-gadd=""]').click();
+    await expect(page.locator('[data-pick="Biceps s činkami 1,5 kg"]')).toHaveCount(0);
+    await expect(page.locator('[data-pick="Vstávání ze židle"]')).toBeVisible();
   });
 });
