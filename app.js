@@ -22,7 +22,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   let S = load();
@@ -81,6 +81,7 @@
     out.badges = Object.assign({}, newer.badges, older.badges);
     out.prices = Object.assign({}, older.prices, newer.prices);
     out.sale = Object.assign({}, older.sale, newer.sale);
+    out.shopPrices = Object.assign({}, older.shopPrices, newer.shopPrices);
     out.pantry = Object.assign({}, older.pantry, newer.pantry);
     out.gymAdd = Object.assign({}, older.gymAdd, newer.gymAdd);
     for (const k in out.pantry) if (!newer.pantry[k] && (newer.del || {})["p:" + k]) delete out.pantry[k];
@@ -878,6 +879,7 @@
     if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.gd != null) { const f = t.dataset.gf, set = new Set(dayList(f)); t.checked ? set.add(+t.dataset.gd) : set.delete(+t.dataset.gd); S.profile[f] = [...set].sort().join(","); t.parentElement.classList.toggle("on", t.checked); return save(); }
     if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
+    if (t.id === "dealsFile") { const f = t.files[0]; t.value = ""; return importData(f); }
     if (t.id === "importFile") { const f = t.files[0]; t.value = ""; return importData(f); }
     if (t.id === "photoIn") { const f = t.files[0]; t.value = ""; return addPhoto(f); }
     if (t.dataset.cmp) { const v = +t.value; if (t.dataset.cmp === "a") cmpA = v; else cmpB = v; return drawPhotos(); }
@@ -1110,7 +1112,8 @@
     return f.pc ? `cca ${Math.ceil(g / f.pc - 1e-9)} ks` : `${Math.ceil(g / f.pack - 1e-9)}× ${f.packDesc}`;
   }
   // Cena: kupuješ celá balení, takže se počítá zaokrouhleno nahoru na balení.
-  const basePerKg = n => S.prices[n] != null ? S.prices[n] : (window.PRICES || {})[n];
+  // Přednost: vlastní cena, potom cena z Rohlíku (z načteného přehledu), potom orientační průměr.
+  const basePerKg = n => S.prices[n] != null ? S.prices[n] : S.shopPrices[n] != null ? S.shopPrices[n] : (window.PRICES || {})[n];
   // Akce: platí do data "until" (standardně týden), cena v akci je v Kč/kg
   const onSale = n => { const x = S.sale[n]; return x && x.until >= todayISO() ? x : null; };
   const pricePerKg = n => { const x = onSale(n); return x && x.p ? x.p : basePerKg(n); };
@@ -1125,6 +1128,19 @@
   // hledání v akčních letácích všech obchodů (jen zboží v akci)
   const kupiUrl = n => "https://www.kupi.cz/hledej?f=" + encodeURIComponent(searchName(n)) + "&vse=0";
   const searchName = n => n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").replace(/ (výběrová|nejvyšší jakosti|bez kůže a kosti|filé|filet|natural|okapaná|okapané|okapaný)(\s.*)?$/, "").trim();
+  // Přehled akcí připravený do souboru: { app: "jidelnicek-akce", prices: {potravina: Kč/kg}, sale: {potravina: {p, until, shop, name, url}} }
+  function importDeals(d) {
+    const okP = x => typeof x === "number" && x > 0 && x < 10000, sale = {}, prices = {}, own = k => Object.keys(d[k] || {}).filter(n => Object.hasOwn(FOOD, n));
+    for (const n of own("prices")) if (okP(d.prices[n])) prices[n] = d.prices[n];
+    for (const n of own("sale")) {
+      const x = d.sale[n] || {};
+      if (!/^\d{4}-\d\d-\d\d$/.test(x.until) || x.until < todayISO()) continue;
+      sale[n] = { p: okP(x.p) ? x.p : null, until: x.until, shop: String(x.shop || "").slice(0, 30), name: String(x.name || "").slice(0, 90), url: /^https:\/\/www\.rohlik\.cz\//.test(x.url) ? x.url : "" };
+    }
+    const c = Object.keys(sale).length;
+    withUndo(c ? `🏷️ Načteno ${c} ${plural(c, "akce", "akce", "akcí")}.` : "Ceny jsou načtené, žádná akce teď neplatí.", () => { Object.assign(S.sale, sale); Object.assign(S.shopPrices, prices); });
+  }
+  const saleInfo = x => `v akci${x.shop ? " · " + esc(x.shop) : ""} do ${fmtDM(tOf(x.until))}`;
   function editSale(n) {
     const f = FOOD[n], cur = onSale(n);
     if (cur) return withUndo(`${searchName(n)} už není v akci`, () => { delete S.sale[n]; });
@@ -1139,10 +1155,10 @@
   function saleCard(agg) {
     const top = Object.keys(agg).map(n => [n, costOf(n, agg[n].me + agg[n].hus) || 0]).filter(x => x[1] >= 40).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const sl = saleList(), sv = saleSaved();
-    return `<div class="card salecard no-print"><div class="row between"><h2 style="margin:0">🏷️ Ušetřit podle akcí</h2><a class="btn sec" href="https://www.kupi.cz/letaky" target="_blank" rel="noopener">Letáky ↗</a></div>
-      <p class="small muted" style="margin:6px 0 8px">Nejdražší položky tohoto týdne. Klikni na <b>Akce ↗</b> – ukáže, kde jsou zrovna ve slevě (Lidl, Kaufland, Albert, Billa, Penny…). Když najdeš akci, dej <b>🏷️ V akci</b> a napiš cenu.</p>
-      ${top.map(([n, c]) => `<div class="saleitem${onSale(n) ? " on" : ""}"><span class="n">${esc(searchName(n))}<br><span class="small muted">${onSale(n) ? `v akci do ${fmtDM(tOf(onSale(n).until))}` : `asi ${kc(c)}`}</span></span>
-        <a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener">Akce ↗</a><button type="button" class="chip${onSale(n) ? " on" : ""}" data-sale="${esc(n)}">${onSale(n) ? "🏷️ v akci ✓" : "🏷️ V akci"}</button></div>`).join("")}
+    return `<div class="card salecard no-print"><div class="row between"><h2 style="margin:0">🏷️ Ušetřit podle akcí</h2><label class="btn sec">📥 Načíst akce<input type="file" id="dealsFile" accept="application/json,.json" hidden></label></div>
+      <p class="small muted" style="margin:6px 0 8px">Nejdražší položky tohoto týdne. <b>Rohlík ↗</b> ukáže slevy na Rohlíku, <b>jinde ↗</b> letáky ostatních obchodů. Když najdeš akci, dej <b>🏷️ V akci</b> a napiš cenu. Nebo načti připravený čtvrteční přehled ze složky Akce.</p>
+      ${top.map(([n, c]) => `<div class="saleitem${onSale(n) ? " on" : ""}"><span class="n">${esc(searchName(n))}<br><span class="small muted">${onSale(n) ? saleInfo(onSale(n)) + (onSale(n).name ? `<br>${esc(onSale(n).name)}` : "") : `asi ${kc(c)}`}</span></span>
+        <a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener">Rohlík ↗</a><a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener">jinde ↗</a><button type="button" class="chip${onSale(n) ? " on" : ""}" data-sale="${esc(n)}">${onSale(n) ? "🏷️ v akci ✓" : "🏷️ V akci"}</button></div>`).join("")}
       ${sv >= 5 ? `<div class="okline" style="margin-top:8px">Díky akcím ušetříš tenhle týden asi <b>${kc(sv)}</b>. 🎉</div>` : ""}
       ${sl.length ? `<p class="small muted" style="margin:8px 0 0">V akci máš: ${sl.map(n => esc(searchName(n))).join(", ")}. ✨ Nový týden dá přednost jídlům s nimi.</p>` : ""}
       <p class="small muted" style="margin:8px 0 0">💡 Maso, rybu a sýr v akci klidně kup do zásoby a zamraz (sýr nastrouhaný). Vydrží 2–3 měsíce.</p></div>`;
@@ -1183,7 +1199,7 @@
         h += `<label class="shop-item${checked[n] ? " done" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
           <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><br><span class="small muted">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a><a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener" title="Kde je to teď v akci (Kupi.cz)">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? "V akci – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span></label>`;
+          <span class="q"><b>${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a><a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener" title="Co je z toho na Rohlíku v akci">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? saleInfo(sl) + " – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span></label>`;
       });
       h += `</div>`;
     }
@@ -1195,10 +1211,12 @@
     h += `<div class="card shop-card no-print"><div class="shop-dep">🏠 Mám doma</div>` + (home.length
       ? `<p class="small muted" style="margin:4px 0 6px">Tohle se nepočítá do nákupu ani do ceny. Platí pro všechny týdny.</p>` + home.map(n => `<div class="shop-item home"><span class="n">${esc(n)}<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}</span></span><button type="button" class="chip" data-home="${esc(n)}">Došlo, koupit</button></div>`).join("")
       : `<p class="small muted" style="margin:4px 0 0">Olej, med, rýži nebo vločky máš možná doma. Klikni u nich na 🏠 a nebudou se počítat do nákupu ani do ceny.</p>`) + `</div>`;
-    h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden. Ceny jsou orientační průměr supermarketů. Když znáš svou cenu, klikni na ni a přepiš ji.</p>`;
+    h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden. Ceny jsou ${Object.keys(S.shopPrices).length ? "z Rohlíku podle posledního načteného přehledu, zbytek je" : ""} orientační průměr supermarketů. Když znáš svou cenu, klikni na ni a přepiš ji.</p>`;
     $("#view").innerHTML = h;
   }
   // Odkaz na hledání na Rohlik.cz (bez "(syrová)" apod., ať hledání najde zboží)
+  // Zboží v akci na Rohlíku. Když je z přehledu známý konkrétní výrobek, vede odkaz rovnou na něj.
+  const rohlikSale = n => { const x = onSale(n); return x && x.url || "https://www.rohlik.cz/hledat/sales/sales?q=" + encodeURIComponent(searchName(n)) + "&companyId=1"; };
   const rohlikUrl = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";
@@ -2054,11 +2072,12 @@ Prázdné = vrátit původní odhad.`, per);
     if (!file) return;
     file.text().then(t => {
       const d = JSON.parse(t);
+      if (d && d.app === "jidelnicek-akce") return importDeals(d);
       if (!d || typeof d !== "object" || !d.profile) throw new Error();
       const m = normalize(Object.assign(mergeData(S, d), keepUI(), { lastBackup: S.lastBackup, backupSnooze: S.backupSnooze }));
       const n = (m.weights.length - S.weights.length) + (m.measures.length - S.measures.length) + (m.workouts.length - S.workouts.length) + (m.walks.length - S.walks.length);
       withUndo(n > 0 ? `Data jsou spojená, přibylo ${n} ${plural(n, "záznam", "záznamy", "záznamů")}.` : "Data jsou spojená.", () => { S = m; });
-    }).catch(() => alert("Tohle není soubor s daty jídelníčku."));
+    }).catch(() => alert("Tohle není soubor s daty jídelníčku ani s přehledem akcí."));
   }
   function backupBanner() {
     if (fileState === "ok") return "";

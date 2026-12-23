@@ -25,7 +25,7 @@ Playwright + TypeScript, run in GitHub Actions on every push in Chromium (deskto
 |---|---|
 | Data | every ingredient exists, each day has 5 meals and a sensible calorie total, no duplicates |
 | Meal plan | calorie target, checking off meals, water, generating a new week, data kept after reload |
-| Shopping list | checking items, "at home" items, discounts and their expiry, HTML in user input shown as text |
+| Shopping list | checking items, "at home" items, discounts and their expiry, importing a weekly deals file, HTML in user input shown as text |
 | Progress | saving a weigh-in, weekly change chart |
 | Data safety | merging data from phone and computer: nothing lost or doubled, deleted entries stay deleted, re-entered ones stay, broken files rejected, undo |
 | Voice input | Czech sentences turned into foods and grams (inflection, number words, units), microphone errors, consent before first use |
