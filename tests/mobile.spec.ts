@@ -1,0 +1,63 @@
+import { test, expect, openApp, openTab, profile, stored, TODAY } from './fixtures';
+
+const narrow = { width: 390, height: 780 };
+
+test.describe('Úzká obrazovka', () => {
+  test.beforeEach(async ({ page }) => { await page.setViewportSize(narrow); });
+
+  test('nákup: krátký řádek, podrobnosti po klepnutí a nic se nezaškrtne', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'shop');
+    const row = page.locator('.shop-item', { has: page.locator('[data-shop="Vejce"]') });
+    await expect(row.locator('.qlinks').first()).toBeHidden();
+    expect((await row.boundingBox())!.height).toBeLessThan(60);
+    await row.locator('.more').click();
+    await expect(row.locator('.qlinks').first()).toBeVisible();
+    await expect(row.locator('input')).not.toBeChecked();
+    await expect(page.locator('#saleBox .saleitem').first()).toBeHidden();
+    await page.locator('#saleBox summary').click();
+    await expect(page.locator('#saleBox .saleitem').first()).toBeVisible();
+  });
+
+  test('jídla: celé názvy surovin, úprava gramů po rozkliknutí', async ({ page }) => {
+    await openApp(page);
+    const meal = page.locator('.meal').nth(2);
+    await expect(meal.locator('.ingr li').first()).toBeVisible();
+    await expect(meal.locator('.items')).toBeHidden();
+    await meal.getByRole('button', { name: 'Upravit' }).click();
+    await expect(meal.locator('.items')).toBeVisible();
+    await expect(meal.locator('.ingr')).toBeHidden();
+    await meal.locator('[data-step$=".10"]').first().click();
+    await expect(meal.locator('.items')).toBeVisible();
+    expect(Object.keys((await stored(page)).plans)).toHaveLength(1);
+  });
+
+  test('nic nepřetéká do strany a výběr týdne je čitelný', async ({ page }) => {
+    await openApp(page, { eaten: { [TODAY]: { 0: 1 } } });
+    for (const tab of ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile']) {
+      await openTab(page, tab as any);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), tab).toBeLessThanOrEqual(0);
+    }
+    expect(await page.locator('#weekSel').evaluate(e => getComputedStyle(e).appearance || (getComputedStyle(e) as any).webkitAppearance)).toBe('none');
+  });
+});
+
+test('snědené jídlo se sbalí a jde zase ukázat', async ({ page }) => {
+  await openApp(page, { profile });
+  const meal = page.locator('.meal').first();
+  const full = (await meal.boundingBox())!.height;
+  await meal.locator('[data-eat]').click();
+  await expect(meal.locator('.items')).toBeHidden();
+  await expect(meal.locator('.ingr')).toBeHidden();
+  expect((await meal.boundingBox())!.height).toBeLessThan(full);
+  await meal.getByRole('button', { name: 'Ukázat' }).click();
+  await expect(meal.locator('.items')).toBeVisible();
+});
+
+test('každý recept má obrázek', async ({ page }) => {
+  await openApp(page);
+  await openTab(page, 'recipes');
+  const pics = await page.locator('.rec .recpic').allTextContents();
+  expect(pics).toHaveLength(await page.locator('.rec').count());
+  expect(pics).not.toContain('🍽️');
+});

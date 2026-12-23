@@ -55,6 +55,7 @@ test.describe('Nákup', () => {
   test('věc, kterou mám doma, zmizí z nákupu a jde vrátit', async ({ page }) => {
     await openApp(page);
     await openTab(page, 'shop');
+    if (await page.locator('[data-more="Vejce"]').isVisible()) await page.locator('[data-more="Vejce"]').click();
     await page.locator('.homebtn[data-home="Vejce"]').click();
     await expect(page.locator('input[data-shop="Vejce"]')).toHaveCount(0);
     await page.locator('.home [data-home="Vejce"]').click();
@@ -65,6 +66,7 @@ test.describe('Nákup', () => {
     await openApp(page);
     await openTab(page, 'shop');
     page.on('dialog', d => d.accept('10'));
+    if (await page.locator('[data-more="Vejce"]').isVisible()) await page.locator('[data-more="Vejce"]').click();
     await page.locator('.salebtn[data-sale="Vejce"]').click();
     await expect(page.locator('#shopPrice')).toContainText('s akcemi −');
     await expect(page.locator('input[data-shop="Vejce"]')).not.toBeChecked();

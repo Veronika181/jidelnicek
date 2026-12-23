@@ -1091,5 +1091,16 @@ window.GYM_HOWTO = {
   "Goblet dřep s jednoručkou": ["Drž činku oběma rukama u hrudníku, nohy na šířku ramen, špičky lehce ven.", "Sedni si dozadu jako na židli a postav se přes celá chodidla.", "Kolena míří stejně jako špičky. Klidně si za sebe dej lavičku a jen se jí dotkni."],
   "Tlaky s jednoručkami nad hlavu vsedě": ["Opři záda, činky drž u ramen.", "Vytlač je nad hlavu a pomalu vrať k ramenům.", "Neprohýbej se v zádech. Když to nejde, vezmi lehčí činky."],
   "Rumunský mrtvý tah s jednoručkami": ["Stůj na šířku boků, činky před stehny, kolena lehce pokrčená.", "Posuň zadek dozadu a sjeď činkami podél nohou ke kolenům. Pak se narovnej.", "Záda drž rovná. Poprvé si ho nech ukázat od trenéra."],
-  "Hip thrust (zvedání pánve)": ["Opři lopatky o lavičku nebo použij stroj. Chodidla na šířku boků.", "Zvedni pánev do roviny s tělem, stáhni zadek a pomalu ji spusť.", "Nahoře se neprohýbej v zádech. Začni bez závaží."]
+  "Hip thrust (zvedání pánve)": ["Opři lopatky o lavičku nebo použij stroj. Chodidla na šířku boků.", "Zvedni pánev do roviny s tělem, stáhni zadek a pomalu ji spusť.", "Nahoře se neprohýbej v zádech. Začni bez závaží."],
+  "Předkopávání na stroji": ["Opři záda, kolena měj na kraji sedačky a válec nad nárty.", "Pomalu natáhni nohy, chvilku podrž a zase je pomalu spusť.", "Nešvihej. Když bolí kolena, cvik vynech a řekni to trenérovi."],
+  "Unožování na stroji": ["Sedni si s nohama u sebe, opěrky na vnější straně kolen.", "Roztáhni kolena od sebe, kam to jde pohodlně, a pomalu je vrať.", "Závaží nenechávej na konci spadnout. Trup se nehýbe."],
+  "Výstupy na lavičku": ["Postav celé chodidlo na nízkou bedýnku. Jednou rukou se drž.", "Vystup silou horní nohy a pomalu sestup dolů. Pak nohy vyměň.", "Neodrážej se spodní nohou. Opakování počítej na každou nohu."],
+  "Zvedání pánve vleže": ["Lehni si na záda, pokrč nohy a chodidla dej blízko k zadku.", "Zvedni pánev, stáhni zadek a pomalu ji polož.", "Tlač přes paty a neprohýbej se v zádech."],
+  "Výpony na lýtka": ["Stoupni si špičkami na okraj schůdku a drž se opory.", "Zvedni se co nejvýš na špičky a pomalu spusť paty.", "Neodrážej se a nepadej do kotníků."],
+  "Přítahy jednoručky o lavičku": ["Jednou rukou se opři o lavičku, záda měj rovná. V druhé ruce drž činku.", "Přitáhni loket podél těla k boku a pomalu ho spusť. Pak ruce vyměň.", "Nevytáčej trup. Opakování počítej na každou ruku."],
+  "Tlaky na ramena na stroji": ["Nastav sedačku tak, aby madla byla ve výšce ramen. Záda opři.", "Zatlač madla nahoru a pomalu je vrať k ramenům.", "Neprohýbej se v zádech a ramena netahej k uším."],
+  "Upažování s jednoručkami": ["Stůj rovně, činky podél těla, lokty lehce pokrčené.", "Zvedni ruce do stran, nejvýš do výšky ramen, a pomalu je spusť.", "Nehoupej se. Když se zvedají ramena k uším, vezmi lehčí."],
+  "Bicepsový zdvih s jednoručkami": ["Stůj rovně, lokty u těla, dlaně dopředu.", "Zvedni činky k ramenům a pomalu je spusť.", "Lokty se nehýbou dopředu a tělo se nehoupe."],
+  "Stahování kladky na triceps": ["Postav se ke kladce, lokty drž u těla.", "Stlač tyč dolů, až se ruce narovnají, a pomalu ji pusť zpátky.", "Pracuje jen předloktí. Nenakláněj se celým tělem."],
+  "Mrtvý brouk": ["Lehni si na záda, ruce natáhni nahoru a kolena zvedni nad boky.", "Pomalu spouštěj opačnou ruku a nohu. Vrať se a vyměň strany.", "Bedra drž přitisknutá k zemi. Když se zvedají, nohu spouštěj míň."]
 };

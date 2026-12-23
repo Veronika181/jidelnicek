@@ -9,6 +9,8 @@ const deals = {
   prices: { [CHICKEN]: 220, Vejce: 80 },
   sale: { [CHICKEN]: { p: 150, until: '2027-01-10', shop: 'Rohlík', name: 'Kuřecí prsní řízky', url } },
 };
+/** V mobilu jsou odkazy schované pod šipkou. */
+const openRow = async (page: Page, name: string) => { const b = page.locator(`[data-more="${name}"]`); if (await b.isVisible()) await b.click(); };
 const item = (page: Page, name: string) => page.locator('.shop-item', { has: page.locator(`[data-shop="${name}"]`) });
 
 test('přehled akcí vyplní ceny, slevu i odkaz na výrobek a jde vrátit', async ({ page }) => {
@@ -18,6 +20,7 @@ test('přehled akcí vyplní ceny, slevu i odkaz na výrobek a jde vrátit', asy
   await expect(page.getByText('Načteno 1 akce.')).toBeVisible();
   await expect(page.locator('.saleitem.on')).toContainText('v akci · Rohlík do 10. 1.');
   await expect(page.locator('#shopPrice')).toContainText('s akcemi −');
+  await openRow(page, CHICKEN);
   await expect(item(page, CHICKEN).getByRole('link', { name: 'Akce' })).toHaveAttribute('href', url);
   expect((await stored(page)).shopPrices).toEqual(deals.prices);
   await page.getByRole('button', { name: 'Zpět', exact: true }).click();
@@ -55,6 +58,7 @@ test('prošlé akce, neznámé potraviny a cizí odkazy se nenačtou', async ({ 
 test('bez přehledu vede Akce na slevy na Rohlíku', async ({ page }) => {
   await openApp(page);
   await openTab(page, 'shop');
+  await openRow(page, CHICKEN);
   const href = await item(page, CHICKEN).getByRole('link', { name: 'Akce' }).getAttribute('href');
   expect(decodeURIComponent(href!)).toBe('https://www.rohlik.cz/hledat/sales/sales?q=Kuřecí prsa&companyId=1');
 });

@@ -50,5 +50,72 @@ window.GYM_INFO = {
     find: "Lavička a podložka, nebo stroj s nápisem Hip Thrust nebo Glute.",
     video: ["F5R6iBaMjvQ", "česky"],
     pic: { m: "M18 66H50M26 66V100M44 66V100M12 100H140", w: "M70 48H88", h: [28, 44], p: ["M42 56L78 60L108 60V98", "M42 58L58 70"], a: "M78 92V72" }
+  },
+  "Předkopávání na stroji": {
+    find: "Leg extension: sedačka s válcem, který zvedáš nárty.",
+    video: ["i3HzdUk8MDk", "česky"],
+    pic: { m: "M46 34V74H80M62 74V100M30 100H134M84 78L112 62", w: "M110 56L120 68", h: [58, 24], p: ["M58 40V68L88 68L114 54", "M58 42L62 58L70 70"], a: "M112 94Q132 84 132 60" }
+  },
+  "Unožování na stroji": {
+    find: "Hip abduction (abduktor): sedačka a dvě opěrky na vnější straně kolen. Roztahuješ nohy od sebe.",
+    video: ["ATXb4BmcLiI", "anglicky, stačí se dívat"],
+    pic: { m: "M60 30H96V66H60ZM78 78V100M46 100H110", w: "M42 62V80M114 62V80", h: [78, 20], p: ["M78 36V64L50 72L54 96M78 64L106 72L102 96", "M78 40L64 54M78 40L92 54"], a: "M122 70H144" }
+  },
+  "Výstupy na lavičku": {
+    find: "Nízká pevná bedýnka nebo step. Začni co nejníž a drž se něčeho pevného.",
+    video: ["ddMydIUCXCI", "anglicky, stačí se dívat"],
+    pic: { m: "M84 72H132V100M84 72V100M16 100H146", w: "M84 72H132", h: [70, 14], p: ["M68 30L66 56L94 50L98 68M66 56L58 78L48 98", "M68 32L78 46L86 38"], a: "M30 62V36" }
+  },
+  "Zvedání pánve vleže": {
+    find: "Jen podložka na zemi. Lehčí verze hip thrustu.",
+    video: ["t3ZuYNVa6vw", "česky"],
+    pic: { m: "M12 100H146", w: "M12 96H110", h: [22, 82], p: ["M36 86L78 62L106 58L108 90", "M36 88L68 90"], a: "M78 50V28" }
+  },
+  "Výpony na lýtka": {
+    find: "Schůdek nebo stroj na lýtka (calf raise). Paty visí přes okraj, drž se opory.",
+    video: ["6dzAkPSnXp4", "česky"],
+    pic: { m: "M78 88H122V100M78 88V100M30 100H140M112 88V34", w: "M78 88H122", h: [80, 14], p: ["M78 30V56L80 80L90 82", "M78 34L92 48L110 44"], a: "M54 76V48" }
+  },
+  "Přítahy jednoručky o lavičku": {
+    find: "Lavička a jedna jednoručka.",
+    video: ["P4j3-GrX-CA", "česky"],
+    pic: { m: "M84 68H140M94 68V100M130 68V100M16 100H146", w: "M62 74H86M62 69V79M86 69V79", h: [112, 28], p: ["M96 40L54 44L58 70L48 98", "M96 42L108 64M92 42L74 50L74 72"], a: "M34 78V54" }
+  },
+  "Tlaky na ramena na stroji": {
+    find: "Shoulder press: sedačka s opěrkou a madla ve výšce ramen, tlačíš je nahoru.",
+    video: ["C1cCeghhTqQ", "česky"],
+    pic: { m: "M46 36V80H76M60 80V100M28 100H124M28 100V10H60L84 26", w: "M76 26H96", h: [58, 34], p: ["M58 50V74L86 76V98", "M58 52L78 50L86 28"], a: "M112 48V18" }
+  },
+  "Upažování s jednoručkami": {
+    find: "Dvě hodně lehké jednoručky.",
+    video: ["Uqg7sJVEtA0", "česky"],
+    pic: { m: "M40 100H116", w: "M32 30V46M124 30V46", h: [78, 16], p: ["M78 32V60L68 98M78 60L88 98", "M34 40L56 36H100L122 40"], a: "M136 66Q142 50 138 36" }
+  },
+  "Bicepsový zdvih s jednoručkami": {
+    find: "Dvě lehké jednoručky, nebo stroj na biceps.",
+    video: ["60VlYVRa5MI", "česky"],
+    pic: { m: "M40 100H116", w: "M92 36H112M92 31V41M112 31V41", h: [74, 16], p: ["M74 32V62L72 98", "M74 36L76 56L100 40"], a: "M122 72Q132 54 122 34" }
+  },
+  "Stahování kladky na triceps": {
+    find: "Horní kladka s krátkou tyčí nebo lanem.",
+    video: ["p_Ub1LnTRPM", "česky"],
+    pic: { m: "M128 100V8H100V58M50 100H144", w: "M88 60H112", h: [72, 18], p: ["M72 34V64L70 98", "M72 38L76 56L98 60"], a: "M114 68V92" }
+  },
+  "Mrtvý brouk": {
+    find: "Jen podložka na zemi.",
+    video: ["xoNZQXBp1Tg", "slovensky"],
+    pic: { m: "M10 100H148", w: "M10 96H100", h: [28, 84], p: ["M42 86H84L96 58L118 58M84 86L112 78L138 84", "M46 84V50M46 84L20 62"], a: "" }
   }
+};
+// Skupina, zhruba s čím začít (u jednoruček váha jedné) a o kolik kg přidávat.
+// Je to jen odhad pro začátečnici, váhu vždycky upraví první zkušební série a trenér.
+window.GYM_GROUPS = { nohy: "Nohy a zadek", zada: "Záda", hrud: "Hrudník a ramena", ruce: "Ruce", bricho: "Břicho" };
+window.GYM_LOAD = {
+  "Leg press": ["nohy", "20–40 kg", 5], "Zakopávání na stroji": ["nohy", "10–15 kg", 2.5], "Předkopávání na stroji": ["nohy", "10–15 kg", 2.5],
+  "Unožování na stroji": ["nohy", "15–25 kg", 5], "Goblet dřep s jednoručkou": ["nohy", "4–8 kg", 2], "Rumunský mrtvý tah s jednoručkami": ["nohy", "4–6 kg v každé ruce", 1],
+  "Hip thrust (zvedání pánve)": ["nohy", "bez závaží", 5], "Zvedání pánve vleže": ["nohy", "bez závaží", 2.5], "Výstupy na lavičku": ["nohy", "bez závaží", 1], "Výpony na lýtka": ["nohy", "bez závaží", 5],
+  "Přítahy horní kladky k hrudníku": ["zada", "15–20 kg", 2.5], "Veslování na spodní kladce vsedě": ["zada", "15–20 kg", 2.5], "Přítahy jednoručky o lavičku": ["zada", "4–6 kg", 1],
+  "Tlaky na hrudník na stroji": ["hrud", "5–15 kg", 2.5], "Tlaky na ramena na stroji": ["hrud", "5–10 kg", 2.5], "Tlaky s jednoručkami nad hlavu vsedě": ["hrud", "2–4 kg v každé ruce", 1], "Upažování s jednoručkami": ["hrud", "1–2 kg v každé ruce", 1],
+  "Bicepsový zdvih s jednoručkami": ["ruce", "2–4 kg v každé ruce", 1], "Stahování kladky na triceps": ["ruce", "5–10 kg", 2.5],
+  "Plank s rukama na lavičce (sekundy)": ["bricho", "", 0], "Mrtvý brouk": ["bricho", "bez závaží", 0]
 };
