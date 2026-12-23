@@ -729,18 +729,19 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- průvodce tréninkem ---------- */
 #todayGym .seg { max-width: 100%; }
 @media (max-width: 480px) { #todayGym .seg button { padding: 6px 8px; font-size: 14px; white-space: nowrap; } }
-#guide h2 { margin: 12px 0 8px; }
-#guide .gpic { display: block; width: min(100%, 170px); margin: 0 auto 8px; }
+#guide h2 { margin: 8px 0 6px; }
+#guide .gpic { display: block; width: min(100%, 135px); margin: 0 auto 8px; }
+dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .gwinfo { border-top: 1px solid var(--line); padding-top: 4px; }
 #guide .gtip { margin: 8px 0; }
 .gwn { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 .gwn .inp { width: 100%; text-align: left; }
-.gwsets { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; margin: 12px 0; }
+.gwsets { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; margin: 8px 0; }
 .gwsets span { text-align: center; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .gwsets .done { background: var(--green-bg); color: var(--text); font-weight: 700; border-color: var(--green-line); }
 .gwsets .cur { border-color: var(--green-2); color: var(--text); }
-.gwrest { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 12px; margin: 10px 0; border-radius: 14px; background: var(--accent-bg); }
-.gwclock { font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; }
+.gwrest { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 8px; margin: 8px 0; border-radius: 14px; background: var(--accent-bg); }
+.gwclock { font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
 .gwin { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
 .gwf { display: flex; align-items: center; gap: 8px; }
 .gwf span { flex: 1; font-size: 14px; }

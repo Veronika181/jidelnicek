@@ -69,6 +69,8 @@ test.describe('Průvodce tréninkem', () => {
 
   test('na telefonu je tlačítko hotové série vidět bez posouvání', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 664 });
+    // širší písmo, než má počítač s Windows: v telefonu se řádky můžou zalomit dřív
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.body.style.letterSpacing = '.06em'; }));
     await open(page);
     await start(page);
     await expect(act(page, 'done')).toBeInViewport({ ratio: 1 });
