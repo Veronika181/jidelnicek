@@ -37,11 +37,14 @@ test.describe('Data jídelníčku', () => {
     }
   });
 
-  test('Týden 1: obědy a večeře se vaří na dva dny', async ({ page }) => {
+  test('obědy a večeře se ve všech týdnech vaří na dva dny', async ({ page }) => {
     await openApp(page);
-    const cooked = await page.evaluate(() => (window as any).WEEKS[0].days.map((d: any) => [d.meals[2].dish, d.meals[4].dish]));
-    for (const first of [0, 2, 4]) expect(cooked[first + 1]).toEqual(cooked[first]);
-    expect(new Set(cooked.flat()).size).toBe(8);
+    const cooked = await page.evaluate(() => (window as any).WEEKS.map((w: any) => w.days.map((d: any) => [d.meals[2].dish, d.meals[4].dish])));
+    expect(cooked).toHaveLength(4);
+    for (const week of cooked) {
+      for (const first of [0, 2, 4]) expect(week[first + 1]).toEqual(week[first]);
+      expect(new Set(week.flat()).size).toBe(8);
+    }
     // středa vaří dvojnásobek, čtvrtek jen ohřívá
     await expect(page.getByText('uvařit 3', { exact: true })).toBeVisible();
     await page.locator('[data-day="3"]').first().click();
