@@ -12,8 +12,8 @@
   const FOOD_NAMES = window.FOODS.map(f => f.n).sort((a, b) => a.localeCompare(b, "cs"));
   const WATER_GOAL = 8; // sklenic po 250 ml
   const DEFAULT_TRAIN = {
-    A: ["Leg press", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Veslování na spodní kladce vsedě", "Zakopávání na stroji", "Plank s rukama na lavičce (sekundy)"],
-    B: ["Goblet dřep s jednoručkou", "Přítahy horní kladky k hrudníku", "Tlaky s jednoručkami nad hlavu vsedě", "Rumunský mrtvý tah s jednoručkami", "Hip thrust (zvedání pánve)", "Plank s rukama na lavičce (sekundy)"],
+    A: ["Leg press", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Veslování na spodní kladce vsedě", "Zakopávání na stroji", "Tlaky na ramena na stroji", "Plank s rukama na lavičce (sekundy)"],
+    B: ["Goblet dřep s jednoručkou", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Tlaky s jednoručkami nad hlavu vsedě", "Rumunský mrtvý tah s jednoručkami", "Hip thrust (zvedání pánve)", "Plank s rukama na lavičce (sekundy)"],
     D: ["Vstávání ze židle", "Kliky o zeď", "Zvedání pánve vleže", "Výpony na lýtka", "Mrtvý brouk"] // doma
   };
   const trains = () => Object.assign({}, DEFAULT_TRAIN, S.train);
@@ -871,7 +871,7 @@
     if (t.dataset.gymsel) { gymSel = t.dataset.gymsel; return render(); }
     if (t.dataset.gdel != null) { const i = +t.dataset.gdel; return withUndo("Trénink smazán", () => { const g = S.workouts[i]; if (g) tomb(gKey(g)); S.workouts.splice(i, 1); }); }
     if (t.dataset.gymsave != null) return saveWorkout();
-    if (t.dataset.gadd != null) return openPicker(null);
+    if (t.dataset.gadd != null) return openPicker(null, t.dataset.gadd);
     if (t.dataset.gwstart) return startGuide(t.dataset.gwstart);
     if (t.dataset.gnote) {
       const n = t.dataset.gnote, v = prompt(`Nastavení stroje: ${n}\nNapř. sedačka 4, válec 2`, S.gymNotes[n] || ""); if (v == null) return;
@@ -2128,11 +2128,17 @@ Prázdné = vrátit původní odhad.`, per);
     fn(); q().forEach((x, i) => { x.value = v[i]; }); $("#gdate").value = date;
   }
   let pickAt = null; // co se mění: číslo cviku, nebo null = přidat nový
-  function openPicker(at) {
+  // Které části těla trénink procvičí. Chybějící část jde klepnutím doplnit.
+  function bodyCheck(list) {
+    const on = new Set(list.flatMap(n => window.GYM_BODY[n] || [])), all = Object.keys(window.GYM_PARTS), miss = all.filter(p => !on.has(p)), own = list.some(n => !window.GYM_BODY[n]);
+    return `<div class="gbody"><b class="small">${miss.length ? "Tenhle trénink procvičí" : "💪 Procvičíš celé tělo"}</b><div class="gparts">${all.map(p => on.has(p) ? `<span class="gpart">✓ ${p}</span>` : `<button type="button" class="gpart miss" data-gadd="${window.GYM_PARTS[p]}">+ ${p}</button>`).join("")}</div>
+      ${miss.length ? `<p class="small muted">Chybí: ${miss.join(", ").toLowerCase()}. Klepni a vyber cvik.${own ? " Vlastní cviky se tu nepočítají." : ""}</p>` : ""}</div>`;
+  }
+  function openPicker(at, first) {
     const tr = trains(), sel = $("[data-gymsel].on").dataset.gymsel, cur = at == null ? null : tr[sel][at], G = window.GYM_LOAD;
     pickAt = at;
-    const mine = cur && G[cur] ? G[cur][0] : null, groups = Object.keys(window.GYM_GROUPS).sort((a, b) => (b === mine) - (a === mine));
-    $("#modalBody").innerHTML = `<h2>${cur ? `Vyměnit: ${esc(cur)}` : `Přidat cvik do tréninku ${sel}`}</h2>${mine ? `<p class="small muted">Nahoře jsou cviky na stejné svaly.</p>` : ""}
+    const mine = cur && G[cur] ? G[cur][0] : first || null, groups = Object.keys(window.GYM_GROUPS).sort((a, b) => (b === mine) - (a === mine));
+    $("#modalBody").innerHTML = `<h2>${cur ? `Vyměnit: ${esc(cur)}` : `Přidat cvik do tréninku ${sel}`}</h2>${cur && mine ? `<p class="small muted">Nahoře jsou cviky na stejné svaly.</p>` : ""}
       ${groups.map(g => { const l = Object.keys(G).filter(n => G[n][0] === g && !tr[sel].includes(n)); return l.length ? `<h3 class="pickh">${window.GYM_GROUPS[g]}</h3><div class="picks">${l.map(n => `<button type="button" class="pick" data-pick="${esc(n)}">${gymPic(n)}<b>${esc(n)}</b></button>`).join("")}</div>` : ""; }).join("")}
       <h3 class="pickh">Vlastní cvik</h3><form id="pickForm" class="row"><input class="inp" id="pickOwn" maxlength="60" aria-label="Název cviku" placeholder="např. cvik od trenéra" style="flex:1;width:auto;text-align:left"><button class="btn">${cur ? "Vyměnit" : "Přidat"}</button></form>
       <p class="small muted">Když je v názvu „sekundy“, zapisuje se čas místo váhy.</p>`;
@@ -2201,6 +2207,7 @@ Prázdné = vrátit původní odhad.`, per);
           <button class="btn wide" data-gymsave>✓ Zapsat trénink s trenérem</button></div>` : `
         ${guideButton(sel)}
         <p class="small">${sel === "D" ? "🏠 Asi 10–15 minut. Stačí pevná židle, zeď a podložka. Na začátek se chvíli projdi po bytě." : "🔥 Nejdřív 5–10 minut svižné chůze na zahřátí. Na konci 5 minut volně a protáhnout."}</p>
+        ${bodyCheck(tr[sel])}
         <div class="gymlist">${tr[sel].map((n, i) => {
           const L = lastOf(n), t = isTime(n);
           return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
@@ -2216,7 +2223,7 @@ Prázdné = vrátit původní odhad.`, per);
           <li><b>Zkouška:</b> první sérii cvič na lehko. Pak přidávej, až najdeš váhu, se kterou bys na konci zvládla ještě 2–3 opakování.</li>
           <li><b>Přidat:</b> když dáš ve všech sériích 15 opakování na stroji (12 s jednoručkami), příště přidej nejmenší možný kousek. Opakování pak může být míň.</li>
           <li><b>Ubrat:</b> když nedáš ani 10 na stroji (8 s jednoručkami), houpeš se nebo zadržuješ dech, vezmi lehčí.</li>
-          <li><b>Kolik cviků:</b> stačí 5–7 na trénink. Vždycky něco na nohy, záda, hrudník a břicho.</li></ol>
+          <li><b>Kolik cviků:</b> stačí 5–7 na trénink. Nad cviky vidíš, jestli procvičíš celé tělo. Co chybí, přidáš klepnutím.</li></ol>
           <p>U jednoruček se píše váha jedné činky. Radu 🎯 u cviku počítá appka z minulého tréninku. Když ti trenér řekne něco jiného, platí trenér.</p></details>
         <p class="small muted">Prázdné políčko = použije se hodnota z minula.</p>
         <p class="small muted">Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></div>`}`;

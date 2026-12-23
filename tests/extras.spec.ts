@@ -152,8 +152,8 @@ test.describe('Trénink s trenérem', () => {
     await expect(page.locator('[data-gymsel="A"]')).toHaveClass(/on/);
     for (const plan of ['A', 'B']) {
       await page.locator(`[data-gymsel="${plan}"]`).click();
-      await expect(page.locator('.gx')).toHaveCount(6);
-      await expect(page.locator('.gx .howto')).toHaveCount(6);
+      await expect(page.locator('.gx')).toHaveCount(7);
+      await expect(page.locator('.gx .howto')).toHaveCount(7);
     }
     await page.locator('.howto summary').first().click();
     await expect(page.locator('.howto li').first()).toBeVisible();

@@ -13,7 +13,7 @@ test('každý cvik v nabídce má obrázek, návod, video i skupinu', async ({ p
   await openApp(page);
   const bad = await page.evaluate(() => {
     const w = window as any, names = Object.keys(w.GYM_LOAD);
-    const wrong = names.filter(n => !w.GYM_INFO[n] || !w.GYM_HOWTO[n] || !w.GYM_GROUPS[w.GYM_LOAD[n][0]] || !/^[\w-]{11}$/.test(w.GYM_INFO[n].video[0]));
+    const wrong = names.filter(n => !w.GYM_INFO[n] || !w.GYM_HOWTO[n] || !w.GYM_BODY[n]?.length || w.GYM_BODY[n].some((p: string) => !w.GYM_PARTS[p]) || !w.GYM_GROUPS[w.GYM_LOAD[n][0]] || !/^[\w-]{11}$/.test(w.GYM_INFO[n].video[0]));
     return { count: names.length, wrong, extra: Object.keys(w.GYM_INFO).filter(n => !names.includes(n)) };
   });
   expect(bad).toEqual({ count: 23, wrong: [], extra: [] });
@@ -61,16 +61,37 @@ test.describe('Úprava tréninku', () => {
     await page.getByRole('button', { name: 'Přidat cvik' }).click();
     await page.locator('#pickOwn').fill('Cvik od <b>trenéra</b>');
     await page.locator('#pickForm button').click();
-    await expect(page.locator('.gx')).toHaveCount(7);
+    await expect(page.locator('.gx')).toHaveCount(8);
     await expect(page.locator('.gx').last()).toContainText('Cvik od <b>trenéra</b>');
     await page.getByRole('button', { name: 'Pořadí a odebrání' }).click();
     await page.locator('[data-gmove="0.1"]').click();
     await expect(page.locator('.gx').nth(1)).toContainText('Leg press');
-    await page.locator('[data-gout="6"]').click();
-    await expect(page.locator('.gx')).toHaveCount(6);
-    expect((await stored(page)).train.B).toHaveLength(6);
+    await page.locator('[data-gout="7"]').click();
+    await expect(page.locator('.gx')).toHaveCount(7);
+    expect((await stored(page)).train.B).toHaveLength(7);
     await page.getByRole('button', { name: 'Původní cviky' }).click();
     await expect(page.locator('.gx').first()).toContainText('Leg press');
     expect((await stored(page)).train).toBeNull();
+  });
+});
+
+test.describe('Celé tělo', () => {
+  test('trénink A i B procvičí všechny části těla', async ({ page }) => {
+    await gym(page);
+    for (const plan of ['A', 'B']) {
+      await page.locator(`[data-gymsel="${plan}"]`).click();
+      await expect(page.locator('.gbody')).toContainText('Procvičíš celé tělo');
+      await expect(page.locator('.gpart')).toHaveCount(7);
+      await expect(page.locator('.gpart.miss')).toHaveCount(0);
+    }
+  });
+
+  test('chybějící část jde klepnutím doplnit', async ({ page }) => {
+    await gym(page, { train: { A: ['Leg press', 'Přítahy horní kladky k hrudníku', 'Tlaky na hrudník na stroji', 'Mrtvý brouk'], B: [] } });
+    await expect(page.locator('.gbody')).toContainText('Chybí: ramena');
+    await page.locator('.gpart.miss').click();
+    await expect(page.locator('.pickh').first()).toHaveText('Hrudník a ramena');
+    await page.locator('[data-pick="Tlaky na ramena na stroji"]').click();
+    await expect(page.locator('.gbody')).toContainText('Procvičíš celé tělo');
   });
 });

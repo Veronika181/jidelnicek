@@ -51,11 +51,11 @@ test.describe('Obrázky strojů a videa', () => {
     await openTab(page, 'gym');
     for (const plan of ['A', 'B']) {
       await page.locator(`[data-gymsel="${plan}"]`).click();
-      await expect(page.locator('.gx')).toHaveCount(6);
-      await expect(page.locator('.gx .gpic')).toHaveCount(6);
-      await expect(page.locator('.gx .gfind')).toHaveCount(6);
+      await expect(page.locator('.gx')).toHaveCount(7);
+      await expect(page.locator('.gx .gpic')).toHaveCount(7);
+      await expect(page.locator('.gx .gfind')).toHaveCount(7);
       const links = await page.locator('.gx .gvid').evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href));
-      expect(links).toHaveLength(6);
+      expect(links).toHaveLength(7);
       for (const l of links) expect(l).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
     }
   });

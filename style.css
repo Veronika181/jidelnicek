@@ -748,3 +748,10 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .gwf .step { width: 44px; height: 44px; font-size: 20px; }
 #guide .btn.wide { margin-top: 8px; min-height: 48px; }
 .gwnav { margin: 14px 0 10px; }
+
+/* ---------- celé tělo ---------- */
+.gbody { margin: 12px 0; }
+.gbody p { margin: 6px 0 0; }
+.gparts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gpart { padding: 4px 10px; border-radius: 99px; background: var(--green-bg); border: 1px solid var(--green-line); font: inherit; font-size: 13px; color: var(--text); }
+.gpart.miss { background: none; border: 1px dashed var(--muted); cursor: pointer; min-height: 32px; }

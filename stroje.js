@@ -120,6 +120,17 @@ window.GYM_INFO = {
 // Skupina, zhruba s čím začít (u jednoruček váha jedné) a o kolik kg přidávat.
 // Je to jen odhad pro začátečnici, váhu vždycky upraví první zkušební série a trenér.
 window.GYM_GROUPS = { nohy: "Nohy a zadek", zada: "Záda", hrud: "Hrudník a ramena", ruce: "Ruce", bricho: "Břicho" };
+// Části těla a skupina v nabídce, ze které se dají doplnit. U cviku je i to, co pomáhá (paže u přítahů a tlaků).
+window.GYM_PARTS = { "Nohy": "nohy", "Zadek": "nohy", "Záda": "zada", "Hrudník": "hrud", "Ramena": "hrud", "Paže": "ruce", "Břicho": "bricho" };
+window.GYM_BODY = {
+  "Leg press": ["Nohy", "Zadek"], "Zakopávání na stroji": ["Nohy"], "Předkopávání na stroji": ["Nohy"], "Unožování na stroji": ["Zadek"],
+  "Goblet dřep s jednoručkou": ["Nohy", "Zadek"], "Rumunský mrtvý tah s jednoručkami": ["Nohy", "Zadek"], "Hip thrust (zvedání pánve)": ["Zadek"],
+  "Zvedání pánve vleže": ["Zadek"], "Výstupy na lavičku": ["Nohy", "Zadek"], "Výpony na lýtka": ["Nohy"], "Vstávání ze židle": ["Nohy", "Zadek"],
+  "Přítahy horní kladky k hrudníku": ["Záda", "Paže"], "Veslování na spodní kladce vsedě": ["Záda", "Paže"], "Přítahy jednoručky o lavičku": ["Záda", "Paže"],
+  "Tlaky na hrudník na stroji": ["Hrudník", "Paže"], "Tlaky na ramena na stroji": ["Ramena", "Paže"], "Tlaky s jednoručkami nad hlavu vsedě": ["Ramena", "Paže"],
+  "Kliky o zeď": ["Hrudník", "Ramena", "Paže"], "Upažování s jednoručkami": ["Ramena"], "Bicepsový zdvih s jednoručkami": ["Paže"], "Stahování kladky na triceps": ["Paže"],
+  "Plank s rukama na lavičce (sekundy)": ["Břicho"], "Mrtvý brouk": ["Břicho"]
+};
 window.GYM_LOAD = {
   "Leg press": ["nohy", "20–40 kg", 5], "Zakopávání na stroji": ["nohy", "10–15 kg", 2.5], "Předkopávání na stroji": ["nohy", "10–15 kg", 2.5],
   "Unožování na stroji": ["nohy", "15–25 kg", 5], "Goblet dřep s jednoručkou": ["nohy", "4–8 kg", 2], "Rumunský mrtvý tah s jednoručkami": ["nohy", "4–6 kg v každé ruce", 1],

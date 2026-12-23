@@ -26,7 +26,7 @@ test.describe('Průvodce tréninkem', () => {
     await act(page, 'done').click();
     await act(page, 'done').click();
     await expect(page.locator('#guide')).toContainText('Hotovo, výborně');
-    for (let i = 0; i < 5; i++) await act(page, 'next').click();
+    for (let i = 0; i < 6; i++) await act(page, 'next').click();
     await act(page, 'save').click();
     await expect(page.locator('#modal')).toBeHidden();
     // cviky bez hotové série se neukládají
@@ -42,7 +42,7 @@ test.describe('Průvodce tréninkem', () => {
     await act(page, 'done').click();
     await page.reload();
     await openTab(page, 'gym');
-    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat: Trénink A (cvik 1 z 6)');
+    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat: Trénink A (cvik 1 z 7)');
     await start(page);
     await expect(page.locator('.gwsets .done')).toHaveCount(1);
     page.once('dialog', d => d.accept());
@@ -60,7 +60,7 @@ test.describe('Průvodce tréninkem', () => {
     await expect(page.locator('.gwclock')).toHaveText('0:30');
     await at(91);
     await expect(page.locator('.gwclock')).toHaveCount(0);
-    for (let i = 0; i < 5; i++) await act(page, 'next').click();
+    for (let i = 0; i < 6; i++) await act(page, 'next').click();
     await act(page, 'hold').click();
     await expect(page.locator('.gwclock')).toHaveText('0:20');
     await at(112);
@@ -81,7 +81,7 @@ test.describe('Průvodce tréninkem', () => {
   test('prázdný trénink se neuloží', async ({ page }) => {
     await open(page);
     await start(page);
-    for (let i = 0; i < 5; i++) await act(page, 'next').click();
+    for (let i = 0; i < 6; i++) await act(page, 'next').click();
     await act(page, 'save').click();
     await expect(page.locator('#guide')).toBeVisible();
     expect((await stored(page)).workouts ?? []).toHaveLength(0);
