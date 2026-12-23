@@ -239,3 +239,6 @@ window.VIDEOS = {
     ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "po cvičení nebo večer"]
   ]
 };
+// Od chůze k běhu: 12 kroků, každý aspoň dvakrát. [počet opakování, běh v sekundách, chůze v sekundách]
+// Před tím i po tom je vždy 5 minut chůze. Vlastní plán, schválně pomalejší než běžné rozběhové programy.
+window.RUN_PLAN = [[8, 30, 120], [8, 45, 120], [8, 60, 120], [8, 60, 90], [7, 90, 90], [6, 120, 90], [5, 180, 90], [4, 240, 90], [4, 300, 90], [3, 420, 90], [2, 600, 120], [2, 720, 60]];

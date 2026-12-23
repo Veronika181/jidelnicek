@@ -108,9 +108,9 @@ test.describe('Chození', () => {
     await openTab(page, 'gym');
     const card = page.locator('.walks');
     await expect(card).toContainText('tenhle týden 20 min'); // neděle 3. 1. patří do minulého týdne
-    await card.getByRole('button', { name: 'Na pásu' }).click();
+    await card.getByRole('button', { name: 'Na pásu', exact: true }).click();
     await minutes(page).fill('25');
-    await card.getByRole('button', { name: 'Zapsat' }).click();
+    await card.getByRole('button', { name: 'Zapsat', exact: true }).click();
     await expect(card).toContainText('tenhle týden 45 min');
     expect((await stored(page)).walks[2]).toMatchObject({ date: TODAY, min: 25, kind: 'pas' });
     await page.getByRole('button', { name: 'Zpět', exact: true }).click();
@@ -121,7 +121,7 @@ test.describe('Chození', () => {
     const other = { id: 7, date: TODAY, min: 10, kind: 'ven' };
     await openApp(page, { walks: [other] });
     await openTab(page, 'gym');
-    for (const m of ['15', '20']) { await minutes(page).fill(m); await page.locator('#kform').getByRole('button', { name: 'Zapsat' }).click(); }
+    for (const m of ['15', '20']) { await minutes(page).fill(m); await page.locator('#kform').getByRole('button', { name: 'Zapsat', exact: true }).click(); }
     await page.locator('[data-kdel="7"]').click();
     await openTab(page, 'profile');
     await page.locator('#importFile').setInputFiles({ name: 'd.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ profile, savedAt: 1, walks: [other, { ...other, id: 8, min: 30 }] })) });
@@ -133,7 +133,7 @@ test.describe('Chození', () => {
     await openApp(page, { profile: { ...profile, walkDays: '2' } });
     await page.locator('.walk-tile').click();
     await minutes(page).fill('20');
-    await page.locator('#kform').getByRole('button', { name: 'Zapsat' }).click();
+    await page.locator('#kform').getByRole('button', { name: 'Zapsat', exact: true }).click();
     await openTab(page, 'plan');
     await expect(page.locator('.walk-tile')).toContainText('✓ 20 minut');
   });

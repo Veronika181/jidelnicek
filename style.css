@@ -772,3 +772,19 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .vid { padding: 12px 0; border-top: 1px solid var(--line); }
 .vid .row { margin-top: 8px; }
 .vid a.btn { text-decoration: none; }
+
+/* ---------- běh ---------- */
+.runsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.runsteps button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.runsteps button.done { background: var(--green-bg, var(--accent-bg)); }
+.runsteps button.on { outline: 2px solid var(--green); outline-offset: 1px; }
+.ready { list-style: none; margin: 8px 0; padding: 0; }
+.ready li { margin: 6px 0; }
+#runner { text-align: center; }
+#runner .phase { margin: 14px 0; padding: 22px 12px; border-radius: 18px; background: var(--accent-bg); }
+#runner .phase.run { background: var(--green); color: var(--card); }
+#runner .phase b { display: block; font-size: 30px; }
+#runner .runclock { font-size: 60px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#runner .row { justify-content: center; }
+#run > details { border-top: 0; margin: 0; padding: 0; }
+.quickwalk { margin-top: 10px; align-items: center; }

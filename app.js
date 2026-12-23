@@ -708,7 +708,7 @@
   let wake = null;
   async function keepAwake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) { wake = null; } }
   function releaseWake() { if (wake) { wake.release().catch(() => {}); wake = null; } }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide")) keepAwake(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide, #runner")) keepAwake(); });
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-sumnav]"); if (!b) return;
     sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+b.dataset.sumnav) * 7 * DAY_MS;
@@ -2251,23 +2251,144 @@ Prázdné = vrátit původní odhad.`, per);
       <p>Každé místo asi 30–60 vteřin, pomalu a s klidným dechem. Má to být příjemný tlak, ne bolest.</p>
       <p>⚠️ Nejezdi po bedrech, krku ani přes kolena. Vynech místa s křečovými žilami nebo modřinou. Po žilní trombóze válec nepoužívej, dokud se nezeptáš lékaře.</p>
       <a class="gvid" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=klKKUst5nRQ">▶ Video<span class="muted"> (česky)</span></a></details>`;
+  // Pás při práci: [od kterého týdne, kolikrát denně, minut najednou]
+  const DESK = [[0, 1, 10], [1, 2, 10], [2, 2, 15], [4, 2, 20], [6, 3, 20], [9, 3, 30]];
+  function deskCard() {
+    const P = planInfo(), wk = P ? Math.max(0, Math.floor(P.since / 7)) : 0, d = DESK.filter(x => x[0] <= wk).pop();
+    return `<details class="howto small" id="desk"><summary>Pás při práci: jak začít a jak s ním hubnout</summary>
+      <p><b>${P && P.since < 0 ? "Na začátek" : "Teď"}:</b> v pracovní den ${d[1]}× ${d[2]} minut. Když to jde lehce, přidávej podle tabulky.</p>
+      <table class="wlist">${DESK.map((x, i) => `<tr><td>${i + 1 < DESK.length ? (DESK[i + 1][0] - x[0] > 1 ? `${x[0] + 1}.–${DESK[i + 1][0]}. týden` : `${x[0] + 1}. týden`) : `od ${x[0] + 1}. týdne`}</td><td><b>${x[1]}× ${x[2]} min</b> denně</td></tr>`).join("")}</table>
+      <p><b>Připrav si místo</b></p><ol>
+        <li>Stůl zvedni tak, aby lokty byly v pravém úhlu, když na pásu stojíš. Horní okraj monitoru dej do výšky očí.</li>
+        <li>Obuj si pevné boty. Kabely a věci dej z cesty, za pásem nech volné místo.</li>
+        <li>Měj po ruce pití v zavřené láhvi a ovladač pásu.</li></ol>
+      <p><b>Jak při tom pracovat</b></p><ol>
+        <li>Nastav 1,5–2,5 km/h. Když se ti houpe text nebo děláš překlepy, zpomal.</li>
+        <li>Choď u hovorů, čtení a e-mailů. Na soustředěnou práci si sedni.</li>
+        <li>Střídej chůzi, sezení a stání. Celý den na pásu není cíl.</li>
+        <li>Pás vždycky nejdřív zastav, teprve potom slez.</li></ol>
+      <p><b>Jak s ním hubnout</b></p><ol>
+        <li>Hodina pomalé chůze spálí navíc jen kolem 100–150 kcal. Hubneš hlavně jídlem, pás tomu pomáhá.</li>
+        <li>Drž se jídelníčku a kvůli chůzi si nepřidávej svačinu.</li>
+        <li>Důležitější než rychlost je chodit skoro každý den. I 10 minut se počítá.</li>
+        <li>Pomalou chůzi klidně kombinuj s jednou svižnější procházkou týdně a s posilováním.</li></ol>
+      <p>⚠️ Když začnou bolet chodidla, lýtka nebo záda, dej si den volna a pak se vrať o řádek výš.</p></details>`;
+  }
   const KINDS = { pas: "Na pásu", ven: "Venku" };
   function walkCard(monday) {
-    const ks = [...S.walks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), kind = walkKind || (ks[0] && ks[0].kind) || "ven", week = walkMin(monday, todayISO());
+    const ks = [...S.walks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), kind = walkKind || (ks.find(w => KINDS[w.kind]) || {}).kind || "ven", week = walkMin(monday, todayISO());
     return `<div class="card walks"><div class="row between"><h2 style="margin:0">🚶 Chození</h2><span class="small muted">tenhle týden <b>${week} min</b></span></div>
       <form id="kform" class="row" style="margin-top:10px">
         <div class="seg">${Object.entries(KINDS).map(([k, l]) => `<button type="button" data-walkkind="${k}" class="${kind === k ? "on" : ""}">${l}</button>`).join("")}</div>
         <input class="inp" type="date" id="kdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" aria-label="Datum chození" style="width:auto">
         <label class="small"><input class="inp" type="number" id="kmin" min="1" max="600" step="1" inputmode="numeric" placeholder="30" required style="width:80px"> minut</label>
         <button class="btn">Zapsat</button></form>
-      ${ks.length ? `<table class="wlist">${ks.slice(0, 5).map(w => `<tr><td>${fmtDate(w.date)}</td><td>${KINDS[w.kind]}</td><td>${w.min} min</td><td><button class="icon-btn" data-kdel="${w.id}" aria-label="Smazat chození">✕</button></td></tr>`).join("")}</table>` : ""}
-      <details class="howto small"><summary>Jak na pás</summary><ol>
+      <div class="row quickwalk small"><span>Rychle na pásu:</span>${[10, 15, 20, 30].map(m => `<button type="button" class="chip" data-quickwalk="${m}" aria-label="Zapsat dnes ${m} minut na pásu">+${m}</button>`).join("")}</div>
+      ${ks.length ? `<table class="wlist">${ks.slice(0, 5).map(w => `<tr><td>${fmtDate(w.date)}</td><td>${w.kind === "beh" ? `🏃 Běh${w.run ? `, krok ${w.run}` : ""}` : KINDS[w.kind]}</td><td>${w.min} min</td><td><button class="icon-btn" data-kdel="${w.id}" aria-label="Smazat chození">✕</button></td></tr>`).join("")}</table>` : ""}
+      ${deskCard()}
+      <details class="howto small" id="beltTips"><summary>Tipy a triky na pás</summary><ol>
+        <li><b>Spoj ho s něčím, co máš ráda:</b> seriál, podcast nebo telefonát jen na pásu. Čas uteče rychleji.</li>
+        <li><b>Dej mu pevnou chvíli:</b> třeba první e-maily nebo 10 minut po obědě. Krátká chůze po jídle taky pomáhá držet krevní cukr v klidu.</li>
+        <li><b>Nech ho připravený:</b> když je pás rozložený a boty stojí vedle, půjdeš spíš.</li>
+        <li><b>Pravidlo 5 minut:</b> když se nechce, jdi jen na 5 minut. Většinou zůstaneš déle.</li>
+        <li><b>Střídej tempo:</b> když zrovna nepracuješ, zkus 3 minuty pomalu a 1 minutu svižně, pětkrát dokola.</li>
+        <li><b>Nedrž se madel:</b> choď zpříma, dívej se před sebe a ruce nech volně houpat. Když se musíš držet, zpomal.</li>
+        <li><b>Přidávej nejdřív minuty, pak rychlost.</b> Nikdy obojí v jednom týdnu.</li>
+        <li><b>Prostřídej boty</b> a po chůzi protáhni lýtka, 30 vteřin každou nohu.</li>
+        <li><b>Kalorie na displeji ber s rezervou.</b> Bývají nadsazené, proto si podle nich nepřidávej jídlo.</li>
+        <li><b>Starej se o něj:</b> pás otírej, hlídej, ať běží rovně, a maž ho podle návodu.</li></ol></details>
+      <details class="howto small"><summary>Svižná chůze na pásu</summary><ol>
         <li>Prvních 5 minut pomalu. Jestli má pás sklon, nech ho na nule.</li>
         <li>Pak tempo, při kterém ještě zvládneš mluvit, asi 3–4,5 km/h.</li>
         <li>Začni 15–20 minutami. Když to jde dobře, přidej každý týden 5 minut.</li>
         <li>Poslední 2–3 minuty zpomal a z pásu slez, až když stojí.</li></ol>
         <p>⚠️ Cvič v botách a za pásem nech volné místo. Jestli má pás bezpečnostní klips, připni si ho. Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></details></div>`;
   }
+  // ---------- od chůze k běhu ----------
+  const RUN_KEY = "jidelnicek-beh", WARM = 300, RUNS = window.RUN_PLAN;
+  let RUN = null, runTick = null, runSel = null, runPhase = -1;
+  try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && RUNS[r.step - 1] && r.t0 > 0) RUN = r; } catch (e) { /* poškozený rozběhnutý běh se zahodí */ }
+  const runStore = () => { try { RUN ? localStorage.setItem(RUN_KEY, JSON.stringify(RUN)) : localStorage.removeItem(RUN_KEY); } catch (e) { /* plné úložiště: běží dál v paměti */ } };
+  const runCount = step => S.walks.filter(w => w.kind === "beh" && w.run === step).length;
+  const runNext = () => { const i = RUNS.findIndex((_, k) => runCount(k + 1) < 2); return i < 0 ? RUNS.length : i + 1; };
+  const phasesOf = step => { const [n, r, w] = RUNS[step - 1], out = [["Rozehřátí chůzí", WARM, 0]]; for (let i = 1; i <= n; i++) { out.push([`Běh ${i} z ${n}`, r, 1]); if (i < n) out.push(["Chůze", w, 0]); } return out.concat([["Zklidnění chůzí", WARM, 0]]); };
+  const runTotal = step => phasesOf(step).reduce((a, p) => a + p[1], 0);
+  const minTxt = s => s < 60 ? `${s} vteřin` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s / 60} min`;
+  function runCard() {
+    const started = RUN || S.walks.some(w => w.kind === "beh"), sel = RUN ? RUN.step : runSel || runNext(), [n, r, w] = RUNS[sel - 1], P = planInfo();
+    const from = P ? addDays(P.start, 84) : null, walked = walkMin(iso(addDays(tOf(todayISO()), -27)), todayISO()), okT = from != null && tOf(todayISO()) >= from, okW = walked >= 240;
+    const finished = RUNS.every((_, i) => runCount(i + 1) >= 2);
+    return `<div class="card" id="run"><details${started ? " open" : ""}><summary><b>🏃 ${started ? "Běh" : "Až budu chtít běhat"}</b></summary>
+      ${started ? "" : `<p class="small">Nejdřív chůze a posilování, potom běh. Kolena a kotníky si zvykají pomaleji než dech. Začni, až budou platit všechny tři body:</p>
+      <ul class="ready small"><li>${okT ? "✅" : "⬜"} Mám za sebou asi 12 týdnů chůze a cvičení${from ? ` (od ${fmtDate(iso(from))})` : ""}.</li>
+        <li>${okW ? "✅" : "⬜"} Za poslední 4 týdny jsem nachodila aspoň 240 minut (teď ${walked}).</li>
+        <li>👉 Ujdu 40 minut svižně, bez bolesti kolen, kotníků a zad.</li></ul>`}
+      ${finished ? `<p><b>Celý plán máš hotový! 🎉</b> Běhej dál dvakrát týdně a přidávej jen po pár minutách.</p>` : ""}
+      <div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
+      <p style="margin:6px 0"><b>Krok ${sel} z ${RUNS.length}:</b> ${n}× běh ${minTxt(r)}, mezi tím chůze ${minTxt(w)}</p>
+      <p class="small muted">Na začátku a na konci 5 minut chůze, celkem asi ${Math.round(runTotal(sel) / 60)} minut. Hotovo ${runCount(sel)}×, na další krok jdi po dvou.</p>
+      <div class="row"><button type="button" class="btn" data-runstart>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button>`}</div>
+      <details class="howto small"><summary>Jak na běh</summary><ol>
+        <li><b>Tempo:</b> tak pomalu, abys u toho zvládla mluvit celou větou. Klidně jen o trochu rychleji než chůze.</li>
+        <li><b>Jak často:</b> dvakrát týdně, mezi běhy aspoň jeden den volna. Ten den vynech procházku, ne fitko.</li>
+        <li><b>Kdy dál:</b> když krok zvládneš dvakrát a druhý den nic nebolí. Jinak ho zopakuj, třeba třikrát.</li>
+        <li><b>Boty:</b> běžecké, vyzkoušené v obchodě. Ze začátku raději park nebo lesní cesta než beton.</li>
+        <li><b>Pás na chození</b> na běh nebývá stavěný. Neběhej na něm, pokud to nemá výrobce v návodu.</li></ol>
+        <p>⚠️ Před začátkem se zeptej lékaře a trenéra, jestli je pro tebe běh už vhodný. Při bolesti kloubu přejdi do chůze. Při tlaku na hrudi, závrati nebo nezvyklé dušnosti přestaň a zavolej pomoc.</p></details></details></div>`;
+  }
+  const runElapsed = () => Math.max(0, Math.floor(((RUN.paused || Date.now()) - RUN.t0) / 1000));
+  function runAt(sec) { const ph = phasesOf(RUN.step); let a = 0; for (let i = 0; i < ph.length; i++) { if (sec < a + ph[i][1]) return { i, ph, left: a + ph[i][1] - sec }; a += ph[i][1]; } return { i: ph.length, ph, left: 0 }; }
+  function runBeep(run) {
+    try { if (navigator.vibrate) navigator.vibrate(run ? [200, 100, 200] : 400); } catch (e) { /* nepodporuje */ }
+    try { (run ? [0, .3] : [0]).forEach(d => { const o = gwAudio.createOscillator(), v = gwAudio.createGain(), t = gwAudio.currentTime + d; o.frequency.value = run ? 980 : 520; v.gain.value = .2; o.connect(v).connect(gwAudio.destination); o.start(t); o.stop(t + (run ? .2 : .6)); }); } catch (e) { /* bez zvuku */ }
+  }
+  function drawRun() {
+    const c = runAt(runElapsed()), end = c.i >= c.ph.length, p = c.ph[c.i], nx = c.ph[c.i + 1]; runPhase = c.i;
+    $("#modalBody").innerHTML = `<div id="runner"><h2>🏃 Krok ${RUN.step} z ${RUNS.length}</h2>
+      ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div><button type="button" class="btn wide" data-run="save">✓ Uložit běh</button>`
+        : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div><span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}` : "Poslední část"}</span></div>
+      <div class="bar"><i id="runBar" style="width:${pct(runElapsed(), runTotal(RUN.step))}%"></i></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-run="${RUN.paused ? "resume" : "pause"}">${RUN.paused ? "▶ Pokračovat" : "⏸ Pauza"}</button><button type="button" class="btn sec" data-run="skip">Další část →</button></div>
+      <div class="row" style="margin-top:14px"><button type="button" class="chip" data-run="save">Ukončit a uložit</button><button type="button" class="chip" data-run="drop">Zahodit</button></div>`}
+      <p class="small muted">Nech telefon rozsvícený a se zapnutým zvukem. Se zhasnutou obrazovkou nemusí pípat. Dvě pípnutí = běž, jedno hluboké = jdi.</p></div>`;
+    clearInterval(runTick); runTick = !end && !RUN.paused ? setInterval(runTickFn, 250) : null;
+  }
+  function runTickFn() {
+    const el = $("#runner .runclock"); if (!RUN || !el) { clearInterval(runTick); return; }
+    const c = runAt(runElapsed());
+    if (c.i !== runPhase) { runBeep(c.ph[c.i] && c.ph[c.i][2]); return drawRun(); }
+    el.textContent = mmss(c.left); $("#runBar").style.width = pct(runElapsed(), runTotal(RUN.step)) + "%";
+  }
+  const audioOn = () => { try { gwAudio = gwAudio || new (window.AudioContext || window.webkitAudioContext)(); if (gwAudio.state === "suspended") gwAudio.resume(); } catch (err) { /* bez zvuku */ } };
+  function addRun(min, step) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; runSel = null; withUndo("Běh zapsaný, jsi skvělá! 🏃", () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "beh" }, step ? { run: step } : {})); }); }
+  $("#view").addEventListener("click", e => {
+    const b = e.target.closest("[data-runstep], [data-runstart], [data-runlog], [data-quickwalk]"); if (!b) return;
+    if (b.dataset.quickwalk) {
+      const min = +b.dataset.quickwalk; let id = Date.now(); while (S.walks.some(w => w.id === id)) id++;
+      const open = $("#desk").open; withUndo(`Zapsáno ${min} minut na pásu 🚶`, () => { S.walks.push({ id, date: todayISO(), min, kind: "pas" }); });
+      $("#desk").open = open; return $(`[data-quickwalk="${min}"]`).focus({ preventScroll: true });
+    }
+    if (b.dataset.runstep) { runSel = +b.dataset.runstep; keepTypedGym(); $("#run details").open = true; return $(`[data-runstep="${runSel}"]`).focus(); }
+    const step = RUN ? RUN.step : runSel || runNext();
+    if (b.dataset.runlog != null) return addRun(Math.round(runTotal(step) / 60), step);
+    audioOn(); if (!RUN) { RUN = { step, t0: Date.now(), paused: 0 }; runStore(); }
+    drawRun(); if (!$("#modal").open) $("#modal").showModal(); keepAwake();
+  });
+  const keepTypedGym = () => $("#gdate") ? keepTyped(render) : render();
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("[data-run]"); if (!b || !RUN) return; const a = b.dataset.run; audioOn();
+    if (a === "pause") RUN.paused = Date.now();
+    if (a === "resume") { RUN.t0 += Date.now() - RUN.paused; RUN.paused = 0; }
+    if (a === "skip") RUN.t0 -= runAt(runElapsed()).left * 1000;
+    if (a === "drop") { if (!confirm("Zahodit rozběhnutý běh? Nic se neuloží.")) return; RUN = null; runStore(); return $("#modal").close(); }
+    if (a === "save") {
+      // krok se počítá, jen když je hotový poslední běh; jinak se uloží jen minuty
+      const sec = runElapsed(), step = RUN.step, c = runAt(sec), min = Math.round(Math.min(sec, runTotal(step)) / 60); if (min < 1) return say("Ještě není co uložit.");
+      RUN = null; runStore(); $("#modal").close(); return addRun(min, c.i >= c.ph.length - 1 ? step : 0);
+    }
+    runStore(); drawRun(); const f = $("#runner [data-run]"); if (f) f.focus({ preventScroll: true });
+  });
+  $("#modal").addEventListener("close", () => { clearInterval(runTick); if ($("#runner")) { $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); } });
   const gymPic = n => {
     const g = window.GYM_INFO[n]; if (!g) return "";
     const { m, w, p, h, a } = g.pic;
@@ -2295,6 +2416,7 @@ Prázdné = vrátit původní odhad.`, per);
         <div class="bar"><i style="width:${pct(thisWeek, 2)}%"></i></div></div>
       ${moveWeekCard()}
       ${walkCard(monday)}
+      ${runCard()}
       <div class="card" id="todayGym"><div class="row between"><h2 style="margin:0">Dnešní trénink</h2>
         <div class="seg"><button data-gymsel="A" class="${sel === "A" ? "on" : ""}">Trénink A</button><button data-gymsel="B" class="${sel === "B" ? "on" : ""}">Trénink B</button>${trainer.length ? `<button data-gymsel="T" class="${sel === "T" ? "on" : ""}">S trenérem</button>` : ""}<button data-gymsel="D" class="${sel === "D" ? "on" : ""}">Doma</button></div></div>
         <div class="row" style="margin:10px 0"><label class="small">Datum <input class="inp" type="date" id="gdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" style="width:auto"></label></div>
