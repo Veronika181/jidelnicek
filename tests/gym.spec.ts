@@ -16,7 +16,7 @@ test('každý cvik v nabídce má obrázek, návod, video i skupinu', async ({ p
     const wrong = names.filter(n => !w.GYM_INFO[n] || !w.GYM_HOWTO[n] || !w.GYM_GROUPS[w.GYM_LOAD[n][0]] || !/^[\w-]{11}$/.test(w.GYM_INFO[n].video[0]));
     return { count: names.length, wrong, extra: Object.keys(w.GYM_INFO).filter(n => !names.includes(n)) };
   });
-  expect(bad).toEqual({ count: 21, wrong: [], extra: [] });
+  expect(bad).toEqual({ count: 23, wrong: [], extra: [] });
 });
 
 test.describe('Rada, kolik zvedat', () => {

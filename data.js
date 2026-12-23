@@ -1102,5 +1102,7 @@ window.GYM_HOWTO = {
   "Upažování s jednoručkami": ["Stůj rovně, činky podél těla, lokty lehce pokrčené.", "Zvedni ruce do stran, nejvýš do výšky ramen, a pomalu je spusť.", "Nehoupej se. Když se zvedají ramena k uším, vezmi lehčí."],
   "Bicepsový zdvih s jednoručkami": ["Stůj rovně, lokty u těla, dlaně dopředu.", "Zvedni činky k ramenům a pomalu je spusť.", "Lokty se nehýbou dopředu a tělo se nehoupe."],
   "Stahování kladky na triceps": ["Postav se ke kladce, lokty drž u těla.", "Stlač tyč dolů, až se ruce narovnají, a pomalu ji pusť zpátky.", "Pracuje jen předloktí. Nenakláněj se celým tělem."],
+  "Vstávání ze židle": ["Sedni si na kraj židle, chodidla na šířku boků.", "Nakloň se dopředu a vstaň přes celá chodidla. Pak si pomalu sedni.", "Nedopadej na židli. Ze začátku si klidně pomoz rukama."],
+  "Kliky o zeď": ["Postav se na délku paží od zdi a opři dlaně ve výšce hrudníku.", "Pokrč lokty, přibliž hrudník ke zdi a zatlač zpátky.", "Tělo drž rovné jako prkno, zadek nevystrkuj."],
   "Mrtvý brouk": ["Lehni si na záda, ruce natáhni nahoru a kolena zvedni nad boky.", "Pomalu spouštěj opačnou ruku a nohu. Vrať se a vyměň strany.", "Bedra drž přitisknutá k zemi. Když se zvedají, nohu spouštěj míň."]
 };

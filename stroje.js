@@ -101,6 +101,16 @@ window.GYM_INFO = {
     video: ["p_Ub1LnTRPM", "česky"],
     pic: { m: "M128 100V8H100V58M50 100H144", w: "M88 60H112", h: [72, 18], p: ["M72 34V64L70 98", "M72 38L76 56L98 60"], a: "M114 68V92" }
   },
+  "Vstávání ze židle": {
+    find: "Pevná židle opřená o zeď, ať neujede.",
+    video: ["Igc4Lynvng4", "anglicky, stačí se dívat"],
+    pic: { m: "M36 34V100M36 72H76V100M20 100H136", w: "M36 72H76", h: [80, 20], p: ["M74 36L58 64L92 68L88 98", "M74 40L88 54L100 50"], a: "M120 78V42" }
+  },
+  "Kliky o zeď": {
+    find: "Volná zeď. Čím dál od ní stojíš, tím je to těžší.",
+    video: ["WSvXEU46QoI", "česky, obecně o klicích"],
+    pic: { m: "M124 8V100M20 100H140", w: "M124 34V60", h: [88, 20], p: ["M82 36L64 66L44 98", "M82 38L98 54L120 48"], a: "M104 78H82" }
+  },
   "Mrtvý brouk": {
     find: "Jen podložka na zemi.",
     video: ["xoNZQXBp1Tg", "slovensky"],
@@ -113,9 +123,9 @@ window.GYM_GROUPS = { nohy: "Nohy a zadek", zada: "Záda", hrud: "Hrudník a ram
 window.GYM_LOAD = {
   "Leg press": ["nohy", "20–40 kg", 5], "Zakopávání na stroji": ["nohy", "10–15 kg", 2.5], "Předkopávání na stroji": ["nohy", "10–15 kg", 2.5],
   "Unožování na stroji": ["nohy", "15–25 kg", 5], "Goblet dřep s jednoručkou": ["nohy", "4–8 kg", 2], "Rumunský mrtvý tah s jednoručkami": ["nohy", "4–6 kg v každé ruce", 1],
-  "Hip thrust (zvedání pánve)": ["nohy", "bez závaží", 5], "Zvedání pánve vleže": ["nohy", "bez závaží", 2.5], "Výstupy na lavičku": ["nohy", "bez závaží", 1], "Výpony na lýtka": ["nohy", "bez závaží", 5],
+  "Hip thrust (zvedání pánve)": ["nohy", "bez závaží", 5], "Zvedání pánve vleže": ["nohy", "bez závaží", 2.5], "Výstupy na lavičku": ["nohy", "bez závaží", 1], "Výpony na lýtka": ["nohy", "bez závaží", 5], "Vstávání ze židle": ["nohy", "bez závaží", 1],
   "Přítahy horní kladky k hrudníku": ["zada", "15–20 kg", 2.5], "Veslování na spodní kladce vsedě": ["zada", "15–20 kg", 2.5], "Přítahy jednoručky o lavičku": ["zada", "4–6 kg", 1],
-  "Tlaky na hrudník na stroji": ["hrud", "5–15 kg", 2.5], "Tlaky na ramena na stroji": ["hrud", "5–10 kg", 2.5], "Tlaky s jednoručkami nad hlavu vsedě": ["hrud", "2–4 kg v každé ruce", 1], "Upažování s jednoručkami": ["hrud", "1–2 kg v každé ruce", 1],
+  "Tlaky na hrudník na stroji": ["hrud", "5–15 kg", 2.5], "Tlaky na ramena na stroji": ["hrud", "5–10 kg", 2.5], "Tlaky s jednoručkami nad hlavu vsedě": ["hrud", "2–4 kg v každé ruce", 1], "Kliky o zeď": ["hrud", "bez závaží", 0], "Upažování s jednoručkami": ["hrud", "1–2 kg v každé ruce", 1],
   "Bicepsový zdvih s jednoručkami": ["ruce", "2–4 kg v každé ruce", 1], "Stahování kladky na triceps": ["ruce", "5–10 kg", 2.5],
   "Plank s rukama na lavičce (sekundy)": ["bricho", "", 0], "Mrtvý brouk": ["bricho", "bez závaží", 0]
 };

@@ -715,3 +715,36 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .pick { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; font-size: 13px; line-height: 1.25; }
 .pick:hover, .pick:focus-visible { border-color: var(--green-2); }
 .pick .gpic { flex: none; width: 100%; max-width: 150px; }
+
+/* ---------- můj týden pohybu ---------- */
+.mweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mday { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; font-size: 13px; }
+.mday:disabled { cursor: default; color: inherit; background: var(--bg); }
+.mday span { font-size: 17px; line-height: 1.3; }
+.mday small { font-size: 11px; color: var(--muted); }
+.mday.today { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.mday.done { background: var(--green-bg); border-color: var(--green-line); }
+.mday.done small { color: var(--text); font-weight: 700; }
+
+/* ---------- průvodce tréninkem ---------- */
+#todayGym .seg { max-width: 100%; }
+@media (max-width: 480px) { #todayGym .seg button { padding: 6px 8px; font-size: 14px; white-space: nowrap; } }
+#guide h2 { margin: 12px 0 8px; }
+#guide .gpic { display: block; width: min(100%, 170px); margin: 0 auto 8px; }
+.gwinfo { border-top: 1px solid var(--line); padding-top: 4px; }
+#guide .gtip { margin: 8px 0; }
+.gwn { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.gwn .inp { width: 100%; text-align: left; }
+.gwsets { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 6px; margin: 12px 0; }
+.gwsets span { text-align: center; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.gwsets .done { background: var(--green-bg); color: var(--text); font-weight: 700; border-color: var(--green-line); }
+.gwsets .cur { border-color: var(--green-2); color: var(--text); }
+.gwrest { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 12px; margin: 10px 0; border-radius: 14px; background: var(--accent-bg); }
+.gwclock { font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; }
+.gwin { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
+.gwf { display: flex; align-items: center; gap: 8px; }
+.gwf span { flex: 1; font-size: 14px; }
+.gwf b { min-width: 62px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+.gwf .step { width: 44px; height: 44px; font-size: 20px; }
+#guide .btn.wide { margin-top: 8px; min-height: 48px; }
+.gwnav { margin: 14px 0 10px; }
