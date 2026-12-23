@@ -28,7 +28,8 @@ Playwright + TypeScript, run in GitHub Actions on every push in Chromium (deskto
 | Shopping list | checking items, "at home" items, discounts and their expiry, HTML in user input shown as text |
 | Progress | saving a weigh-in, weekly change chart |
 | Data safety | merging data from phone and computer: nothing lost or doubled, deleted entries stay deleted, re-entered ones stay, broken files rejected, undo |
-| Report, photos, gym | numbers in the printed report, photos resized and kept on the device only, workout log, gym and walk days |
+| Voice input | Czech sentences turned into foods and grams (inflection, number words, units), microphone errors, consent before first use |
+| Report, photos, gym | numbers in the printed report, photos resized and kept on the device only, workout log, walks, gym and walk days |
 | Reliability | two open windows do not overwrite each other, the app loads offline |
 | Accessibility | WCAG A/AA checks with axe on every tab, contrast in all colour themes, no horizontal overflow |
 
