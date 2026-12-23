@@ -22,8 +22,9 @@ test('každý cvik v nabídce má obrázek, návod, video i skupinu', async ({ p
 test.describe('Rada, kolik zvedat', () => {
   for (const [name, state, text] of [
     ['poprvé', {}, 'Začni zhruba s 20–40 kg'],
-    ['všech 12 = přidat', press(30, [12, 12, 12]), 'Dnes zkus 35 kg'],
-    ['něco mezi = zůstat', press(30, [12, 10, 9]), 'Zůstaň na 30 kg'],
+    ['všech 15 = přidat', press(30, [15, 15, 15]), 'Dnes zkus 35 kg'],
+    ['něco mezi = zůstat', press(30, [15, 12, 11]), 'Zůstaň na 30 kg'],
+    ['dvanáct na stroji ještě nestačí', press(30, [12, 12, 12]), 'cíl je 3× 15'],
     ['málo = ubrat', press(30, [8, 7, 6]), 'Uber na 25 kg'],
     ['po pauze lehčeji', press(50, [12, 12, 12], '2026-12-01'), 'Po pauze uber, zkus asi 40 kg'],
   ] as const) {
@@ -32,6 +33,13 @@ test.describe('Rada, kolik zvedat', () => {
       await expect(card(page, 'Leg press').locator('.gtip')).toContainText(text);
     });
   }
+});
+
+test('s jednoručkami zůstává cíl 12 opakování', async ({ page }) => {
+  await openApp(page, { profile, workouts: [{ date: '2027-01-01', plan: 'B', ex: [{ n: 'Goblet dřep s jednoručkou', kg: 6, reps: [12, 12, 12] }] }] });
+  await openTab(page, 'gym');
+  await page.locator('[data-gymsel="B"]').click();
+  await expect(card(page, 'Goblet').locator('.gtip')).toContainText('Dnes zkus 8 kg, klidně jen 8–10×');
 });
 
 test.describe('Úprava tréninku', () => {

@@ -1982,7 +1982,9 @@ Prázdné = vrátit původní odhad.`, per);
   // ---------- fitko ----------
   let gymSel = null, walkKind = null, gymEdit = false;
   const kgStr = x => r1(x) + " kg";
-  // Rada k váze: podle posledního záznamu. Horní hranice 12 opakování ve všech sériích = přidat.
+  // Cílová opakování: na strojích 15, s jednoručkami a vlastní vahou 12. min = pod tím ubrat, next = kolik zkusit po přidání váhy.
+  const goalReps = n => /stroji|kladk|leg press/i.test(n) ? { max: 15, min: 10, next: 12, after: "10–12×", down: "12–15×" } : { max: 12, min: 8, next: 10, after: "8–10×", down: "10–12×" };
+  // Rada k váze: podle posledního záznamu. Cílový počet opakování ve všech sériích = přidat.
   function loadTip(n, L) {
     const I = window.GYM_LOAD[n], t = isTime(n), step = I ? I[2] : 2.5;
     if (!L) return t ? "Začni na 20 sekundách a přidávej postupně." : !I || !I[1] ? "Začni lehce a první sérii ber jako zkoušku." : I[1] === "bez závaží" ? "Začni bez závaží." : `Začni zhruba s ${I[1]}. První sérii zkus na lehko.`;
@@ -1990,21 +1992,22 @@ Prázdné = vrátit původní odhad.`, per);
     if (!reps.length) return "";
     if (t) return days > 21 ? `Po pauze začni kratší dobou, třeba ${Math.max(10, r5(lo * .7))} s.` : lo >= 45 ? "Výborně! Zkus ruce o kousek níž." : `Dnes zkus ${lo + 5} s.`;
     if (days > 21 && kg > 0) return `Po pauze uber, zkus asi ${kgStr(Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)))}.`;
-    if (lo >= 12) return !step ? "Výborně! Cvič pomaleji nebo přidej 2 opakování." : kg > 0 ? `Přidej! Dnes zkus ${kgStr(kg + step)}, klidně jen 8–10×.` : `Bez závaží ti to jde. Zkus přidat ${kgStr(step)}, klidně jen 8–10×.`;
-    if (lo < 8 && kg > step && step) return `Bylo to těžké. Uber na ${kgStr(kg - step)} a dej 10–12×.`;
-    return `Zůstaň ${kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a zkus o 1–2 opakování víc, cíl je 3× 12.`;
+    const R = goalReps(n);
+    if (lo >= R.max) return !step ? "Výborně! Cvič pomaleji nebo přidej 2 opakování." : kg > 0 ? `Přidej! Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.` : `Bez závaží ti to jde. Zkus přidat ${kgStr(step)}, klidně jen ${R.after}.`;
+    if (lo < R.min && kg > step && step) return `Bylo to těžké. Uber na ${kgStr(kg - step)} a dej ${R.down}.`;
+    return `Zůstaň ${kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a zkus o 1–2 opakování víc, cíl je 3× ${R.max}.`;
   }
   const r5 = x => Math.round(x / 5) * 5;
   // S čím začít sérii v průvodci. Drží se stejných pravidel jako rada loadTip.
   function suggest(n, L) {
-    const I = window.GYM_LOAD[n], t = isTime(n), step = I ? I[2] : 2.5, reps = L ? L.e.reps.filter(r => r > 0) : [];
-    if (!reps.length) { const m = /^\d+/.exec(I ? I[1] : ""); return { kg: m ? +m[0] : 0, reps: t ? 20 : 10 }; }
+    const I = window.GYM_LOAD[n], t = isTime(n), step = I ? I[2] : 2.5, R = goalReps(n), reps = L ? L.e.reps.filter(r => r > 0) : [];
+    if (!reps.length) { const m = /^\d+/.exec(I ? I[1] : ""); return { kg: m ? +m[0] : 0, reps: t ? 20 : R.max }; }
     const lo = Math.min(...reps), kg = L.e.kg, long = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS > 21;
     if (t) return { kg: 0, reps: long ? Math.max(10, r5(lo * .7)) : lo >= 45 ? lo : lo + 5 };
-    if (long && kg > 0) return { kg: Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)), reps: 10 };
-    if (lo >= 12) return step ? { kg: kg + step, reps: 10 } : { kg, reps: lo + 2 };
-    if (lo < 8 && kg > step && step) return { kg: kg - step, reps: 10 };
-    return { kg, reps: Math.min(12, lo + 1) };
+    if (long && kg > 0) return { kg: Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)), reps: R.next };
+    if (lo >= R.max) return step ? { kg: kg + step, reps: R.next } : { kg, reps: lo + 2 };
+    if (lo < R.min && kg > step && step) return { kg: kg - step, reps: R.next };
+    return { kg, reps: Math.min(R.max, lo + 1) };
   }
   const lastRec = n => { const w = S.workouts.filter(x => (x.ex || []).some(e => e.n === n)).sort((a, b) => a.date.localeCompare(b.date)).pop(); return w ? { w, e: w.ex.find(e => e.n === n) } : null; };
 
@@ -2202,17 +2205,17 @@ Prázdné = vrátit původní odhad.`, per);
           const L = lastOf(n), t = isTime(n);
           return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
             <div class="gin gset">${t ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(L.e.kg) : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
-            ${[0, 1, 2].map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : "12"}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
+            ${[0, 1, 2].map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
             <div class="gedit"><button type="button" class="chip" data-gswap="${i}">🔄 Vyměnit</button><button type="button" class="chip" data-gnote="${esc(n)}" aria-label="Nastavení stroje: ${esc(n)}">⚙️ Nastavení</button>${gymEdit ? `<button type="button" class="chip" data-gmove="${i}.-1" aria-label="Posunout nahoru: ${esc(n)}"${i ? "" : " disabled"}>↑</button><button type="button" class="chip" data-gmove="${i}.1" aria-label="Posunout dolů: ${esc(n)}"${i < tr[sel].length - 1 ? "" : " disabled"}>↓</button><button type="button" class="chip" data-gout="${i}" aria-label="Odebrat: ${esc(n)}"${tr[sel].length > 1 ? "" : " disabled"}>✕ Odebrat</button>` : ""}</div></div>`;
         }).join("")}</div>
         <div class="row gymtools"><button type="button" class="chip" data-gadd>+ Přidat cvik</button><button type="button" class="chip${gymEdit ? " on" : ""}" data-gedit>${gymEdit ? "✓ Hotovo" : "✏️ Pořadí a odebrání"}</button>${gymEdit && S.train ? `<button type="button" class="chip" data-greset>↺ Původní cviky</button>` : ""}</div>
         <button class="btn wide" data-gymsave>Uložit trénink</button>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="garr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg>
         <details class="howto small" id="howmuch"><summary>Kolik zvedat a kdy přidat</summary><ol>
-          <li><b>Kolik:</b> 3 série po 10–12 opakováních, mezi nimi 1–2 minuty pauza. První dva týdny klidně jen 2 série, do třetího políčka pak napiš 0.</li>
+          <li><b>Kolik:</b> 3 série. Na strojích 12–15 opakování, s jednoručkami a vlastní vahou 10–12. Mezi nimi 1–2 minuty pauza. Když někdy dáš jen dvě, do třetího políčka napiš 0.</li>
           <li><b>Zkouška:</b> první sérii cvič na lehko. Pak přidávej, až najdeš váhu, se kterou bys na konci zvládla ještě 2–3 opakování.</li>
-          <li><b>Přidat:</b> když dáš ve všech sériích 12 opakování, příště přidej nejmenší možný kousek. Opakování pak může být míň.</li>
-          <li><b>Ubrat:</b> když nedáš ani 8, houpeš se nebo zadržuješ dech, vezmi lehčí.</li>
+          <li><b>Přidat:</b> když dáš ve všech sériích 15 opakování na stroji (12 s jednoručkami), příště přidej nejmenší možný kousek. Opakování pak může být míň.</li>
+          <li><b>Ubrat:</b> když nedáš ani 10 na stroji (8 s jednoručkami), houpeš se nebo zadržuješ dech, vezmi lehčí.</li>
           <li><b>Kolik cviků:</b> stačí 5–7 na trénink. Vždycky něco na nohy, záda, hrudník a břicho.</li></ol>
           <p>U jednoruček se píše váha jedné činky. Radu 🎯 u cviku počítá appka z minulého tréninku. Když ti trenér řekne něco jiného, platí trenér.</p></details>
         <p class="small muted">Prázdné políčko = použije se hodnota z minula.</p>
@@ -2249,7 +2252,7 @@ Prázdné = vrátit původní odhad.`, per);
         if (!L) return; // bez záznamu a bez zadání = vynechat
         ex.push({ n, kg: L.kg, reps: L.reps.slice() }); return;
       }
-      const filled = reps.map((r, s) => r != null ? r : L && L.reps[s] != null ? L.reps[s] : isTime(n) ? 30 : 12);
+      const filled = reps.map((r, s) => r != null ? r : L && L.reps[s] != null ? L.reps[s] : isTime(n) ? 30 : goalReps(n).max);
       ex.push({ n, kg: isTime(n) ? 0 : kgV != null ? kgV : L ? L.kg : 0, reps: filled });
     });
     if (!ex.length) return alert("Vyplň aspoň jeden cvik.");

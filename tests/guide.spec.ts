@@ -30,7 +30,7 @@ test.describe('Průvodce tréninkem', () => {
     await act(page, 'save').click();
     await expect(page.locator('#modal')).toBeHidden();
     // cviky bez hotové série se neukládají
-    expect((await stored(page)).workouts.map((w: any) => [w.plan, w.ex])).toEqual([['A', [{ n: 'Leg press', kg: 25, reps: [11, 11, 11] }]]]);
+    expect((await stored(page)).workouts.map((w: any) => [w.plan, w.ex])).toEqual([['A', [{ n: 'Leg press', kg: 25, reps: [16, 16, 16] }]]]);
     await page.getByRole('button', { name: 'Zpět', exact: true }).click();
     expect((await stored(page)).workouts).toHaveLength(0);
     await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat');
@@ -98,10 +98,10 @@ test.describe('Průvodce tréninkem', () => {
   });
 
   for (const [name, kg, reps, date, want] of [
-    ['přidat', 30, [12, 12, 12], '2027-01-01', ['35 kg', '10']],
-    ['zůstat', 30, [12, 10, 9], '2027-01-01', ['30 kg', '10']],
-    ['ubrat', 30, [8, 7, 6], '2027-01-01', ['25 kg', '10']],
-    ['po pauze', 50, [12, 12, 12], '2026-12-01', ['40 kg', '10']],
+    ['přidat', 30, [15, 15, 15], '2027-01-01', ['35 kg', '12']],
+    ['zůstat', 30, [15, 12, 11], '2027-01-01', ['30 kg', '12']],
+    ['ubrat', 30, [8, 7, 6], '2027-01-01', ['25 kg', '12']],
+    ['po pauze', 50, [12, 12, 12], '2026-12-01', ['40 kg', '12']],
   ] as const) {
     test(`předvyplní stejnou váhu, jakou radí: ${name}`, async ({ page }) => {
       await open(page, { workouts: [{ date, plan: 'A', ex: [{ n: 'Leg press', kg, reps }] }] });
