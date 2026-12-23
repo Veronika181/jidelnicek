@@ -147,3 +147,16 @@ test.describe('Mazání a vracení zpět', () => {
     expect((await stored(page)).weights).toEqual([W(TODAY, 89.4)]);
   });
 });
+
+test('bez průběžného ukládání nabídne Profil uložení souboru hned nahoře', async ({ page, isMobile }) => {
+  await page.addInitScript(() => { delete (window as any).showSaveFilePicker; });
+  await openApp(page);
+  await openTab(page, 'profile');
+  const save = page.locator('#storage [data-send]').first();
+  await expect(save).toHaveText(isMobile ? '📤 Poslat data' : '💾 Uložit data do počítače');
+  await expect(page.locator('#storage')).toContainText('Načíst jde jen soubor, který už máš uložený.');
+  if (isMobile) return; // na mobilu se otevře systémové sdílení
+  const download = page.waitForEvent('download');
+  await save.click();
+  expect((await download).suggestedFilename()).toBe(`jidelnicek-data-${TODAY}.json`);
+});

@@ -2016,12 +2016,15 @@ Prázdné = vrátit původní odhad.`, per);
         : `<p class="small muted">Instalace jako program: v Chromu nebo Edge klikni vpravo nahoře na ⋮ (nebo …) → <b>Nainstalovat stránku jako aplikaci</b> / <b>Aplikace → Nainstalovat</b>.</p>`}</div>`;
   }
   let persisted = null;
+  const SEND = MOBILE ? "📤 Poslat data" : "💾 Uložit data do počítače";
   function renderStorage() {
     const el = $("#storage"); if (!el) return;
     const name = fileHandle ? `<b>${esc(fileHandle.name)}</b>` : "";
     let body;
     if (fileState === "unsupported") {
-      body = `<p>Tenhle prohlížeč neumí ukládat do souboru, data jsou uložená jen v něm. Pro ukládání do souboru otevři appku v <b>Chromu</b> nebo <b>Edge</b> na počítači.</p>
+      body = `<p>Data jsou uložená jen v tomhle prohlížeči. ${MOBILE ? "Občas si je pošli jinam, ať o ně nepřijdeš." : "Klikni na tlačítko a soubor s daty se uloží do složky <b>Stažené soubory</b>."}</p>
+        <div class="row"><button class="btn" data-send>${SEND}</button></div>
+        ${MOBILE ? "" : `<p class="small muted">Aby se data ukládala sama po každé změně, otevři appku v <b>Chromu</b> nebo <b>Edge</b>.</p>`}
         ${persisted ? `<div class="okline">🛡️ Prohlížeč má data appky chráněná, sám je nesmaže ani při nedostatku místa.</div>` : persisted === false ? `<p class="small muted">🛡️ Aby prohlížeč data nikdy nesmazal sám, <b>nainstaluj si appku na plochu</b> (níž v části Vzhled a aplikace). Pozor: v nastavení Chromu nemaž „Data webů“, smazalo by to i jídelníček.</p>` : ""}`;
     } else if (fileState === "ok") {
       body = `<div class="okline">✓ Všechno se samo ukládá do souboru ${name} v tvém počítači.</div>
@@ -2040,13 +2043,14 @@ Prázdné = vrátit původní odhad.`, per);
       <h3 style="margin-top:16px">Mobil a počítač</h3>
       <p class="small">Každé zařízení si data drží u sebe. Když chceš mít všechno na jednom místě:</p>
       <ol class="small steps">
-        <li>Na mobilu dej <b>📤 Poslat data</b> a pošli si soubor sama sobě (e-mailem, do WhatsAppu nebo na Google Disk).</li>
-        <li>Na počítači dej <b>📥 Načíst data</b> a vyber ten soubor.</li>
+        <li>Na prvním zařízení si data ulož: na mobilu <b>📤 Poslat data</b>, na počítači <b>💾 Uložit data do počítače</b>. Soubor si pošli (e-mailem, do WhatsAppu nebo na Google Disk).</li>
+        <li>Na druhém zařízení dej <b>📂 Načíst uložený soubor</b> a vyber ho. Jmenuje se <b>jidelnicek-data-…</b></li>
       </ol>
-      <p class="small muted">Data se <b>spojí</b>, nic se nepřepíše: vážení, míry, tréninky, snědená jídla i vlastní recepty z obou zařízení zůstanou. Nastavení a jídelníček se vezmou z toho, kde jsi naposledy něco měnila. Stejně to jde i opačně, z počítače do mobilu.</p>
-      <div class="row"><button class="btn" data-send>📤 Poslat data</button>
-        <label class="btn sec">📥 Načíst data<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
-      ${S.lastBackup ? `<p class="small muted">Naposledy posláno ${fmtDate(iso(S.lastBackup))}.</p>` : ""}`;
+      <p class="small muted">Data se <b>spojí</b>, nic se nepřepíše: vážení, míry, tréninky, snědená jídla i vlastní recepty z obou zařízení zůstanou. Nastavení a jídelníček se vezmou z toho, kde jsi naposledy něco měnila. Stejně to jde i opačně.</p>
+      <div class="row"><button class="btn" data-send>${SEND}</button>
+        <label class="btn sec">📂 Načíst uložený soubor<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
+      <p class="small muted">Načíst jde jen soubor, který už máš uložený. Nový tím nevytvoříš.</p>
+      ${S.lastBackup ? `<p class="small muted">Naposledy uloženo ${fmtDate(iso(S.lastBackup))}.</p>` : ""}`;
   }
   function renderProfileTargets() {
     const T = targets(), el = $("#tg"); if (!el) return;
@@ -2067,12 +2071,12 @@ Prázdné = vrátit původní odhad.`, per);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `jidelnicek-data-${todayISO()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    backupDone(); say("Data jsou stažená ve složce Stažené soubory.");
+    backupDone(); say("Data jsou uložená ve složce Stažené soubory.");
   }
   // Poslat data jinam (Disk, e-mail sobě…) přes sdílení v telefonu; jinak se soubor stáhne.
   async function sendData() {
     const file = new File([JSON.stringify(fileData(), null, 1)], `jidelnicek-data-${todayISO()}.json`, { type: "application/json" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (MOBILE && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: "Data jídelníčku" }); backupDone(); say("Data jsou odeslaná."); render(); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
@@ -2097,8 +2101,8 @@ Prázdné = vrátit původní odhad.`, per);
     if (!ref) { S.backupSnooze = Date.now(); save(true); return ""; }
     const days = Math.floor((Date.now() - ref) / DAY_MS);
     if (days < 7) return "";
-    return `<div class="card notice small"><span>💾 Tvoje data jsou jen v tomhle prohlížeči${S.lastBackup ? `, naposledy jsi je poslala ${fmtDate(iso(S.lastBackup))}` : ""}. Pošli si je pro jistotu do počítače nebo na Disk.</span>
-      <button class="btn" data-send>📤 Poslat data</button><button class="btn sec" data-snooze>Později</button></div>`;
+    return `<div class="card notice small"><span>💾 Tvoje data jsou jen v tomhle prohlížeči${S.lastBackup ? `, naposledy jsi je uložila ${fmtDate(iso(S.lastBackup))}` : ""}. ${MOBILE ? "Pošli si je pro jistotu do počítače nebo na Disk." : "Ulož si je pro jistotu i do souboru."}</span>
+      <button class="btn" data-send>${SEND}</button><button class="btn sec" data-snooze>Později</button></div>`;
   }
 
   // ---------- start ----------
