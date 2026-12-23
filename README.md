@@ -10,7 +10,7 @@ A weekly meal planner that works on phones and computers, can be installed like 
 
 - **Meal plan:** four built-in weeks with grams, calories and macros, plus a generator that builds a new week from the recipes.
 - **Shopping list:** calculated from the plan for two people, grouped by department, with a price estimate, items you already have at home and discounts.
-- **Progress:** weigh-ins, measurements, charts and a PDF report.
+- **Progress:** weigh-ins, measurements, charts of weight, eating and movement, and a PDF report.
 - **Recipes:** portions for one or two people, for one or two days.
 
 ## Privacy

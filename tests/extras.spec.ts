@@ -159,3 +159,47 @@ test.describe('Trénink s trenérem', () => {
     await expect(page.locator('.howto li').first()).toBeVisible();
   });
 });
+
+test.describe('Poznámka od trenéra', () => {
+  const trainer = { ...profile, trainerDays: '2' };
+  const note = (page: Page) => page.getByLabel('Poznámka');
+  const save = (page: Page) => page.locator('[data-gymsave]').click();
+
+  test('uloží se, jde opravit a trénink se nezdvojí', async ({ page }) => {
+    await openApp(page, { profile: trainer, workouts: [{ date: '2026-12-30', plan: 'T', ex: [], note: 'dřep 15 kg' }] });
+    await openTab(page, 'gym');
+    await expect(page.locator('.tlast')).toHaveText('Minule (30. 12.): dřep 15 kg');
+    await note(page).fill('dřep 20 kg <b>3×10</b>');
+    await save(page);
+    await expect(page.locator('.wnote').first()).toHaveText('dřep 20 kg <b>3×10</b>');
+    await note(page).fill('dřep 22 kg');
+    await save(page);
+    expect((await stored(page)).workouts).toEqual([
+      { date: '2026-12-30', plan: 'T', ex: [], note: 'dřep 15 kg' },
+      { date: TODAY, plan: 'T', ex: [], note: 'dřep 22 kg' },
+    ]);
+  });
+
+  test('jiné datum ukáže svou poznámku, rozepsaný text nezmizí', async ({ page }) => {
+    await openApp(page, { profile: trainer, workouts: [{ date: '2027-01-04', plan: 'T', ex: [], note: 'kladka' }] });
+    await openTab(page, 'gym');
+    await page.locator('#gdate').fill('2027-01-04');
+    await expect(note(page)).toHaveValue('kladka');
+    await note(page).fill('kladka 25 kg');
+    await page.locator('#gdate').fill('2027-01-05');
+    await expect(note(page)).toHaveValue('kladka 25 kg');
+  });
+});
+
+test('políčka cviku zůstanou i s popiskem na jednom řádku', async ({ page, isMobile }) => {
+  await openApp(page);
+  await openTab(page, 'gym');
+  for (const width of isMobile ? [360, 412] : [900, 1024, 1131, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const rows = await page.locator('.gset').evaluateAll(sets => sets.map(s => {
+      const mid = [...s.children].map(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; });
+      return Math.max(...mid) - Math.min(...mid) < 6 && s.scrollWidth <= s.clientWidth + 1;
+    }));
+    expect(rows, `šířka ${width}`).not.toContain(false);
+  }
+});

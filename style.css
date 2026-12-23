@@ -414,7 +414,18 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- fitko ---------- */
 .gx { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .gx:first-child { border-top: 0; }
-.gn { flex: 1 1 200px; }
+.gn { flex: 1 1 150px; }
+.gvid { display: inline-block; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--green); }
+.gvid .muted { font-weight: 400; }
+.gfind { flex: 1 1 100%; }
+.gpic { flex: 0 0 132px; width: 132px; height: auto; background: var(--bg); border-radius: 10px; }
+.gpic path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gpic .gm { stroke: var(--muted); stroke-width: 4; opacity: .6; }
+.gpic .gw { stroke: var(--accent); stroke-width: 6; }
+.gpic .gb { stroke: var(--green-2); stroke-width: 9; }
+.gpic .gb.arm { stroke-width: 6; stroke: var(--text); }
+.gpic .gh { fill: var(--green-2); }
+.gpic .ga { stroke: var(--accent); stroke-width: 3; }
 .gx .howto { flex: 1 1 100%; border: 0; margin: 0; padding: 0; }
 .say { display: flex; gap: 6px; }
 .say input { flex: 1; min-width: 0; }
@@ -422,8 +433,10 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .howto summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 4px 0; }
 .howto ol { margin: 4px 0; padding-left: 20px; }
 .howto p { margin: 4px 0; }
-.gset { gap: 4px; flex-wrap: wrap; }
-.gset input { width: 54px; }
+.gset { gap: 4px; flex-wrap: nowrap; }
+.tnote { width: 100%; text-align: left; font: inherit; resize: vertical; margin: 4px 0 8px; }
+.tlast, .wnote { white-space: pre-line; overflow-wrap: anywhere; }
+.gset input { width: 54px; min-width: 0; flex: 0 1 54px; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
 .cols2 label { display: flex; flex-direction: column; gap: 4px; }
 .cols2 textarea { width: 100%; text-align: left; font: inherit; resize: vertical; }
