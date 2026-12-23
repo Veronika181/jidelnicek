@@ -25,10 +25,15 @@
     workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
+  // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
+  const DATE_MIN = "2026-01-01", DATE_MAX = "2099-12-31";
+  const okDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && d >= DATE_MIN && d <= DATE_MAX;
   let S = load();
   function normalize(s) {
     const o = Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
     delete o.app; delete o.verze; delete o.ulozeno;
+    if (!okDate(o.profile.planStart)) o.profile.planStart = "";
+    o.profile.husband = defaults.profile.husband; // v Profilu se nenastavuje
     return o;
   }
   function load() {
@@ -878,23 +883,29 @@
     if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.gd != null) { const f = t.dataset.gf, set = new Set(dayList(f)); t.checked ? set.add(+t.dataset.gd) : set.delete(+t.dataset.gd); S.profile[f] = [...set].sort().join(","); t.parentElement.classList.toggle("on", t.checked); return save(); }
+    if (t.dataset.p === "planStart" && !okDate(t.value)) return; // ještě se píše, dořeší focusout
     if (t.dataset.p) { S.profile[t.dataset.p] = t.value; if (t.dataset.p === "planStart") { goToday(); save(); return render(); } save(); return renderProfileTargets(); }
     if (t.id === "dealsFile") { const f = t.files[0]; t.value = ""; return importData(f); }
     if (t.id === "importFile") { const f = t.files[0]; t.value = ""; return importData(f); }
     if (t.id === "photoIn") { const f = t.files[0]; t.value = ""; return addPhoto(f); }
     if (t.dataset.cmp) { const v = +t.value; if (t.dataset.cmp === "a") cmpA = v; else cmpB = v; return drawPhotos(); }
   });
+  $("#view").addEventListener("focusout", e => {
+    const t = e.target; if (t.id !== "p_planStart" || t.value === S.profile.planStart) return;
+    if (!t.value && !t.validity.badInput) { S.profile.planStart = ""; save(); return render(); }
+    if (!okDate(t.value)) { t.value = S.profile.planStart; say("Zadej celé datum s rokem 2026 nebo pozdějším."); }
+  });
   $("#view").addEventListener("submit", e => {
     e.preventDefault();
     const f = e.target;
     if (f.id === "wform") {
       const date = $("#wdate").value, kg = parseFloat($("#wkg").value.replace(",", "."));
-      if (!date || !kg) return;
+      if (!okDate(date) || !kg) return;
       S.weights = S.weights.filter(w => w.date !== date).concat({ date, kg });
       save(); render();
     } else if (f.id === "kform") {
       const min = Math.round(+$("#kmin").value), date = $("#kdate").value, kind = $("[data-walkkind].on").dataset.walkkind;
-      if (!date || !(min > 0)) return;
+      if (!okDate(date) || !(min > 0)) return;
       let id = Date.now(); while (S.walks.some(w => w.id === id)) id++;
       withUndo(`Zapsáno ${min} minut 🚶`, () => { S.walks.push({ id, date, min, kind }); });
     } else if (f.id === "qwform") {
@@ -907,7 +918,7 @@
     } else if (f.id === "mform") {
       const date = $("#mdate").value, v = id => { const x = parseFloat(($(id).value || "").replace(",", ".")); return isNaN(x) ? null : x; };
       const m = { date, pas: v("#mpas"), boky: v("#mboky"), stehno: v("#msteh") };
-      if (!date || (m.pas == null && m.boky == null && m.stehno == null)) return;
+      if (!okDate(date) || (m.pas == null && m.boky == null && m.stehno == null)) return;
       S.measures = S.measures.filter(x => x.date !== date).concat(m);
       save(); render();
     } else if (f.id === "xform") {
@@ -1314,7 +1325,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (ms.length >= 2) sum = `<div class="mchg">${cols.map(([k, l]) => { const a = firstOf(k), b = lastOf(k); if (a == null || b == null) return ""; const d = b - a; return `<div class="stat"><div class="v ${d < 0 ? "good" : ""}">${d < 0 ? "−" : d > 0 ? "+" : "±"}${r1(Math.abs(d))}</div><div class="l">${l} (cm) od ${fmtDM(tOf(first.date))}</div></div>`; }).join("")}</div>`;
     return `<div class="card"><h2>Míry</h2>
       <form id="mform" class="mform">
-        <label>Datum<input class="inp" type="date" id="mdate" value="${todayISO()}" max="${todayISO()}"></label>
+        <label>Datum<input class="inp" type="date" id="mdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}"></label>
         <label>Pas (cm)<input class="inp" type="number" id="mpas" step="0.5" inputmode="decimal" placeholder="${last && last.pas != null ? r1(last.pas) : ""}"></label>
         <label>Boky (cm)<input class="inp" type="number" id="mboky" step="0.5" inputmode="decimal" placeholder="${last && last.boky != null ? r1(last.boky) : ""}"></label>
         <label>Stehno (cm)<input class="inp" type="number" id="msteh" step="0.5" inputmode="decimal" placeholder="${last && last.stehno != null ? r1(last.stehno) : ""}"></label>
@@ -1329,7 +1340,7 @@ Prázdné = vrátit původní odhad.`, per);
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
     const form = `<div class="card"><h2>Zapsat vážení</h2>
       <form id="wform" class="row">
-        <input class="inp" type="date" id="wdate" aria-label="Datum vážení" value="${todayISO()}" max="${todayISO()}" required style="width:auto;text-align:left">
+        <input class="inp" type="date" id="wdate" min="${DATE_MIN}" aria-label="Datum vážení" value="${todayISO()}" max="${todayISO()}" required style="width:auto;text-align:left">
         <input class="inp" type="number" id="wkg" aria-label="Váha v kg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" style="width:96px">
         <button class="btn">Uložit</button>
       </form>
@@ -1868,7 +1879,7 @@ Prázdné = vrátit původní odhad.`, per);
     return `<div class="card walks"><div class="row between"><h2 style="margin:0">🚶 Chození</h2><span class="small muted">tenhle týden <b>${week} min</b></span></div>
       <form id="kform" class="row" style="margin-top:10px">
         <div class="seg">${Object.entries(KINDS).map(([k, l]) => `<button type="button" data-walkkind="${k}" class="${kind === k ? "on" : ""}">${l}</button>`).join("")}</div>
-        <input class="inp" type="date" id="kdate" value="${todayISO()}" max="${todayISO()}" aria-label="Datum chození" style="width:auto">
+        <input class="inp" type="date" id="kdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" aria-label="Datum chození" style="width:auto">
         <label class="small"><input class="inp" type="number" id="kmin" min="1" max="600" step="1" inputmode="numeric" placeholder="30" required style="width:80px"> minut</label>
         <button class="btn">Zapsat</button></form>
       ${ks.length ? `<table class="wlist">${ks.slice(0, 5).map(w => `<tr><td>${fmtDate(w.date)}</td><td>${KINDS[w.kind]}</td><td>${w.min} min</td><td><button class="icon-btn" data-kdel="${w.id}" aria-label="Smazat chození">✕</button></td></tr>`).join("")}</table>` : ""}
@@ -1897,7 +1908,7 @@ Prázdné = vrátit původní odhad.`, per);
       ${walkCard(monday)}
       <div class="card"><div class="row between"><h2 style="margin:0">Dnešní trénink</h2>
         <div class="seg"><button data-gymsel="A" class="${sel === "A" ? "on" : ""}">Trénink A</button><button data-gymsel="B" class="${sel === "B" ? "on" : ""}">Trénink B</button>${trainer.length ? `<button data-gymsel="T" class="${sel === "T" ? "on" : ""}">S trenérem</button>` : ""}</div></div>
-        <div class="row" style="margin:10px 0"><label class="small">Datum <input class="inp" type="date" id="gdate" value="${todayISO()}" max="${todayISO()}" style="width:auto"></label></div>
+        <div class="row" style="margin:10px 0"><label class="small">Datum <input class="inp" type="date" id="gdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" style="width:auto"></label></div>
         ${sel === "T" ? `<p class="small muted">Cviky vybírá trenér. Tady si jen zapiš, že máš odcvičeno.</p><button class="btn wide" data-gymsave>✓ Zapsat trénink s trenérem</button></div>` : `
         <p class="small">🔥 Nejdřív 5–10 minut svižné chůze na zahřátí. Na konci 5 minut volně a protáhnout.</p>
         <div class="gymlist">${tr[sel].map((n, i) => {
@@ -1927,7 +1938,7 @@ Prázdné = vrátit původní odhad.`, per);
     $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
   }
   function saveWorkout() {
-    const tr = S.train || DEFAULT_TRAIN, sel = $("[data-gymsel].on").dataset.gymsel, date = $("#gdate").value || todayISO();
+    const tr = S.train || DEFAULT_TRAIN, sel = $("[data-gymsel].on").dataset.gymsel, date = okDate($("#gdate").value) ? $("#gdate").value : todayISO();
     if (sel === "T") {
       if (S.workouts.some(w => w.date === date && w.plan === "T")) return say("Tenhle trénink už zapsaný máš.");
       withUndo("Trénink s trenérem zapsaný 💪", () => { S.workouts.push({ date, plan: "T", ex: [] }); });
@@ -1969,7 +1980,7 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="card"><h2>Moje údaje</h2><div class="form">
         ${f("height", "Výška (cm)", 'min="120" max="230" inputmode="numeric"')}
         ${f("age", "Věk", 'min="15" max="100" inputmode="numeric"')}
-        <label for="p_planStart">Týden 1 začíná</label><input id="p_planStart" data-p="planStart" type="date" value="${esc(p.planStart || "")}" style="width:auto">
+        <label for="p_planStart">Týden 1 začíná</label><input id="p_planStart" data-p="planStart" type="date" min="${DATE_MIN}" max="${DATE_MAX}" value="${esc(p.planStart || "")}" style="width:auto">
         <div class="hint">Pondělí, kdy jsi začala podle jídelníčku. Týdny se pak opakují 1, 2, 3, 4, 1, 2…</div>
         <label for="p_weighDay">Den vážení</label><select id="p_weighDay" data-p="weighDay">
           <option value=""${p.weighDay === "" || p.weighDay == null ? " selected" : ""}>Podle posledního vážení</option>
@@ -1985,7 +1996,6 @@ Prázdné = vrátit původní odhad.`, per);
         ${f("deficit", "Denní deficit (kcal)", 'step="50" min="0" max="1000"', "600 kcal ≈ 0,55 kg za týden. Víc než 750 se nedoporučuje.")}
         ${f("prot", "Bílkoviny (g na kg cíle)", 'step="0.1" min="1" max="2.5"')}
         ${f("fatPct", "Tuky (% kalorií)", 'step="1" min="20" max="40"')}
-        ${f("husband", "Porce manžela (× moje)", 'step="0.1" min="0" max="3"', "Podle toho se počítá nákup. 0 = vařím jen pro sebe.")}
       </div></div></div></div>`;
     renderStorage();
     renderApp();
