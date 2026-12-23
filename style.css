@@ -284,7 +284,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .gin input::-webkit-outer-spin-button, .gin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .step { width: 26px; height: 28px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--muted); padding: 0; line-height: 1; }
 .step:hover { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
-@media (max-width: 420px) { .items td.k { display: none; } .items td.g { width: 118px; } }
+@media (max-width: 420px) { .items:not(.rctable) td.k { display: none; } .items td.g { width: 118px; } }
 
 /* ---------- Zpět ---------- */
 #toast {
@@ -517,7 +517,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .shop-item.home { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 /* ---------- recept pro dva ---------- */
 .rcopts { gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.rctable td.k { white-space: nowrap; }
+.rctable td.k { white-space: nowrap; width: auto; padding-left: 8px; }
 /* ---------- fotky ---------- */
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .cmp img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; margin-top: 6px; background: var(--bg); }

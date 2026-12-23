@@ -61,3 +61,17 @@ test('každý recept má obrázek', async ({ page }) => {
   expect(pics).toHaveLength(await page.locator('.rec').count());
   expect(pics).not.toContain('🍽️');
 });
+
+test('recept ukáže gramy pro mě, manžela i do hrnce', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openApp(page);
+  await openTab(page, 'recipes');
+  await page.locator('[data-openrec="Kuřecí noky se špenátem"]').click();
+  const row = page.locator('.rctable tr', { hasText: 'Bramborové noky' });
+  await expect(row.locator('td.k')).toHaveCount(3);
+  for (const [i, g] of ['150 g', '225 g', '375 g'].entries()) {
+    await expect(row.locator('td.k').nth(i)).toBeVisible();
+    await expect(row.locator('td.k').nth(i)).toContainText(g);
+  }
+  expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
+});

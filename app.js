@@ -987,7 +987,7 @@
       <table class="items rctable"><tr class="muted small"><td>Surovina</td><td class="k">já</td>${two ? '<td class="k">manžel</td>' : ""}<td class="k">do hrnce${days === 2 ? " (2 dny)" : ""}</td></tr>` +
       list.map(([nm, g]) => `<tr><td>${esc(nm)}</td><td class="k">${r0(g)} g</td>${two ? `<td class="k">${r0(g5(g * k))} g</td>` : ""}<td class="k"><b>${grams(g5(g * mult))}</b>${pcs(nm, g * mult)}</td></tr>`).join("") +
       `</table>
-      <div class="small muted" style="margin-top:6px">Celkem do hrnce asi ${grams(g5(tot))} surovin.${days === 2 ? " Polovinu dej do krabiček na zítra." : ""}${two ? ` Manžel má porci ${r1(k).replace(",0", "")}× větší, nastavíš v Profilu.` : ""}</div>`;
+      <div class="small muted" style="margin-top:6px">Celkem do hrnce asi ${grams(g5(tot))} surovin.${days === 2 ? " Polovinu dej do krabiček na zítra." : ""}${two ? ` Manžel má porci ${r1(k).replace(",0", "")}× větší.` : ""}</div>`;
   }
   function showRecipe(dish, meal, cookDays) {
     const entry = catEntry(dish);
@@ -1121,7 +1121,7 @@
     drawRecList();
   }
   // Obrázek receptu podle hlavní suroviny: [hledané slovo, obrázek, odstín pozadí]
-  const REC_PICS = [[/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
+  const REC_PICS = [[/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
     [/ovesná kaše|chia|müsli/, "🥣", 30], [/těstovin|špaget/, "🍝", 10], [/salát(?!em)|caprese/, "🥗", 110], [/losos|tresk|tuňák/, "🐟", 200], [/čočk|fazole|chilli/, "🍲", 20], [/kuř|krůt/, "🍗", 25], [/vepřov|hověz|mlet/, "🥩", 355],
     [/rýže/, "🍚", 210], [/květák|brokolic/, "🥦", 120], [/vejc|vajíč/, "🥚", 45], [/chléb|chleb|rohlík/, "🍞", 35], [/banán/, "🍌", 52], [/jablk/, "🍎", 0], [/hrušk/, "🍐", 80], [/jahod/, "🍓", 350], [/kiwi/, "🥝", 95], [/pomeranč|mandarin/, "🍊", 28], [/hrozn/, "🍇", 280], [/ovoce/, "🫐", 235],
     [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205]];

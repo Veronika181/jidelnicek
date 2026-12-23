@@ -1454,7 +1454,7 @@ window.MORE_RECIPES.push(...[
   "steps": [
    "Uvař rýži.",
    "Na oleji osmahni cibuli, přidej kuře na kostky a 1–2 lžičky kari koření, opeč dozlatova.",
-   "Přidej hrášek a trochu vody, duste 5 minut. Odstav a vmíchej jogurt (už nevař, jinak se srazí)."
+   "Přidej hrášek a trochu vody, dus 5 minut. Odstav a vmíchej jogurt (už nevař, jinak se srazí)."
   ]
  },
  {
@@ -1520,7 +1520,7 @@ window.MORE_RECIPES.push(...[
   "steps": [
    "Brambory uvař ve slupce nebo oloupané.",
    "Panenku nakrájej na medailonky, osol, opepři a opeč na oleji z obou stran.",
-   "Na stejné pánvi osmahni cibuli, přidej zelí s kmínem a trochou vody a duste 10 minut."
+   "Na stejné pánvi osmahni cibuli, přidej zelí s kmínem a trochou vody a dus 10 minut."
   ]
  },
  {
@@ -1592,7 +1592,7 @@ window.MORE_RECIPES.push(...[
   ],
   "steps": [
    "Hovězí nakrájej na nudličky a opeč na oleji s cibulí.",
-   "Přidej papriku a passatu, podlij vodou a duste pod pokličkou 40–60 minut doměkka.",
+   "Přidej papriku a passatu, podlij vodou a dus pod pokličkou 40–60 minut doměkka.",
    "Bulgur zalij dvojnásobkem horké vody a nech 10 minut nabobtnat."
   ]
  },
@@ -1686,7 +1686,7 @@ window.MORE_RECIPES.push(...[
   "steps": [
    "Brambory uvař.",
    "Na oleji osmahni cibuli, přidej passatu, bazalku nebo oregano a krátce povař.",
-   "Vlož do omáčky rozmraženou tresku a pod pokličkou duste 8–10 minut."
+   "Vlož do omáčky rozmraženou tresku a pod pokličkou dus 8–10 minut."
   ]
  },
  {
@@ -1778,7 +1778,7 @@ window.MORE_RECIPES.push(...[
   ],
   "steps": [
    "Mleté maso orestuj s cibulí, okořeň kmínem, paprikou a trochou chilli.",
-   "Přidej fazole, kukuřici a passatu a duste 10 minut.",
+   "Přidej fazole, kukuřici a passatu a dus 10 minut.",
    "Podávej s ohřátou tortillou."
   ]
  },
@@ -1880,3 +1880,28 @@ window.MORE_RECIPES.push(...[
   ]
  }
 ]);
+
+// Domácí jídla: tvarůžky, Lučina, noky, lečo, čočka a další vlastní recepty.
+window.MORE_RECIPES.push(
+ {"meal": "Snídaně", "dish": "Chléb s Lučinou, šunkou a paprikou", "items": [["Chléb pšenično-žitný", 80], ["Lučina light", 30], ["Krůtí šunka výběrová", 60], ["Paprika", 150]], "steps": ["Chléb namaž Lučinou a polož na něj šunku.", "Papriku nakrájej na proužky, část dej na chléb a zbytek vedle."]},
+ {"meal": "Snídaně", "dish": "Corn flakes s jogurtem a jahodami", "items": [["Corn flakes", 40], ["Skyr bílý", 100], ["Bílý jogurt 3 %", 120], ["Jahody", 150]], "steps": ["Skyr promíchej s jogurtem.", "Přidej jahody a corn flakes nasyp až nakonec, ať křupou.", "Místo jahod se hodí i banán nebo mražené ovoce."]},
+ {"meal": "Snídaně", "dish": "Omeleta s tvarůžky a chlebem", "items": [["Vejce", 110], ["Olomoucké tvarůžky", 40], ["Paprika", 100], ["Chléb pšenično-žitný", 50], ["Olivový olej", 3]], "steps": ["Papriku krátce opeč na oleji.", "Zalij rozšlehanými vejci a nech je ztuhnout.", "Na půlku dej plátky tvarůžků, přelož a nech minutu rozehřát. Tvarůžky jsou slané, sůl už nepřidávej."]},
+ {"meal": "Snídaně", "dish": "Sázené vejce na chlebu se šunkou", "items": [["Vejce", 110], ["Chléb pšenično-žitný", 60], ["Krůtí šunka výběrová", 40], ["Rajčata", 150], ["Olivový olej", 3]], "steps": ["Vejce opeč na kapce oleje jako volské oko.", "Chléb opeč nasucho, dej na něj šunku a vejce.", "K tomu nakrájená rajčata."]},
+ {"meal": "Snídaně", "dish": "Ovesná kaše s nektarinkou a tvarohem", "items": [["Ovesné vločky", 50], ["Mléko polotučné 1,5 %", 150], ["Tvaroh netučný", 100], ["Nektarinka", 120], ["Med", 5]], "steps": ["Vločky povař v mléce do zhoustnutí.", "Vmíchej tvaroh a navrch dej nakrájenou nektarinku a med.", "V zimě použij hrušku nebo jablko."]},
+ {"meal": "Svačina", "dish": "Tvaroh s nektarinkou", "items": [["Tvaroh polotučný", 125], ["Nektarinka", 120]], "steps": ["Nektarinku nakrájej do tvarohu a promíchej.", "Kdo má rád, přidá špetku skořice."]},
+ {"meal": "Svačina", "dish": "Meloun s balkánským sýrem", "items": [["Meloun vodní", 250], ["Balkánský sýr", 30]], "steps": ["Meloun nakrájej na kostky.", "Navrch rozdrob sýr. Nejlepší je dobře vychlazené."]},
+ {"meal": "Svačina", "dish": "Chléb s tvarůžky a cibulí", "items": [["Chléb pšenično-žitný", 40], ["Olomoucké tvarůžky", 50], ["Cibule", 20], ["Rajčata", 100]], "steps": ["Na chléb dej plátky tvarůžků a kolečka cibule.", "K tomu rajčata."]},
+ {"meal": "Svačina", "dish": "Chlebíčky s Lučinou a ředkvičkami", "items": [["Rýžové chlebíčky", 24], ["Lučina light", 30], ["Ředkvičky", 80]], "steps": ["Chlebíčky namaž Lučinou.", "Navrch dej ředkvičky na tenká kolečka a špetku soli. Namaž je až před jídlem, ať nezměknou."]},
+ {"meal": "Svačina", "dish": "Kefír s banánem", "items": [["Kefír nízkotučný", 250], ["Banán (bez slupky)", 70]], "steps": ["Rozmixuj kefír s banánem.", "Bez mixéru vypij kefír a banán sněz k němu."]},
+ {"meal": "Oběd / večeře", "dish": "Kuřecí noky se špenátem", "items": [["Kuřecí prsa (syrová)", 130], ["Bramborové noky", 150], ["Špenát listový (mražený)", 150], ["Smetana na vaření 12 %", 30], ["Česnek", 3], ["Olivový olej", 3]], "steps": ["Kuře nakrájej na kostky a opeč na oleji dozlatova.", "Přidej česnek a špenát a nech ho rozmrazit a odpařit vodu.", "Vmíchej smetanu a uvařené noky, osol, opepři a minutu prohřej."]},
+ {"meal": "Oběd / večeře", "dish": "Hovězí noky v rajčatové omáčce", "items": [["Hovězí mleté libové (syrové)", 100], ["Bramborové noky", 150], ["Rajčatové pasírované (passata)", 150], ["Cibule", 40], ["Parmazán (Grana Padano)", 10]], "steps": ["Maso opeč s nakrájenou cibulí nasucho v nepřilnavé pánvi.", "Zalij rajčaty, přidej bazalku nebo oregano a 10 minut dus pod pokličkou.", "Vmíchej uvařené noky a posyp parmazánem. Omáčka vydrží 2 dny v lednici, noky uvař čerstvé."]},
+ {"meal": "Oběd / večeře", "dish": "Zapečené brambory s květákem a sýrem", "items": [["Brambory", 250], ["Květák", 200], ["Eidam 30 %", 40], ["Krůtí šunka výběrová", 60], ["Vejce", 55], ["Mléko polotučné 1,5 %", 60]], "steps": ["Brambory i květák předvař 8 minut v osolené vodě a sceď.", "Dej je do pekáčku se šunkou, zalij vejcem rozšlehaným v mléce a posyp sýrem.", "Peč na 200 °C asi 20 minut. Druhý den ohřej v troubě."]},
+ {"meal": "Oběd / večeře", "dish": "Kuře s rýží a hráškem z jednoho pekáčku", "items": [["Kuřecí prsa (syrová)", 140], ["Rýže basmati (suchá)", 60], ["Hrášek (mražený)", 80], ["Mrkev", 60], ["Cibule", 40], ["Olivový olej", 5]], "steps": ["Do pekáčku dej rýži, nadrobno nakrájenou cibuli a mrkev, hrášek a 150 ml horké vody. Osol.", "Navrch polož kuře potřené olejem, paprikou a česnekem.", "Přikryj a peč na 180 °C asi 35 minut, až je kuře uvnitř propečené a rýže měkká. Zbytek dej do hodiny do lednice."]},
+ {"meal": "Oběd / večeře", "dish": "Mleté maso s rýží, paprikou a hráškem", "items": [["Hovězí mleté libové (syrové)", 110], ["Rýže basmati (suchá)", 60], ["Paprika", 120], ["Hrášek (mražený)", 50], ["Cibule", 40], ["Kečup", 15]], "steps": ["Cibuli a maso opeč do hněda, přidej papriku na kostičky a dus 10 minut.", "Vsyp hrášek a kečup, osol a okořeň sladkou paprikou.", "Smíchej s uvařenou rýží. Zbytek dej do hodiny do lednice, druhý den ho dobře prohřej."]},
+ {"meal": "Oběd / večeře", "dish": "Čočka na kyselo s vejcem a okurkou", "items": [["Hnědá čočka (suchá)", 70], ["Vejce", 110], ["Kyselá okurka", 80], ["Cibule", 40], ["Olivový olej", 3]], "steps": ["Čočku uvař doměkka bez soli, asi 25 minut.", "Cibuli osmahni na oleji, přidej k čočce, dochuť solí, octem a špetkou cukru.", "Podávej s vařenými vejci a okurkou. Vydrží 2 dny, vejce si uvař rovnou na oba."]},
+ {"meal": "Oběd / večeře", "dish": "Lečo s vejci, šunkou a chlebem", "items": [["Paprika", 200], ["Rajčata", 200], ["Cibule", 50], ["Vejce", 110], ["Krůtí šunka výběrová", 50], ["Chléb pšenično-žitný", 60], ["Olivový olej", 5]], "steps": ["Cibuli osmahni na oleji, přidej papriku a 5 minut dus.", "Přidej rajčata a šunku a vař, dokud lečo nezhoustne.", "Vlij rozšlehaná vejce, zamíchej a nech ztuhnout. Podávej s chlebem."]},
+ {"meal": "Oběd / večeře", "dish": "Pečený hermelín s bramborem a salátem", "items": [["Hermelín light", 80], ["Brambory", 250], ["Ledový salát", 80], ["Rajčata", 100], ["Olivový olej", 4]], "steps": ["Brambory nakrájej na měsíčky, promíchej s olejem a paprikou a peč na 200 °C asi 30 minut.", "Posledních 8 minut k nim přidej hermelín.", "Podávej se salátem a rajčaty."]},
+ {"meal": "Oběd / večeře", "dish": "Brambory s tvarohem a ředkvičkami", "items": [["Brambory", 300], ["Tvaroh polotučný", 150], ["Ředkvičky", 100], ["Lučina light", 20], ["Cibule", 20]], "steps": ["Brambory uvař ve slupce.", "Tvaroh rozmíchej s Lučinou, solí a nadrobno nakrájenou cibulí.", "Podávej s ředkvičkami. Tvarohová směs vydrží v lednici 2 dny."]},
+ {"meal": "Oběd / večeře", "dish": "Tuňáková pomazánka s chlebem a zeleninou", "items": [["Tuňák ve vlastní šťávě (okapaný)", 100], ["Lučina light", 40], ["Kyselá okurka", 40], ["Cibule", 15], ["Chléb pšenično-žitný", 80], ["Rajčata", 150]], "steps": ["Tuňáka rozmačkej s Lučinou.", "Přidej nadrobno okurku a cibuli, opepři.", "Namaž na chléb a přidej rajčata. Pomazánku udělej rovnou na 2 dny."]},
+ {"meal": "Oběd / večeře", "dish": "Krůtí plátek s bramborem a máslovým hráškem", "items": [["Krůtí prsa (syrová)", 150], ["Brambory", 250], ["Hrášek (mražený)", 100], ["Máslo", 5], ["Olivový olej", 4]], "steps": ["Brambory uvař v osolené vodě.", "Krůtí plátek osol, opepři a opeč na oleji 3–4 minuty z každé strany, uvnitř nesmí být růžový.", "Hrášek krátce povař a promíchej s máslem."]}
+);
