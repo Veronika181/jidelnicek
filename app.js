@@ -21,11 +21,11 @@
 
   // ---------- stav ----------
   const defaults = {
-    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "" },
+    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "" },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitAt: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -207,16 +207,57 @@
     const w = sortedWeights();
     return w.length ? w[w.length - 1].kg : num(S.profile.weight);
   }
-  function targets() {
+  const KCAL_MIN = 1400; // níž cíl nikdy nejde
+  function targets(adj = +S.profile.tdeeAdj || 0) {
     const p = S.profile, w = currentWeight(), h = num(p.height), a = num(p.age), g = num(p.goal);
     if (!w || !h || !a || !g) return null;
     const bmr = 10 * w + 6.25 * h - 5 * a - 161;
-    const tdee = bmr * (+p.act || 1.3);
-    const kcal = Math.max(1400, Math.round((tdee - (+p.deficit || 0)) / 10) * 10);
+    const tdee = bmr * (+p.act || 1.3) + adj;
+    const kcal = Math.max(KCAL_MIN, Math.round((tdee - (+p.deficit || 0)) / 10) * 10);
     const b = Math.round((+p.prot || 1.7) * g);
     const t = Math.round(kcal * (+p.fatPct || 30) / 100 / 9);
     const s = Math.max(0, Math.round((kcal - b * 4 - t * 9) / 4));
-    return { bmr, tdee, kcal, b, s, t, perWeek: (+p.deficit || 0) * 7 / 7700 };
+    return { bmr, tdee, kcal, b, s, t, perWeek: Math.max(0, tdee - kcal) * 7 / 7700, floor: tdee - (+p.deficit || 0) < KCAL_MIN };
+  }
+  // ---------- cíl podle skutečného hubnutí ----------
+  // Skutečný výdej = kolik jsem průměrně snědla + kolik energie chybělo podle úbytku váhy (7 700 kcal na kg).
+  // První týden po startu a po změně porcí se nepočítá: padá hlavně voda a dřívější dny by se braly podle nových porcí.
+  const CAL = { days: 28, minDays: 20, minWeights: 4, minLogged: .7, step: 150, max: 400, ignore: 50 };
+  function calibration() {
+    const T = targets(), all = sortedWeights(); if (!T || !all.length) return null;
+    const last = all[all.length - 1], day = d => Math.round(tOf(d) / DAY_MS);
+    const from = Math.max(day(all[0].date) + 7, S.fitAt ? day(S.fitAt) + 7 : 0, day(last.date) - CAL.days);
+    const ws = all.filter(w => day(w.date) >= from), span = ws.length ? day(last.date) - day(ws[0].date) : 0;
+    if (day(todayISO()) - day(last.date) > 14) return { wait: "old" };
+    if (ws.length < CAL.minWeights || span < CAL.minDays) return { wait: "weights", need: Math.max(1, CAL.minWeights - ws.length) };
+    let n = 0, sum = 0;
+    for (let i = 0; i < span; i++) {
+      const t = addDays(tOf(ws[0].date), i), d = planDay(t); if (!d) continue;
+      const E = dayEaten(iso(t), d); if (E.n >= d.meals.length) { n++; sum += E.kcal; }
+    }
+    if (n / span < CAL.minLogged) return { wait: "food", n, span };
+    // sklon přímky proložené váženími, aby jeden výkyv nerozhodl
+    const mx = ws.reduce((a, w) => a + day(w.date), 0) / ws.length, my = ws.reduce((a, w) => a + w.kg, 0) / ws.length;
+    let xy = 0, xx = 0; for (const w of ws) { const x = day(w.date) - mx; xy += x * (w.kg - my); xx += x * x; }
+    const slope = xy / xx, pace = -slope * 7, eaten = sum / n, real = eaten - slope * 7700;
+    // Odhad je hrubý, proto jen poloviční krok a nejvýš 150 kcal najednou.
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v)), old = +S.profile.tdeeAdj || 0;
+    let adj = clamp(old + clamp(Math.round((real - T.tdee) / 2 / 10) * 10, CAL.step), CAL.max);
+    if (Math.abs(adj - old) < CAL.ignore || (adj < old && pace > my * .01)) adj = old; // rychlé hubnutí se nezrychluje
+    return { pace, eaten, real, adj, old, now: T, next: targets(adj) };
+  }
+  function calibCard() {
+    const C = calibration(); if (!C) return "";
+    const box = h => `<div class="card" id="calib"><h2>Cíl podle skutečného hubnutí</h2>${h}</div>`;
+    if (C.wait) return box(`<p class="small muted">${C.wait === "old" ? "Poslední vážení je starší než 14 dní. Zvaž se a pak ti cíl zkontroluju."
+      : C.wait === "food" ? `Celý den máš odškrtaný jen v ${C.n} z ${C.span} dní. Odškrtávej všechna jídla aspoň 5 dní v týdnu, jinak nepoznám, kolik doopravdy jíš.`
+      : `Asi po 4 týdnech vážení a odškrtávání jídel porovnám odhad se skutečností. Ještě potřebuju aspoň ${C.need} vážení. První týden po startu nebo po změně porcí se nepočítá.`}</p>`);
+    const facts = `<p class="small">Za poslední týdny: jídlo v průměru <b>${r0(C.eaten)} kcal</b> denně, ${C.pace >= .05 ? `dolů <b>${r1(C.pace)} kg</b> za týden` : C.pace <= -.05 ? `nahoru <b>${r1(-C.pace)} kg</b> za týden` : "<b>váha stojí</b>"}. Plán počítá s ${r1(C.now.perWeek)} kg.</p>`;
+    if (C.adj === C.old) return box(facts + `<p class="small muted">Cíl ${r0(C.now.kcal)} kcal nech, jak je.</p>`);
+    if (C.next.kcal === C.now.kcal) return box(facts + `<p class="small">Cíl nech na ${r0(C.now.kcal)} kcal, níž už nejdu. Přidej radši chůzi a zkontroluj, jestli zapisuješ i jídla navíc, oleje a pití.</p>`);
+    const less = C.next.kcal < C.now.kcal;
+    return box(facts + `<p class="small">${less ? "Hubneš pomaleji, než čekal odhad. Než cíl snížíš, zkontroluj, jestli zapisuješ i jídla navíc, oleje a pití." : "Hubneš rychleji, než čekal odhad. Můžeš jíst o něco víc a chránit svaly."}</p>
+      <button class="btn" data-calib="${C.adj}">Změnit cíl z ${r0(C.now.kcal)} na ${r0(C.next.kcal)} kcal</button>`);
   }
   function nutr(items) {
     const r = { kcal: 0, b: 0, s: 0, t: 0 };
@@ -282,11 +323,16 @@
   }
   function scaleAllWeeks() {
     const T = targets(); if (!T) return;
-    withUndo(`Porce upravené na ${r0(T.kcal)} kcal denně`, () => {
-      allWeeks().forEach((_, w) => { const wk = editableWeek(w); fitDays(wk.days, T.kcal); });
-      S.fitKcal = T.kcal; // stejný cíl dostanou i další roční období
-      S.portionBase = currentWeight();
-    });
+    withUndo(`Porce upravené na ${r0(T.kcal)} kcal denně`, () => fitAllWeeks(T.kcal));
+  }
+  function fitAllWeeks(kcal) {
+    allWeeks().forEach((_, w) => { const wk = editableWeek(w); fitDays(wk.days, kcal); });
+    S.fitKcal = kcal; // stejný cíl dostanou i další roční období
+    S.portionBase = currentWeight(); S.fitAt = todayISO();
+  }
+  function setCalib(adj) {
+    const T = targets(adj); if (!T) return;
+    withUndo(`Nový cíl ${r0(T.kcal)} kcal, porce jsou upravené`, () => { S.profile.tdeeAdj = adj; fitAllWeeks(T.kcal); });
   }
 
   // ---------- pomocné ----------
@@ -805,6 +851,7 @@
     if (t.dataset.report != null) return printReport();
     if (t.dataset.gen != null) return showGen();
     if (t.dataset.scale != null) return scaleAllWeeks();
+    if (t.dataset.calib != null) return setCalib(+t.dataset.calib);
     if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
     if (t.dataset.eat != null) {
@@ -1477,7 +1524,7 @@ Prázdné = vrátit původní odhad.`, per);
     }
     if (!modes.length) { const pl = planLine(ws, goal); right += `<div class="card"><h2>Vývoj váhy</h2>${pl ? `<div class="chart" id="planChart"></div><div class="legend small muted"><span><i class="lg-dash"></i>plán podle tvého cíle</span>${ws.length ? `<span><i class="lg-line"></i>první vážení</span>` : ""}</div>` : ""}<p class="small muted">Graf tvojí váhy se ukáže po druhém vážení.${pl ? " Zatím vidíš, jak by to mohlo jít. Skutečnost bude kolísat a obvykle se časem zpomalí." : ""}</p></div>`; }
     right += habitCards();
-    left += summaryCard() + adherenceCard() + badgesCard();
+    left += calibCard() + summaryCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
     right += measuresCard() + `<div class="card" id="photos"></div>`;
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
@@ -2274,10 +2321,21 @@ Prázdné = vrátit původní odhad.`, per);
         <li>Pomalou chůzi klidně kombinuj s jednou svižnější procházkou týdně a s posilováním.</li></ol>
       <p>⚠️ Když začnou bolet chodidla, lýtka nebo záda, dej si den volna a pak se vrať o řádek výš.</p></details>`;
   }
+  // Týdenní cíl chůze: vlastní z Profilu, jinak podle tabulky pro pás (5 pracovních dnů)
+  function walkGoal() {
+    const own = Math.round(num(S.profile.walkGoal) || 0); if (own > 0) return own;
+    const P = planInfo(), wk = P ? Math.max(0, Math.floor(P.since / 7)) : 0, d = DESK.filter(x => x[0] <= wk).pop();
+    return d[1] * d[2] * 5;
+  }
+  function walkGoalBar(min) {
+    const G = walkGoal(), gr = k => r0(Math.round(G / 60 * k / 7.7 / 10) * 10); // k = kcal za hodinu, 7,7 kcal na gram
+    return `<div id="walkGoal"><div class="bar"><i style="width:${pct(min, G)}%"></i></div>
+      <div class="small muted">${min >= G ? "✓ Týdenní cíl splněný" : `Do cíle zbývá ${G - min} min`} · cíl ${G} min (${num(S.profile.walkGoal) > 0 ? "tvůj z Profilu" : "podle tabulky pro pás"}). Celý cíl dá zhruba ${gr(100)}–${gr(150)} g dolů za týden, když si kvůli chůzi nepřidáš jídlo.</div></div>`;
+  }
   const KINDS = { pas: "Na pásu", ven: "Venku" };
   function walkCard(monday) {
     const ks = [...S.walks].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id), kind = walkKind || (ks.find(w => KINDS[w.kind]) || {}).kind || "ven", week = walkMin(monday, todayISO());
-    return `<div class="card walks"><div class="row between"><h2 style="margin:0">🚶 Chození</h2><span class="small muted">tenhle týden <b>${week} min</b></span></div>
+    return `<div class="card walks"><div class="row between"><h2 style="margin:0">🚶 Chození</h2><span class="small muted">tenhle týden <b>${week} min</b></span></div>${walkGoalBar(week)}
       <form id="kform" class="row" style="margin-top:10px">
         <div class="seg">${Object.entries(KINDS).map(([k, l]) => `<button type="button" data-walkkind="${k}" class="${kind === k ? "on" : ""}">${l}</button>`).join("")}</div>
         <input class="inp" type="date" id="kdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" aria-label="Datum chození" style="width:auto">
@@ -2509,6 +2567,7 @@ Prázdné = vrátit původní odhad.`, per);
         <div class="hint">V tenhle den ti Jídelníček připomene vážení.</div>
         ${[["gymDays", "Dny fitka"], ["trainerDays", "Dny s trenérem"], ["walkDays", "Dny procházek"]].map(([f, l]) => `<label>${l}</label><div class="gdays">${DAY_SHORT.map((d, i) => `<label class="chip${dayList(f).includes(i) ? " on" : ""}"><input type="checkbox" data-gf="${f}" data-gd="${i}"${dayList(f).includes(i) ? " checked" : ""} hidden>${d}</label>`).join("")}</div>`).join("")}
         <div class="hint">Ve dnech fitka ti Jídelníček poradí, jak přidat bílkoviny. Funguje to i v den, kdy zapíšeš trénink.</div>
+        ${f("walkGoal", "Cíl chůze (minut za týden)", 'step="10" min="0" max="2000" inputmode="numeric" placeholder="auto"', "Prázdné = podle tabulky pro pás, pomalu se zvyšuje.")}
         ${f("weight", "Startovní váha (kg)", 'step="0.1" inputmode="decimal"', "Po prvním vážení se cíle počítají z posledního zápisu.")}
         ${f("goal", "Cílová váha (kg)", 'step="0.1" inputmode="decimal"')}
         <label for="p_act">Pohyb</label><select id="p_act" data-p="act">
@@ -2582,7 +2641,8 @@ Prázdné = vrátit původní odhad.`, per);
       <div><b>${T.b} g</b><span class="small">bílkoviny</span></div>
       <div><b>${T.s} g</b><span class="small">sacharidy</span></div>
       <div><b>${T.t} g</b><span class="small">tuky</span></div></div>
-      <p class="small muted">Klidový výdej ${r0(T.bmr)} kcal, celkový výdej ${r0(T.tdee)} kcal. Tempo ${r1(T.perWeek)} kg za týden${left > 0 ? `, do cíle zbývá ${r1(left)} kg (asi ${Math.ceil(left / T.perWeek)} týdnů)` : ""}.</p>
+      <p class="small muted">Klidový výdej ${r0(T.bmr)} kcal, celkový výdej ${r0(T.tdee)} kcal. Tempo ${r1(T.perWeek)} kg za týden${left > 0 ? `, do cíle zbývá ${r1(left)} kg${T.perWeek > 0 ? ` (asi ${Math.ceil(left / T.perWeek)} týdnů)` : ""}` : ""}.${T.floor ? ` Níž než ${r0(KCAL_MIN)} kcal cíl nejde, proto je tempo pomalejší, než by odpovídalo zadanému deficitu.` : ""}</p>
+      ${+S.profile.tdeeAdj ? `<p class="small">Výdej je upravený podle skutečného hubnutí o ${S.profile.tdeeAdj > 0 ? "+" : "−"}${r0(Math.abs(S.profile.tdeeAdj))} kcal. <button class="chip" data-calib="0">Zrušit úpravu</button></p>` : ""}
       <button class="btn sec" data-scale>Přizpůsobit porce v jídelníčku tomuhle cíli</button>
       <p class="small muted">Po každých zhubnutých 5 kg ti to appka sama připomene.</p>`;
   }
