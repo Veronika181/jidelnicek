@@ -817,3 +817,12 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
   #todayGym .seg button { padding: 6px 5px; font-size: 13px; }
   .form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- pauza plánu ---------- */
+.pform { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: center; margin: 12px 0 4px; }
+.pform .inp { width: 100%; min-width: 0; }
+#pzMsg { color: var(--warn); font-weight: 600; margin: 6px 0; }
+#pzMsg:empty { display: none; }
+.pauses { list-style: none; padding: 0; margin: 6px 0; }
+.pauses li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.d7.off { opacity: .75; }

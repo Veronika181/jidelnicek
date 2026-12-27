@@ -8,7 +8,7 @@ A weekly meal planner that works on phones and computers, can be installed like 
 
 ## What it does
 
-- **Meal plan:** four built-in weeks with grams, calories and macros, plus a generator that builds a new week from the recipes. Small extras (coffee with milk, a spoon of oil) are logged with one tap.
+- **Meal plan:** four built-in weeks with grams, calories and macros, plus a generator that builds a new week from the recipes. Small extras (coffee with milk, a spoon of oil) are logged with one tap. The plan can be paused for illness or holidays: paused days are not rated and a mostly skipped week is repeated.
 - **Shopping list:** calculated from the plan for two people, grouped by department, with a price estimate, items you already have at home and discounts.
 - **Progress:** weigh-ins, measurements, charts of weight, eating and movement, and a PDF report. After about four weeks it compares the calorie estimate with real weight change and suggests a new target. A checklist guides the preparation before the first week.
 - **Recipes:** portions for one or two people, for one or two days.
@@ -28,6 +28,7 @@ Playwright + TypeScript, run in GitHub Actions on every push in Chromium (deskto
 | Shopping list | checking items, "at home" items, discounts and their expiry, importing a weekly deals file, HTML in user input shown as text |
 | Progress | saving a weigh-in, weekly change chart |
 | Calorie target | pace matches the 1,400 kcal floor, target suggested from real weigh-ins and logged meals, undo, weekly walking goal |
+| Pause | skipped weeks shift the plan, paused days left out of statistics, streaks and shopping, merging between devices |
 | Data safety | merging data from phone and computer: nothing lost or doubled, deleted entries stay deleted, re-entered ones stay, broken files rejected, undo |
 | Voice input | Czech sentences turned into foods and grams (inflection, number words, units), microphone errors, consent before first use |
 | Report, photos, gym | numbers in the printed report, photos resized and kept on the device only, workout log, walks, gym and walk days |
