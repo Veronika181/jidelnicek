@@ -178,7 +178,7 @@ window.EXAM = [
     "<b>Glykogeneze</b> je tvorba glykogenu, <b>glykogenolýza</b> jeho rozklad. V játrech je asi 100 g, ve svalech 300 až 500 g.",
     "<b>Jaterní glykogen</b> drží cukr v krvi, svalový slouží jen svalu.",
     "<b>Glukoneogeneze</b> je tvorba glukózy z laktátu, glycerolu a aminokyselin.",
-    "<b>Hladina nalačno</b> je zhruba 3,9 až 5,5 mmol/l. Hodnoty od 7,0 opakovaně ukazují na cukrovku, diagnózu ale dělá lékař.",
+    "<b>Hladina nalačno</b> je zhruba 3,9 až 5,6 mmol/l. Hodnoty od 7,0 opakovaně ukazují na cukrovku, diagnózu ale dělá lékař.",
     "<b>Fruktózu</b> zpracují hlavně játra. S glykogenem se ukládá i voda, proto na začátku diety váha rychle klesne."],
     q: [["Co je glykogenolýza?", ["Rozklad glykogenu na glukózu", "Tvorba glykogenu", "Rozklad tuku"], "Koncovka -lýza znamená rozklad."],
       ["Kde je větší celková zásoba glykogenu?", ["Ve svalech", "V játrech", "V mozku"], "Svaly mají zhruba 300 až 500 g, játra kolem 100 g."],

@@ -162,7 +162,7 @@ window.STUDY = [
     "<b>Aditiva (E čísla):</b> barviva, konzervanty, antioxidanty, emulgátory, sladidla. Bezpečnost hodnotí EFSA. E300 je vitamin C, takže samotné „éčko“ není strašák.",
     "<b>Bio:</b> zelený lístek EU, kontrolované hospodaření. Neznamená automaticky víc živin ani méně kalorií.",
     "<b>GMO:</b> označení je povinné nad 0,9 % ve složce.",
-    "<b>Kontrola:</b> SZPI (potraviny v obchodě), Státní veterinární správa (živočišné), hygienické stanice (stravování). Provozy mají systém HACCP.",
+    "<b>Kontrola:</b> SZPI (obchody a od roku 2025 i restaurace), Státní veterinární správa (živočišné), hygienické stanice (školní jídelny, nemocnice, sociální služby). Provozy mají systém HACCP.",
     "<b>Doma:</b> oddělit syrové a hotové, umýt ruce, maso prohřát na 70 °C a víc, lednice 0 až 5 °C."],
     q: [["Co znamená „spotřebujte do“?", ["Po tomto datu už nejíst", "Potom jen horší chuť", "Datum výroby"], "Je na rychle se kazících potravinách. Minimální trvanlivost je jiný údaj."],
       ["Jak je seřazené složení?", ["Od největšího množství", "Podle abecedy", "Podle ceny"], "První složky tvoří většinu výrobku."],

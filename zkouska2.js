@@ -106,7 +106,7 @@ window.ORAL = [
     "Děti 1 až 6 let: malé porce 5× denně, tuky neomezovat jako dospělým, žádné celé ořechy, nenutit a nepoužívat jídlo jako odměnu.",
     "Senioři: bílkoviny 1 až 1,2 g/kg, vitamin D, vápník, B12, měkčí jídla, pití podle plánu. Pozor na podvýživu a úbytek svalů."] },
   { id: "u7g", part: 7, how: "ústně", q: "Které dietní režimy stanovují lékaři a nutriční terapeuti?", a: [
-    "V nemocnicích je dietní systém s čísly. Každé zařízení ho může mít trochu upravený.",
+    "V nemocnicích je dietní systém, tradičně s čísly. Každé zařízení ho má trochu jiný. Novější doporučení ministerstva dělí diety na základní (3 FIT pro běžné pacienty, 3 MAL při riziku podvýživy) a speciální.",
     "0 tekutá, 1 kašovitá, 2 šetřící, 3 racionální (běžná strava).",
     "4 s omezením tuku, 5 s omezením zbytků (málo vlákniny), 6 nízkobílkovinná, 7 nízkocholesterolová.",
     "8 redukční, 9 diabetická, 10 neslaná šetřící, 11 výživná, 12 strava batolat, 13 strava větších dětí.",
@@ -164,7 +164,7 @@ window.ORAL = [
   { id: "u9b", part: 9, how: "ústně", q: "Jak se kontrolují potraviny a jaké jsou zásady bezpečnosti?", a: [
     "Za bezpečnost odpovídá výrobce a prodejce. Základ je nařízení 178/2002: dohledatelnost a stažení nebezpečné potraviny.",
     "HACCP: najít nebezpečí, určit kritické body, nastavit meze, sledovat, napravit, ověřit a zapsat.",
-    "Dozor: SZPI (obchody, výroba), Státní veterinární správa (maso, mléko, vejce), hygienické stanice (stravování). EU má výstražný systém RASFF.",
+    "Dozor: SZPI (obchody, výroba a od roku 2025 i restaurace), Státní veterinární správa (maso, mléko, vejce), hygienické stanice (školní jídelny, nemocnice, sociální služby). EU má výstražný systém RASFF.",
     "Doma: čistota, oddělit syrové od hotového, prohřát aspoň na 70 °C, uchovávat pod 5 °C nebo nad 60 °C.",
     "Hotové jídlo zchladit do dvou hodin, ohřívat jednou a důkladně, rozmrazovat v lednici.",
     "Časté nákazy: salmonela (vejce, drůbež), kampylobakter (drůbež), listerie (měkké sýry, lahůdky), norovirus. Ohrožení jsou děti, těhotné, senioři a nemocní."] },
