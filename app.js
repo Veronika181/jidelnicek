@@ -2005,7 +2005,7 @@ Prázdné = vrátit původní odhad.`, per);
     const list = [...S.pauses].sort((a, b) => b.from.localeCompare(a.from)).slice(0, 6), P = planInfo(), min = iso(P.start), today = todayISO();
     $("#modalBody").innerHTML = `<h2>⏸️ Pauza plánu</h2>
       <p class="small">Na nemoc, dovolenou nebo když to prostě nejde. Dny pauzy se nepočítají jako nesplněné, nepřeruší ti řadu a nenakupuje se na ně.</p>
-      <form id="pauseForm"><div class="pform">
+      <form id="pauseForm" novalidate><div class="pform">
         <label for="pzFrom">Od</label><input class="inp" type="date" id="pzFrom" min="${min}" max="${DATE_MAX}" value="${today < min ? min : today}" required>
         <label for="pzTo">Do (včetně)</label><input class="inp" type="date" id="pzTo" min="${min}" max="${DATE_MAX}">
       </div>
