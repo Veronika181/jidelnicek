@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, openApp, openTab } from './fixtures';
 
-const tabs = ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile'];
+const tabs = ['plan', 'shop', 'weight', 'recipes', 'gym', 'learn', 'profile'];
 
 for (const tab of tabs) {
   test(`záložka ${tab}: nepřetéká do strany a nemá vážné chyby přístupnosti`, async ({ page }) => {

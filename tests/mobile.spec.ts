@@ -34,7 +34,7 @@ test.describe('Úzká obrazovka', () => {
 
   test('nic nepřetéká do strany a výběr týdne je čitelný', async ({ page }) => {
     await openApp(page, { eaten: { [TODAY]: { 0: 1 } } });
-    for (const tab of ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile']) {
+    for (const tab of ['plan', 'shop', 'weight', 'recipes', 'gym', 'learn', 'profile']) {
       await openTab(page, tab as any);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), tab).toBeLessThanOrEqual(0);
     }
@@ -82,7 +82,7 @@ test('na nejužším telefonu nepřetéká žádná záložka', async ({ page })
   // Široké písmo: telefony ani Linux v CI nemají Segoe UI a text je tam širší než na Windows.
   await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
   const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  for (const t of ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile']) {
+  for (const t of ['plan', 'shop', 'weight', 'recipes', 'gym', 'learn', 'profile']) {
     await openTab(page, t);
     expect(await over(), t).toBeLessThanOrEqual(0);
     if (t === 'gym') for (const s of ['A', 'T', 'D']) {
