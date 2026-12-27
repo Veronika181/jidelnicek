@@ -890,3 +890,22 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .clrow .inp { width: 110px; flex: none; }
 .clres { margin: 2px 0 0; }
 .inp.bad { border-color: var(--warn); }
+
+/* ---------- příprava na zkoušku ---------- */
+.lseg { max-width: 100%; }
+#learn [hidden] { display: none; }
+@media (max-width: 480px) { .lseg { display: flex; width: 100%; } .lseg button { flex: 1; padding: 6px 4px; font-size: 14px; white-space: nowrap; } }
+.xstat { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+.xbox { background: var(--bg); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.xbox h3 { margin: 0 0 4px; }
+.xdet { border-top: 1px solid var(--line); padding: 10px 0; }
+.xdet > summary { cursor: pointer; font-weight: 600; }
+.xdet .llist { margin-top: 6px; }
+.btn.wide + .btn.wide { margin-top: 8px; }
+.lopts .btn.picked { background: var(--green); color: var(--card); border-color: var(--green); }
+.xnav { display: flex; gap: 8px; margin-top: 12px; }
+.xnav .btn { flex: 1; }
+.xtab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.xtab td, .xtab th { text-align: left; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.xtab td:last-child, .xtab th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+#report .xline { border-bottom: 1px solid #999; min-height: 9mm; padding-top: 3mm; }

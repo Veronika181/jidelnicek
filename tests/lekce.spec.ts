@@ -8,7 +8,7 @@ test('každá lekce má téma, text, úkol a kvíz s platnou odpovědí', async 
     return { n: L.length, ids: new Set(L.map((l: any) => l.id)).size,
       bad: L.filter((l: any) => !T[l.t] || !l.p.length || !l.tip || l.q.length !== 4 || l.q[1].length !== 3 || !l.q[1][l.q[2]] || !l.q[3]).map((l: any) => l.id) };
   });
-  expect(r).toEqual({ n: 24, ids: 24, bad: [] });
+  expect(r).toEqual({ n: 40, ids: 40, bad: [] });
 });
 
 test('kvíz vysvětlí chybu, uloží ji a lekce jde zopakovat', async ({ page }) => {
@@ -36,7 +36,7 @@ test('témata filtrují a v den fitka se nabídne pohyb', async ({ page }) => {
   await openTab(page, 'learn');
   await expect(page.locator('#view .btn.wide')).toContainText('Proč posilovat při hubnutí');
   await page.locator('[data-ltopic="hlava"]').click();
-  await expect(page.locator('.llist li')).toHaveCount(6);
+  await expect(page.locator('.llist li')).toHaveCount(10);
 });
 
 test('po přečtení všeho nabídne nejdřív lekci, která nevyšla', async ({ page }) => {
@@ -48,7 +48,13 @@ test('po přečtení všeho nabídne nejdřív lekci, která nevyšla', async ({
   });
   await page.reload();
   await openTab(page, 'learn');
-  await expect(page.locator('#view .btn.wide')).toContainText('Zopakovat: Pití přes den');
+  await expect(page.locator('#view .btn[data-lesson]')).toContainText('Zopakovat: Pití přes den');
+  await expect(page.locator('#view')).toContainText('Všechny lekce máš přečtené');
+  await page.locator('[data-daily]').click();
+  await expect(page.locator('#learn')).toContainText('otázka 1 z 10');
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await page.locator('.card [data-lpart="exam"]').click();
+  await expect(page.locator('#view')).toContainText('Plán na zkoušku');
 });
 
 for (const theme of ['light', 'dark']) test(`lekce jsou čitelné a nepřetékají na 320 px (${theme})`, async ({ page }) => {

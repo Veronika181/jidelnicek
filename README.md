@@ -12,7 +12,7 @@ A weekly meal planner that works on phones and computers, can be installed like 
 - **Shopping list:** calculated from the plan for two people, grouped by department, with a price estimate, items you already have at home and discounts.
 - **Progress:** weigh-ins, measurements, charts of weight, eating and movement, and a PDF report. After about four weeks it compares the calorie estimate with real weight change and suggests a new target. A checklist guides the preparation before the first week.
 - **Workouts:** two gym plans, five home workouts, six timed treadmill walks and a walk-to-run plan, all with a step-by-step guide.
-- **Learning:** 24 one-minute lessons with quiz and read-aloud, plus a study course for the Czech nutrition adviser qualification (12 topics, 132 questions, mock exam, practice client calculations) and a muscle map showing what was trained this week.
+- **Learning:** 40 one-minute lessons with quiz and read-aloud, plus a study course for the Czech nutrition adviser qualification (12 topics, 132 questions, mock exam, practice client calculations), a muscle map showing what was trained this week, and a 16-week exam plan: 18 written criteria, a timed 75-question mock test, 32 oral questions, 10 worked client cases and spaced repetition.
 - **Weekly meat prep:** what to season, vacuum and freeze for the whole week, sous-vide times and an evening reminder of which bag to thaw.
 - **Print:** the week with recipes and separate portions for two people.
 - **Recipes:** portions for one or two people, for one or two days.
