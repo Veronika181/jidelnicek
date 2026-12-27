@@ -38,6 +38,10 @@ test.describe('Jídelníček', () => {
     await expect(page.locator('#weekSel option')).toHaveCount(5);
     const [week] = (await stored(page)).customWeeks;
     expect(week.days.map((d: any) => d.meals.length)).toEqual([5, 5, 5, 5, 5, 5, 5]);
+    const names = week.days.map((d: any) => d.meals.map((m: any) => m.dish));
+    for (const first of [0, 2, 4]) expect(names[first + 1]).toEqual(names[first]);
+    const milk = (m: any) => m.items.some(([n, g]: any) => g >= 50 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n));
+    for (const d of week.days) expect([0, 1, 3].filter(i => milk(d.meals[i])).length).toBeLessThanOrEqual(1);
   });
 });
 

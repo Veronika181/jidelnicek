@@ -1,4 +1,4 @@
-import { test, expect, openApp } from './fixtures';
+import { test, expect, openApp, openTab, stored } from './fixtures';
 
 type Item = [string, number];
 type Food = { n: string; kcal: number; b: number; s: number; t: number; pack: number; dep: string };
@@ -37,6 +37,40 @@ test.describe('Data jídelníčku', () => {
     }
   });
 
+  test('Po a Út, St a Čt, Pá a So je všechno jídlo stejné, neděle je jiná', async ({ page }) => {
+    await openApp(page);
+    const weeks = await page.evaluate(() => (window as any).WEEKS.map((w: any) => w.days.map((d: any) => d.meals.map((m: any) => [m.dish, m.items]))));
+    for (const w of weeks) {
+      for (const first of [0, 2, 4]) expect(w[first + 1]).toEqual(w[first]);
+      expect(w[6]).not.toEqual(w[5]);
+      for (const d of w) expect(new Set(d.map((m: any) => m[0])).size).toBe(5);
+    }
+  });
+
+  test('v žádném období není ke snídani a svačinám víc než jedno jogurtové jídlo denně', async ({ page }) => {
+    await openApp(page);
+    const bad = await page.evaluate(() => {
+      const w = window as any, rec = new Map<string, any>(w.MORE_RECIPES.map((r: any) => [r.dish, r]));
+      const milk = (items: any[]) => items.some(([n, g]) => g >= 50 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n));
+      return Object.entries<any>(w.SEASONS).flatMap(([s, S]) => w.WEEKS.flatMap((wk: any, i: number) => wk.days
+        .filter((d: any) => [0, 1, 3].filter(mi => { const m = d.meals[mi], to = (S.swap[i] || {})[m.dish]; return milk(to ? rec.get(to).items : m.items); }).length > 1)
+        .map((d: any) => `${s} T${i + 1} ${d.day}`)));
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test('výměna jídla platí pro oba stejné dny, neděle zůstane', async ({ page }) => {
+    await openApp(page);
+    await openTab(page, 'recipes');
+    await page.getByText('Kuřecí noky se špenátem').first().click();
+    await page.locator('#insDay').selectOption('3');
+    await page.locator('#insMeal').selectOption('4');
+    await page.locator('#insGo').click();
+    await expect(page.getByText('Vloženo na oba dny: Kuřecí noky se špenátem')).toBeVisible();
+    const days = Object.values<any>((await stored(page)).plans)[0].days;
+    expect(days.map((d: any) => d.meals[4].dish === 'Kuřecí noky se špenátem')).toEqual([false, false, true, true, false, false, false]);
+  });
+
   test('obědy a večeře se ve všech týdnech vaří na dva dny', async ({ page }) => {
     await openApp(page);
     const cooked = await page.evaluate(() => (window as any).WEEKS.map((w: any) => w.days.map((d: any) => [d.meals[2].dish, d.meals[4].dish])));
@@ -46,9 +80,9 @@ test.describe('Data jídelníčku', () => {
       expect(new Set(week.flat()).size).toBe(8);
     }
     // středa vaří dvojnásobek, čtvrtek jen ohřívá
-    await expect(page.getByText('uvařit 3', { exact: true })).toBeVisible();
+    await expect(page.getByText('uvařit 4', { exact: true })).toBeVisible();
     await page.locator('[data-day="3"]').first().click();
-    await expect(page.getByText('📦 3', { exact: true })).toBeVisible();
+    await expect(page.getByText('📦 4', { exact: true })).toBeVisible();
   });
 
   test('potraviny ani recepty nejsou dvakrát', async ({ page }) => {

@@ -530,11 +530,16 @@
       : `Jídelníček má v průměru ${r0(A.avg)} kcal, tvůj cíl je <b>${r0(A.T.kcal)} kcal</b>.`;
     return `<div class="card notice portion"><span>${msg} Gramy masa, příloh a sýrů upravím, zeleninu a ovoce nechám.</span><button class="btn" data-scale>Upravit porce</button></div>`;
   }
+  // Jogurt, skyr, tvaroh a cottage stačí jednou denně ke snídani nebo svačině.
+  const isMilk = items => (items || []).some(([n, g]) => g >= 50 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n));
+  // Co se bez manžela chystá na dva dny. Toasty, vajíčka na pánvi a svačiny se dělají čerstvé.
+  const PREP_AHEAD = /kaše|lívance|pomazánk|pohár|pudink|natvrdo/i;
   function cookInfo(wk, di) {
     const day = wk.days[di], prev = wk.days[di - 1], next = wk.days[di + 1], k = +S.profile.husband || 0;
     const cook = [], box = [];
     day.meals.forEach((m, mi) => {
       const same = d => d && d.meals[mi] && d.meals[mi].dish === m.dish;
+      if (!m.husband && !PREP_AHEAD.test(m.dish)) return;
       if (same(prev)) { box.push(m); return; }
       const days = same(next) ? 2 : 1;
       if (days === 2 || m.husband) cook.push({ m, days, people: m.husband && k ? 2 : 1, mult: (1 + (m.husband ? k : 0)) * days });
@@ -547,7 +552,7 @@
     return `<div class="card cook"><h2>${isToday(S.week, S.day) ? "Dnes" : "Tenhle den"} v kuchyni</h2>
       ${cook.map(c => `<details class="cookrow"><summary><span class="ci">🍳</span><span><b>${esc(c.m.dish)}</b><br><span class="small muted">${esc(c.m.meal)} · ${c.days === 2 ? "uvař na 2 dny" : "uvař na dnes"}${c.people === 2 ? " · pro vás dva" : ""}</span></span></summary>
         <div class="small"><div class="muted" style="margin:4px 0">Celkem uvař:</div>${c.m.items.filter(i => i[0] && i[1]).map(([n, g]) => `<div class="row between"><span>${esc(n)}</span><b>${grams(g * c.mult)}</b></div>`).join("")}</div></details>`).join("")}
-      ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · z krabičky, jen ohřát</span></span></div>`).join("")}
+      ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · ${m.husband ? "z krabičky, jen ohřát" : "připravené ze včerejška"}</span></span></div>`).join("")}
     </div>`;
   }
   // Co udělat dnes večer, ať je zítra snídaně i vaření bez hledání
@@ -880,8 +885,9 @@
     const pools = { "Snídaně": [], "Svačina": [], "Oběd / večeře": [] };
     catalog().forEach(e => { if (S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
     const used = new Set(), gm = monthOf(weekStart(S.week)); // jídla v sezóně mají přednost
-    const pick = cat => {
+    const pick = (cat, noMilk) => {
       let pool = pools[cat].filter(e => !used.has(e.dish)); if (!pool.length) pool = pools[cat];
+      if (noMilk) { const p = pool.filter(e => !isMilk(e.items)); if (p.length) pool = p; }
       const sl = saleList();
       const wts = pool.map(e => (S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1) * (sl.length && e.items.some(([n]) => sl.includes(n)) ? 3 : 1) * (inSeason(e.items, gm) ? 2 : outSeason(e.items, gm) ? .3 : 1));
       let r = Math.random() * wts.reduce((a, b) => a + b, 0);
@@ -894,14 +900,15 @@
     const days = DAY_NAMES.map(d => ({ day: d, meals: [] }));
     for (const g of groups) {
       const b = pick("Snídaně"), l = pick("Oběd / večeře"), dn = pick("Oběd / večeře");
+      const s1 = pick("Svačina", isMilk(b.items)), s2 = pick("Svačina", isMilk(b.items) || isMilk(s1.items)), ahead = PREP_AHEAD.test(b.dish);
       g.forEach((di, j) => {
         const two = g.length === 2, first = j === 0;
         const cook = two ? (first ? "Vař dvojnásobek (pro 2 dny), půlku dej do krabiček." : "Ze včerejška, stačí ohřát.") : "";
         days[di].meals = [
-          mk("Snídaně", b, false, two ? (first ? "Připrav rovnou na 2 rána." : "Připraveno ze včerejška.") : ""),
-          mk("Svačina", pick("Svačina"), false),
+          mk("Snídaně", b, false, two && ahead ? (first ? "Připrav rovnou na 2 rána." : "Připraveno ze včerejška.") : ""),
+          mk("Svačina", s1, false),
           mk("Oběd", l, true, cook),
-          mk("Svačina 2", pick("Svačina"), false),
+          mk("Svačina 2", s2, false),
           mk("Večeře", dn, true, cook)];
       });
       fitDays(g.map(i => days[i]), target);
@@ -912,7 +919,7 @@
     const nf = Object.values(S.fav).filter(v => v === 1).length, nd = Object.values(S.fav).filter(v => v === -1).length;
     $("#modalBody").innerHTML = `<h2>✨ Nový týden</h2>
       <p>Sestavím nový týden z receptů v appce a gramy nastavím tak, aby každý den seděl na tvůj cíl${targets() ? ` (${r0(targets().kcal)} kcal)` : ""}.</p>
-      <label class="row" style="margin:10px 0"><input type="checkbox" id="genPrep" checked> Vaření na 2 dny dopředu (obědy a večeře do krabiček)</label>
+      <label class="row" style="margin:10px 0"><input type="checkbox" id="genPrep" checked> Dva dny po sobě stejné jídlo (Po a Út, St a Čt, Pá a So, neděle zvlášť)</label>
       ${saleList().length ? `<p class="small">🏷️ Přednost dostanou jídla s tím, co je v akci: <b>${saleList().map(n => esc(searchName(n))).join(", ")}</b>.</p>` : `<p class="small muted">🏷️ Tip: v Nákupu si označ, co je v akci, a já dám přednost jídlům s tím.</p>`}
       <p class="small muted">Častěji vyberu recepty s ❤️ (máš jich ${nf}) a tvoje vlastní. Recepty s 👎 (${nd}) vynechám. Nový týden se přidá za ostatní a můžeš ho upravovat jako kterýkoli jiný.</p>
       <button class="btn" type="button" data-m="gen">Sestavit týden</button>`;
@@ -1272,10 +1279,16 @@
       $("#modal").close();
       S.day = d; S.planView = "day"; S.tab = "plan";
       document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === "plan"));
-      withUndo(`Vloženo: ${entry.dish}`, () => {
-        const m = editableWeek(S.week).days[d].meals[mi];
-        m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
-        m.husband = /Oběd|Večeře/.test(m.meal);
+      // Po a Út, St a Čt, Pá a So jí stejně, takže výměna platí pro oba dny. Den, který už byl, zůstane.
+      const old = week(S.week).days[d].meals[mi].dish, d2 = d === 6 ? -1 : d ^ 1, m2 = d2 >= 0 && week(S.week).days[d2].meals[mi];
+      const t2 = d2 >= 0 ? dayDate(S.week, d2) : null, both = !!m2 && m2.dish === old && !(t2 != null && t2 < tOf(todayISO()));
+      withUndo(`Vloženo${both ? " na oba dny" : ""}: ${entry.dish}`, () => {
+        const days = editableWeek(S.week).days;
+        (both ? [d, d2] : [d]).forEach(x => {
+          const m = days[x].meals[mi];
+          m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
+          m.husband = /Oběd|Večeře/.test(m.meal);
+        });
       });
       return window.scrollTo(0, 0);
     }
@@ -1901,7 +1914,8 @@ Prázdné = vrátit původní odhad.`, per);
     const mi = day.meals.findIndex(m => /^Svačina 2/.test(m.meal)) >= 0 ? day.meals.findIndex(m => /^Svačina 2/.test(m.meal)) : day.meals.findIndex(m => /^Svačina/.test(m.meal));
     if (mi < 0) return null;
     const m = day.meals[mi], has = m.items.find(i => PROT_SRC.includes(i[0]));
-    const food = has ? has[0] : "Skyr bílý", g = has ? 100 : 150, f = FOOD[food];
+    const milk = day.meals.some(x => /Snídaně|Svačina/.test(x.meal) && isMilk(x.items)); // druhý jogurt za den nepřidávat
+    const food = has ? has[0] : milk ? "Krůtí šunka výběrová" : "Skyr bílý", g = has ? 100 : milk ? 80 : 150, f = FOOD[food];
     return { mi, m, food, g, kcal: f.kcal * g / 100, b: f.b * g / 100 };
   }
   function gymCard(day, key) {
