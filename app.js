@@ -999,7 +999,7 @@
         <li>Zkouška se jmenuje <b>Výživový poradce / výživová poradkyně (69-042-N)</b>. Má test o 75 otázkách, ústní a praktickou část. V testu potřebuješ aspoň 80 % a zároveň aspoň polovinu v každé části.</li>
         <li>Prakticky se zkouší měření klienta, výpočet energie, jídelníček na den a vedení rozhovoru. To trénuj i s živým člověkem.</li>
         <li>Na celou zkoušku je 2 až 2,5 hodiny, z toho 75 minut na test. Zkouší dvoučlenná komise.</li>
-        <li>Cenu a termíny má každý zkoušející jiné, zavolej jim. Zeptej se i na přístroj na složení těla a na program, ve kterém budeš dělat jídelníček.</li>
+        <li>Cenu a termíny má každý zkoušející jiné.</li>
         <li>Před placením kurzu si ověř, jestli tě opravdu připraví na tuhle zkoušku. Podmínky pro podnikání ti potvrdí živnostenský úřad.</li>
         <li>Výživová poradkyně radí zdravým lidem. Nemocné vede lékař a nutriční terapeut.</li></ul>
         <p class="small"><a href="https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard" target="_blank" rel="noopener">Oficiální požadavky a seznam zkoušejících</a></p></details>

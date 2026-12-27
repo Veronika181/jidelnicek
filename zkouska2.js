@@ -275,5 +275,5 @@ window.EXAM_PLAN = [
   { name: "Hubnutí, sport a nemoci", w: [], o: ["u7b", "u7d", "u7g", "u7h"], m: "m6", task: "Sestav redukční den na 1 600 kcal a stopni si čas. Cíl je do 30 minut." },
   { name: "Doplňky stravy", w: [], o: ["u8a", "u8b", "u8c", "u8d", "u8e"], m: "m7", task: "Přečti obal jednoho doplňku a najdi všechny povinné údaje." },
   { name: "Klient a psychologie", w: [], o: ["u10a", "u10b", "u10c", "u11b"], m: "m8", task: "Zahraj si s někým rozhovor: jednou je ostýchavý, jednou naštvaný klient." },
-  { name: "Generálka", w: [], o: [], m: ["m9", "m10"], full: true, task: "Udělej celý test na čas a pak si vylosuj pět ústních otázek. Zavolej zkoušejícímu a zjisti termín, cenu, přístroj a program na jídelníček." }
+  { name: "Generálka", w: [], o: [], m: ["m9", "m10"], full: true, task: "Udělej celý test na čas a pak si vylosuj pět ústních otázek." }
 ];
