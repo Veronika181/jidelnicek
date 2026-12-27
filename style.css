@@ -909,3 +909,20 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .xtab td, .xtab th { text-align: left; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .xtab td:last-child, .xtab th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
 #report .xline { border-bottom: 1px solid #999; min-height: 9mm; padding-top: 3mm; }
+/* poslech, ústní nanečisto, záchrana a zbytky */
+.plbar { display: flex; gap: 8px; margin: 10px 0; }
+.plbar .btn { flex: 0 0 56px; }
+.plbar [data-pl="toggle"] { flex: 1; }
+.player .snotes li { padding: 4px 8px; border-radius: 8px; }
+.player .snotes .now { background: var(--green-bg); }
+.omlist label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.omlist input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--green); }
+#learn .btn.wide + .btn.wide { margin-top: 8px; }
+#rescue .rescue { margin-bottom: 8px; padding: 12px 14px; }
+#rescue summary { cursor: pointer; }
+#rescue summary .small { display: block; margin-top: 2px; }
+#rescue .ingr { display: block; margin: 10px 0; }
+#left #leftIn { text-align: left; }
+#left .say { margin: 6px 0; }
+#left .say + .small:empty { display: none; }
+#rescue h2, #left h2 { outline: 0; }
