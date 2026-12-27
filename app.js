@@ -1118,7 +1118,7 @@
         <li>Změř nejtlustší místo a vař podle tabulky. Sáček musí být celý pod vodou. Když je kousek mezi dvěma řádky, platí delší čas.</li>
         <li>${end}</li>
       </ol>
-      <table class="items svtable"><tr class="muted small"><td>Tloušťka</td><td class="k">Čas při ${sv.t} °C</td></tr>${sv.times.map(([a, b]) => `<tr><td>${a}</td><td class="k"><b>${b}</b></td></tr>`).join("")}</table>
+      <table class="svtable"><tr class="muted small"><td>Tloušťka</td><td>Čas při ${sv.t} °C</td></tr>${sv.times.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</table>
       <p class="small"><b>Na zítra:</b> sáček neotvírej, dej ho hned na 30 minut do vody s ledem a pak do lednice. Sněz do 3 dnů, nebo zamraz. Před jídlem pořádně prohřej, uvnitř aspoň na 70 °C. Na studeno jen rovnou z lednice.</p>
       <p class="small muted">Časy platí pro maso z lednice, ne zmrzlé. Nezkracuj je a teplotu nesnižuj. Mleté maso takhle nevař. Pro těhotné, malé děti a lidi s oslabenou imunitou maso propeč běžně.</p></details>`;
   }

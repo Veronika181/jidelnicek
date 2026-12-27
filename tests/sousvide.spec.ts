@@ -62,6 +62,7 @@ test.describe('Sous-vide', () => {
     await show(page, 'Sous-vide losos s bramborem a jogurtovou omáčkou');
     await expect(page.locator('#modal .svtable')).toBeVisible();
     await expect(page.locator('#modal .svtable tr')).toHaveCount(4);
+    for (const t of ['1 h 15 min', '1 h 45 min', '2 h 15 min']) await expect(page.locator('#modal .svtable').getByText(t)).toBeVisible();
     expect(await page.locator('#modal').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   });
 
