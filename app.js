@@ -427,8 +427,8 @@
   }
   const dayKey = (w, d) => { const t = dayDate(w, d); return t != null ? iso(t) : `t${w}d${d}`; };
   const eatenCount = key => Object.values(S.eaten[key] || {}).filter(Boolean).length;
-  // "Jedla jsem jinak": S.ate[den][číslo jídla] = {name, items, kcal}, S.ate[den].x = jídla navíc
-  function entryN(e) { const r = nutr(e.items || []); r.kcal += +e.kcal || 0; return r; }
+  // "Jedla jsem jinak": S.ate[den][číslo jídla] = {name, items, kcal, b}, S.ate[den].x = jídla navíc
+  function entryN(e) { const r = nutr(e.items || []); r.kcal += +e.kcal || 0; r.b += +e.b || 0; return r; }
   function dayEaten(key, day) {
     const eaten = S.eaten[key] || {}, alt = S.ate[key] || {}, r = { kcal: 0, b: 0, n: 0, over: 0 };
     day.meals.forEach((m, mi) => {
@@ -688,6 +688,7 @@
           <button class="chip eat${isEaten ? " on" : ""}" data-eat="${mi}">${isEaten ? "✓ Snědeno" : "Snědla jsem"}</button>
           ${a ? "" : `<button class="chip" data-alt="${mi}">🔄 Jedla jsem jinak</button>`}
           ${canRescue(m, isEaten || a) ? `<button class="chip" data-rescue="${mi}">⏱️ Nestihla jsem navařit</button>` : ""}
+          ${!isEaten && !a && /^(Oběd|Večeře)/.test(m.meal) ? `<button class="chip" data-eatout="${mi}">🍴 Jím venku</button>` : ""}
           <button class="chip addfood" data-add="${mi}">+ potravina</button>
           <button class="chip" data-recipe="${mi}">📖 Postup</button>
           <button class="chip fold" data-fold="${mi}" aria-expanded="${open}">${open ? "▴ Sbalit" : isEaten ? "▾ Ukázat" : "✎ Upravit"}</button>
@@ -783,7 +784,7 @@
   }
   function addQuick(i) {
     const q = quickList()[i], key = dayKey(S.week, S.day); if (!q) return;
-    const e = JSON.parse(JSON.stringify({ name: q.name, items: q.items || [], kcal: q.kcal || 0 }));
+    const e = JSON.parse(JSON.stringify({ name: q.name, items: q.items || [], kcal: q.kcal || 0, b: q.b || undefined }));
     withUndo(`${q.name}: ${r0(entryN(e).kcal)} kcal zapsáno`, () => { const o = S.ate[key] = S.ate[key] || {}; (o.x = o.x || []).push(e); });
     const b = document.querySelector(`[aria-label^="Přidat: ${CSS.escape(q.name)},"]`); if (b) b.focus({ preventScroll: true });
   }
@@ -823,13 +824,15 @@
   let AL = null;
   function openAlt(which) {
     const key = dayKey(S.week, S.day), cur = which === "x" ? null : (S.ate[key] || {})[which];
-    AL = { which, key, name: cur ? cur.name || "" : "", items: cur ? JSON.parse(JSON.stringify(cur.items || [])) : [], kcal: cur && cur.kcal ? cur.kcal : "" };
+    AL = { which, key, name: cur ? cur.name || "" : "", items: cur ? JSON.parse(JSON.stringify(cur.items || [])) : [], kcal: cur && cur.kcal ? cur.kcal : "", b: cur && cur.b || 0, bk: cur && cur.kcal || 0 };
     if (!AL.items.length) AL.items.push(["", 100]);
     drawAlt(); if (!$("#modal").open) $("#modal").showModal();
   }
+  // Bílkoviny z odhadu (Jím venku) se při změně kalorií poměrně přepočítají
+  const alB = () => AL.b && AL.bk ? Math.round(AL.b * Math.max(0, +AL.kcal || 0) / AL.bk) : 0;
   function drawAlt() {
     const m = AL.which === "x" ? null : week(S.week).days[S.day].meals[+AL.which];
-    const n = entryN({ items: AL.items, kcal: AL.kcal });
+    const n = entryN({ items: AL.items, kcal: AL.kcal, b: alB() });
     $("#modalBody").innerHTML = `<h2>${m ? "Jedla jsem jinak" : "Snědla jsem něco navíc"}</h2>
       ${m ? `<p class="small muted">Místo: ${esc(m.meal)} · ${esc(m.dish)} (${r0(nutr(m.items).kcal)} kcal)</p>` : ""}
       <div class="ed">
@@ -896,7 +899,7 @@
       alSync();
       const items = AL.items.filter(i => i[0] && i[1]), kcal = Math.max(0, +AL.kcal || 0);
       if (!items.length && !kcal) return alert("Vyber potravinu, nebo napiš odhad kalorií.");
-      const entry = { name: AL.name.trim(), items, kcal: kcal || 0 }, { which, key } = AL;
+      const entry = { name: AL.name.trim(), items, kcal: kcal || 0, ...(alB() ? { b: alB() } : {}) }, { which, key } = AL;
       AL = null; $("#modal").close();
       withUndo(which === "x" ? "Zapsáno" : "Zapsáno, jídlo je odškrtnuté", () => {
         const o = S.ate[key] = S.ate[key] || {};
@@ -1486,7 +1489,7 @@
       });
     }
     if (t.dataset.wskip != null) { S.weighSkip = todayISO(); save(true); return render(); }
-    if (t.dataset.out != null) return showOut(0);
+    if (t.dataset.out != null) return openOut();
     if (t.dataset.pause != null) return showPause();
     if (t.dataset.resume != null) return endPause();
     if (t.dataset.sumnav != null) { sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
@@ -1538,6 +1541,7 @@
     }
     if (t.dataset.openrec != null) return showRecipe(t.dataset.openrec);
     if (t.dataset.rescue != null) return showRescue(+t.dataset.rescue);
+    if (t.dataset.eatout != null) return openOut(+t.dataset.eatout);
     if (t.dataset.leftopen != null) return showLeft();
     if (t.dataset.newrec != null) return openEditor(null);
     if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { tomb("w:" + dd); S.weights = S.weights.filter(w => w.date !== dd); }); }
@@ -2530,59 +2534,45 @@ Prázdné = vrátit původní odhad.`, per);
       <form id="qwform" class="row"><input class="inp" type="number" id="qwkg" step="0.1" min="30" max="300" placeholder="kg" inputmode="decimal" required style="width:90px"><button class="btn">Zapsat</button><button class="btn sec" type="button" data-wskip>Dnes ne</button></form></div>`;
   }
 
-  // ---------- tipy, když jím venku ----------
-  const OUT_TIPS = [
-    { i: "🍺", n: "Česká hospoda",
-      good: ["Kuřecí steak nebo plátek na grilu s grilovanou zeleninou nebo vařenými brambory", "Vývar nebo hovězí polévka místo předkrmu", "Ryba na másle s bramborem, máslo klidně nech na talíři", "Utopenec nebo tvarůžky k pivu jen jako malá porce"],
-      avoid: ["Smažený sýr nebo řízek s hranolky a tatarkou (klidně 1 200 kcal i víc)", "Svíčková a guláš se 6 knedlíky", "Druhé a třetí pivo, každé má kolem 200 kcal"],
-      tip: "Řekni si o půl porce přílohy nebo o zeleninu navíc místo knedlíku. U piva si dej jedno a pak vodu nebo nealko." },
-    { i: "🍔", n: "Fast food",
-      good: ["Obyčejný hamburger nebo cheeseburger místo dvojitého", "Wrap nebo burger s grilovaným kuřetem místo smaženého", "Malý salát nebo zelenina místo hranolků", "Voda, neslazený čaj nebo kola bez cukru"],
-      avoid: ["Menu ve velké velikosti (hranolky a sladké pití snadno dají 700 kcal navíc)", "Dvojité a trojité burgery s omáčkou a slaninou", "Shake a dezert k menu"],
-      tip: "Objednej si zvlášť, ne menu. Jeden burger s malými hranolky a vodou se do dne ještě vejde." },
-    { i: "🍕", n: "Pizzerie a italská kuchyně",
-      good: ["Pizza s tenkým těstem a šunkou, zeleninou nebo tuňákem, sněz půlku a zbytek si vezmi s sebou", "Těstoviny s rajčatovou omáčkou (pomodoro, arrabbiata)", "Grilované kuře nebo ryba se salátem", "Minestrone polévka"],
-      avoid: ["Pizza se čtyřmi sýry, salámem a extra sýrem", "Carbonara a smetanové omáčky", "Česnekové pečivo jako předkrm, to je klidně 400 kcal navíc"],
-      tip: "Půl pizzy plus velký salát bez dresinku je skvělá volba. Druhou půlku máš na zítřejší oběd." },
-    { i: "🥢", n: "Asijská kuchyně",
-      good: ["Kuře nebo krevety s rýží a zeleninou (wok bez smažení)", "Polévka pho nebo miso", "Sushi s rybou a zeleninou, hlavně maki a nigiri", "Kuře teriyaki, omáčku si nech zvlášť"],
-      avoid: ["Smažené závitky, tempura a kuře v těstíčku", "Smažená rýže a nudle se spoustou oleje", "Sladkokyselá omáčka a majonézové sushi rolky"],
-      tip: "Řekni si o víc zeleniny a omáčku zvlášť. Rýži stačí polovina misky." },
-    { i: "🥙", n: "Kebab a bistro",
-      good: ["Kebab na talíři se zeleninou a malou porcí příloh", "Kebab v tortille s jednou omáčkou (jogurtovou nebo česnekovou s mírou)", "Falafel se salátem a hummusem"],
-      avoid: ["Kebab box s hranolky a omáčkami (běžně přes 1 000 kcal)", "Extra sýr a dvě omáčky", "Langoš se vším"],
-      tip: "V tortille si zapiš asi 600–700 kcal. Večeře pak může být lehčí, třeba tvaroh nebo šunka se zeleninou." },
-    { i: "🎂", n: "Oslava a narozeniny",
-      good: ["Talíř si naplň do poloviny zeleninou a masem, až pak ostatním", "Chlebíček nebo dva, ne celý tác", "Jeden kousek dortu, ten si opravdu vychutnej", "Před oslavou se normálně najez, ať nepřijdeš hladová"],
-      avoid: ["Ujídání u stolu jen tak z misek (chipsy, oříšky, sladkosti)", "Sladké přípitky a míchané drinky", "Pocit, že už je to stejně jedno a den je ztracený"],
-      tip: "Jeden den nic nezkazí. Hlídej hlavně to, ať se z jednoho večera nestane celý víkend." },
-    { i: "☕", n: "Kavárna a cukrárna",
-      good: ["Káva s mlékem bez sirupu (cappuccino, flat white)", "Ovocný salát nebo jogurt s ovocem", "Jeden menší zákusek místo dvou", "Toast se šunkou a sýrem jako svačina"],
-      avoid: ["Frappé a latte se sirupem a šlehačkou (i 400 kcal)", "Croissant s náplní a dort ke kávě dohromady", "Horká čokoláda se šlehačkou"],
-      tip: "Zákusek si zapiš jako svačinu, ať víš, kolik ti zbývá. Cukr do kávy klidně vynech." },
-    { i: "🍷", n: "Alkohol",
-      good: ["Suché víno nebo vinný střik", "Pivo malé nebo nealko pivo", "Destilát s vodou nebo kolou bez cukru", "Mezi každým drinkem sklenice vody"],
-      avoid: ["Míchané koktejly (piña colada, mojito se sirupem)", "Pivo jedno za druhým", "Jídlo po půlnoci (hranolky, pizza, kebab)"],
-      tip: "Alkohol zpomaluje spalování tuků a zvyšuje chuť k jídlu. Nejlíp ho držet na 1–2 skleničkách." }
-  ];
-  function showOut(i) {
-    const o = OUT_TIPS[i];
-    $("#modalBody").innerHTML = `<h2>🍴 Jím venku</h2>
-      <div class="outtabs">${OUT_TIPS.map((x, k) => `<button class="chip${k === i ? " on" : ""}" type="button" data-outi="${k}">${x.i} ${esc(x.n)}</button>`).join("")}</div>
-      <div class="outcard">
-        <h3>${o.i} ${esc(o.n)}</h3>
-        <div class="outgood"><b>👍 Dobrá volba</b><ul>${o.good.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        <div class="outbad"><b>⚠️ Pozor na</b><ul>${o.avoid.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        <p class="small"><b>💡 Tip:</b> ${esc(o.tip)}</p>
-      </div>
-      <p class="small muted">Platí všude: bílkoviny a zelenina napřed, omáčky a dresinky zvlášť, sladké pití jen bez cukru. Když se den nepovede, nic nedoháněj hladověním, zítra jeď normálně podle plánu.</p>
-      <button class="btn" type="button" data-outlog>📝 Zapsat, co jsem snědla</button>`;
-    if (!$("#modal").open) $("#modal").showModal();
+  // ---------- jím venku: co si dát a rovnou to zapsat ----------
+  // OUT = kam jdu (i) a kam se to zapíše (to: číslo jídla, nebo "x" = navíc)
+  let OUT = { i: 0, to: "x" };
+  const outFree = mi => { const k = dayKey(S.week, S.day); return !(S.eaten[k] || {})[mi] && !(S.ate[k] || {})[mi]; };
+  function openOut(mi) {
+    const slots = week(S.week).days[S.day].meals.map((m, k) => k).filter(k => outFree(k) && /^(Oběd|Večeře)/.test(week(S.week).days[S.day].meals[k].meal));
+    OUT = { i: OUT.i, to: mi != null ? mi : slots.length ? slots[0] : "x" }; showOut();
+  }
+  function showOut(focus) {
+    const o = window.EATOUT[OUT.i], day = week(S.week).days[S.day], m = OUT.to === "x" ? null : day.meals[OUT.to], K = m ? nutr(m.items).kcal : 0;
+    const to = day.meals.map((x, k) => [k, x.meal]).filter(([k, n]) => outFree(k) && /^(Oběd|Večeře)/.test(n)).concat([["x", "Navíc"]]);
+    const cmp = kcal => !m ? "Zapíše se jako jídlo navíc." : Math.abs(kcal - K) <= 50 ? "Vyjde to stejně jako plánované jídlo." : `Celá porce má asi o ${r0(Math.abs(kcal - K))} kcal ${kcal > K ? "víc" : "míň"} než plánované jídlo.`;
+    const group = (ok, t) => { const l = o.d.map((d, k) => [d, k]).filter(([d]) => d[3] === ok); return l.length ? `<h3 class="pickh">${t}</h3>${l.map(([[n, kcal, b, , tip], k]) => `<details class="card rescue"><summary><b>${esc(n)}</b><span class="small muted">asi ${r0(kcal)} kcal · ${b} g bílkovin</span></summary>
+        <p class="small">💡 ${esc(tip)}</p><p class="small muted">${cmp(kcal)}</p>
+        <div class="outb"><button type="button" class="btn" data-outd="${k}">Zapsat celé</button><button type="button" class="btn sec" data-outd="${k}" data-half="1">Zapsat půlku</button></div></details>`).join("")}` : ""; };
+    const list = (c, t, l) => l ? `<div class="${c}"><b>${t}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+    $("#modalBody").innerHTML = `<div id="out"><h2 tabindex="-1">🍴 Jím venku</h2>
+      <div class="outtabs" role="group" aria-label="Kam jdeš">${window.EATOUT.map((x, k) => `<button class="chip${k === OUT.i ? " on" : ""}" type="button" data-outi="${k}" aria-pressed="${k === OUT.i}">${x.icon} ${esc(x.name)}</button>`).join("")}</div>
+      <div class="small muted">${isToday(S.week, S.day) ? "Dnes" : esc(day.day)} zapsat jako:</div>
+      <div class="outtabs" role="group" aria-label="Zapsat jako">${to.map(([k, n]) => `<button class="chip${k === OUT.to ? " on" : ""}" type="button" data-outto="${k}" aria-pressed="${k === OUT.to}">${esc(n)}</button>`).join("")}</div>
+      <p class="small"><b>💡 Tip:</b> ${esc(o.tip)}</p>
+      ${group(2, "👍 Dobrá volba")}${group(1, "👌 Jde to")}${group(0, "🍴 Radši půlku")}
+      ${o.good ? `<details class="card rescue outcard"><summary><b>Další rady a na co pozor</b></summary>${list("outgood", "👍 Dobrá volba", o.good)}${list("outbad", "⚠️ Pozor na", o.avoid)}</details>` : ""}
+      <button class="btn sec wide" type="button" data-outlog>📝 Není to tu, zapíšu ručně</button>
+      <p class="small muted">Kalorie jsou hrubý odhad na běžnou porci, každý podnik vaří jinak. Uvařené jídlo z plánu dej do lednice a sněz ho do dvou dnů od uvaření. Když se den nepovede, nic nedoháněj hladověním, zítra jeď normálně podle plánu.</p></div>`;
+    if (!$("#modal").open) $("#modal").showModal(); if (!focus) $("#modal").scrollTop = 0; $(focus || "#out h2").focus({ preventScroll: true });
   }
   $("#modal").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.outi != null) return showOut(+b.dataset.outi);
-    if (b.dataset.outlog != null) { $("#modal").close(); S.tab = "plan"; S.planView = "day"; if (goToday()) save(true); render(); openAlt("x"); }
+    const b = e.target.closest("[data-outi], [data-outto], [data-outd], [data-outlog]"); if (!b) return; const d = b.dataset;
+    if (d.outi != null) { OUT.i = +d.outi; return showOut(`[data-outi="${d.outi}"]`); }
+    if (d.outto != null) { OUT.to = d.outto === "x" ? "x" : +d.outto; return showOut(`[data-outto="${d.outto}"]`); }
+    const to = OUT.to, key = dayKey(S.week, S.day); $("#modal").close();
+    if (d.outlog != null) return openAlt(to);
+    const [n, kcal, prot] = window.EATOUT[OUT.i].d[+d.outd], f = d.half ? .5 : 1;
+    const entry = { name: n + (d.half ? " (půlka)" : ""), items: [], kcal: Math.round(kcal * f), b: Math.round(prot * f) };
+    withUndo(to === "x" ? "Zapsáno" : "Zapsáno, jídlo je odškrtnuté", () => {
+      const o = S.ate[key] = S.ate[key] || {};
+      if (to === "x") (o.x = o.x || []).push(entry); else { o[to] = entry; (S.eaten[key] = S.eaten[key] || {})[to] = true; }
+    });
   });
 
   // ---------- pauza ----------

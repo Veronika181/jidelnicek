@@ -20,6 +20,7 @@ for (const [w, h] of [[390, 844], [320, 640]]) test(`mobil ${w} px: tlačítka m
   const min = w < 371 ? 10.5 : 12;
   expect(await bad(min)).toEqual([]);
   await page.locator('[data-rescue]').first().click(); expect(await bad(min)).toEqual([]); await page.keyboard.press('Escape');
+  await page.locator('[data-eatout]').first().click(); await page.locator('#out summary').first().click(); expect(await bad(min)).toEqual([]); await page.keyboard.press('Escape');
   for (const t of ['shop', 'weight', 'recipes', 'gym', 'learn', 'profile']) { await openTab(page, t); expect(await bad(min), t).toEqual([]); }
   await openTab(page, 'gym'); await page.locator('[data-gymsel="A"]').click(); expect(await bad(min)).toEqual([]);
   await openTab(page, 'learn'); await page.locator('.seg [data-lpart="exam"]').click(); expect(await bad(min)).toEqual([]);
