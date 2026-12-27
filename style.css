@@ -765,6 +765,11 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .gwf .step { width: 44px; height: 44px; font-size: 20px; }
 #guide .btn.wide { margin-top: 8px; min-height: 48px; }
 .gwnav { margin: 14px 0 10px; }
+.gwmore { gap: 8px; margin-bottom: 10px; }
+.gwbusy { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 12px; padding: 12px; border-radius: 14px; background: var(--accent-bg); }
+.gwbusy p { margin: 2px 0; }
+.gwbusy .chip { white-space: normal; text-align: left; }
+#stretch h2 { outline: 0; }
 
 /* ---------- celé tělo ---------- */
 .gbody { margin: 12px 0; }

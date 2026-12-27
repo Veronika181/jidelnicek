@@ -918,7 +918,7 @@
   let wake = null;
   async function keepAwake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) { wake = null; } }
   function releaseWake() { if (wake) { wake.release().catch(() => {}); wake = null; } }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide, #runner")) keepAwake(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide, #runner, #stretch")) keepAwake(); });
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-sumnav]"); if (!b) return;
     sumMon = (sumMon == null ? defaultSumMonday() : sumMon) + (+b.dataset.sumnav) * 7 * DAY_MS;
@@ -3022,13 +3022,14 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="gtip small">🎯 ${esc(loadTip(n, lastRec(n)))}</div>
       <div class="gwsets">${[...Array(Math.max(SETS, s))].map((_, k) => `<span class="${k < s ? "done" : k === s ? "cur" : ""}">${k < s ? `✓ ${x.reps[k]} ${unit}` : `${k + 1}. série`}</span>`).join("")}</div>
       ${gwHold ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(gwHold))}</b><span>Drž! Dýchej.</span><button type="button" class="chip" data-gw="unhold">Zastavit</button></div>`
-        : GW.rest ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(GW.rest))}</b><span>pauza</span><button type="button" class="chip" data-gw="more">+30 s</button><button type="button" class="chip" data-gw="skip">Přeskočit</button></div>` : ""}
-      ${gwHold ? "" : full ? `<p class="center"><b>Hotovo, výborně! 💪</b></p>` : `<div class="gwin">
+        : GW.rest ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(GW.rest))}</b><span>${GW.warm ? "zahřátí" : "pauza"}</span><button type="button" class="chip" data-gw="more">+30 s</button><button type="button" class="chip" data-gw="skip">Přeskočit</button></div>` : ""}
+      ${gwHold ? "" : full ? `<p class="center"><b>Hotovo, výborně! 💪</b>${last ? "" : `<br><span class="small muted">Potom: ${esc(GW.ex[GW.i + 1].n)}</span>`}</p>` : `<div class="gwin">
         ${t || noKg(n) ? "" : `<div class="gwf"><span>Váha</span><button type="button" class="step" data-gw="kg-" aria-label="Ubrat váhu">−</button><b id="gwKg">${kgStr(x.kg)}</b><button type="button" class="step" data-gw="kg+" aria-label="Přidat váhu">+</button></div>`}
         <div class="gwf"><span>${t ? "Čas" : "Opakování"}</span><button type="button" class="step" data-gw="r-" aria-label="Ubrat">−</button><b id="gwReps">${x.next}${t ? " s" : ""}</b><button type="button" class="step" data-gw="r+" aria-label="Přidat">+</button></div></div>
         ${t ? `<button type="button" class="btn wide" data-gw="hold">▶ Odpočítat ${x.next} s</button>` : ""}
         <button type="button" class="btn wide${t ? " sec" : ""}" data-gw="done">✓ Hotová ${s + 1}. série</button>`}
       <div class="row between gwnav"><button type="button" class="btn sec" data-gw="back"${GW.i ? "" : " disabled"}>← Zpět</button>${nav}</div>
+      ${gwHold || full ? "" : gwBusy ? busyBox(x, last) : `<div class="row gwmore">${!s && !GW.rest && !GW.ex.some(y => y.reps.length) ? `<button type="button" class="chip" data-gw="warm">🔥 Zahřátí 5 minut</button>` : ""}<button type="button" class="chip" data-gw="busy">⏳ ${isHome(GW.plan) ? "Teď nejde" : "Stroj je obsazený"}</button></div>`}
       <div class="gwinfo">${I ? `<p class="small">🔎 ${esc(I.find)}</p>` : ""}<div class="row between small">${gymVideo(n)}</div>${howTo(n)}
       <label class="gwn small" for="gwNote">⚙️ ${isBand(n) ? "Která guma" : "Nastavení stroje"}<input class="inp" id="gwNote" data-n="${esc(n)}" maxlength="80" value="${esc(S.gymNotes[n] || "")}" placeholder="${isBand(n) ? "např. zelená" : "např. sedačka 4, válec 2"}"></label></div>
       <div class="row between small">${s && !gwHold ? `<button type="button" class="chip" data-gw="undo">↩ Zrušit poslední sérii</button>` : "<span></span>"}<button type="button" class="chip" data-gw="drop">Zahodit trénink</button></div>
@@ -3036,16 +3037,29 @@ Prázdné = vrátit původní odhad.`, per);
     if (top) $("#modal").scrollTop = 0;
     clearInterval(gwTick); gwTick = GW.rest || gwHold ? setInterval(gwTickFn, 250) : null;
   }
+  // Obsazený stroj: cvik jde odložit, nebo jen pro dnešek nahradit cvikem na stejné svaly
+  let gwBusy = false;
+  function similar(n) {
+    const mus = x => window.MUSCLES.filter(m => m.ex.includes(x)).map(m => m.id), mine = mus(n), G = window.GYM_LOAD;
+    return Object.keys(G).filter(x => !GW.ex.some(y => y.n === x) && (isHome(GW.plan) ? window.GYM_HOME.includes(x) : !/gum|1,5 kg|kuchyň|na schod|o zeď|ze židle/.test(x)))
+      .map(x => [x, mus(x).filter(m => mine.includes(m)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  }
+  function busyBox(x, last) {
+    const l = x.reps.length ? [] : similar(x.n);
+    return `<div class="gwbusy" role="group" aria-label="Co s tím">${last ? "" : `<button type="button" class="btn sec wide" data-gw="later">Dám si ho až na konec</button>`}
+      ${l.length ? `<p class="small">Nebo ho dnes vyměň za cvik na podobné svaly:</p>${l.map(n => `<button type="button" class="chip" data-gw="swap" data-n="${esc(n)}">🔄 ${esc(n)}</button>`).join("")}` : last ? `<p class="small">Tohle je poslední cvik. Chvíli počkej, nebo ho vynech a trénink ulož.</p>` : ""}
+      <button type="button" class="chip" data-gw="unbusy">Zavřít</button></div>`;
+  }
   function gwTickFn() {
     const end = gwHold || (GW && GW.rest), el = $("#guide .gwclock"); if (!end || !el) { clearInterval(gwTick); return; }
     el.textContent = mmss(secLeft(end)); if (end > Date.now()) return;
-    gwBeep(); if (gwHold) { gwHold = null; gwSet(); } else { GW.rest = 0; gwSave(); drawGuide(); }
+    gwBeep(); if (gwHold) { gwHold = null; gwSet(); } else { GW.rest = 0; GW.warm = 0; gwSave(); drawGuide(); }
   }
   function gwBeep() {
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* nepodporuje */ }
     try { const o = gwAudio.createOscillator(), v = gwAudio.createGain(); o.frequency.value = 880; v.gain.value = .15; o.connect(v).connect(gwAudio.destination); o.start(); o.stop(gwAudio.currentTime + .35); } catch (e) { /* bez zvuku */ }
   }
-  function gwSet() { const x = GW.ex[GW.i]; x.reps.push(x.next); GW.rest = x.reps.length < setsOf(GW.plan) || GW.i < GW.ex.length - 1 ? Date.now() + restSec() * 1000 : 0; gwSave(); drawGuide(); }
+  function gwSet() { gwBusy = false; GW.warm = 0; const x = GW.ex[GW.i]; x.reps.push(x.next); GW.rest = x.reps.length < setsOf(GW.plan) || GW.i < GW.ex.length - 1 ? Date.now() + restSec() * 1000 : 0; gwSave(); drawGuide(); }
   function gwFinish() {
     const ex = GW.ex.filter(x => x.reps.length).map(x => ({ n: x.n, kg: isTime(x.n) ? 0 : x.kg, reps: x.reps })), { plan, date } = GW;
     if (!ex.length) return say("Zatím nemáš hotovou žádnou sérii.");
@@ -3063,16 +3077,55 @@ Prázdné = vrátit původní odhad.`, per);
     if (a === "kg+") x.kg = Math.min(500, x.kg + step); if (a === "kg-") x.kg = Math.max(0, x.kg - step);
     if (a === "r+") x.next = Math.min(t ? 300 : 50, x.next + (t ? 5 : 1)); if (a === "r-") x.next = Math.max(t ? 5 : 1, x.next - (t ? 5 : 1));
     if (a === "hold") { GW.rest = 0; gwHold = Date.now() + x.next * 1000; } if (a === "unhold") gwHold = null;
-    if (a === "more") GW.rest += 30000; if (a === "skip") GW.rest = 0;
+    if (a === "more") GW.rest += 30000; if (a === "skip") GW.rest = GW.warm = 0;
+    if (a === "warm") { GW.rest = Date.now() + 300000; GW.warm = 1; }
+    if (a === "busy") gwBusy = true; else if (/^(unbusy|later|swap|next|back)$/.test(a)) gwBusy = false;
+    if (a === "later") GW.ex.push(GW.ex.splice(GW.i, 1)[0]);
+    if (a === "swap") { const s = suggest(b.dataset.n, lastRec(b.dataset.n)); GW.ex[GW.i] = { n: b.dataset.n, kg: s.kg, next: s.reps, reps: [] }; }
     if (a === "undo") { x.reps.pop(); GW.rest = 0; }
     if (a === "next" || a === "back") { gwNote(); gwHold = null; GW.i = Math.max(0, Math.min(GW.ex.length - 1, GW.i + (a === "next" ? 1 : -1))); }
-    gwSave(); drawGuide(a === "next" || a === "back");
-    const f = $(`#guide [data-gw="${a}"]`); if (f && !f.disabled) f.focus({ preventScroll: true });
+    gwSave(); drawGuide(/^(next|back|later|swap)$/.test(a));
+    const f = $(`#guide [data-gw="${{ busy: "unbusy", unbusy: "busy", warm: "skip", later: "done", swap: "done" }[a] || a}"]`); if (f && !f.disabled) f.focus({ preventScroll: true });
   });
   $("#modal").addEventListener("close", () => {
-    clearInterval(gwTick); gwHold = null; if (!$("#guide")) return;
+    clearInterval(gwTick); gwHold = null; gwBusy = false; if (!$("#guide")) return;
     gwNote(); $("#modalBody").innerHTML = ""; if (S.tab === "gym" && $("#gdate")) keepTyped(render);
   });
+  // ---------- protažení po tréninku: svaly, které dnes pracovaly ----------
+  const ST_KEY = "jidelnicek-protazeni", ST_SEC = 30;
+  let ST = null, stTick = null;
+  function stretchList() {
+    const w = S.workouts.filter(x => x.date === todayISO()); if (!w.length) return [];
+    const names = w.flatMap(x => (x.ex || []).map(e => e.n)), l = window.MUSCLES.map(m => [m, m.ex.filter(n => names.includes(n)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    return (l.length ? l : ["stehna", "hamstringy", "zadek", "zada", "hrudnik"].map(id => window.MUSCLES.find(m => m.id === id))).slice(0, 5);
+  }
+  const stDone = () => { try { return localStorage.getItem(ST_KEY) === todayISO(); } catch (e) { return false; } };
+  function stretchCard() {
+    const l = stDone() ? [] : stretchList(); if (!l.length) return "";
+    return `<div class="card notice" id="stretchCard"><span><b>🧘 Máš odcvičeno. Ještě se protáhni.</b> ${l.length} ${plural(l.length, "cvik", "cviky", "cviků")} na svaly, které dnes pracovaly, asi ${Math.max(2, Math.round(l.length * 1.2))} minut.</span> <button type="button" class="btn" data-ststart>▶ Protáhnout</button></div>`;
+  }
+  function drawStretch() {
+    const m = ST.l[ST.i], last = ST.i === ST.l.length - 1;
+    $("#modalBody").innerHTML = `<div id="stretch"><div class="row between small muted"><span>Protažení</span><span>${ST.i + 1} z ${ST.l.length}</span></div><div class="bar"><i style="width:${pct(ST.i, ST.l.length)}%"></i></div>
+      <h2 tabindex="-1">🧘 ${esc(m.name)}</h2><p>${esc(m.stretch)}</p>
+      ${ST.end ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(ST.end))}</b><span>Drž a dýchej.</span></div>` : ST.n ? `<p class="center"><b>✓ Hotovo${ST.n > 1 ? ` ${ST.n}×` : ""}.</b> <span class="small muted">Když to je na každou stranu, spusť to ještě jednou.</span></p>` : ""}
+      <button type="button" class="btn wide${ST.n && !ST.end ? " sec" : ""}" data-st="${ST.end ? "stop" : "go"}">${ST.end ? "Zastavit" : `▶ Spustit ${ST_SEC} vteřin`}</button>
+      <div class="row between gwnav"><button type="button" class="btn sec" data-st="back"${ST.i ? "" : " disabled"}>← Zpět</button><button type="button" class="btn${ST.n && !ST.end ? "" : " sec"}" data-st="${last ? "end" : "next"}">${last ? "✓ Hotovo" : "Další →"}</button></div>
+      <p class="small muted">Má to jemně tahat, ne bolet. Nehoupej se a dýchej klidně.</p></div>`;
+    clearInterval(stTick); stTick = ST.end ? setInterval(() => {
+      const el = $("#stretch .gwclock"); if (!ST || !ST.end || !el) return clearInterval(stTick);
+      el.textContent = mmss(secLeft(ST.end)); if (ST.end > Date.now()) return;
+      ST.end = 0; ST.n++; gwBeep(); drawStretch();
+    }, 250) : null;
+  }
+  $("#view").addEventListener("click", e => { if (!e.target.closest("[data-ststart]")) return; audioOn(); ST = { l: stretchList(), i: 0, n: 0, end: 0 }; drawStretch(); $("#modal").showModal(); $("#modal").scrollTop = 0; keepAwake(); });
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("[data-st]"); if (!b || !ST) return; const a = b.dataset.st; audioOn();
+    if (a === "end") { try { localStorage.setItem(ST_KEY, todayISO()); } catch (err) { /* plné úložiště */ } $("#modal").close(); return say("Protaženo, výborně! 🧘"); }
+    if (a === "go") ST.end = Date.now() + ST_SEC * 1000; else { ST.end = 0; if (a !== "stop") { ST.i += a === "next" ? 1 : -1; ST.n = 0; } }
+    drawStretch(); $(a === "go" ? '#stretch [data-st="stop"]' : a === "stop" ? '#stretch [data-st="go"]' : "#stretch h2").focus({ preventScroll: true });
+  });
+  $("#modal").addEventListener("close", () => { clearInterval(stTick); ST = null; if ($("#stretch")) { $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); } });
   // Úprava cviků nesmí smazat rozepsané váhy
   function changeTrain(label, fn) {
     const tr = trains(), sel = trainSel(), date = $("#gdate").value, typed = {};
@@ -3346,6 +3399,7 @@ Prázdné = vrátit původní odhad.`, per);
     let left = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">Tenhle týden</div>
         <div class="big">${thisWeek}<span> / 2 tréninky</span></div></div>${thisWeek >= 2 ? `<div class="pill ok">✓ Splněno</div>` : ""}</div>
         <div class="bar"><i style="width:${pct(thisWeek, 2)}%"></i></div></div>
+      ${stretchCard()}
       ${lightCard()}
       ${moveWeekCard()}
       ${walkCard(monday)}
