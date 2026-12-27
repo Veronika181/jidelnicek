@@ -868,3 +868,25 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 @media (max-width: 420px) { .tabs button { font-size: 10px; padding-left: 0; padding-right: 0; min-width: 0; letter-spacing: -.02em; } }
 @media (max-width: 350px) { .tabs button { font-size: 8.5px; } }
 @media print { .rp-rec { break-inside: avoid; } .rp-rec p { margin: 6px 0; } .rp-rec ol { margin: 4px 0 0; padding-left: 20px; } }
+
+/* ---------- svaly a cvičný klient ---------- */
+.mfig { display: flex; justify-content: center; gap: 28px; }
+.mfig figure { margin: 0; text-align: center; }
+.mbody { height: 300px; max-width: 100%; }
+.mb { fill: var(--line); stroke: var(--line); stroke-width: 3; stroke-linejoin: round; }
+.mu { fill: var(--muted); opacity: .55; stroke: var(--card); stroke-width: 1; }
+.mu[data-muscle] { cursor: pointer; }
+.mu.on { fill: var(--green); opacity: 1; }
+.mhead { display: flex; gap: 12px; }
+.mhead .mbody { height: 210px; flex: 0 0 90px; }
+.mhead p { margin: 4px 0; }
+.mdefs { position: absolute; }
+.mex { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.mex .gpic { flex: 0 0 110px; width: 110px; height: auto; align-self: flex-start; }
+.mex > div { flex: 1; min-width: 0; }
+.case { border-top: 1px solid var(--line); padding: 10px 0; }
+.case summary { cursor: pointer; font-weight: 600; }
+.clrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.clrow .inp { width: 110px; flex: none; }
+.clres { margin: 2px 0 0; }
+.inp.bad { border-color: var(--warn); }

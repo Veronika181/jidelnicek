@@ -912,7 +912,8 @@
   const studyDone = m => m.q.filter((_, i) => S.study[`${m.id}.${i}`] === 1).length;
   function renderLearn() {
     const L = window.LESSONS, T = window.LESSON_TOPICS, M = window.STUDY, done = L.filter(l => S.learned[l.id]).length, nx = nextLesson();
-    const head = `<div class="viewbar"><div class="seg" role="group" aria-label="Co se učit"><button type="button" data-lpart="lessons" class="${learnPart === "lessons" ? "on" : ""}">Krátké lekce</button><button type="button" data-lpart="study" class="${learnPart === "study" ? "on" : ""}">Výživová poradkyně</button></div></div>`;
+    const head = `<div class="viewbar"><div class="seg" role="group" aria-label="Co se učit"><button type="button" data-lpart="lessons" class="${learnPart === "lessons" ? "on" : ""}">Lekce</button><button type="button" data-lpart="study" class="${learnPart === "study" ? "on" : ""}">Výživa</button><button type="button" data-lpart="muscles" class="${learnPart === "muscles" ? "on" : ""}">Svaly</button></div></div>`;
+    if (learnPart === "muscles") { $("#view").innerHTML = head + musclesHTML(); return; }
     if (learnPart === "lessons") {
       $("#view").innerHTML = head + `<div class="card"><h2>📚 Nauč se něco za minutu</h2>
         <p class="small muted">Přečteno ${done} z ${L.length}. Můžeš přeskakovat a vracet se, jak chceš.</p>
@@ -928,6 +929,9 @@
       <div class="row lchips"><button type="button" class="btn" data-exam>📝 Zkouška nanečisto</button>${bad ? `<button type="button" class="btn sec" data-badq>🔁 Moje chyby (${bad})</button>` : ""}</div>
       ${S.study.exam ? `<p class="small">Nejlepší zkouška nanečisto: <b>${S.study.exam} %</b>${S.study.exam >= 80 ? " ✓" : ", potřebuješ 80 %"}</p>` : ""}
       <ul class="llist">${M.map(m => { const d = studyDone(m); return `<li><button type="button" data-study="${m.id}"><span aria-hidden="true">${m.icon}</span><span>${esc(m.name)}</span><span class="small muted">${d === m.q.length ? "✓ umím" : `${d} / ${m.q.length}`}</span></button></li>`; }).join("")}</ul></div>
+      <div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
+        <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
+        <h3 class="pickh">Co bys řekla?</h3>${window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
       <details class="card howto"><summary>Jak získat osvědčení</summary><ul class="small">
         <li>Appka tě připraví, osvědčení ale dát nemůže. To získáš po zkoušce u autorizované osoby.</li>
         <li>Zkouška se jmenuje <b>Výživový poradce / výživová poradkyně (69-042-N)</b>. Má test o 75 otázkách, ústní a praktickou část. V testu potřebuješ aspoň 80 % a zároveň aspoň polovinu v každé části.</li>
@@ -937,13 +941,73 @@
         <p class="small"><a href="https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard" target="_blank" rel="noopener">Oficiální požadavky a seznam zkoušejících</a></p></details>`;
   }
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const qOf = id => { const [m, i] = id.split("."); return window.STUDY.find(x => x.id === m).q[+i]; };
+  const bank = id => [...window.STUDY, window.MUSCLE_QUIZ].find(x => x.id === id);
+  const qOf = id => { const [m, i] = id.split("."); return bank(m).q[+i]; };
   const badQ = () => window.STUDY.flatMap(m => m.q.map((_, i) => `${m.id}.${i}`)).filter(id => S.study[id] === 0);
   function showStudy(id) {
     const m = window.STUDY.find(x => x.id === id);
     openLearn(`<div id="learn"><h2 tabindex="-1">${m.icon} ${esc(m.name)}</h2><ul class="snotes">${m.notes.map(n => `<li>${n}</li>`).join("")}</ul>
       <button type="button" class="btn wide" data-squiz="${m.id}">Vyzkoušet se (${m.q.length} otázek)</button></div>`);
   }
+  // ---------- svalové partie ----------
+  // Postava zepředu a zezadu. Klepnutí na sval otevře jeho kartu, seznam pod obrázkem dělá totéž.
+  const BODY = "M60 5a10 10 0 1 0 .1 0M53 26h14l1 5 14 4 6 8-2 40 3 22-6 1-5-24-3-26-1 28 2 14-2 34-3 40h-9l-1-40-2-24-2 24-1 40h-9l-3-40-2-34 2-14-1-28-3 26-5 24-6-1 3-22-2-40 6-8 14-4z";
+  const MUSCLE_SHAPES = {
+    ramena: "M35 37a6 7 0 1 0 .1 0M85 37a6 7 0 1 0 .1 0", hrudnik: "M59 38c-8-3-17-1-17 6 0 8 10 10 17 7zM61 38c8-3 17-1 17 6 0 8-10 10-17 7z", biceps: "M35 53a4.5 10 0 1 0 .1 0M85 53a4.5 10 0 1 0 .1 0",
+    bricho: "M51 56h18l-1 30q-8 6-16 0z", stehna: "M48 98a6.5 21 0 1 0 .1 0M72 98a6.5 21 0 1 0 .1 0", vnitrni: "M56.5 97a2.6 15 0 1 0 .1 0M63.5 97a2.6 15 0 1 0 .1 0",
+    hornizada: "M60 28l15 9-15 22-15-22z", zada: "M43 44l15 19v12l-11-5zM77 44l-15 19v12l11-5z", triceps: "M35 48a4.5 12 0 1 0 .1 0M85 48a4.5 12 0 1 0 .1 0", bedra: "M54.5 77h4.5v12h-6zM61 77h4.5l1.5 12h-6z",
+    zadek: "M52 91a8 7.5 0 1 0 .1 0M68 91a8 7.5 0 1 0 .1 0", hamstringy: "M50 108a6 16 0 1 0 .1 0M70 108a6 16 0 1 0 .1 0", lytka: "M50 144a5 13 0 1 0 .1 0M70 144a5 13 0 1 0 .1 0" };
+  const bodySvg = (side, on, tap) => `<svg class="mbody" viewBox="20 0 80 190" aria-hidden="true"><path class="mb" d="${BODY}"/>${window.MUSCLES.filter(m => m.side === side).map(m => `<path class="mu${on(m) ? " on" : ""}" d="${MUSCLE_SHAPES[m.id]}"${tap ? ` data-muscle="${m.id}"` : ""}/>`).join("")}</svg>`;
+  // Kolikrát za posledních 7 dní partie pracovala
+  function muscleWeek() {
+    const from = iso(tOf(todayISO()) - 6 * DAY_MS), ws = S.workouts.filter(w => w.date >= from && w.date <= todayISO());
+    return Object.fromEntries(window.MUSCLES.map(m => [m.id, ws.filter(w => (w.ex || []).some(x => m.ex.includes(x.n))).length]));
+  }
+  function musclesHTML() {
+    const n = muscleWeek(), M = window.MUSCLES, miss = M.filter(m => !n[m.id]), any = miss.length < M.length, ok = studyDone(window.MUSCLE_QUIZ), all = window.MUSCLE_QUIZ.q.length;
+    return `<div class="card"><h2>💪 Svalové partie</h2><p class="small muted">Klepni na sval. Zelené jsi procvičila za posledních 7 dní.</p>
+      <div class="mfig"><figure>${bodySvg("p", m => n[m.id], true)}<figcaption class="small muted">zepředu</figcaption></figure><figure>${bodySvg("z", m => n[m.id], true)}<figcaption class="small muted">zezadu</figcaption></figure></div>
+      ${any ? `<p class="small">${miss.length ? `Ještě chybí: <b>${miss.map(m => m.name.toLowerCase()).join(", ")}</b>.` : "🎉 Za týden jsi procvičila všechno."}</p>` : ""}
+      <button type="button" class="btn wide" data-squiz="svaly">Kvíz: svaly a cvičení (${ok} / ${all})</button>
+      <ul class="llist">${M.map(m => `<li><button type="button" data-muscle="${m.id}"><span aria-hidden="true">${m.side === "p" ? "⬆️" : "⬇️"}</span><span>${esc(m.name)}</span><span class="small muted">${n[m.id] ? `✓ ${n[m.id]}× za týden` : ""}</span></button></li>`).join("")}</ul>
+      <p class="small muted">⬆️ přední strana těla, ⬇️ zadní strana</p></div>`;
+  }
+  function showMuscle(id) {
+    const m = window.MUSCLES.find(x => x.id === id), home = m.ex.filter(n => window.GYM_HOME.includes(n)), gym = m.ex.filter(n => !home.includes(n));
+    const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
+    openLearn(`<div id="learn"><svg width="0" height="0" class="mdefs" aria-hidden="true"><defs><marker id="garr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg>
+      <div class="mhead">${bodySvg(m.side, x => x.id === id)}<div><h2 tabindex="-1">${esc(m.name)}</h2><p class="small muted">${esc(m.lat)}</p><p class="small"><b>Kde:</b> ${esc(m.where)}</p><p class="small"><b>Co dělá:</b> ${esc(m.does)}</p></div></div>
+      <p class="note">⚠️ <b>Častá chyba:</b> ${esc(m.err)}</p><p class="small">🧘 <b>Protažení po tréninku:</b> ${esc(m.stretch)}</p>
+      ${list("🏋️ Ve fitku", gym)}${list("🏠 Doma", home)}</div>`);
+  }
+  // ---------- cvičný klient ----------
+  let CL = null;
+  function newClient() {
+    const r = (a, b, s) => a + s * Math.floor(Math.random() * ((b - a) / s + 1)), woman = Math.random() < .5, cm = woman ? r(158, 176, 2) : r(170, 190, 2);
+    const kg = Math.round(r(22, 34, 1) * (cm / 100) ** 2), age = r(22, 65, 1), act = [1.4, 1.5, 1.6, 1.7][r(0, 3, 1)], loss = kg / (cm / 100) ** 2 >= 25, prot = loss ? 1.6 : 1.2;
+    const bmr = 10 * kg + 6.25 * cm - 5 * age + (woman ? -161 : 5), tdee = bmr * act, goal = loss ? tdee - 500 : tdee;
+    CL = { woman, cm, kg, age, act, loss, prot, ans: [
+      ["bmi", "BMI", kg / (cm / 100) ** 2, .3, `${kg} ÷ (${r2(cm / 100)} × ${r2(cm / 100)})`, 1], ["bmr", "Bazální výdej (kcal)", bmr, 15, `10 × ${kg} + 6,25 × ${cm} − 5 × ${age} ${woman ? "− 161" : "+ 5"}`, 0],
+      ["tdee", "Celkový výdej (kcal)", tdee, 30, `bazální výdej × ${r1(act)}`, 0], ["goal", "Denní příjem podle cíle (kcal)", goal, 30, loss ? "celkový výdej − 500" : "stejně jako výdej", 0],
+      ["prot", "Bílkoviny (g)", kg * prot, 4, `${kg} × ${r1(prot)}`, 0]] };
+    openLearn(`<div id="learn"><h2 tabindex="-1">🧮 Cvičný klient</h2>
+      <p><b>${woman ? "Žena" : "Muž"}, ${age} let, ${cm} cm, ${kg} kg.</b> Aktivita ${r1(act)}. Cíl: ${loss ? "zhubnout, úbytek 500 kcal denně" : "udržet váhu"}. Bílkoviny ${r1(prot)} g na kilo.</p>
+      <details class="howto"><summary>Nápověda</summary><p class="small">Mifflin: 10 × kg + 6,25 × cm − 5 × věk, žena − 161, muž + 5. BMI: kg děleno výškou v metrech na druhou.</p></details>
+      <form id="clForm">${CL.ans.map(([k, n]) => `<label class="clrow"><span>${n}</span><input class="inp" inputmode="decimal" autocomplete="off" data-cl="${k}"></label><p class="small clres" data-clres="${k}"></p>`).join("")}
+      <button class="btn wide">Zkontrolovat</button></form><div id="lres" role="status"></div></div>`);
+  }
+  const r2 = x => String(Math.round(x * 100) / 100).replace(".", ",");
+  $("#modal").addEventListener("submit", e => {
+    if (e.target.id !== "clForm") return; e.preventDefault();
+    let ok = 0;
+    for (const [k, , v, tol, how, dec] of CL.ans) {
+      const inp = $(`[data-cl="${k}"]`), x = parseFloat(inp.value.replace(/\s/g, "").replace(",", ".")), good = Math.abs(x - v) <= tol; if (good) ok++;
+      $(`[data-clres="${k}"]`).innerHTML = `<b>${good ? "✓ Správně" : `Vychází ${dec ? r1(v) : r0(v)}`}</b> (${how})`;
+      inp.classList.toggle("bad", !good);
+    }
+    $("#lres").innerHTML = `<p><b>${ok} z ${CL.ans.length} správně.</b> ${ok === CL.ans.length ? "Přesně tohle se u zkoušky počítá." : "Oprav to podle postupu, nebo zkus dalšího."}</p><button type="button" class="btn sec wide" data-client>Další klient →</button>`;
+  });
+  $("#modal").addEventListener("click", e => { if (e.target.closest("[data-client]")) newClient(); });
   function startQuiz(title, ids, exam) { QZ = { title, ids, exam, i: 0, ok: 0, wrong: [] }; showQ(); }
   function showQ() {
     if (QZ.i >= QZ.ids.length) {
@@ -960,7 +1024,7 @@
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-squiz], [data-sans], [data-snext]"); if (!b) return;
     const d = b.dataset;
-    if (d.squiz) { const m = window.STUDY.find(x => x.id === d.squiz); return startQuiz(m.name, shuffle(m.q.map((_, i) => `${m.id}.${i}`))); }
+    if (d.squiz) { const m = bank(d.squiz); return startQuiz(m.name, shuffle(m.q.map((_, i) => `${m.id}.${i}`))); }
     if (d.snext != null) { QZ.i++; return showQ(); }
     const id = QZ.ids[QZ.i], q = qOf(id), ok = d.sans === "0";
     S.study[id] = ok ? 1 : 0; if (ok) QZ.ok++; else QZ.wrong.push(id); save();
@@ -969,8 +1033,11 @@
     $("[data-snext]").focus();
   });
   $("#view").addEventListener("click", e => {
-    const b = e.target.closest("[data-lesson], [data-ltopic], [data-lpart], [data-study], [data-exam], [data-badq]"); if (!b) return;
+    const b = e.target.closest("[data-lesson], [data-ltopic], [data-lpart], [data-study], [data-exam], [data-badq], [data-muscle], [data-client], [data-squiz]"); if (!b) return;
     const d = b.dataset;
+    if (d.muscle) return showMuscle(d.muscle);
+    if (d.client != null) return newClient();
+    if (d.squiz) { const m = bank(d.squiz); return startQuiz(m.name, shuffle(m.q.map((_, i) => `${m.id}.${i}`))); }
     if (d.lesson) return showLesson(d.lesson);
     if (d.study) return showStudy(d.study);
     if (d.exam != null) { // z každého tématu dvě otázky
