@@ -617,6 +617,7 @@
     h += `</div>`;
     const xs = alt.x || [];
     h += `<div class="card extra"><div class="row between"><h2 style="margin:0">Něco navíc</h2><button class="chip" data-alt="x">+ Snědla jsem něco navíc</button></div>
+      <div class="quickx" role="group" aria-label="Rychle přidat">${quickList().map((q, i) => `<button type="button" class="chip" data-quickx="${i}" aria-label="Přidat: ${esc(q.name)}, ${r0(entryN(q).kcal)} kcal">${q.icon ? q.icon + " " : ""}${esc(q.name)} <small>${r0(entryN(q).kcal)}</small></button>`).join("")}</div>
       ${xs.length ? `<ul class="xlist">${xs.map((e, i) => `<li><span>${esc(e.name || altLabel(e))}</span><span class="muted">${r0(entryN(e).kcal)} kcal</span><button class="icon-btn" data-altdel="x${i}" aria-label="Smazat">✕</button></li>`).join("")}</ul>`
         : `<p class="small muted" style="margin:6px 0 0">Sušenka v práci, oslava, pivo? Zapiš to sem a appka ti poradí, jak to dorovnat.</p>`}</div>`;
     h += `<div class="small muted center" style="margin:4px 0 14px">Gramy jsou tvoje porce: maso syrové, rýže a těstoviny suché, ovoce bez slupky.</div>`;
@@ -627,6 +628,24 @@
     if (ad) box.scrollLeft = ad.offsetLeft - box.offsetLeft - (box.clientWidth - ad.offsetWidth) / 2;
   }
   const altLabel = e => (e.items || []).map(i => i[0]).filter(Boolean).slice(0, 2).join(", ") || "jídlo mimo plán";
+  // Drobnosti na jedno klepnutí: nejdřív poslední 3 vlastní jídla navíc, pak pevný seznam
+  const QUICK = [["☕", "Kafe s mlékem", "Mléko polotučné 1,5 %", 100], ["🫒", "Lžíce oleje", "Olivový olej", 10], ["🧈", "Máslo na chleba", "Máslo", 10], ["🍫", "2 čtverečky čokolády", "Hořká čokoláda 70 %", 20],
+    ["🥜", "Hrst mandlí", "Mandle", 30], ["🍯", "Lžička medu", "Med", 10], ["🥄", "Lžíce majonézy", "Majonéza", 15], ["🍷", "Sklenka vína", "Víno", 200], ["🍺", "Půllitr piva", "Pivo 10°", 500]]
+    .map(([icon, name, food, g]) => ({ icon, name, items: [[food, g]], kcal: 0 }));
+  function quickList() {
+    const own = [], seen = new Set(QUICK.map(q => q.name));
+    for (const k of Object.keys(S.ate).filter(okDate).sort().reverse()) for (const e of [...(S.ate[k].x || [])].reverse()) {
+      if (!e.name || seen.has(e.name)) continue;
+      seen.add(e.name); own.push(e); if (own.length === 3) return own.concat(QUICK);
+    }
+    return own.concat(QUICK);
+  }
+  function addQuick(i) {
+    const q = quickList()[i], key = dayKey(S.week, S.day); if (!q) return;
+    const e = JSON.parse(JSON.stringify({ name: q.name, items: q.items || [], kcal: q.kcal || 0 }));
+    withUndo(`${q.name}: ${r0(entryN(e).kcal)} kcal zapsáno`, () => { const o = S.ate[key] = S.ate[key] || {}; (o.x = o.x || []).push(e); });
+    const b = document.querySelector(`[aria-label^="Přidat: ${CSS.escape(q.name)},"]`); if (b) b.focus({ preventScroll: true });
+  }
   // Rada, jak dorovnat den, když jsem jedla jinak nebo něco navíc
   function remainingMeals(day, key) { const e = S.eaten[key] || {}; return day.meals.map((m, mi) => mi).filter(mi => !e[mi]); }
   function altAdvice(day, key, T, tot) {
@@ -853,6 +872,7 @@
     if (t.dataset.report != null) return printReport();
     if (t.dataset.gen != null) return showGen();
     if (t.dataset.scale != null) return scaleAllWeeks();
+    if (t.dataset.quickx != null) return addQuick(+t.dataset.quickx);
     if (t.dataset.calib != null) return setCalib(+t.dataset.calib);
     if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
