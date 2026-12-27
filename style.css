@@ -262,7 +262,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- katalog receptů ---------- */
 .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 #rcount { margin: 0 0 8px 2px; }
-.rec-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rec-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .rec-top .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--green); font-weight: 700; background: var(--green-bg); padding: 2px 8px; border-radius: 999px; }
 .rec-top .new { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-bg); padding: 2px 8px; border-radius: 999px; }
 .rec-top .kc { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -814,6 +814,7 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 
 /* ---------- nejužší telefony (320 bodů) ---------- */
 @media (max-width: 350px) {
+  #todayGym .seg { flex-wrap: wrap; }
   #todayGym .seg button { padding: 6px 5px; font-size: 13px; }
   .form { grid-template-columns: minmax(0, 1fr); }
 }

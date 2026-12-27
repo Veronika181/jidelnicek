@@ -79,6 +79,8 @@ test('recept ukáže gramy pro mě, manžela i do hrnce', async ({ page }) => {
 test('na nejužším telefonu nepřetéká žádná záložka', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openApp(page, { profile: { ...profile, gymDays: '2,4', trainerDays: '2', walkDays: '0' } });
+  // Široké písmo: telefony ani Linux v CI nemají Segoe UI a text je tam širší než na Windows.
+  await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
   const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   for (const t of ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile']) {
     await openTab(page, t);
