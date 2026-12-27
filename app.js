@@ -514,6 +514,27 @@
       ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · z krabičky, jen ohřát</span></span></div>`).join("")}
     </div>`;
   }
+  // Co udělat dnes večer, ať je zítra snídaně i vaření bez hledání
+  function prepList(w, di) {
+    const last = di === 6, wk = week(last ? (w + 1) % allWeeks().length : w), d = last ? 0 : di + 1;
+    const { cook, box } = cookInfo(wk, d), meals = wk.days[d].meals, out = [];
+    const br = meals[0], tip = br && !box.includes(br) && (br.note || "").split(/(?<=\.)\s+/).find(s => /večer/i.test(s));
+    if (tip) out.push(["🥣", "Snídaně", tip]);
+    const meat = {};
+    cook.forEach(c => c.m.items.forEach(([n, g]) => { if (/\(syrov|^(Treska|Krevety)/.test(n)) meat[n] = (meat[n] || 0) + g * c.mult; }));
+    if (Object.keys(meat).length) out.push(["🧊", "Maso na zítra", `${Object.keys(meat).map(n => `${searchName(n).toLowerCase()} ${grams(g5(meat[n]))}`).join(", ")}. Jestli je v mrazáku, dej ho teď rozmrazit do lednice.`]);
+    const lunch = cook.find(c => c.m === meals[2]);
+    if (lunch && /večer/i.test(lunch.m.note || "")) out.push(["🍳", "Oběd", `${lunch.m.dish}. Když ráno nestíháš, uvař ho už dnes.`]);
+    const bx = box.filter(m => meals.indexOf(m) === 2 || meals.indexOf(m) === 4);
+    if (bx.length) out.push(["📦", "Do krabiček", `${bx.map(m => m.dish).join(" a ")}. Do lednice nejpozději do hodiny po uvaření.`]);
+    return out;
+  }
+  function prepCard() {
+    const list = prepList(S.week, S.day); if (!list.length) return "";
+    const now = isToday(S.week, S.day) && new Date().getHours() >= 16;
+    return `<details class="card prep" id="prepCard"${now ? " open" : ""}><summary>🌙 ${isToday(S.week, S.day) ? "Dnes večer" : "Večer"} připrav na zítra <span class="small muted">(${list.length})</span></summary>
+      <ul>${list.map(([i, t, x]) => `<li><span aria-hidden="true">${i}</span><span><b>${esc(t)}:</b> ${esc(x)}</span></li>`).join("")}</ul></details>`;
+  }
   function waterCard() {
     const k = todayISO(), n = S.water[k] || 0;
     return `<div class="card water"><div class="row between"><h2 style="margin:0">💧 Voda dnes</h2><span class="small muted">${n} / ${WATER_GOAL} sklenic · ${r1(n * 0.25)} l</span></div>
@@ -584,7 +605,7 @@
         ${showWater ? `<div class="tile water-tile"><span class="ti">💧</span><span><b>Voda ${wn}/${WATER_GOAL}</b><small>${r1(wn * 0.25)} l</small></span><span class="wbtns"><button class="step" data-water="${Math.max(0, wn - 1)}" aria-label="Ubrat sklenici"${wn ? "" : " disabled"}>−</button><button class="step plus" data-water="${wn + 1}" aria-label="Přidat sklenici">+</button></span><i class="wbar" style="width:${pct(wn, WATER_GOAL)}%"></i></div>` : ""}</div>`;
       if (openTile === "gym") h += gc; else if (openTile === "cook") h += cc;
     }
-    h += `<div class="meals">`;
+    h += prepCard() + `<div class="meals">`;
 
     day.meals.forEach((m, mi) => {
       const n = nutr(m.items), isEaten = !!eaten[mi], a = alt[mi], open = openMeals.has(mealId(mi));
@@ -1103,6 +1124,15 @@
     const it = (items || []).find(i => (window.SOUSVIDE || {})[i[0]]);
     return it ? window.SOUSVIDE[it[0]] : null;
   }
+  const svMin = t => (+(/(\d+) h/.exec(t) || [])[1] || 0) * 60 + (+(/(\d+) min/.exec(t) || [])[1] || 0);
+  function svPlan() {
+    const out = $("#svOut"), m = /^(\d\d):(\d\d)/.exec($("#svEat").value); if (!m) { out.innerHTML = ""; return; }
+    const eat = +m[1] * 60 + +m[2], put = eat - 10 - +$("#svThick").value;
+    const at = x => { const y = (x + 1440) % 1440; return `${Math.floor(y / 60)}:${String(y % 60).padStart(2, "0")}${x < 0 ? " (den předem)" : ""}`; };
+    const rows = [[put - 30, "zapni ohřev vody"], [put, "vlož sáček"], [eat - 40, "začni s přílohou"], [eat - 10, "vyndej maso a dokonči ho"]];
+    out.innerHTML = rows.sort((a, b) => a[0] - b[0]).map(([t, x]) => `<li><b>${at(t)}</b> ${x}</li>`).join("");
+  }
+  $("#modal").addEventListener("input", e => { if (e.target.id === "svEat" || e.target.id === "svThick") svPlan(); });
   function svHtml(dish, items) {
     const sv = svOf(dish, items); if (!sv) return "";
     const own = /sous-vide/i.test(dish);
@@ -1119,6 +1149,10 @@
         <li>${end}</li>
       </ol>
       <table class="svtable"><tr class="muted small"><td>Tloušťka</td><td>Čas při ${sv.t} °C</td></tr>${sv.times.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</table>
+      <h3>Kdy začít</h3>
+      <div class="row svplan"><label>Jíme v <input class="inp" type="time" id="svEat" value="18:00"></label>
+        <label>Tloušťka <select class="inp" id="svThick">${sv.times.map(([a, b], i) => `<option value="${svMin(b)}"${i === Math.min(1, sv.times.length - 1) ? " selected" : ""}>${a}</option>`).join("")}</select></label></div>
+      <ul id="svOut" aria-live="polite"></ul>
       <p class="small"><b>Na zítra:</b> sáček neotvírej, dej ho hned na 30 minut do vody s ledem a pak do lednice. Sněz do 3 dnů, nebo zamraz. Před jídlem pořádně prohřej, uvnitř aspoň na 70 °C. Na studeno jen rovnou z lednice.</p>
       <p class="small muted">Časy platí pro maso z lednice, ne zmrzlé. Nezkracuj je a teplotu nesnižuj. Mleté maso takhle nevař. Pro těhotné, malé děti a lidi s oslabenou imunitou maso propeč běžně.</p></details>`;
   }
@@ -1151,6 +1185,7 @@
     }
     if ("wakeLock" in navigator) h += `<p class="small muted" style="margin-top:10px">📱 Dokud máš recept otevřený, obrazovka nezhasne.</p>`;
     $("#modalBody").innerHTML = h;
+    if ($("#svOut")) svPlan();
     if (!$("#modal").open) $("#modal").showModal(); keepAwake();
   }
 
@@ -1391,8 +1426,8 @@
         const a = agg[n], g = a.me + a.hus;
         h += `<label class="shop-item buy${checked[n] ? " done" : ""}${openShop.has(n) ? " open" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
-          <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted gr">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span></span>
-          <span class="q"><b>${onSale(n) ? `<span class="onsale" title="V akci">🏷️ </span>` : ""}${seasonState(n) === "in" ? `<span title="Teď v sezóně">🌱 </span>` : ""}${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="Hledat na Rohlik.cz">Rohlík ↗</a><a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener" title="Co je z toho na Rohlíku v akci">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? saleInfo(sl) + " – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span><button type="button" class="more no-print" data-more="${esc(n)}" aria-expanded="${openShop.has(n)}" aria-label="Podrobnosti: ${esc(n)}">▾</button></label>`;
+          <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted gr">${grams(g)}${a.hus ? ` (já ${grams(a.me)} + manžel ${grams(a.hus)})` : ""}</span>${rohlikRow(n, g)}</span>
+          <span class="q"><b>${onSale(n) ? `<span class="onsale" title="V akci">🏷️ </span>` : ""}${seasonState(n) === "in" ? `<span title="Teď v sezóně">🌱 </span>` : ""}${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="${rohlikItem(n) ? "Otevřít výrobek na Rohlik.cz" : "Hledat na Rohlik.cz"}">Rohlík ↗</a><a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener" title="Co je z toho na Rohlíku v akci">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? saleInfo(sl) + " – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span><button type="button" class="more no-print" data-more="${esc(n)}" aria-expanded="${openShop.has(n)}" aria-label="Podrobnosti: ${esc(n)}">▾</button></label>`;
       });
       h += `</div>`;
     }
@@ -1410,7 +1445,15 @@
   // Odkaz na hledání na Rohlik.cz (bez "(syrová)" apod., ať hledání najde zboží)
   // Zboží v akci na Rohlíku. Když je z přehledu známý konkrétní výrobek, vede odkaz rovnou na něj.
   const rohlikSale = n => { const x = onSale(n); return x && x.url || "https://www.rohlik.cz/hledat/sales/sales?q=" + encodeURIComponent(searchName(n)) + "&companyId=1"; };
-  const rohlikUrl = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
+  const rohlikRow = (n, g) => {
+    const x = rohlikItem(n), q = rohlikQty(n, g); if (!x) return "";
+    return `<span class="small muted gr rk no-print">Na Rohlíku: ${q ? `<b>${q}×</b> ` : ""}${esc(x.name)}${x.g ? `, ${grams(x.g)}` : ""} · <a class="rohlik" href="${rohlikFind(n)}" target="_blank" rel="noopener">není? hledat jiné ↗</a></span>`;
+  };
+  const rohlikItem = n => Object.prototype.hasOwnProperty.call(window.ROHLIK || {}, n) ? window.ROHLIK[n] : null;
+  const rohlikUrl = n => { const x = rohlikItem(n); return x ? x.url : rohlikFind(n); };
+  // 8 % chybějících gramů se nevyplatí řešit dalším balením
+  const rohlikQty = (n, g) => { const x = rohlikItem(n); return x && x.g ? Math.max(1, Math.ceil(g / x.g - 0.08)) : 0; };
+  const rohlikFind = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";
     const sv = saleSaved();

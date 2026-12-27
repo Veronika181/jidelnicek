@@ -45,6 +45,6 @@ npx playwright install chromium firefox webkit
 npm test
 ```
 
-Foods and weekly plans are in `data.js`, more recipes in `recepty.js`, sous-vide recipes with temperatures and times in `sousvide.js`. Nutrition values are approximate averages per 100 g.
+Foods and weekly plans are in `data.js`, more recipes in `recepty.js`, sous-vide recipes with temperatures and times in `sousvide.js`, direct Rohlik.cz product links in `rohlik.js`. Nutrition values are approximate averages per 100 g.
 
 Built with the help of an AI assistant (Claude).
