@@ -811,3 +811,9 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #svOut { list-style: none; padding: 0; margin: 10px 0; } #svOut li { padding: 4px 0; font-variant-numeric: tabular-nums; }
 .rk { display: block; }
 .rk a { white-space: normal; }
+
+/* ---------- nejužší telefony (320 bodů) ---------- */
+@media (max-width: 350px) {
+  #todayGym .seg button { padding: 6px 5px; font-size: 13px; }
+  .form { grid-template-columns: minmax(0, 1fr); }
+}

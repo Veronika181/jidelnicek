@@ -75,3 +75,17 @@ test('recept ukáže gramy pro mě, manžela i do hrnce', async ({ page }) => {
   }
   expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test('na nejužším telefonu nepřetéká žádná záložka', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openApp(page, { profile: { ...profile, gymDays: '2,4', trainerDays: '2', walkDays: '0' } });
+  const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  for (const t of ['plan', 'shop', 'weight', 'recipes', 'gym', 'profile']) {
+    await openTab(page, t);
+    expect(await over(), t).toBeLessThanOrEqual(0);
+    if (t === 'gym') for (const s of ['A', 'T', 'D']) {
+      await page.locator(`[data-gymsel="${s}"]`).click();
+      expect(await over(), `gym ${s}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
