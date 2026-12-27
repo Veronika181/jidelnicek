@@ -20,7 +20,7 @@ test('obsah odpovídá standardu: 18 bodů testu, 75 otázek, 32 ústních bodů
       planM: sorted(P.flatMap((p: any) => p.m || [])) === sorted(M.map((m: any) => m.id)), slabe: O.filter((o: any) => o.a.length < 6).map((o: any) => o.id),
     };
   });
-  expect(r).toEqual({ body: 18, testu: 75, casti: [18, 21, 18, 18], ustni: 32, klienti: 10, maloOtazek: [], spatne: [], odkazy: [], dvakrat: 0, planW: true, planO: true, planM: true, slabe: [] });
+  expect(r).toEqual({ body: 18, testu: 75, casti: [18, 21, 18, 18], ustni: 32, klienti: 20, maloOtazek: [], spatne: [], odkazy: [], dvakrat: 0, planW: true, planO: true, planM: true, slabe: [] });
 });
 
 test('jídelníčky modelových klientů sedí na cíl (energie 3 %, bílkoviny a tuky 8 %)', async ({ page }) => {
@@ -156,7 +156,7 @@ test('tisk učiva obsahuje plán, písemné i ústní body', async ({ page }) =>
   await open(page);
   await page.locator('[data-eprint="all"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).printed)).toBe(true);
-  expect(await page.locator('#report section').count()).toBe(1 + 18 + 7 + 32);
+  expect(await page.locator('#report section').count()).toBe(1 + 18 + 7 + 32 + 20);
 });
 
 for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a je přístupná (${theme})`, async ({ page }) => {
@@ -170,7 +170,7 @@ for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a j
     expect(violations.map(v => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   };
   await axe('#view');
-  for (const sel of ['.xbox [data-ew="z1a"]', '.xbox [data-eo="u5a"]', '.card > .llist [data-em="m7"]', '.btn[data-sim]']) {
+  for (const sel of ['.xbox [data-ew="z1a"]', '.xbox [data-eo="u5a"]', '.card > .llist [data-em="m7"]', '.card > .llist [data-em="m17"]', '.btn[data-sim]']) {
     await page.locator(`#view ${sel}`).first().click();
     await page.evaluate(() => { document.querySelectorAll('#learn details').forEach(d => { (d as HTMLDetailsElement).open = true; }); (document.querySelector('[data-oshow]') as HTMLElement)?.click(); (document.querySelector('[data-spick]') as HTMLElement)?.click(); (document.querySelector('[data-sgo="-1"]') as HTMLElement)?.click(); });
     expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth), sel).toBeLessThanOrEqual(0);
@@ -195,4 +195,28 @@ test('podrobný výklad mají všechny body testu, otázky se neopakují a výkl
   await page.locator('#learn [data-ew="z1b"]').click();
   await expect(page.locator('#learn .smore')).toContainText('Omega 3 a omega 6');
   await expect(page.locator('#learn [data-equiz="z1b"]')).toBeVisible();
+});
+
+test('každá ústní otázka má celou odpověď a doplňující otázky, každý klient obhajobu s čísly', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const w = window as any, words = (a: string[]) => a.join(' ').split(/\s+/).length;
+    return { ustni: w.ORAL.filter((o: any) => !o.s || words(o.s) < 180 || o.d.length < 3 || o.d.some((x: any) => x.length !== 2)).map((o: any) => o.id),
+      klienti: w.MODELS.filter((m: any) => !m.def || words(m.def) < 60).map((m: any) => m.id), navic: Object.keys({ ...w.SPEECH, ...w.DEFENSE }).length };
+  });
+  expect(r).toEqual({ ustni: [], klienti: [], navic: 52 });
+  await page.locator('.xbox [data-eo="u5a"]').click();
+  await expect(page.locator('#oans .speech')).toBeHidden();
+  await page.locator('[data-oshow]').click();
+  await expect(page.locator('#oans .speech p')).toHaveCount(5);
+  await page.locator('#oans details').first().locator('summary').click();
+  await expect(page.locator('#oans details p').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  for (const id of ['m1', 'm10', 'm20']) {
+    await page.locator(`#view .card > .llist [data-em="${id}"]`).click();
+    await page.locator('#learn summary', { hasText: 'obhájit' }).click();
+    await expect(page.locator('#learn .speech')).toBeVisible();
+    await expect(page.locator('#learn .speech')).not.toContainText(/[{}]|NaN|undefined/);
+    await page.getByRole('button', { name: 'Zavřít' }).click();
+  }
 });

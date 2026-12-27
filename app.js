@@ -1086,7 +1086,9 @@
     openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[o.part])} · ${o.how}</p><h2 tabindex="-1">${esc(o.q)}</h2>
       <p class="small">Mluv nahlas aspoň dvě minuty, jako bys seděla před komisí. Pak se podívej.</p>
       <button type="button" class="btn wide" data-oshow>Ukázat, co má zaznít</button>
-      <div id="oans" hidden><ul class="snotes">${o.a.map(x => `<li>${nbUnits(esc(x))}</li>`).join("")}</ul>${playBtn("o:" + id)}<div class="xnav"><button type="button" class="btn sec" data-ograde="0" data-oid="${id}">Ještě ne</button><button type="button" class="btn" data-ograde="1" data-oid="${id}">✓ Umím to říct</button></div></div></div>`);
+      <div id="oans" hidden><h3 class="pickh">Body, které nesmí chybět</h3><ul class="snotes">${o.a.map(x => `<li>${nbUnits(esc(x))}</li>`).join("")}</ul>
+        ${o.s ? `<h3 class="pickh">🎤 Celá odpověď před komisí</h3><div class="smore speech">${o.s.map(x => `<p>${nbUnits(esc(x))}</p>`).join("")}</div>` : ""}
+        ${o.d ? `<h3 class="pickh">Na co se komise může doptat</h3>${o.d.map(([q, a]) => `<details class="xdet"><summary>${esc(q)}</summary><p>${nbUnits(esc(a))}</p></details>`).join("")}` : ""}${playBtn("o:" + id)}<div class="xnav"><button type="button" class="btn sec" data-ograde="0" data-oid="${id}">Ještě ne</button><button type="button" class="btn" data-ograde="1" data-oid="${id}">✓ Umím to říct</button></div></div></div>`);
   }
   // Losují se hlavně body, které ještě neumí
   function drawOral(not) {
@@ -1098,6 +1100,8 @@
     const menu = m.menu.map(([n, ...x]) => { const l = []; for (let i = 0; i < x.length; i += 2) { const f = window.FOODS.find(y => y.n === x[i]); for (const k in sum) sum[k] += f[k] * x[i + 1] / 100; l.push(`${x[i]} ${x[i + 1]} g`); } return [n, l]; });
     return { bmi: m.kg / (m.cm / 100) ** 2, bmr, tdee, goal, b, t, s: (goal - b * 4 - t * 9) / 4, sum, menu };
   }
+  // Čísla v obhajobě se berou z výpočtu, aby vždycky seděla
+  const modelDef = (m, c) => (m.def || []).map(t => t.replace(/\{(\w+)\}/g, (_, k) => k === "bmi" ? r1(c.bmi) : r0(c[k])));
   function showModel(id) {
     const m = modelOf(id), c = modelCalc(m), row = (a, b, r) => `<tr><td>${a}${b ? `<br><span class="small muted">${b}</span>` : ""}</td><td><b>${r}</b></td></tr>`;
     openLearn(`<div id="learn"><h2 tabindex="-1">👤 ${esc(m.name)}</h2>
@@ -1107,6 +1111,7 @@
       <details class="xdet"><summary>Ukázat jídelníček na den</summary><table class="xtab"><tbody>${c.menu.map(([n, l]) => `<tr><td><b>${esc(n)}</b><br>${nbUnits(l.map(esc).join(", "))}</td><td></td></tr>`).join("")}</tbody></table>
         <p class="small">Dohromady ${r0(c.sum.kcal)} kcal, ${r0(c.sum.b)} g bílkovin, ${r0(c.sum.t)} g tuku, ${r0(c.sum.s)} g sacharidů. Maso, rýže a těstoviny jsou v syrovém stavu.</p></details>
       <details class="xdet"><summary>Na co dát pozor</summary><ul class="snotes">${m.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
+      ${m.def ? `<details class="xdet"><summary>🎤 Jak to obhájit před komisí</summary><div class="smore speech">${modelDef(m, c).map(x => `<p>${nbUnits(esc(x))}</p>`).join("")}</div></details>` : ""}
       <button type="button" class="btn wide" data-mdone="${id}">${isOk(id) ? "✓ Hotovo, zavřít" : "✓ Mám hotovo"}</button></div>`);
   }
   // ---------- poslech: čte po odstavcích, aby šlo zastavit a pokračovat tam, kde skončila ----------
@@ -1116,7 +1121,7 @@
   const spoken = s => s.replace(/<[^>]+>/g, "").replace(/&nbsp;|\u00a0/g, " ").replace(/&amp;/g, "a").replace(/[„“]/g, "").replace(/→/g, ", ").replace(/ × /g, " krát ").replace(/ ÷ /g, " děleno ").replace(/ = /g, " je ").replace(/(\d) ?× ?/g, "$1krát ").replace(/g\/kg/g, "gramu na kilo").replace(/mg\/kg/g, "miligramu na kilo").replace(/mmol\/l/g, "milimolu na litr")
     .replace(/(\d) kcal/g, "$1 kilokalorií").replace(/(\d) kJ/g, "$1 kilojoulů").replace(/(\d) µg/g, "$1 mikrogramů").replace(/(\d) mg/g, "$1 miligramů").replace(/(\d) g(?![a-zá-ž])/g, "$1 gramů").replace(/(\d) kg/g, "$1 kilo").replace(/(\d) cm/g, "$1 centimetrů").replace(/(\d) l(?![a-zá-ž])/g, "$1 litru").replace(/(\d) ml/g, "$1 mililitrů").replace(/ °C/g, " stupňů").replace(/ %/g, " procent").replace(/−(?=\d)/g, "minus ").replace(/(\d) (?=\d{3}(?!\d))/g, "$1");
   function playList(id) {
-    const [k, x] = id.split(":"), W = x => { const e = examW(x); return { n: e.name, p: [...e.notes, ...moreParts(e)] }; }, O = x => { const o = oralOf(x); return { n: o.q, p: o.a.map(esc) }; };
+    const [k, x] = id.split(":"), W = x => { const e = examW(x); return { n: e.name, p: [...e.notes, ...moreParts(e)] }; }, O = x => { const o = oralOf(x); return { n: o.q, p: [...(o.s || o.a), ...(o.d || []).map(x => x.join(" "))].map(esc) }; };
     if (k === "m") { const m = window.STUDY.find(y => y.id === x); return [{ n: m.name, p: [...m.notes, ...moreParts(m)] }]; }
     if (k === "w") return [W(x)];
     if (k === "o") return [O(x)];
@@ -1229,7 +1234,8 @@
   const examPrint = () => `<h1>Příprava na zkoušku 69-042-N</h1><p>Výživový poradce / výživová poradkyně. Vlastní texty pro učení.</p>
     <section><h2>Plán na 16 týdnů</h2><ol>${window.EXAM_PLAN.map(p => `<li><b>${esc(p.name)}</b>: ${weekParts(p).map(x => esc(x.n)).join("; ")}. <i>${esc(p.task)}</i></li>`).join("")}</ol></section>
     ${[...window.EXAM, ...window.STUDY.filter(m => m.more)].map(e => `<section><h2>${esc(e.name)}</h2><ul>${e.notes.map(n => `<li>${n}</li>`).join("")}</ul>${moreParts(e).map(x => `<p>${x}</p>`).join("")}</section>`).join("")}
-    ${window.ORAL.map(o => `<section><h2>${esc(o.q)}</h2><ul>${o.a.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}`;
+    ${window.ORAL.map(o => `<section><h2>${esc(o.q)}</h2><ul>${o.a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${(o.s || []).map(x => `<p>${esc(x)}</p>`).join("")}${(o.d || []).map(([q, a]) => `<p><b>${esc(q)}</b> ${esc(a)}</p>`).join("")}</section>`).join("")}
+    ${window.MODELS.map(m => { const c = modelCalc(m); return `<section><h2>Klient: ${esc(m.name)}</h2><p>${m.w ? "Žena" : "Muž"}, ${m.age} let, ${m.cm} cm, ${m.kg} kg. ${esc(m.say)}</p><p>BMI ${r1(c.bmi)}, bazální výdej ${r0(c.bmr)} kcal, celkový ${r0(c.tdee)} kcal, příjem ${r0(c.goal)} kcal, bílkoviny ${r0(c.b)} g, tuky ${r0(c.t)} g, sacharidy ${r0(c.s)} g.</p>${modelDef(m, c).map(x => `<p>${esc(x)}</p>`).join("")}</section>`; }).join("")}`;
   const cardPrint = () => `<h1>Karta klienta</h1><p>Cvičný vzor. Skutečnou kartu ukládej bezpečně a měj k ní souhlas klienta.</p>${[["Základní údaje", ["Jméno a kontakt", "Datum, věk, pohlaví", "Cíl klienta jeho slovy", "Souhlas se zpracováním údajů (datum, podpis)"]], ["Anamnéza", ["Nemoci a operace", "Léky a doplňky", "Alergie a intolerance", "Nemoci v rodině", "Práce, směny, stres, spánek", "Pohyb", "Dřívější diety", "Co jí rád / nerad", "Kardiostimulátor, těhotenství"]], ["Měření", ["Výška, váha, BMI", "Pas, boky, poměr", "Tuk, svaly, voda (přístroj, hodina, podmínky)"]], ["Výpočet", ["Bazální výdej a použitý vzorec", "Aktivita a celkový výdej", "Denní příjem podle cíle", "Bílkoviny, tuky, sacharidy"]], ["Závěr", ["Zhodnocení stavu", "Doporučení k odborníkovi", "První krok a datum kontroly"]]].map(([h, l]) => `<section><h2>${h}</h2>${l.map(x => `<div class="xline">${x}:</div>`).join("")}</section>`).join("")}`;
   function examClick(e) {
     const b = e.target.closest("[data-ew], [data-eo], [data-em], [data-equiz], [data-daily], [data-sim], [data-odraw], [data-oshow], [data-ograde], [data-mdone], [data-spick], [data-sgo], [data-simend], [data-eprint], [data-play], [data-pl], [data-mock]"); if (!b) return;

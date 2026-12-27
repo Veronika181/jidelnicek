@@ -984,3 +984,4 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 /* podrobný výklad ve Vzdělávání */
 .smore h4 { margin: 16px 0 4px; font-size: 1em; color: var(--green); }
 .smore p { margin: 0; line-height: 1.6; }
+.speech p + p { margin-top: 12px; }

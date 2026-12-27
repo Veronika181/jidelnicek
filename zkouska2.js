@@ -268,12 +268,12 @@ window.EXAM_PLAN = [
   { name: "Přeměna živin", w: ["z2e", "z2f", "z2g"], o: [], task: "Nakresli jeden obrázek: co se stane s tukem, cukrem a bílkovinou od jídla po energii." },
   { name: "Postava, svaly a držení těla", w: ["z3a"], o: ["u3c", "u7c"], task: "Projdi si záložku Svaly a podívej se na své držení těla z boku v zrcadle." },
   { name: "Měření klienta", w: ["z3b"], o: ["u5b"], m: "m1", task: "Změř někomu, kdo souhlasí, výšku, váhu, pas a boky a vyplň zkušební kartu." },
-  { name: "Technologie a éčka", w: ["z4a", "z4b"], o: ["u9c"], m: "m2", task: "Najdi v obchodě pět výrobků a urči, k čemu slouží jejich éčka." },
-  { name: "Etikety a výběr potravin", w: ["z4c"], o: ["u9a", "u9b", "u9d"], m: "m3", task: "Porovnej dva jogurty: cukr, bílkoviny, složení a cenu." },
-  { name: "Výpočty a osobní plán", w: [], o: ["u5c", "u5d", "u5e", "u6b"], m: "m4", task: "Spočítej tři cvičné klienty bez nápovědy a pokaždé obhaj výsledek nahlas." },
-  { name: "Směry a období života", w: [], o: ["u6a", "u6c", "u7f"], m: "m5", task: "Přepiš běžný den na veganský se stejným množstvím bílkovin." },
-  { name: "Hubnutí, sport a nemoci", w: [], o: ["u7b", "u7d", "u7g", "u7h"], m: "m6", task: "Sestav redukční den na 1 600 kcal a stopni si čas. Cíl je do 30 minut." },
-  { name: "Doplňky stravy", w: [], o: ["u8a", "u8b", "u8c", "u8d", "u8e"], m: "m7", task: "Přečti obal jednoho doplňku a najdi všechny povinné údaje." },
-  { name: "Klient a psychologie", w: [], o: ["u10a", "u10b", "u10c", "u11b"], m: "m8", task: "Zahraj si s někým rozhovor: jednou je ostýchavý, jednou naštvaný klient." },
-  { name: "Generálka", w: [], o: [], m: ["m9", "m10"], full: true, task: "Udělej celý test na čas a pak si vylosuj pět ústních otázek." }
+  { name: "Technologie a éčka", w: ["z4a", "z4b"], o: ["u9c"], m: ["m2", "m11"], task: "Najdi v obchodě pět výrobků a urči, k čemu slouží jejich éčka." },
+  { name: "Etikety a výběr potravin", w: ["z4c"], o: ["u9a", "u9b", "u9d"], m: ["m3", "m15"], task: "Porovnej dva jogurty: cukr, bílkoviny, složení a cenu." },
+  { name: "Výpočty a osobní plán", w: [], o: ["u5c", "u5d", "u5e", "u6b"], m: ["m4", "m12"], task: "Spočítej tři cvičné klienty bez nápovědy a pokaždé obhaj výsledek nahlas." },
+  { name: "Směry a období života", w: [], o: ["u6a", "u6c", "u7f"], m: ["m5", "m17"], task: "Přepiš běžný den na veganský se stejným množstvím bílkovin." },
+  { name: "Hubnutí, sport a nemoci", w: [], o: ["u7b", "u7d", "u7g", "u7h"], m: ["m6", "m13", "m16"], task: "Sestav redukční den na 1 600 kcal a stopni si čas. Cíl je do 30 minut." },
+  { name: "Doplňky stravy", w: [], o: ["u8a", "u8b", "u8c", "u8d", "u8e"], m: ["m7", "m18"], task: "Přečti obal jednoho doplňku a najdi všechny povinné údaje." },
+  { name: "Klient a psychologie", w: [], o: ["u10a", "u10b", "u10c", "u11b"], m: ["m8", "m19"], task: "Zahraj si s někým rozhovor: jednou je ostýchavý, jednou naštvaný klient." },
+  { name: "Generálka", w: [], o: [], m: ["m9", "m10", "m14", "m20"], full: true, task: "Udělej celý test na čas a pak si vylosuj pět ústních otázek." }
 ];
