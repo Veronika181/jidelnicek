@@ -493,8 +493,20 @@
   }
 
   // ---------- přepínání ----------
+  // Appka v telefonu zůstává otevřená přes noc. Nový den si musí všimnout sama, jinak by se jídla odškrtávala ke včerejšku.
+  let dayShown = todayISO();
+  function newDay() {
+    if (todayISO() === dayShown) return false;
+    dayShown = todayISO(); if (goToday()) save(true); return true;
+  }
+  // Rozepsaný formulář, nákup, recepty a učení se samy nepřekreslí, tam se den posune až při přepnutí záložky.
+  function refreshDay() {
+    if (document.visibilityState !== "visible" || $("#modal").open || ["shop", "recipes", "learn"].includes(S.tab)) return;
+    if ([...document.querySelectorAll("#view input:not([type=checkbox]), #view textarea")].some(x => x.value !== x.defaultValue)) return;
+    if (newDay()) render();
+  }
   function setTab(t) {
-    S.tab = t; save(true);
+    newDay(); S.tab = t; save(true);
     document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     render();
     window.scrollTo(0, 0);
@@ -511,7 +523,7 @@
       return `<option value="${i}">${esc(week(i).name)}${a != null ? ` (${fmtDM(a)}–${fmtDM(b)})` : ""}</option>`;
     }).join("");
     weekSel.value = S.week;
-    weekSel.style.visibility = (S.tab === "plan" || S.tab === "shop") ? "visible" : "hidden";
+    weekSel.hidden = S.tab !== "plan" && S.tab !== "shop";
     const titles = { plan: "Jídelníček", shop: MOBILE ? "Nákup" : "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", gym: "Fitko", learn: "Vzdělávání", profile: MOBILE ? "Profil" : "Profil a ukládání" };
     if (!titles[S.tab]) S.tab = "plan";
     $("#title").textContent = titles[S.tab];
@@ -2510,7 +2522,7 @@ Prázdné = vrátit původní odhad.`, per);
     const steps = [
       [!!T, "Vyplnit Profil", "Výška, věk, váha a cílová váha.", `<button class="btn sec" data-go="profile">Vyplnit</button>`],
       [!!T && S.fitKcal > 0 && Math.abs(S.fitKcal - T.kcal) <= 60, "Přizpůsobit porce", T ? `Gramy v jídelníčku podle cíle ${r0(T.kcal)} kcal.` : "Půjde to, až bude vyplněný Profil.", T ? `<button class="btn sec" data-scale>Přizpůsobit</button>` : ""],
-      [!left, "Nakoupit na Týden 1", left ? `Zbývá ${left} ${plural(left, "položka", "položky", "položek")}. Čerstvé věci nech na poslední dny.` : "Všechno je odškrtnuté.", `<button class="btn sec" data-startshop>Otevřít nákup</button>`],
+      [!left, "Nakoupit na Týden 1", left ? `Zbývá ${left} ${plural(left, "položka", "položky", "položek")}. Čerstvé věci nech na poslední dny.` : "Všechno je odškrtnuté.", `<button class="btn sec" data-startshop>Otevřít nákup</button>`],
       [S.weights.some(w => w.date >= from), "První vážení", `V den startu ${fmtDM(P.start)} ráno nalačno.`, `<button class="btn sec" data-go="weight">Zapsat</button>`]
     ];
     const done = steps.filter(x => x[0]).length; if (done === steps.length) return "";
@@ -2705,8 +2717,8 @@ Prázdné = vrátit původní odhad.`, per);
     ["kg20", "🏅", "20 kg dole", "Zhubni 20 kg.", c => c.lost >= 20],
     ["kg30", "🏆", "30 kg dole", "Zhubni 30 kg.", c => c.lost >= 30],
     ["goal", "👑", "Cíl splněný!", "Dosáhni cílové váhy.", c => c.toLose > 0 && c.lost >= c.toLose],
-    ["bmi35", "📉", "BMI pod 35", "Dostaň BMI pod 35.", c => c.bmi && c.bmi < 35],
-    ["bmi30", "✨", "BMI pod 30", "Dostaň BMI pod 30.", c => c.bmi && c.bmi < 30],
+    ["bmi35", "📉", "BMI pod 35", "Dostaň BMI pod 35.", c => c.bmi && c.bmi < 35 && c.bmi0 >= 35],
+    ["bmi30", "✨", "BMI pod 30", "Dostaň BMI pod 30.", c => c.bmi && c.bmi < 30 && c.bmi0 >= 30],
     ["d1", "✅", "První den podle plánu", "Odškrtni všechna jídla jednoho dne.", c => c.fullDays >= 1],
     ["s3", "🔥", "3 dny v řadě", "3 dny za sebou podle plánu.", c => c.streak >= 3],
     ["s7", "🔥", "Celý týden", "7 dní za sebou podle plánu.", c => c.streak >= 7],
@@ -2728,7 +2740,7 @@ Prázdné = vrátit původní odhad.`, per);
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
     const start = ws.length ? Math.max(ws[0].kg, num(S.profile.weight) || 0) : null, last = ws.length ? ws[ws.length - 1].kg : null;
     const c = { weighs: ws.length, lost: ws.length ? start - Math.min(...ws.map(w => w.kg)) : 0, toLose: start && goal ? start - goal : 0,
-      bmi: last && hgt ? last / (hgt / 100) ** 2 : null, gyms: S.workouts.length, meas: S.measures.length, recipes: S.myRecipes.length,
+      bmi: last && hgt ? last / (hgt / 100) ** 2 : null, bmi0: start && hgt ? start / (hgt / 100) ** 2 : null, gyms: S.workouts.length, meas: S.measures.length, recipes: S.myRecipes.length,
       fullDays: 0, streak: 0, waterRun: 0, pas: 0, gymWeek: false };
     const P = planInfo(), today = tOf(todayISO());
     if (P) { let run = 0; for (let t = Math.max(P.start, today - 400 * DAY_MS); t <= today; t += DAY_MS) { const d = planDay(t); if (d && eatenCount(iso(t)) >= d.meals.length) { c.fullDays++; run++; c.streak = Math.max(c.streak, run); } else if (t < today && !pauseOn(iso(t))) run = 0; } }
@@ -2750,8 +2762,10 @@ Prázdné = vrátit původní odhad.`, per);
   }
   function badgesCard() {
     const one = b => { const d = S.badges[b[0]]; return `<div class="badge${d ? " got" : ""}" title="${esc(d ? b[2] + " · " + fmtDate(d) : b[3])}"><span class="bi">${d ? b[1] : "🔒"}</span><span class="bn">${esc(b[2])}</span><span class="bd">${d ? fmtDate(d) : esc(b[3])}</span></div>`; };
-    const got = BADGES.filter(b => S.badges[b[0]]), rest = BADGES.filter(b => !S.badges[b[0]]);
-    return `<div class="card"><h2>Odznaky <span class="small muted">${got.length} z ${BADGES.length}</span></h2>
+    const b0 = badgeCtx().bmi0, got = BADGES.filter(b => S.badges[b[0]]);
+    // Odznak za BMI, pod kterým byla už na začátku, získat nejde, tak se nenabízí.
+    const rest = BADGES.filter(b => !S.badges[b[0]] && !(b0 && (b[0] === "bmi35" && b0 < 35 || b[0] === "bmi30" && b0 < 30)));
+    return `<div class="card"><h2>Odznaky <span class="small muted">${got.length} z ${got.length + rest.length}</span></h2>
       ${got.length ? `<div class="badges">${got.map(one).join("")}</div>` : `<p class="small muted">Zatím žádný. První získáš za první vážení nebo za celý den podle plánu.</p>`}
       ${rest.length ? `<details class="small" style="margin-top:10px"><summary>Další odznaky, které můžeš získat (${rest.length})</summary><div class="badges" style="margin-top:8px">${rest.map(one).join("")}</div></details>` : ""}</div>`;
   }
@@ -3354,7 +3368,7 @@ Prázdné = vrátit původní odhad.`, per);
       $("#desk").open = open; return $(`[data-quickwalk="${min}"]`).focus({ preventScroll: true });
     }
     if (b.dataset.runstep) { runSel = +b.dataset.runstep; keepTypedGym(); $("#run details").open = true; return $(`[data-runstep="${runSel}"]`).focus(); }
-    const step = RUN ? RUN.step : runSel || runNext();
+    const step = curRun() ? RUN.step : runSel || runNext();
     if (b.dataset.runlog != null) return addRun(Math.round(runTotal(step) / 60), step);
     openRun({ step });
   });
@@ -3536,7 +3550,7 @@ Prázdné = vrátit původní odhad.`, per);
       body = `<p>Data jsou uložená jen v tomhle prohlížeči. ${MOBILE ? "Občas si je pošli jinam, ať o ně nepřijdeš." : "Klikni na tlačítko a soubor s daty se uloží do složky <b>Stažené soubory</b>."}</p>
         <div class="row"><button class="btn" data-send>${SEND}</button></div>
         ${MOBILE ? "" : `<p class="small muted">Aby se data ukládala sama po každé změně, otevři appku v <b>Chromu</b> nebo <b>Edge</b>.</p>`}
-        ${persisted ? `<div class="okline">🛡️ Prohlížeč má data appky chráněná, sám je nesmaže ani při nedostatku místa.</div>` : persisted === false ? `<p class="small muted">🛡️ Aby prohlížeč data nikdy nesmazal sám, <b>nainstaluj si appku na plochu</b> (níž v části Vzhled a aplikace). Pozor: v nastavení Chromu nemaž „Data webů“, smazalo by to i jídelníček.</p>` : ""}`;
+        ${persisted ? `<div class="okline">🛡️ Prohlížeč má data appky chráněná, sám je nesmaže ani při nedostatku místa.</div>` : persisted === false ? `<p class="small muted">🛡️ Aby prohlížeč data nikdy nesmazal sám, <b>nainstaluj si appku na plochu</b> (níž v části Vzhled a aplikace). ${IOS ? "Pozor: když ikonu z plochy smažeš, zmizí s ní i data. Nejdřív si je pošli." : "Pozor: v nastavení Chromu nemaž „Data webů“, smazalo by to i jídelníček."}</p>` : ""}`;
     } else if (fileState === "ok") {
       body = `<div class="okline">✓ Všechno se samo ukládá do souboru ${name} v tvém počítači.</div>
         <p class="small muted">Poslední uložení ${lastWrite ? lastWrite.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }) : "–"}. Soubor se nikam neposílá.</p>
@@ -3634,6 +3648,9 @@ Prázdné = vrátit původní odhad.`, per);
   });
   // Po návratu do okna znovu načti soubor (mohl ho mezitím změnit jiný prohlížeč).
   let lastSync = Date.now();
+  document.addEventListener("visibilitychange", refreshDay);
+  window.addEventListener("pageshow", refreshDay);
+  $("#modal").addEventListener("close", refreshDay);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && fileState === "ok" && Date.now() - lastSync > 30000 && !$("#modal").open) { lastSync = Date.now(); syncWithFile(); }
   });

@@ -524,6 +524,8 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- recept pro dva ---------- */
 .rcopts { gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .rctable td.k { white-space: nowrap; width: auto; padding-left: 8px; }
+.rctable tr.small td.k { white-space: normal; }
+@media (max-width: 420px) { .rctable td:first-child { overflow-wrap: anywhere; hyphens: auto; } .rctable td.k .muted { display: block; font-size: 13px; } }
 /* ---------- fotky ---------- */
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .cmp img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; margin-top: 6px; background: var(--bg); }
@@ -744,7 +746,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 
 /* ---------- průvodce tréninkem ---------- */
 #todayGym .seg { max-width: 100%; }
-@media (max-width: 480px) { #todayGym .seg button { padding: 6px 8px; font-size: 14px; white-space: nowrap; } }
+@media (max-width: 480px) { #todayGym .seg button { padding: 6px 8px; font-size: 14px; white-space: nowrap; } #todayGym .seg { flex-wrap: wrap; max-width: 100%; } #todayGym .seg button { flex: 1 1 auto; } }
 #guide h2 { margin: 8px 0 6px; }
 #guide .gpic { display: block; width: min(100%, 135px); margin: 0 auto 8px; }
 dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
@@ -779,8 +781,8 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .gpart.miss { background: none; border: 1px dashed var(--muted); cursor: pointer; min-height: 32px; }
 
 /* ---------- roční období ---------- */
-#season .seg { display: flex; max-width: 100%; }
-#season .seg button { flex: 1; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
+#season .seg { display: flex; flex-wrap: wrap; max-width: 100%; }
+#season .seg button { flex: 1 1 auto; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
 .seaslist { margin: 4px 0 10px; padding-left: 18px; }
 .seaslist li { margin: 3px 0; }
 
@@ -825,8 +827,8 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .prep > summary { color: var(--text); font-weight: 700; min-height: 28px; }
 .prep ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .prep li { display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
-.svplan label { display: flex; align-items: center; gap: 8px; }
-.svplan .inp { width: auto; margin: 0; }
+.svplan label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.svplan .inp { width: auto; min-width: 0; max-width: 100%; margin: 0; }
 #svOut { list-style: none; padding: 0; margin: 10px 0; } #svOut li { padding: 4px 0; font-variant-numeric: tabular-nums; }
 .rk { display: block; }
 .rk a { white-space: normal; }
