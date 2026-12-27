@@ -14,9 +14,13 @@
   const DEFAULT_TRAIN = {
     A: ["Leg press", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Veslování na spodní kladce vsedě", "Zakopávání na stroji", "Tlaky na ramena na stroji", "Plank s rukama na lavičce (sekundy)"],
     B: ["Goblet dřep s jednoručkou", "Přítahy horní kladky k hrudníku", "Tlaky na hrudník na stroji", "Tlaky s jednoručkami nad hlavu vsedě", "Rumunský mrtvý tah s jednoručkami", "Hip thrust (zvedání pánve)", "Plank s rukama na lavičce (sekundy)"],
-    D: ["Dřep s gumou nad koleny", "Veslování s gumou vsedě", "Tlaky na hrudník s gumou", "Zvedání pánve s gumou", "Tlaky nad hlavu s činkami 1,5 kg", "Mrtvý brouk"] // doma
+    D: ["Dřep s gumou nad koleny", "Veslování s gumou vsedě", "Tlaky na hrudník s gumou", "Zvedání pánve s gumou", "Tlaky nad hlavu s činkami 1,5 kg", "Mrtvý brouk"] // doma, celé tělo
   };
+  for (const h of window.HOME_PLANS) if (h.ex) DEFAULT_TRAIN[h.id] = h.ex;
   const trains = () => Object.assign({}, DEFAULT_TRAIN, S.train);
+  // Tréninky doma mají v appce klíče D, D2, D3…, ukládají se ale vždycky jako "D" s názvem v poznámce.
+  const isHome = k => k[0] === "D", homePlan = k => window.HOME_PLANS.find(h => h.id === k) || window.HOME_PLANS[0], homeNote = k => k === "D" || !isHome(k) ? {} : { note: homePlan(k).name };
+  const setsOf = k => isHome(k) ? homePlan(k).sets : 3;
   const isGymW = w => w.plan !== "D"; // cvičení doma se nepočítá do dvou tréninků ve fitku
 
   // ---------- stav ----------
@@ -1885,7 +1889,9 @@ Prázdné = vrátit původní odhad.`, per);
   const dayList = f => String(S.profile[f] || "").split(",").filter(x => x !== "").map(Number);
   const gymDayList = () => dayList("gymDays"), walkDayList = () => dayList("walkDays"), trainerDayList = () => dayList("trainerDays");
   const walkMin = (a, b = a) => S.walks.filter(w => w.date >= a && w.date <= b).reduce((s, w) => s + w.min, 0);
-  const planName = p => p === "T" ? "S trenérem" : p === "D" ? "Doma" : "Trénink " + p;
+  let homeKey = "D";
+  const trainSel = () => { const k = $("[data-gymsel].on").dataset.gymsel; return k === "D" ? homeKey : k; };
+  const planName = p => p === "T" ? "S trenérem" : p === "D" ? "Doma" : isHome(p) ? `Doma: ${homePlan(p).name}` : "Trénink " + p;
   function isGymDay(w, d) {
     if (gymDayList().includes(d) || trainerDayList().includes(d)) return true;
     const t = dayDate(w, d); return t != null && S.workouts.some(x => isGymW(x) && x.date === iso(t));
@@ -2297,6 +2303,7 @@ Prázdné = vrátit původní odhad.`, per);
   let gymSel = null, walkKind = null, gymEdit = false;
   const kgStr = x => r1(x) + " kg";
   const isBand = n => (window.GYM_LOAD[n] || [])[1] === "guma"; // u gumy se váha nezapisuje
+  const noKg = n => isBand(n) || ((window.GYM_LOAD[n] || [])[1] === "bez závaží" && !window.GYM_LOAD[n][2]);
   const byReps = n => !isTime(n) && (window.GYM_LOAD[n] || [])[2] === 0; // zlepšení se pozná podle opakování, ne podle váhy
   // Cílová opakování: na strojích, s gumou a s lehkými činkami 15, s jednoručkami a vlastní vahou 12. min = pod tím ubrat, next = kolik zkusit po přidání váhy.
   const goalReps = n => /stroji|kladk|leg press|gum|1,5 kg/i.test(n) ? { max: 15, min: 10, next: 12, after: "10–12×", down: "12–15×" } : { max: 12, min: 8, next: 10, after: "8–10×", down: "10–12×" };
@@ -2339,7 +2346,7 @@ Prázdné = vrátit původní odhad.`, per);
       const done = w.length || min, label = off ? "pauza" : plan.map(x => x[1]).join(" a ") || "volno";
       return `<button type="button" class="mday${key === todayISO() ? " today" : ""}${done ? " done" : ""}" data-mday="${i}"${fixed ? " disabled" : ""} aria-label="${DAY_SHORT[i]}: ${label}${done ? ", hotovo" : ""}"><b>${d}</b><span>${off ? "⏸️" : plan.map(x => x[0]).join("") || "·"}</span><small>${done ? "✓" : plan.length > 1 ? "obojí" : plan.length ? plan[0][1] : off ? "pauza" : "volno"}</small></button>`;
     }).join("");
-    const tip = !P || wk < 2 ? "První 2 týdny stačí plán, který máš. Tělo si nejdřív musí zvyknout." : wk < 4 ? "Teď můžeš přidat druhou procházku, třeba ve čtvrtek 20 minut." : "Jestli se cítíš dobře, přidej v sobotu cvičení doma s gumou a činkami. Jeden den nech úplně volný.";
+    const tip = !P || wk < 2 ? "První 2 týdny stačí plán, který máš. Tělo si nejdřív musí zvyknout." : wk < 4 ? "Teď můžeš přidat druhou procházku, třeba ve čtvrtek 20 minut." : "Jestli se cítíš dobře, přidej v sobotu cvičení doma. Který trénink vybrat, ti poradí záložka Doma. Jeden den nech úplně volný.";
     return `<div class="card"><h2>Můj týden pohybu</h2><div class="mweek">${cells}</div>
       <p class="small" style="margin:10px 0 4px">💡 ${tip}</p><p class="small muted" style="margin:0">Klepni na den bez fitka a přepínej: 🚶 procházka, 🏠 cvičení doma, volno.</p></div>`;
   }
@@ -2352,9 +2359,9 @@ Prázdné = vrátit původní odhad.`, per);
 
   // ---------- průvodce tréninkem ----------
   // Rozdělaný trénink je zvlášť, aby přežil zavření appky a nepletl se do dat, dokud není uložený.
-  const GW_KEY = "jidelnicek-trenink", SETS = 3, restSec = () => GW.plan === "D" ? 45 : 90; // doma se cvičí s lehkým odporem, stačí kratší pauza
+  const GW_KEY = "jidelnicek-trenink", restSec = () => isHome(GW.plan) ? homePlan(GW.plan).rest : 90; // doma se cvičí s lehkým odporem, stačí kratší pauza
   let GW = null, gwTick = null, gwHold = null, gwAudio = null;
-  try { const d = JSON.parse(localStorage.getItem(GW_KEY)); if (d && Array.isArray(d.ex) && d.ex.length && d.ex[d.i] && d.ex.every(x => x.n && Array.isArray(x.reps)) && okDate(d.date)) GW = d; } catch (e) { /* poškozený rozdělaný trénink se zahodí */ }
+  try { const d = JSON.parse(localStorage.getItem(GW_KEY)); if (d && Array.isArray(d.ex) && d.ex.length && d.ex[d.i] && d.ex.every(x => x.n && Array.isArray(x.reps)) && okDate(d.date) && DEFAULT_TRAIN[d.plan]) GW = d; } catch (e) { /* poškozený rozdělaný trénink se zahodí */ }
   const gwSave = () => { try { GW ? localStorage.setItem(GW_KEY, JSON.stringify(GW)) : localStorage.removeItem(GW_KEY); } catch (e) { /* plné úložiště: trénink běží dál v paměti */ } };
   const guideButton = sel => GW ? `<button type="button" class="btn wide" data-gwstart="${esc(GW.plan)}">▶ Pokračovat: ${esc(planName(GW.plan))} (cvik ${GW.i + 1} z ${GW.ex.length})</button>`
     : `<button type="button" class="btn wide" data-gwstart="${sel}">▶ Začít trénink krok za krokem</button><p class="small muted center" style="margin:6px 0 0">Nebo si dole zapiš všechno najednou.</p>`;
@@ -2375,7 +2382,7 @@ Prázdné = vrátit původní odhad.`, per);
   function drawGuide(top) {
     gwNote();
     if (GW.rest && GW.rest <= Date.now()) GW.rest = 0;
-    const x = GW.ex[GW.i], n = x.n, t = isTime(n), s = x.reps.length, last = GW.i === GW.ex.length - 1, full = s >= SETS, I = window.GYM_INFO[n], unit = t ? "s" : "×";
+    const x = GW.ex[GW.i], n = x.n, t = isTime(n), s = x.reps.length, last = GW.i === GW.ex.length - 1, SETS = setsOf(GW.plan), full = s >= SETS, I = window.GYM_INFO[n], unit = t ? "s" : "×";
     const nav = `<button type="button" class="btn${full ? "" : " sec"}" data-gw="${last ? "save" : "next"}">${last ? "✓ Uložit trénink" : "Další cvik →"}</button>`;
     $("#modalBody").innerHTML = `<div id="guide"><div class="row between small muted"><span>${esc(planName(GW.plan))}</span><span>Cvik ${GW.i + 1} z ${GW.ex.length}</span></div>
       <div class="bar"><i style="width:${pct(GW.i + s / SETS, GW.ex.length)}%"></i></div>
@@ -2385,7 +2392,7 @@ Prázdné = vrátit původní odhad.`, per);
       ${gwHold ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(gwHold))}</b><span>Drž! Dýchej.</span><button type="button" class="chip" data-gw="unhold">Zastavit</button></div>`
         : GW.rest ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(GW.rest))}</b><span>pauza</span><button type="button" class="chip" data-gw="more">+30 s</button><button type="button" class="chip" data-gw="skip">Přeskočit</button></div>` : ""}
       ${gwHold ? "" : full ? `<p class="center"><b>Hotovo, výborně! 💪</b></p>` : `<div class="gwin">
-        ${t || isBand(n) ? "" : `<div class="gwf"><span>Váha</span><button type="button" class="step" data-gw="kg-" aria-label="Ubrat váhu">−</button><b id="gwKg">${kgStr(x.kg)}</b><button type="button" class="step" data-gw="kg+" aria-label="Přidat váhu">+</button></div>`}
+        ${t || noKg(n) ? "" : `<div class="gwf"><span>Váha</span><button type="button" class="step" data-gw="kg-" aria-label="Ubrat váhu">−</button><b id="gwKg">${kgStr(x.kg)}</b><button type="button" class="step" data-gw="kg+" aria-label="Přidat váhu">+</button></div>`}
         <div class="gwf"><span>${t ? "Čas" : "Opakování"}</span><button type="button" class="step" data-gw="r-" aria-label="Ubrat">−</button><b id="gwReps">${x.next}${t ? " s" : ""}</b><button type="button" class="step" data-gw="r+" aria-label="Přidat">+</button></div></div>
         ${t ? `<button type="button" class="btn wide" data-gw="hold">▶ Odpočítat ${x.next} s</button>` : ""}
         <button type="button" class="btn wide${t ? " sec" : ""}" data-gw="done">✓ Hotová ${s + 1}. série</button>`}
@@ -2406,12 +2413,12 @@ Prázdné = vrátit původní odhad.`, per);
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* nepodporuje */ }
     try { const o = gwAudio.createOscillator(), v = gwAudio.createGain(); o.frequency.value = 880; v.gain.value = .15; o.connect(v).connect(gwAudio.destination); o.start(); o.stop(gwAudio.currentTime + .35); } catch (e) { /* bez zvuku */ }
   }
-  function gwSet() { const x = GW.ex[GW.i]; x.reps.push(x.next); GW.rest = x.reps.length < SETS || GW.i < GW.ex.length - 1 ? Date.now() + restSec() * 1000 : 0; gwSave(); drawGuide(); }
+  function gwSet() { const x = GW.ex[GW.i]; x.reps.push(x.next); GW.rest = x.reps.length < setsOf(GW.plan) || GW.i < GW.ex.length - 1 ? Date.now() + restSec() * 1000 : 0; gwSave(); drawGuide(); }
   function gwFinish() {
     const ex = GW.ex.filter(x => x.reps.length).map(x => ({ n: x.n, kg: isTime(x.n) ? 0 : x.kg, reps: x.reps })), { plan, date } = GW;
     if (!ex.length) return say("Zatím nemáš hotovou žádnou sérii.");
     gwNote(); const keep = JSON.parse(JSON.stringify(GW)); GW = null; gwHold = null; gwSave(); gymSel = null; $("#modal").close();
-    withUndo(`${planName(plan)}: uloženo 💪`, () => { S.workouts.push({ date, plan, ex }); }, () => { GW = keep; gwSave(); });
+    withUndo(`${planName(plan)}: uloženo 💪`, () => { S.workouts.push(Object.assign({ date, plan: plan[0], ex }, homeNote(plan))); }, () => { GW = keep; gwSave(); });
   }
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-gw]"); if (!b || !GW) return;
@@ -2435,9 +2442,9 @@ Prázdné = vrátit původní odhad.`, per);
   });
   // Úprava cviků nesmí smazat rozepsané váhy
   function changeTrain(label, fn) {
-    const tr = trains(), sel = $("[data-gymsel].on").dataset.gymsel, date = $("#gdate").value, typed = {};
+    const tr = trains(), sel = trainSel(), date = $("#gdate").value, typed = {};
     tr[sel].forEach((n, i) => { typed[n] = [...document.querySelectorAll(`[data-gkg="${i}"], [data-grep^="${i}."]`)].map(x => x.value); });
-    const next = { A: tr.A.slice(), B: tr.B.slice(), D: tr.D.slice() }; fn(next[sel]); gymSel = sel;
+    const next = Object.fromEntries(Object.keys(tr).map(k => [k, tr[k].slice()])); fn(next[sel]); gymSel = sel[0];
     withUndo(label, () => { S.train = next; });
     $("#gdate").value = date;
     next[sel].forEach((n, i) => { if (typed[n]) document.querySelectorAll(`[data-gkg="${i}"], [data-grep^="${i}."]`).forEach((x, k) => { x.value = typed[n][k] || ""; }); });
@@ -2454,26 +2461,27 @@ Prázdné = vrátit původní odhad.`, per);
       ${miss.length ? `<p class="small muted">Chybí: ${miss.join(", ").toLowerCase()}. Klepni a vyber cvik.${own ? " Vlastní cviky se tu nepočítají." : ""}</p>` : ""}</div>`;
   }
   function openPicker(at, first) {
-    const tr = trains(), sel = $("[data-gymsel].on").dataset.gymsel, cur = at == null ? null : tr[sel][at], G = window.GYM_LOAD;
+    const tr = trains(), sel = trainSel(), cur = at == null ? null : tr[sel][at], G = window.GYM_LOAD;
     pickAt = at;
     const mine = cur && G[cur] ? G[cur][0] : first || null, groups = Object.keys(window.GYM_GROUPS).sort((a, b) => (b === mine) - (a === mine));
-    $("#modalBody").innerHTML = `<h2>${cur ? `Vyměnit: ${esc(cur)}` : sel === "D" ? "Přidat cvik doma" : `Přidat cvik do tréninku ${sel}`}</h2>${cur && mine ? `<p class="small muted">Nahoře jsou cviky na stejné svaly.</p>` : ""}
-      ${groups.map(g => { const l = Object.keys(G).filter(n => G[n][0] === g && (sel === "D" ? window.GYM_HOME.includes(n) : !/gum|1,5 kg|kuchyň|na schod/.test(n)) && !tr[sel].includes(n)); return l.length ? `<h3 class="pickh">${window.GYM_GROUPS[g]}</h3><div class="picks">${l.map(n => `<button type="button" class="pick" data-pick="${esc(n)}">${gymPic(n)}<b>${esc(n)}</b></button>`).join("")}</div>` : ""; }).join("")}
+    $("#modalBody").innerHTML = `<h2>${cur ? `Vyměnit: ${esc(cur)}` : isHome(sel) ? "Přidat cvik doma" : `Přidat cvik do tréninku ${sel}`}</h2>${cur && mine ? `<p class="small muted">Nahoře jsou cviky na stejné svaly.</p>` : ""}
+      ${groups.map(g => { const l = Object.keys(G).filter(n => G[n][0] === g && (isHome(sel) ? window.GYM_HOME.includes(n) : !/gum|1,5 kg|kuchyň|na schod/.test(n)) && !tr[sel].includes(n)); return l.length ? `<h3 class="pickh">${window.GYM_GROUPS[g]}</h3><div class="picks">${l.map(n => `<button type="button" class="pick" data-pick="${esc(n)}">${gymPic(n)}<b>${esc(n)}</b></button>`).join("")}</div>` : ""; }).join("")}
       <h3 class="pickh">Vlastní cvik</h3><form id="pickForm" class="row"><input class="inp" id="pickOwn" maxlength="60" aria-label="Název cviku" placeholder="např. cvik od trenéra" style="flex:1;width:auto;text-align:left"><button class="btn">${cur ? "Vyměnit" : "Přidat"}</button></form>
       <p class="small muted">Když je v názvu „sekundy“, zapisuje se čas místo váhy.</p>`;
     if (!$("#modal").open) $("#modal").showModal();
   }
   function pick(n) {
     n = n.trim(); if (!n) return;
-    const tr = trains(), sel = $("[data-gymsel].on").dataset.gymsel, at = pickAt;
+    const tr = trains(), sel = trainSel(), at = pickAt;
     if (tr[sel].includes(n)) return say("Tenhle cvik už v tréninku máš.");
     $("#modal").close();
     changeTrain(at == null ? "Cvik přidaný" : "Cvik vyměněný", l => { at == null ? l.push(n) : l.splice(at, 1, n); });
   }
   $("#view").addEventListener("click", e => {
-    const b = e.target.closest("[data-homemode], [data-viddone]"); if (!b) return;
+    const b = e.target.closest("[data-homemode], [data-viddone], [data-homekey]"); if (!b) return;
     const date = okDate($("#gdate").value) ? $("#gdate").value : todayISO(); gymSel = "D";
     if (b.dataset.homemode) { homeMode = b.dataset.homemode; render(); $("#gdate").value = date; return $(`[data-homemode="${homeMode}"]`).focus(); }
+    if (b.dataset.homekey) { homeKey = b.dataset.homekey; render(); $("#gdate").value = date; return $(`[data-homekey="${homeKey}"]`).focus({ preventScroll: true }); }
     const note = b.dataset.viddone;
     if (S.workouts.some(w => w.date === date && w.plan === "D" && w.note === note)) return say("Tohle video už máš ten den zapsané.");
     withUndo("Zapsáno, výborně! 💪", () => { S.workouts.push({ date, plan: "D", ex: [], note }); });
@@ -2483,6 +2491,19 @@ Prázdné = vrátit původní odhad.`, per);
   // Cvičení podle videa: otevře se na YouTube, tady se jen zapíše, že je hotovo
   let homeMode = "own";
   const homeSeg = () => `<div class="seg homeseg"><button type="button" data-homemode="own" class="${homeMode === "own" ? "on" : ""}">Gumy a činky</button><button type="button" data-homemode="video" class="${homeMode === "video" ? "on" : ""}">📺 Podle videa</button></div>`;
+  const homeDone = h => S.workouts.filter(w => w.plan === "D" && w.ex.length && (h.id === "D" ? !w.note : w.note === h.name)).map(w => w.date).sort();
+  // Který trénink doma dát teď: den po fitku a před ním nohy ne, jinak ten, který byl nejdéle vynechaný.
+  function homeTip() {
+    const t = tOf(todayISO()), near = [-1, 0, 1].some(d => { const x = addDays(t, d), k = (new Date(x).getDay() + 6) % 7; return S.workouts.some(w => isGymW(w) && w.date === iso(x)) || (d >= 0 && gymDayList().concat(trainerDayList()).includes(k)); });
+    const l = window.HOME_PLANS.filter(h => near ? h.light : h.id !== "D5"), last = h => homeDone(h).pop() || "";
+    return { near, h: l.reduce((a, h) => last(h) < last(a) ? h : a, l[0]) };
+  }
+  function homePicker() {
+    const h = homePlan(homeKey), T = homeTip();
+    return `<div class="homeplans" role="group" aria-label="Trénink doma">${window.HOME_PLANS.map(x => { const c = homeDone(x).length; return `<button type="button" class="chip${x.id === homeKey ? " on" : ""}" data-homekey="${x.id}">${x.i} ${esc(x.name)}${c ? ` <span class="small">✓ ${c}×</span>` : ""}</button>`; }).join("")}</div>
+      <p class="small" id="homeTip">👉 <b>Teď se hodí: ${esc(T.h.name)}.</b> ${T.near ? "Máš fitko dnes, včera nebo zítra, tak doma jen něco lehčího." : homeDone(T.h).length ? "Tenhle jsi měla nejdéle ze všech." : "Ten jsi ještě nezkoušela."}</p>
+      <p class="small">🏠 <b>${esc(h.name)}, asi ${h.min} minut.</b> ${esc(h.info)} ${h.sets === 3 ? "Ze začátku stačí 2 série." : "Dvě série, pauzy jsou krátké."} Zahřej se 3–5 minut chůzí na pásu nebo po bytě. Gumu si předem prohlédni, natrženou nepoužívej.</p>`;
+  }
   const videoCount = title => S.workouts.filter(w => w.plan === "D" && w.note === title).length;
   const videoList = () => `<p class="small">Vyber si jedno video, pusť ho a cvič s ním. Dělej přestávky, kdy potřebuješ. Všechna jsou podle popisu bez skákání.</p>
     ${Object.entries(window.VIDEOS).map(([g, l]) => `<h3 class="pickh">${esc(g)}</h3>${l.map(([id, t, min, who, info]) => { const name = `${t} (${who})`, c = videoCount(name);
@@ -2542,7 +2563,7 @@ Prázdné = vrátit původní odhad.`, per);
         <label class="small"><input class="inp" type="number" id="kmin" min="1" max="600" step="1" inputmode="numeric" placeholder="30" required style="width:80px"> minut</label>
         <button class="btn">Zapsat</button></form>
       <div class="row quickwalk small"><span>Rychle na pásu:</span>${[10, 15, 20, 30].map(m => `<button type="button" class="chip" data-quickwalk="${m}" aria-label="Zapsat dnes ${m} minut na pásu">+${m}</button>`).join("")}</div>
-      ${ks.length ? `<table class="wlist">${ks.slice(0, 5).map(w => `<tr><td>${fmtDate(w.date)}</td><td>${w.kind === "beh" ? `🏃 Běh${w.run ? `, krok ${w.run}` : ""}` : KINDS[w.kind]}</td><td>${w.min} min</td><td><button class="icon-btn" data-kdel="${w.id}" aria-label="Smazat chození">✕</button></td></tr>`).join("")}</table>` : ""}
+      ${ks.length ? `<table class="wlist">${ks.slice(0, 5).map(w => `<tr><td>${fmtDate(w.date)}</td><td>${w.kind === "beh" ? `🏃 Běh${w.run ? `, krok ${w.run}` : ""}` : KINDS[w.kind] + (beltPlan(w.belt) ? `, ${esc(beltPlan(w.belt).name.toLowerCase())}` : "")}</td><td>${w.min} min</td><td><button class="icon-btn" data-kdel="${w.id}" aria-label="Smazat chození">✕</button></td></tr>`).join("")}</table>` : ""}
       ${deskCard()}
       <details class="howto small" id="beltTips"><summary>Tipy a triky na pás</summary><ol>
         <li><b>Spoj ho s něčím, co máš ráda:</b> seriál, podcast nebo telefonát jen na pásu. Čas uteče rychleji.</li>
@@ -2563,17 +2584,34 @@ Prázdné = vrátit původní odhad.`, per);
         <p>⚠️ Cvič v botách a za pásem nech volné místo. Jestli má pás bezpečnostní klips, připni si ho. Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></details></div>`;
   }
   // ---------- od chůze k běhu ----------
-  const RUN_KEY = "jidelnicek-beh", WARM = 300, RUNS = window.RUN_PLAN;
+  const RUN_KEY = "jidelnicek-beh", WARM = 300, RUNS = window.RUN_PLAN, BELT = window.BELT_PLANS, beltPlan = id => BELT.find(b => b.id === id);
   let RUN = null, runTick = null, runSel = null, runPhase = -1;
-  try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && RUNS[r.step - 1] && r.t0 > 0) RUN = r; } catch (e) { /* poškozený rozběhnutý běh se zahodí */ }
+  try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && (RUNS[r.step - 1] || beltPlan(r.belt)) && r.t0 > 0) RUN = r; } catch (e) { /* poškozený rozběhnutý běh se zahodí */ }
   const runStore = () => { try { RUN ? localStorage.setItem(RUN_KEY, JSON.stringify(RUN)) : localStorage.removeItem(RUN_KEY); } catch (e) { /* plné úložiště: běží dál v paměti */ } };
   const runCount = step => S.walks.filter(w => w.kind === "beh" && w.run === step).length;
   const runNext = () => { const i = RUNS.findIndex((_, k) => runCount(k + 1) < 2); return i < 0 ? RUNS.length : i + 1; };
   const phasesOf = step => { const [n, r, w] = RUNS[step - 1], out = [["Rozehřátí chůzí", WARM, 0]]; for (let i = 1; i <= n; i++) { out.push([`Běh ${i} z ${n}`, r, 1]); if (i < n) out.push(["Chůze", w, 0]); } return out.concat([["Zklidnění chůzí", WARM, 0]]); };
+  // Odpočítávání běží buď pro krok běhu (RUN.step), nebo pro trénink na pásu (RUN.belt)
+  const beltPhases = b => b.parts.map(([n, min, fast, kmh]) => [n, min * 60, fast, kmh]), beltMin = b => b.parts.reduce((a, p) => a + p[1], 0);
+  const nowPhases = () => RUN.belt ? beltPhases(beltPlan(RUN.belt)) : phasesOf(RUN.step), nowTotal = () => nowPhases().reduce((a, p) => a + p[1], 0);
+  const beltCount = id => S.walks.filter(w => w.belt === id).length;
+  // Co na pásu tenhle týden: podle toho, kolikátý týden jídelníčku běží
+  function beltCard() {
+    const P = planInfo(), wk = P ? Math.max(0, P.wk) : 0, W = window.BELT_WEEKS, at = W.reduce((a, x, i) => x.from <= wk ? i : a, 0), now = W[at], act = RUN && RUN.belt;
+    return `<div class="card" id="belt"><h2>👟 Tréninky na pásu</h2>
+      <p class="small">👉 <b>${wk ? "Tenhle týden" : "První týdny"}:</b> ${esc(now.text)}</p>
+      <div class="belts">${BELT.map(b => { const c = beltCount(b.id), on = now.ids.includes(b.id);
+        return `<div class="vid${on ? " now" : ""}"><div><b>${b.i} ${esc(b.name)}</b>${on ? ` <span class="pill ok">hodí se teď</span>` : ""}<div class="small muted">${beltMin(b)} min · ${esc(b.info)}${c ? ` · <b>✓ ${c}×</b>` : ""}</div></div>
+          <div class="row"><button type="button" class="btn${on || act === b.id ? "" : " sec"}" data-beltstart="${b.id}"${RUN && act !== b.id ? " disabled" : ""} aria-label="${act === b.id ? "Pokračovat" : "Spustit"}: ${esc(b.name)}">▶ ${act === b.id ? "Pokračovat" : "Spustit"}</button><details class="howto small"><summary>Rozpis</summary><ol>${b.parts.map(p => `<li>${esc(p[0])}: <b>${p[1]} min</b>, ${p[3]} km/h</li>`).join("")}</ol><p>${esc(b.tip)}</p></details></div></div>`; }).join("")}</div>
+      <details class="howto small"><summary>Jak přidávat po týdnech</summary><table class="wlist">${W.map((x, i) => `<tr${i === at ? ' class="now"' : ""}><td>${W[i + 1] ? `${x.from + 1}.–${W[i + 1].from}. týden` : `od ${x.from + 1}. týdne`}</td><td>${esc(x.text)}</td></tr>`).join("")}</table></details>
+      <p class="small muted">Rychlost ber jako vodítko a nastav si ji na pásu sama, appka ho neovládá. Správné tempo poznáš podle řeči: při pomalém si povídáš, při svižném zvládneš jen kratší věty. Nedrž se madel a z pásu slez, až když stojí. Při bolesti na hrudi, závrati nebo ostré bolesti přestaň.</p></div>`;
+  }
   const runTotal = step => phasesOf(step).reduce((a, p) => a + p[1], 0);
   const minTxt = s => s < 60 ? `${s} vteřin` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s / 60} min`;
+  const beltOn = () => !!(RUN && RUN.belt);
+  const curRun = () => RUN && !RUN.belt ? RUN : null;
   function runCard() {
-    const started = RUN || S.walks.some(w => w.kind === "beh"), sel = RUN ? RUN.step : runSel || runNext(), [n, r, w] = RUNS[sel - 1], P = planInfo();
+    const RUN = curRun(), started = RUN || S.walks.some(w => w.kind === "beh"), sel = RUN ? RUN.step : runSel || runNext(), [n, r, w] = RUNS[sel - 1], P = planInfo();
     const from = P ? addDays(P.start, 84) : null, walked = walkMin(iso(addDays(tOf(todayISO()), -27)), todayISO()), okT = from != null && tOf(todayISO()) >= from, okW = walked >= 240;
     const finished = RUNS.every((_, i) => runCount(i + 1) >= 2);
     return `<div class="card" id="run"><details${started ? " open" : ""}><summary><b>🏃 ${started ? "Běh" : "Až budu chtít běhat"}</b></summary>
@@ -2585,7 +2623,7 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
       <p style="margin:6px 0"><b>Krok ${sel} z ${RUNS.length}:</b> ${n}× běh ${minTxt(r)}, mezi tím chůze ${minTxt(w)}</p>
       <p class="small muted">Na začátku a na konci 5 minut chůze, celkem asi ${Math.round(runTotal(sel) / 60)} minut. Hotovo ${runCount(sel)}×, na další krok jdi po dvou.</p>
-      <div class="row"><button type="button" class="btn" data-runstart>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button>`}</div>
+      <div class="row"><button type="button" class="btn" data-runstart${beltOn() ? " disabled" : ""}>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button>`}</div>
       <details class="howto small"><summary>Jak na běh</summary><ol>
         <li><b>Tempo:</b> tak pomalu, abys u toho zvládla mluvit celou větou. Klidně jen o trochu rychleji než chůze.</li>
         <li><b>Jak často:</b> dvakrát týdně, mezi běhy aspoň jeden den volna. Ten den vynech procházku, ne fitko.</li>
@@ -2595,32 +2633,35 @@ Prázdné = vrátit původní odhad.`, per);
         <p>⚠️ Před začátkem se zeptej lékaře a trenéra, jestli je pro tebe běh už vhodný. Při bolesti kloubu přejdi do chůze. Při tlaku na hrudi, závrati nebo nezvyklé dušnosti přestaň a zavolej pomoc.</p></details></details></div>`;
   }
   const runElapsed = () => Math.max(0, Math.floor(((RUN.paused || Date.now()) - RUN.t0) / 1000));
-  function runAt(sec) { const ph = phasesOf(RUN.step); let a = 0; for (let i = 0; i < ph.length; i++) { if (sec < a + ph[i][1]) return { i, ph, left: a + ph[i][1] - sec }; a += ph[i][1]; } return { i: ph.length, ph, left: 0 }; }
+  function runAt(sec) { const ph = nowPhases(); let a = 0; for (let i = 0; i < ph.length; i++) { if (sec < a + ph[i][1]) return { i, ph, left: a + ph[i][1] - sec }; a += ph[i][1]; } return { i: ph.length, ph, left: 0 }; }
   function runBeep(run) {
     try { if (navigator.vibrate) navigator.vibrate(run ? [200, 100, 200] : 400); } catch (e) { /* nepodporuje */ }
     try { (run ? [0, .3] : [0]).forEach(d => { const o = gwAudio.createOscillator(), v = gwAudio.createGain(), t = gwAudio.currentTime + d; o.frequency.value = run ? 980 : 520; v.gain.value = .2; o.connect(v).connect(gwAudio.destination); o.start(t); o.stop(t + (run ? .2 : .6)); }); } catch (e) { /* bez zvuku */ }
   }
   function drawRun() {
-    const c = runAt(runElapsed()), end = c.i >= c.ph.length, p = c.ph[c.i], nx = c.ph[c.i + 1]; runPhase = c.i;
-    $("#modalBody").innerHTML = `<div id="runner"><h2>🏃 Krok ${RUN.step} z ${RUNS.length}</h2>
-      ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div><button type="button" class="btn wide" data-run="save">✓ Uložit běh</button>`
-        : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div><span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}` : "Poslední část"}</span></div>
-      <div class="bar"><i id="runBar" style="width:${pct(runElapsed(), runTotal(RUN.step))}%"></i></div>
+    const c = runAt(runElapsed()), end = c.i >= c.ph.length, p = c.ph[c.i], nx = c.ph[c.i + 1], B = beltPlan(RUN.belt); runPhase = c.i;
+    $("#modalBody").innerHTML = `<div id="runner"><h2>${B ? `${B.i} ${esc(B.name)}` : `🏃 Krok ${RUN.step} z ${RUNS.length}`}</h2>
+      ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div><button type="button" class="btn wide" data-run="save">${B ? "✓ Uložit chůzi" : "✓ Uložit běh"}</button>`
+        : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div>${p[3] ? `<span class="kmh">${p[3]} km/h</span>` : ""}<span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}${nx[3] ? `, ${nx[3]} km/h` : ""}` : "Poslední část"}</span></div>
+      <div class="bar"><i id="runBar" style="width:${pct(runElapsed(), nowTotal())}%"></i></div>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-run="${RUN.paused ? "resume" : "pause"}">${RUN.paused ? "▶ Pokračovat" : "⏸ Pauza"}</button><button type="button" class="btn sec" data-run="skip">Další část →</button></div>
       <div class="row" style="margin-top:14px"><button type="button" class="chip" data-run="save">Ukončit a uložit</button><button type="button" class="chip" data-run="drop">Zahodit</button></div>`}
-      <p class="small muted">Nech telefon rozsvícený a se zapnutým zvukem. Se zhasnutou obrazovkou nemusí pípat. Dvě pípnutí = běž, jedno hluboké = jdi.</p></div>`;
+      <p class="small muted">Nech telefon rozsvícený a se zapnutým zvukem. Se zhasnutou obrazovkou nemusí pípat. ${B ? "Dvě pípnutí = zrychli, jedno hluboké = zpomal." : "Dvě pípnutí = běž, jedno hluboké = jdi."}</p></div>`;
     clearInterval(runTick); runTick = !end && !RUN.paused ? setInterval(runTickFn, 250) : null;
   }
   function runTickFn() {
     const el = $("#runner .runclock"); if (!RUN || !el) { clearInterval(runTick); return; }
     const c = runAt(runElapsed());
     if (c.i !== runPhase) { runBeep(c.ph[c.i] && c.ph[c.i][2]); return drawRun(); }
-    el.textContent = mmss(c.left); $("#runBar").style.width = pct(runElapsed(), runTotal(RUN.step)) + "%";
+    el.textContent = mmss(c.left); $("#runBar").style.width = pct(runElapsed(), nowTotal()) + "%";
   }
   const audioOn = () => { try { gwAudio = gwAudio || new (window.AudioContext || window.webkitAudioContext)(); if (gwAudio.state === "suspended") gwAudio.resume(); } catch (err) { /* bez zvuku */ } };
   function addRun(min, step) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; runSel = null; withUndo("Běh zapsaný, jsi skvělá! 🏃", () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "beh" }, step ? { run: step } : {})); }); }
+  function openRun(start) { audioOn(); if (!RUN) { RUN = Object.assign({ t0: Date.now(), paused: 0 }, start); runStore(); } drawRun(); if (!$("#modal").open) $("#modal").showModal(); keepAwake(); }
+  function addBelt(min, b, done) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; withUndo(`Zapsáno ${min} minut na pásu 🚶`, () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "pas" }, done ? { belt: b } : {})); }); }
   $("#view").addEventListener("click", e => {
-    const b = e.target.closest("[data-runstep], [data-runstart], [data-runlog], [data-quickwalk]"); if (!b) return;
+    const b = e.target.closest("[data-runstep], [data-runstart], [data-runlog], [data-quickwalk], [data-beltstart]"); if (!b) return;
+    if (b.dataset.beltstart) return openRun({ belt: b.dataset.beltstart });
     if (b.dataset.quickwalk) {
       const min = +b.dataset.quickwalk; let id = Date.now(); while (S.walks.some(w => w.id === id)) id++;
       const open = $("#desk").open; withUndo(`Zapsáno ${min} minut na pásu 🚶`, () => { S.walks.push({ id, date: todayISO(), min, kind: "pas" }); });
@@ -2629,8 +2670,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (b.dataset.runstep) { runSel = +b.dataset.runstep; keepTypedGym(); $("#run details").open = true; return $(`[data-runstep="${runSel}"]`).focus(); }
     const step = RUN ? RUN.step : runSel || runNext();
     if (b.dataset.runlog != null) return addRun(Math.round(runTotal(step) / 60), step);
-    audioOn(); if (!RUN) { RUN = { step, t0: Date.now(), paused: 0 }; runStore(); }
-    drawRun(); if (!$("#modal").open) $("#modal").showModal(); keepAwake();
+    openRun({ step });
   });
   const keepTypedGym = () => $("#gdate") ? keepTyped(render) : render();
   $("#modal").addEventListener("click", e => {
@@ -2638,11 +2678,11 @@ Prázdné = vrátit původní odhad.`, per);
     if (a === "pause") RUN.paused = Date.now();
     if (a === "resume") { RUN.t0 += Date.now() - RUN.paused; RUN.paused = 0; }
     if (a === "skip") RUN.t0 -= runAt(runElapsed()).left * 1000;
-    if (a === "drop") { if (!confirm("Zahodit rozběhnutý běh? Nic se neuloží.")) return; RUN = null; runStore(); return $("#modal").close(); }
+    if (a === "drop") { if (!confirm(beltOn() ? "Zahodit rozběhnutý trénink? Nic se neuloží." : "Zahodit rozběhnutý běh? Nic se neuloží.")) return; RUN = null; runStore(); return $("#modal").close(); }
     if (a === "save") {
       // krok se počítá, jen když je hotový poslední běh; jinak se uloží jen minuty
-      const sec = runElapsed(), step = RUN.step, c = runAt(sec), min = Math.round(Math.min(sec, runTotal(step)) / 60); if (min < 1) return say("Ještě není co uložit.");
-      RUN = null; runStore(); $("#modal").close(); return addRun(min, c.i >= c.ph.length - 1 ? step : 0);
+      const sec = runElapsed(), { step, belt } = RUN, c = runAt(sec), min = Math.round(Math.min(sec, nowTotal()) / 60); if (min < 1) return say("Ještě není co uložit.");
+      RUN = null; runStore(); $("#modal").close(); if (belt) return addBelt(min, belt, c.i >= c.ph.length - 1); return addRun(min, c.i >= c.ph.length - 1 ? step : 0);
     }
     runStore(); drawRun(); const f = $("#runner [data-run]"); if (f) f.focus({ preventScroll: true });
   });
@@ -2666,6 +2706,7 @@ Prázdné = vrátit původní odhad.`, per);
     const lastT = ws.filter(w => w.plan === "T" && w.note && w.date < todayISO()).pop();
     const trainer = trainerDayList(), today = (new Date(tOf(todayISO())).getDay() + 6) % 7;
     const sel = gymSel || (trainer.length ? (trainer.includes(today) ? "T" : "A") : lastW && lastW.plan === "A" ? "B" : "A");
+    const key = sel === "D" ? homeKey : sel, nSets = [...Array(setsOf(key)).keys()];
     const lastOf = n => { for (let i = ws.length - 1; i >= 0; i--) { const e = (ws[i].ex || []).find(x => x.n === n); if (e) return { w: ws[i], e }; } return null; };
     const monday = iso(mondayOf(tOf(todayISO())));
     const thisWeek = ws.filter(w => isGymW(w) && w.date >= monday).length;
@@ -2674,6 +2715,7 @@ Prázdné = vrátit původní odhad.`, per);
         <div class="bar"><i style="width:${pct(thisWeek, 2)}%"></i></div></div>
       ${moveWeekCard()}
       ${walkCard(monday)}
+      ${beltCard()}
       ${runCard()}
       <div class="card" id="todayGym"><div class="row between"><h2 style="margin:0">Dnešní trénink</h2>
         <div class="seg"><button data-gymsel="A" class="${sel === "A" ? "on" : ""}">Trénink A</button><button data-gymsel="B" class="${sel === "B" ? "on" : ""}">Trénink B</button>${trainer.length ? `<button data-gymsel="T" class="${sel === "T" ? "on" : ""}">S trenérem</button>` : ""}<button data-gymsel="D" class="${sel === "D" ? "on" : ""}">Doma</button></div></div>
@@ -2684,15 +2726,15 @@ Prázdné = vrátit původní odhad.`, per);
           ${lastT ? `<p class="small muted tlast">Minule (${fmtDM(tOf(lastT.date))}): ${esc(lastT.note)}</p>` : ""}
           <button class="btn wide" data-gymsave>✓ Zapsat trénink s trenérem</button></div>` : `
         ${sel === "D" ? homeSeg() : ""}
-        ${sel === "D" && homeMode === "video" ? videoList() + "</div>" : `${guideButton(sel)}
-        <p class="small">${sel === "D" ? "🏠 Asi 25 minut, se dvěma sériemi kolem 15. Připrav si gumy, činky 1,5 kg, židli a podložku. Zahřej se 5 minut pomalou chůzí na pásu nebo po bytě. Gumu si předem prohlédni, natrženou nepoužívej." : "🔥 Nejdřív 5–10 minut svižné chůze na zahřátí. Na konci 5 minut volně a protáhnout."}</p>
-        ${bodyCheck(tr[sel])}
-        <div class="gymlist">${tr[sel].map((n, i) => {
+        ${sel === "D" && homeMode === "video" ? videoList() + "</div>" : `${sel === "D" ? homePicker() : ""}${guideButton(key)}
+        ${sel === "D" ? "" : `<p class="small">🔥 Nejdřív 5–10 minut svižné chůze na zahřátí. Na konci 5 minut volně a protáhnout.</p>`}
+        ${isHome(key) && key !== "D" ? "" : bodyCheck(tr[key])}
+        <div class="gymlist">${tr[key].map((n, i) => {
           const L = lastOf(n), t = isTime(n);
-          return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t || isBand(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
-            <div class="gin gset">${t || isBand(n) ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(L.e.kg) : /1,5 kg/.test(n) ? "1,5" : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
-            ${[0, 1, 2].map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
-            <div class="gedit"><button type="button" class="chip" data-gswap="${i}">🔄 Vyměnit</button><button type="button" class="chip" data-gnote="${esc(n)}" aria-label="${isBand(n) ? "Která guma" : "Nastavení stroje"}: ${esc(n)}">⚙️ ${isBand(n) ? "Guma" : "Nastavení"}</button>${gymEdit ? `<button type="button" class="chip" data-gmove="${i}.-1" aria-label="Posunout nahoru: ${esc(n)}"${i ? "" : " disabled"}>↑</button><button type="button" class="chip" data-gmove="${i}.1" aria-label="Posunout dolů: ${esc(n)}"${i < tr[sel].length - 1 ? "" : " disabled"}>↓</button><button type="button" class="chip" data-gout="${i}" aria-label="Odebrat: ${esc(n)}"${tr[sel].length > 1 ? "" : " disabled"}>✕ Odebrat</button>` : ""}</div></div>`;
+          return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t || noKg(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
+            <div class="gin gset">${t || noKg(n) ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(L.e.kg) : /1,5 kg/.test(n) ? "1,5" : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
+            ${nSets.map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
+            <div class="gedit"><button type="button" class="chip" data-gswap="${i}">🔄 Vyměnit</button><button type="button" class="chip" data-gnote="${esc(n)}" aria-label="${isBand(n) ? "Která guma" : "Nastavení stroje"}: ${esc(n)}">⚙️ ${isBand(n) ? "Guma" : "Nastavení"}</button>${gymEdit ? `<button type="button" class="chip" data-gmove="${i}.-1" aria-label="Posunout nahoru: ${esc(n)}"${i ? "" : " disabled"}>↑</button><button type="button" class="chip" data-gmove="${i}.1" aria-label="Posunout dolů: ${esc(n)}"${i < tr[key].length - 1 ? "" : " disabled"}>↓</button><button type="button" class="chip" data-gout="${i}" aria-label="Odebrat: ${esc(n)}"${tr[sel].length > 1 ? "" : " disabled"}>✕ Odebrat</button>` : ""}</div></div>`;
         }).join("")}</div>
         <div class="row gymtools"><button type="button" class="chip" data-gadd>+ Přidat cvik</button><button type="button" class="chip${gymEdit ? " on" : ""}" data-gedit>${gymEdit ? "✓ Hotovo" : "✏️ Pořadí a odebrání"}</button>${gymEdit && S.train ? `<button type="button" class="chip" data-greset>↺ Původní cviky</button>` : ""}</div>
         ${sel === "D" ? rollerCard() : ""}
@@ -2707,7 +2749,7 @@ Prázdné = vrátit původní odhad.`, per);
           <p>U jednoruček se píše váha jedné činky. Radu 🎯 u cviku počítá appka z minulého tréninku. Když ti trenér řekne něco jiného, platí trenér.</p></details>
         <p class="small muted">Prázdné políčko = použije se hodnota z minula.</p>
         <p class="small muted">Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></div>`}`}`;
-    const exNames = [...new Set(tr.A.concat(tr.B, tr.D))];
+    const exNames = [...new Set(Object.values(tr).flat())];
     const prog = exNames.map(n => {
       const recs = ws.filter(w => w.ex.some(x => x.n === n)).map(w => w.ex.find(x => x.n === n));
       if (!recs.length) return "";
@@ -2721,7 +2763,7 @@ Prázdné = vrátit původní odhad.`, per);
   }
   const trainerNote = date => (S.workouts.find(w => w.date === date && w.plan === "T") || {}).note || "";
   function saveWorkout() {
-    const tr = trains(), sel = $("[data-gymsel].on").dataset.gymsel, date = okDate($("#gdate").value) ? $("#gdate").value : todayISO();
+    const tr = trains(), sel = trainSel(), date = okDate($("#gdate").value) ? $("#gdate").value : todayISO();
     if (sel === "T") {
       const old = S.workouts.find(w => w.date === date && w.plan === "T"), note = $("#tnote").value.trim(), entry = Object.assign({ date, plan: "T", ex: [] }, note ? { note } : {});
       if (old && (old.note || "") === note) return say("Tenhle trénink už zapsaný máš.");
@@ -2733,7 +2775,7 @@ Prázdné = vrátit původní odhad.`, per);
     const ex = [];
     tr[sel].forEach((n, i) => {
       const L = lastOf(n), kgIn = $(`[data-gkg="${i}"]`);
-      const reps = [0, 1, 2].map(s => { const v = $(`[data-grep="${i}.${s}"]`).value; return v !== "" ? +v : null; });
+      const reps = [...Array(setsOf(sel)).keys()].map(s => { const v = $(`[data-grep="${i}.${s}"]`).value; return v !== "" ? +v : null; });
       const kgV = kgIn && kgIn.value !== "" ? +kgIn.value.replace(",", ".") : null;
       if (reps.every(r => r == null) && kgV == null) {
         if (!L) return; // bez záznamu a bez zadání = vynechat
@@ -2743,7 +2785,7 @@ Prázdné = vrátit původní odhad.`, per);
       ex.push({ n, kg: isTime(n) ? 0 : kgV != null ? kgV : L ? L.kg : /1,5 kg/.test(n) ? 1.5 : 0, reps: filled });
     });
     if (!ex.length) return alert("Vyplň aspoň jeden cvik.");
-    withUndo(`${planName(sel)}: uloženo 💪`, () => { S.workouts.push({ date, plan: sel, ex }); });
+    withUndo(`${planName(sel)}: uloženo 💪`, () => { S.workouts.push(Object.assign({ date, plan: sel[0], ex }, homeNote(sel))); });
     gymSel = null;
   }
 

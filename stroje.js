@@ -303,3 +303,71 @@ Object.assign(window.GYM_HOWTO, {
   "Boční plank na kolenou (sekundy)": ["Lehni si na bok, loket pod ramenem a kolena pokrčená.", "Zvedni boky do roviny s tělem, drž a normálně dýchej. Pak vyměň strany.", "Začni klidně na 10 vteřinách. Když bolí rameno, skonči."],
   "Výstupy na schod": ["Chyť se zábradlí a postav na schod celé chodidlo.", "Vystup silou horní nohy a pomalu sestup. Udělej všechna opakování a nohy vyměň.", "Neodrážej se spodní nohou. Když bolí koleno, zkus nižší schod nebo cvik vynech."]
 });
+// Další cviky doma: předklon na zadní stranu nohou, zadek a střed těla bez vybavení.
+Object.assign(window.GYM_INFO, {
+  "Mrtvý tah s gumou": {
+    find: "Dlouhá guma. Stoupni si na ni celými chodidly a konce drž v rukou.", q: "mrtvý tah s odporovou gumou technika",
+    pic: { m: "M30 100H130", w: "M96 72L74 98L62 98", h: [112, 34], p: ["M100 44L58 50L72 74L66 98", "M98 46L98 72"], a: "M34 74V44" }
+  },
+  "Unožování vleže na boku": {
+    find: "Jen podložka. Spodní nohu si pokrč, ať se nekutálíš.", q: "unožování vleže na boku technika",
+    pic: { m: "M8 100H150", w: "M10 98H148", h: [24, 78], p: ["M38 86L82 88L112 94M82 86L142 58", "M40 88L58 94"], a: "M128 48V26" }
+  },
+  "Zanožování na čtyřech": {
+    find: "Jen podložka. Pod kolena si klidně dej složený ručník.", q: "zanožování na čtyřech donkey kick technika",
+    pic: { m: "M10 100H148", w: "M46 96H112", h: [112, 44], p: ["M98 56L60 58L58 96L40 97M60 58L34 60L30 32", "M98 56L96 96"], a: "M18 50V26" }
+  },
+  "Plank o kuchyňskou linku (sekundy)": {
+    find: "Pevná linka nebo těžký stůl u zdi. Opři se o předloktí.", q: "plank o linku pro začátečníky incline plank",
+    pic: { m: "M106 58H146V100M106 58V100M14 100H150", w: "M104 58H146", h: [104, 28], p: ["M94 38L62 66L34 98", "M92 40L106 56L128 56"], a: "" }
+  }
+});
+Object.assign(window.GYM_BODY, {
+  "Mrtvý tah s gumou": ["Nohy", "Zadek", "Záda"], "Unožování vleže na boku": ["Zadek"], "Zanožování na čtyřech": ["Zadek", "Břicho"], "Plank o kuchyňskou linku (sekundy)": ["Břicho", "Ramena"]
+});
+Object.assign(window.GYM_LOAD, {
+  "Mrtvý tah s gumou": ["nohy", "guma", 0], "Unožování vleže na boku": ["nohy", "bez závaží", 0], "Zanožování na čtyřech": ["nohy", "bez závaží", 0], "Plank o kuchyňskou linku (sekundy)": ["bricho", "", 0]
+});
+window.GYM_HOME.push("Mrtvý tah s gumou", "Unožování vleže na boku", "Zanožování na čtyřech", "Plank o kuchyňskou linku (sekundy)");
+Object.assign(window.GYM_HOWTO, {
+  "Mrtvý tah s gumou": ["Stoupni si na gumu, nohy na šířku boků, kolena lehce pokrčená, konce gumy drž v rukou.", "Posuň zadek dozadu a předkloň se s rovnými zády, pak se silou zadku zase postav.", "Pohyb jde z kyčlí, ne z beder. Guma musí být pod středem chodidel, ať nevyklouzne."],
+  "Unožování vleže na boku": ["Lehni si na bok, spodní nohu pokrč a hlavu polož na ruku.", "Zvedni horní nataženou nohu, asi jako na délku chodidla, a pomalu ji spusť. Pak strany vyměň.", "Špička míří dopředu, ne ke stropu. Boky nepřetáčej dozadu. Opakování počítej na každou stranu."],
+  "Zanožování na čtyřech": ["Klekni si na čtyři, dlaně pod rameny, břicho zpevni.", "Zvedni pokrčenou nohu dozadu, chodidlo tlač ke stropu, a pomalu ji vrať.", "Neprohýbej se v zádech, noha nemusí vysoko. Když bolí zápěstí, opři se o předloktí. Opakování počítej na každou stranu."],
+  "Plank o kuchyňskou linku (sekundy)": ["Opři předloktí o linku a ustup nohama dozadu, ať je tělo rovné.", "Zpevni břicho i zadek, drž a normálně dýchej.", "Zadek nesmí viset ani trčet. Linka musí být pevná a suchá, boty nesmí klouzat."]
+});
+// Tréninky doma. light = hodí se i den před fitkem nebo po něm. ex chybí u D, to je v app.js.
+window.HOME_PLANS = [
+  { id: "D", i: "💪", name: "Celé tělo", min: 25, sets: 3, rest: 45, info: "Když cvičíš doma jen jednou týdně, dej tenhle. Připrav si gumy, činky 1,5 kg a podložku." },
+  { id: "D2", i: "🦵", name: "Nohy a zadek", min: 25, sets: 3, rest: 45, info: "Připrav si krátkou i dlouhou gumu a podložku. Nedávej ho den před fitkem ani den po něm.",
+    ex: ["Dřep s gumou nad koleny", "Mrtvý tah s gumou", "Zvedání pánve s gumou", "Úkroky do stran s gumou", "Unožování vleže na boku", "Výpony na lýtka"] },
+  { id: "D3", i: "🙌", name: "Záda a ruce", min: 25, sets: 3, rest: 45, info: "Připrav si dlouhou gumu, činky 1,5 kg a židli. Dobré, když celý den sedíš u počítače.",
+    ex: ["Veslování s gumou vsedě", "Tlaky na hrudník s gumou", "Roztahování gumy před tělem", "Tlaky nad hlavu s činkami 1,5 kg", "Biceps s činkami 1,5 kg", "Triceps s činkou 1,5 kg"] },
+  { id: "D4", i: "🧘", name: "Břicho a střed těla", min: 20, sets: 3, rest: 30, light: true, info: "Klidný trénink, stačí podložka a kuchyňská linka. Zpevní břicho a pomůže zádům, tuk z břicha ale mizí jídlem.",
+    ex: ["Mrtvý brouk", "Bird dog na čtyřech", "Plank o kuchyňskou linku (sekundy)", "Zanožování na čtyřech", "Boční plank na kolenou (sekundy)"] },
+  { id: "D5", i: "⏱️", name: "Rychlých 10 minut", min: 10, sets: 2, rest: 20, light: true, info: "Na dny, kdy se nechce nebo není čas. I to se počítá. Stačí židle, linka, dlouhá guma a podložka.",
+    ex: ["Vstávání ze židle", "Kliky o kuchyňskou linku", "Veslování s gumou vsedě", "Zvedání pánve vleže", "Mrtvý brouk"] }
+];
+// Tréninky na chodícím pásu: části [název, minuty, 1 = svižně, km/h]. Rychlosti jsou pro chůzi, ne pro běh.
+const beltInt = (n, fast, slow) => Array.from({ length: n }, (_, i) => [[`Svižně ${i + 1} z ${n}`, fast, 1, "4–4,5"], ["Pomalu", slow, 0, "2,5–3"]]).flat();
+window.BELT_PLANS = [
+  { id: "jidlo", i: "🍽️", name: "Po jídle", info: "krátce a v klidu, nejlíp do půl hodiny po obědě nebo večeři", tip: "Nejjednodušší způsob, jak chodit každý den. Pomáhá držet krevní cukr v klidu.",
+    parts: [["Rozchození", 2, 0, "2"], ["Pohodová chůze", 7, 0, "2,5–3"], ["Zpomalení", 1, 0, "1,5"]] },
+  { id: "prace", i: "💻", name: "Při práci", info: "pomalu u e-mailů, hovorů a čtení", tip: "Když děláš překlepy, zpomal. Klidně si dej dvě kola za den.",
+    parts: [["Rozchození", 3, 0, "1,5"], ["Chůze při práci", 24, 0, "1,5–2,5"], ["Zpomalení", 3, 0, "1,5"]] },
+  { id: "stridava", i: "🔀", name: "Střídavá chůze", info: "minutu svižně, dvě pomalu, uteče nejrychleji", tip: "Při svižné minutě zkrať krok a zrychli nohy, ruce nech volně houpat.",
+    parts: [["Rozehřátí", 5, 0, "2,5"], ...beltInt(5, 1, 2), ["Zklidnění", 5, 0, "2"]] },
+  { id: "svizna", i: "🔥", name: "Svižná chůze", info: "pořád stejné tempo, pořádně se zadýcháš", tip: "Když nezvládneš říct ani krátkou větu, uber půl kilometru v hodině.",
+    parts: [["Rozehřátí", 5, 0, "2,5–3"], ["Svižné tempo", 20, 1, "3,5–4,5"], ["Zklidnění", 5, 0, "2"]] },
+  { id: "pyramida", i: "⛰️", name: "Pyramida", info: "svižné úseky 1, 2, 3, 2 a 1 minuta", tip: "Nejtěžší je prostředek, pak už to jde jen dolů. Nech si ji na den, kdy máš sílu.",
+    parts: [["Rozehřátí", 5, 0, "2,5"], ...[1, 2, 3, 2, 1].flatMap((m, i) => [[`Svižně ${i + 1} z 5`, m, 1, "4–4,5"], ["Pomalu", 2, 0, "2,5–3"]]), ["Zklidnění", 4, 0, "2"]] },
+  { id: "dlouha", i: "🎧", name: "Dlouhá se seriálem", info: "jeden díl seriálu nebo podcast v klidném tempu", tip: "Nejvíc kroků za nejmíň námahy. Připrav si pití v zavřené láhvi.",
+    parts: [["Rozchození", 5, 0, "2"], ["Pohodová chůze", 35, 0, "2,5–3,5"], ["Zklidnění", 5, 0, "2"]] }
+];
+// Které tréninky se hodí od kterého týdne jídelníčku (0 = první)
+window.BELT_WEEKS = [
+  { from: 0, ids: ["jidlo"], text: "jen Po jídle, skoro každý pracovní den. Tělo a chodidla si teprve zvykají." },
+  { from: 2, ids: ["jidlo", "prace"], text: "Po jídle nebo Při práci každý pracovní den." },
+  { from: 4, ids: ["prace", "stridava"], text: "Při práci každý pracovní den a jednou týdně Střídavá chůze." },
+  { from: 6, ids: ["prace", "stridava", "svizna"], text: "Při práci, k tomu jednou Střídavá a jednou Svižná chůze. Nikdy dvě svižné dva dny po sobě." },
+  { from: 9, ids: ["prace", "svizna", "pyramida", "dlouha"], text: "Při práci, k tomu jednou Svižná nebo Pyramida a jednou Dlouhá se seriálem." }
+];

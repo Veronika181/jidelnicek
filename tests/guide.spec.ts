@@ -162,7 +162,7 @@ test.describe('Doma s gumou a činkami', () => {
 
   test('u gumy se nepíše váha a pauza je 45 sekund', async ({ page }) => {
     await open(page, {}, 'D');
-    await expect(page.locator('[data-gkg]')).toHaveCount(2); // jen činky a mrtvý brouk
+    await expect(page.locator('[data-gkg]')).toHaveCount(1); // jen činky
     await start(page);
     await expect(page.locator('#guide h2')).toHaveText('Dřep s gumou nad koleny');
     await expect(page.locator('#gwKg')).toHaveCount(0);
@@ -213,7 +213,7 @@ test.describe('Cvičení podle videa', () => {
   test('video se zapíše jednou za den a nepočítá se do fitka', async ({ page }) => {
     await open(page, {}, 'D');
     await page.locator('[data-homemode="video"]').click();
-    const first = page.locator('.vid').first();
+    const first = page.locator('#todayGym .vid').first();
     await expect(first.locator('a')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=40e8lHzT5sI');
     await first.locator('[data-viddone]').click();
     await expect(first).toContainText('✓ 1×');

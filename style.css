@@ -827,3 +827,10 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .pauses { list-style: none; padding: 0; margin: 6px 0; }
 .pauses li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 .d7.off { opacity: .75; }
+
+/* ---------- tréninky doma a na pásu ---------- */
+.homeplans { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.belts .vid .row { align-items: flex-start; }
+.belts .howto { flex: 1 1 140px; margin: 0; border: 0; }
+#belt tr.now td { font-weight: 700; }
+#runner .kmh { display: block; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
