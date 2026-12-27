@@ -6,7 +6,7 @@ const open = async (page: Page, data = {}) => { await openApp(page, data); await
 test('studium má u každého tématu poznámky a otázky se třemi různými možnostmi', async ({ page }) => {
   await openApp(page);
   const bad = await page.evaluate(() => (window as any).STUDY.flatMap((m: any) => [
-    ...(m.notes.length < 5 || m.q.length !== 11 ? [m.id] : []),
+    ...(m.notes.length < 5 || m.q.length < 11 ? [m.id] : []),
     ...m.q.filter((q: any) => q.length !== 3 || new Set(q[1]).size !== 3 || !q[2]).map((q: any) => q[0])]));
   expect(bad).toEqual([]);
 });

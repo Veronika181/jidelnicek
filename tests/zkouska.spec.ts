@@ -48,7 +48,7 @@ test('týden plánu se odškrtává a ústní otázka se ohodnotí', async ({ pa
   await expect(page.locator('#view')).toContainText('kolem 28. 4. 2027'); // 16 týdnů od 6. 1.
   await page.locator('.xbox [data-ew="z1a"]').click();
   await page.locator('[data-equiz]').click();
-  for (let i = 0; i < 11; i++) { await page.locator('[data-sans="0"]').click(); await page.locator('[data-snext]').click(); }
+  for (let i = 0; i < 17; i++) { await page.locator('[data-sans="0"]').click(); await page.locator('[data-snext]').click(); }
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await expect(page.locator('.xbox [data-ew="z1a"]')).toContainText('hotovo');
   await page.locator('.xbox [data-eo="u5a"]').click();
@@ -156,7 +156,7 @@ test('tisk učiva obsahuje plán, písemné i ústní body', async ({ page }) =>
   await open(page);
   await page.locator('[data-eprint="all"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).printed)).toBe(true);
-  expect(await page.locator('#report section').count()).toBe(1 + 18 + 32);
+  expect(await page.locator('#report section').count()).toBe(1 + 18 + 7 + 32);
 });
 
 for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a je přístupná (${theme})`, async ({ page }) => {
@@ -177,4 +177,22 @@ for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a j
     await axe('#modal');
     await page.getByRole('button', { name: 'Zavřít' }).click();
   }
+});
+
+test('podrobný výklad mají všechny body testu, otázky se neopakují a výklad jde i přehrát', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const w = window as any, all = [...w.STUDY, ...w.EXAM], names = all.flatMap((m: any) => m.q.map((q: any) => q[0]));
+    return { nezname: Object.keys(w.MORE).filter(k => !all.some((m: any) => m.id === k)), bez: w.EXAM.filter((e: any) => !e.more).map((e: any) => e.id),
+      kratke: Object.keys(w.MORE).filter(k => w.MORE[k].t.length < 5 || w.MORE[k].t.flat().join(' ').split(/\s+/).length < 180), dvakrat: names.filter((n: string, i: number) => names.indexOf(n) !== i) };
+  });
+  expect(r).toEqual({ nezname: [], bez: [], kratke: [], dvakrat: [] });
+  await page.locator('.seg [data-lpart="study"]').click();
+  await page.locator('[data-study="vypocty"]').click();
+  await expect(page.locator('#learn .smore h4')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await page.locator('[data-study="ziviny"]').click();
+  await page.locator('#learn [data-ew="z1b"]').click();
+  await expect(page.locator('#learn .smore')).toContainText('Omega 3 a omega 6');
+  await expect(page.locator('#learn [data-equiz="z1b"]')).toBeVisible();
 });

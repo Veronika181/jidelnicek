@@ -981,3 +981,6 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
   .gx .gset input { min-width: 0; width: 46px; flex: 0 1 46px; padding: 4px 2px; }
 }
 @media (min-width: 900px) { .tabs button.active .ico { background: none; } }
+/* podrobný výklad ve Vzdělávání */
+.smore h4 { margin: 16px 0 4px; font-size: 1em; color: var(--green); }
+.smore p { margin: 0; line-height: 1.6; }

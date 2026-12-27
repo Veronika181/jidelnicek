@@ -1003,9 +1003,12 @@
   const bank = id => [...window.STUDY, ...window.EXAM, window.MUSCLE_QUIZ].find(x => x.id === id);
   const qOf = id => { const [m, i] = id.split("."); return bank(m).q[+i]; };
   const badQ = () => [...window.STUDY, ...window.EXAM].flatMap(m => m.q.map((_, i) => `${m.id}.${i}`)).filter(id => S.study[id] === 0);
+  const moreHTML = m => m.more ? `<h3 class="pickh">📖 Podrobný výklad</h3><div class="smore">${m.more.map(([h, t]) => `<h4>${esc(h)}</h4><p>${nbUnits(esc(t))}</p>`).join("")}</div>` : "";
+  const moreParts = m => (m.more || []).map(([h, t]) => `<b>${esc(h)}.</b> ${esc(t)}`);
   function showStudy(id) {
-    const m = window.STUDY.find(x => x.id === id);
-    openLearn(`<div id="learn"><h2 tabindex="-1">${m.icon} ${esc(m.name)}</h2><ul class="snotes">${m.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+    const m = window.STUDY.find(x => x.id === id), deep = m.more ? [] : window.EXAM.filter(e => e.old.some(o => o.startsWith(id + ".")));
+    openLearn(`<div id="learn"><h2 tabindex="-1">${m.icon} ${esc(m.name)}</h2><ul class="snotes">${m.notes.map(n => `<li>${n}</li>`).join("")}</ul>${moreHTML(m)}
+      ${deep.length ? `<h3 class="pickh">📖 Podrobný výklad po částech</h3><ul class="llist">${deep.map(e => `<li><button type="button" data-ew="${e.id}"><span aria-hidden="true">📘</span><span>${esc(e.name)}</span><span class="small muted">${okIn(e)} / ${poolOf(e).length}</span></button></li>`).join("")}</ul>` : ""}
       ${playBtn("m:" + m.id)}<button type="button" class="btn wide" data-squiz="${m.id}">Vyzkoušet se (${m.q.length} otázek)</button></div>`);
   }
   // ---------- plán na zkoušku 69-042-N ----------
@@ -1075,7 +1078,7 @@
   const nbUnits = s => s.replace(/(\d) (?=(?:%|g|kg|mg|µg|kcal|ml|l|cm|°C|\d{3})(?![\wá-ž]))/g, "$1\u00a0"); // číslo a jednotka zůstanou na jednom řádku
   function showCriterion(id) {
     const e = examW(id), n = poolOf(e).length;
-    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>
+    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${moreHTML(e)}
       ${playBtn("w:" + id)}<button type="button" class="btn wide" data-equiz="${id}">Vyzkoušet se (${n} otázek)</button><p class="small muted">Umíš ${okIn(e)} z ${n}. Hotovo je od ${Math.ceil(n * .8)}.</p></div>`);
   }
   function showOral(id) {
@@ -1113,8 +1116,8 @@
   const spoken = s => s.replace(/<[^>]+>/g, "").replace(/&nbsp;|\u00a0/g, " ").replace(/&amp;/g, "a").replace(/[„“]/g, "").replace(/→/g, ", ").replace(/ × /g, " krát ").replace(/ ÷ /g, " děleno ").replace(/ = /g, " je ").replace(/(\d) ?× ?/g, "$1krát ").replace(/g\/kg/g, "gramu na kilo").replace(/mg\/kg/g, "miligramu na kilo").replace(/mmol\/l/g, "milimolu na litr")
     .replace(/(\d) kcal/g, "$1 kilokalorií").replace(/(\d) kJ/g, "$1 kilojoulů").replace(/(\d) µg/g, "$1 mikrogramů").replace(/(\d) mg/g, "$1 miligramů").replace(/(\d) g(?![a-zá-ž])/g, "$1 gramů").replace(/(\d) kg/g, "$1 kilo").replace(/(\d) cm/g, "$1 centimetrů").replace(/(\d) l(?![a-zá-ž])/g, "$1 litru").replace(/(\d) ml/g, "$1 mililitrů").replace(/ °C/g, " stupňů").replace(/ %/g, " procent").replace(/−(?=\d)/g, "minus ").replace(/(\d) (?=\d{3}(?!\d))/g, "$1");
   function playList(id) {
-    const [k, x] = id.split(":"), W = x => { const e = examW(x); return { n: e.name, p: e.notes }; }, O = x => { const o = oralOf(x); return { n: o.q, p: o.a.map(esc) }; };
-    if (k === "m") { const m = window.STUDY.find(y => y.id === x); return [{ n: m.name, p: m.notes }]; }
+    const [k, x] = id.split(":"), W = x => { const e = examW(x); return { n: e.name, p: [...e.notes, ...moreParts(e)] }; }, O = x => { const o = oralOf(x); return { n: o.q, p: o.a.map(esc) }; };
+    if (k === "m") { const m = window.STUDY.find(y => y.id === x); return [{ n: m.name, p: [...m.notes, ...moreParts(m)] }]; }
     if (k === "w") return [W(x)];
     if (k === "o") return [O(x)];
     const w = planWeek(), p = window.EXAM_PLAN[w], l = p ? [...p.w.map(W), ...p.o.map(O)] : [];
@@ -1225,7 +1228,7 @@
   }
   const examPrint = () => `<h1>Příprava na zkoušku 69-042-N</h1><p>Výživový poradce / výživová poradkyně. Vlastní texty pro učení.</p>
     <section><h2>Plán na 16 týdnů</h2><ol>${window.EXAM_PLAN.map(p => `<li><b>${esc(p.name)}</b>: ${weekParts(p).map(x => esc(x.n)).join("; ")}. <i>${esc(p.task)}</i></li>`).join("")}</ol></section>
-    ${window.EXAM.map(e => `<section><h2>${esc(e.name)}</h2><ul>${e.notes.map(n => `<li>${n}</li>`).join("")}</ul></section>`).join("")}
+    ${[...window.EXAM, ...window.STUDY.filter(m => m.more)].map(e => `<section><h2>${esc(e.name)}</h2><ul>${e.notes.map(n => `<li>${n}</li>`).join("")}</ul>${moreParts(e).map(x => `<p>${x}</p>`).join("")}</section>`).join("")}
     ${window.ORAL.map(o => `<section><h2>${esc(o.q)}</h2><ul>${o.a.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}`;
   const cardPrint = () => `<h1>Karta klienta</h1><p>Cvičný vzor. Skutečnou kartu ukládej bezpečně a měj k ní souhlas klienta.</p>${[["Základní údaje", ["Jméno a kontakt", "Datum, věk, pohlaví", "Cíl klienta jeho slovy", "Souhlas se zpracováním údajů (datum, podpis)"]], ["Anamnéza", ["Nemoci a operace", "Léky a doplňky", "Alergie a intolerance", "Nemoci v rodině", "Práce, směny, stres, spánek", "Pohyb", "Dřívější diety", "Co jí rád / nerad", "Kardiostimulátor, těhotenství"]], ["Měření", ["Výška, váha, BMI", "Pas, boky, poměr", "Tuk, svaly, voda (přístroj, hodina, podmínky)"]], ["Výpočet", ["Bazální výdej a použitý vzorec", "Aktivita a celkový výdej", "Denní příjem podle cíle", "Bílkoviny, tuky, sacharidy"]], ["Závěr", ["Zhodnocení stavu", "Doporučení k odborníkovi", "První krok a datum kontroly"]]].map(([h, l]) => `<section><h2>${h}</h2>${l.map(x => `<div class="xline">${x}:</div>`).join("")}</section>`).join("")}`;
   function examClick(e) {
