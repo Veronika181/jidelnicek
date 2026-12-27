@@ -604,7 +604,7 @@
     const T = targets();
     const wk = week(S.week);
     const P = planInfo();
-    let h = `<div class="viewbar">
+    let h = `<div class="viewbar planbar">
       <div class="seg" role="group" aria-label="Zobrazení"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
       ${P && P.since >= 0 ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}

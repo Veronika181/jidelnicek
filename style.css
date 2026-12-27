@@ -926,3 +926,43 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #left .say { margin: 6px 0; }
 #left .say + .small:empty { display: none; }
 #rescue h2, #left h2 { outline: 0; }
+/* ---------- mobil: čitelné písmo (nejmíň 12, běžně 14 až 16) a tlačítka vysoká 44 bodů, ať se do nich trefí prst ---------- */
+@media screen and (pointer: coarse), screen and (max-width: 600px) {
+  body { font-size: 16px; }
+  h2 { font-size: 18px; }
+  h3, .pickh, .big span { font-size: 16px; }
+  .dish, .rec-n { font-size: 17px; }
+  .small, .note, .hint, .eyebrow, .pill, .rec .muted, .meal-h .kc, .rec-top .kc, .macro .ml, .macro .mv span, .stat .l, .shop-dep, .gpart, .mform label,
+  .milestones .md, .tile small, .shop-item .rohlik, .salecard .saleitem .rohlik, .pricebtn, .demotag { font-size: 14px; }
+  .items, .ingr, .wlist, .xtab, .outcard ul, .shop-item .q, .tile b, .gvid, .form label, .ed label, #toast { font-size: 15px; }
+  .meal-h .tag, .rec-top .tag, .rec-top .new, .mine, .days button small, .days .gd, .days button .dm, .mday small, .badge .bd, .ring .rc span, .thumbs figcaption, .d7 span, .hs-plan .pill { font-size: 12.5px; }
+  .chip small { font-size: 12.5px; }
+  .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .btn, .inp, .form input, .form select, .seg button, .gin input, .top select, .savechip, .gpart.miss { min-height: 44px; }
+  .btn { font-size: 16px; }
+  .seg button { font-size: 15px; }
+  .step, .more { width: 44px; height: 44px; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  summary { padding-top: 11px; padding-bottom: 11px; min-height: 44px; }
+  .shop-item .rohlik, .saleitem .rohlik, .gvid { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  .savechip { min-width: 44px; }
+  .wbtns .step { width: 44px; height: 44px; }
+  #modal p a, #modal li a { display: inline-block; padding: 11px 0; }
+  /* volby nad jídelníčkem vyplní řádek, ať jídlo není odsunuté moc dolů */
+  .planbar { gap: 6px; }
+  .planbar .seg { flex: 2 1 auto; display: flex; }
+  .planbar .seg button { flex: 1; white-space: nowrap; }
+  .planbar .chip { flex: 1 1 auto; padding: 4px 8px; font-size: 14px; text-align: center; white-space: nowrap; }
+  /* spodní lišta: delší názvy dostanou víc místa, takže písmo může být větší */
+  .tabs button { flex: 1 1 auto; min-width: 0; min-height: 52px; padding-left: 0; padding-right: 0; font-size: 12px; letter-spacing: -.02em; }
+  .tabs button .ico { font-size: 22px; }
+}
+@media screen and (max-width: 370px) {
+  .tabs button { font-size: 10.5px; }
+  .seg button, #todayGym .seg button, #season .seg button, .lseg button { font-size: 13.5px; }
+  .chip { padding: 8px 11px; }
+  .planbar .chip { font-size: 13px; padding: 4px 6px; }
+  .gin { gap: 4px; }
+  .gx .gset { max-width: 100%; min-width: 0; }
+  .gx .gset input { min-width: 0; width: 46px; flex: 0 1 46px; padding: 4px 2px; }
+}
