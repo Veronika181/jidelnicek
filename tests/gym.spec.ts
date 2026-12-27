@@ -9,14 +9,14 @@ const gym = async (page: Page, state = {}) => {
 const card = (page: Page, name: string) => page.locator('.gx', { has: page.locator('.gn b', { hasText: name }) });
 const press = (kg: number, reps: number[], date = '2027-01-01') => ({ workouts: [{ date, plan: 'A', ex: [{ n: 'Leg press', kg, reps }] }] });
 
-test('každý cvik v nabídce má obrázek, návod, video i skupinu', async ({ page }) => {
+test('každý cvik v nabídce má obrázek, návod, video nebo hledání i skupinu', async ({ page }) => {
   await openApp(page);
   const bad = await page.evaluate(() => {
     const w = window as any, names = Object.keys(w.GYM_LOAD);
-    const wrong = names.filter(n => !w.GYM_INFO[n] || !w.GYM_HOWTO[n] || !w.GYM_BODY[n]?.length || w.GYM_BODY[n].some((p: string) => !w.GYM_PARTS[p]) || !w.GYM_GROUPS[w.GYM_LOAD[n][0]] || !/^[\w-]{11}$/.test(w.GYM_INFO[n].video[0]));
+    const wrong = names.filter(n => !w.GYM_INFO[n] || !w.GYM_HOWTO[n] || !w.GYM_BODY[n]?.length || w.GYM_BODY[n].some((p: string) => !w.GYM_PARTS[p]) || !w.GYM_GROUPS[w.GYM_LOAD[n][0]] || !(w.GYM_INFO[n].video ? /^[\w-]{11}$/.test(w.GYM_INFO[n].video[0]) : w.GYM_INFO[n].q));
     return { count: names.length, wrong, extra: Object.keys(w.GYM_INFO).filter(n => !names.includes(n)) };
   });
-  expect(bad).toEqual({ count: 33, wrong: [], extra: [] });
+  expect(bad).toEqual({ count: 42, wrong: [], extra: [] });
 });
 
 test.describe('Rada, kolik zvedat', () => {
@@ -93,5 +93,27 @@ test.describe('Celé tělo', () => {
     await expect(page.locator('.pickh').first()).toHaveText('Hrudník a ramena');
     await page.locator('[data-pick="Tlaky na ramena na stroji"]').click();
     await expect(page.locator('.gbody')).toContainText('Procvičíš celé tělo');
+  });
+});
+
+test.describe('Nové cviky', () => {
+  test('ve fitku jdou přidat a mají hledání videa', async ({ page }) => {
+    await gym(page);
+    await page.locator('[data-gadd=""]').click();
+    await expect(page.locator('[data-pick="Kliky o kuchyňskou linku"], [data-pick="Výstupy na schod"]')).toHaveCount(0);
+    await page.locator('[data-pick="Pallof press na kladce"]').click();
+    const c = card(page, 'Pallof press na kladce');
+    await expect(c.locator('.gpic')).toBeVisible();
+    await expect(c.locator('.gtip')).toContainText('2,5–5 kg');
+    await expect(c.getByRole('link', { name: 'Najít video' })).toHaveAttribute('href', /results\?search_query=pallof/);
+  });
+
+  test('doma je na výběr linka, schod, bird dog i boční plank', async ({ page }) => {
+    await openApp(page, { profile });
+    await openTab(page, 'gym');
+    await page.locator('[data-gymsel="D"]').click();
+    await page.locator('[data-gadd=""]').click();
+    for (const n of ['Kliky o kuchyňskou linku', 'Výstupy na schod', 'Bird dog na čtyřech', 'Boční plank na kolenou (sekundy)']) await expect(page.locator(`[data-pick="${n}"]`)).toBeVisible();
+    await expect(page.locator('[data-pick="Mrtvý tah s kettlebellem"]')).toHaveCount(0);
   });
 });

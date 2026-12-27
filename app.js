@@ -2278,7 +2278,7 @@ Prázdné = vrátit původní odhad.`, per);
     pickAt = at;
     const mine = cur && G[cur] ? G[cur][0] : first || null, groups = Object.keys(window.GYM_GROUPS).sort((a, b) => (b === mine) - (a === mine));
     $("#modalBody").innerHTML = `<h2>${cur ? `Vyměnit: ${esc(cur)}` : sel === "D" ? "Přidat cvik doma" : `Přidat cvik do tréninku ${sel}`}</h2>${cur && mine ? `<p class="small muted">Nahoře jsou cviky na stejné svaly.</p>` : ""}
-      ${groups.map(g => { const l = Object.keys(G).filter(n => G[n][0] === g && (sel === "D" ? window.GYM_HOME.includes(n) : !/gum|1,5 kg/.test(n)) && !tr[sel].includes(n)); return l.length ? `<h3 class="pickh">${window.GYM_GROUPS[g]}</h3><div class="picks">${l.map(n => `<button type="button" class="pick" data-pick="${esc(n)}">${gymPic(n)}<b>${esc(n)}</b></button>`).join("")}</div>` : ""; }).join("")}
+      ${groups.map(g => { const l = Object.keys(G).filter(n => G[n][0] === g && (sel === "D" ? window.GYM_HOME.includes(n) : !/gum|1,5 kg|kuchyň|na schod/.test(n)) && !tr[sel].includes(n)); return l.length ? `<h3 class="pickh">${window.GYM_GROUPS[g]}</h3><div class="picks">${l.map(n => `<button type="button" class="pick" data-pick="${esc(n)}">${gymPic(n)}<b>${esc(n)}</b></button>`).join("")}</div>` : ""; }).join("")}
       <h3 class="pickh">Vlastní cvik</h3><form id="pickForm" class="row"><input class="inp" id="pickOwn" maxlength="60" aria-label="Název cviku" placeholder="např. cvik od trenéra" style="flex:1;width:auto;text-align:left"><button class="btn">${cur ? "Vyměnit" : "Přidat"}</button></form>
       <p class="small muted">Když je v názvu „sekundy“, zapisuje se čas místo váhy.</p>`;
     if (!$("#modal").open) $("#modal").showModal();
@@ -2473,8 +2473,8 @@ Prázdné = vrátit původní odhad.`, per);
     return `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="Obrázek: ${esc(n)}"><path class="gm" d="${m}"/><path class="gw" d="${w}"/><circle class="gh" cx="${h[0]}" cy="${h[1]}" r="8"/><path class="gb" d="${p[0]}"/><path class="gb arm" d="${p[1]}"/>${a ? `<path class="ga" d="${a}" marker-end="url(#garr)"/>` : ""}</svg>`;
   };
   const gymVideo = n => {
-    const v = (window.GYM_INFO[n] || {}).video;
-    return `<a class="gvid" target="_blank" rel="noopener" href="${v ? `https://www.youtube.com/watch?v=${v[0]}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(n + " technika cviku")}`}">▶ ${v ? "Video" : "Najít video"}<span class="muted">${v ? ` (${v[1]})` : ""}</span></a>`;
+    const { video: v, q } = window.GYM_INFO[n] || {};
+    return `<a class="gvid" target="_blank" rel="noopener" href="${v ? `https://www.youtube.com/watch?v=${v[0]}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(q || n + " technika cviku")}`}">▶ ${v ? "Video" : "Najít video"}<span class="muted">${v ? ` (${v[1]})` : ""}</span></a>`;
   };
   const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol><p>⚠️ ${esc(h[2])}</p></details>` : ""; };
   const isTime = n => /sekund/i.test(n);

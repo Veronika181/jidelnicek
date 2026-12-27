@@ -242,3 +242,64 @@ window.VIDEOS = {
 // Od chůze k běhu: 12 kroků, každý aspoň dvakrát. [počet opakování, běh v sekundách, chůze v sekundách]
 // Před tím i po tom je vždy 5 minut chůze. Vlastní plán, schválně pomalejší než běžné rozběhové programy.
 window.RUN_PLAN = [[8, 30, 120], [8, 45, 120], [8, 60, 120], [8, 60, 90], [7, 90, 90], [6, 120, 90], [5, 180, 90], [4, 240, 90], [4, 300, 90], [3, 420, 90], [2, 600, 120], [2, 720, 60]];
+// Další cviky do nabídky. Nemají vybrané video, proto appka nabídne hledání na YouTube podle "q".
+Object.assign(window.GYM_INFO, {
+  "Mrtvý tah s kettlebellem": {
+    find: "Jeden kettlebell na zemi mezi chodidly. Ze začátku ho polož na step, ať se neohýbáš tak hluboko.", q: "mrtvý tah s kettlebellem technika",
+    pic: { m: "M30 100H130", w: "M70 82H86V98H70ZM73 82V76H83V82", h: [106, 32], p: ["M96 42L56 54L74 72L66 98", "M94 44L78 76"], a: "M128 74V38" }
+  },
+  "Farmářská chůze s jednoručkami (sekundy)": {
+    find: "Dvě stejné jednoručky, zkus 6–8 kg do každé ruky, a volná rovná ulička ve fitku.", q: "farmářská chůze s jednoručkami technika",
+    pic: { m: "M16 100H146", w: "M44 64H62M44 59V69M62 59V69M96 64H114M96 59V69M114 59V69", h: [78, 14], p: ["M78 30V60L62 80L56 98M78 60L94 78L104 98", "M78 34L60 46L54 62M78 34L96 46L104 62"], a: "M118 40H144" }
+  },
+  "Přitahování lana k obličeji (kladka)": {
+    find: "Horní kladka s lanem, nastavená zhruba do výšky očí.", q: "face pull kladka technika",
+    pic: { m: "M132 100V8M124 24H132M30 100H146", w: "M124 24L78 28", h: [58, 20], p: ["M56 36V64L46 98M56 64L68 98", "M56 38L36 34L74 28"], a: "M112 44H88" }
+  },
+  "Pallof press na kladce": {
+    find: "Kladka ve výšce hrudníku s jedním madlem. Postav se k ní bokem.", q: "pallof press kladka technika",
+    pic: { m: "M14 100V8M14 42H22M14 100H140", w: "M22 42L106 42", h: [72, 16], p: ["M70 32V62L58 98M70 62L84 98", "M70 38L88 46L108 42"], a: "M116 42H142" }
+  },
+  "Přinožování na stroji": {
+    find: "Hip adduction (adduktor): sedačka a dvě opěrky na vnitřní straně kolen. Tlačíš nohy k sobě.", q: "hip adduction stroj technika vnitřní stehna",
+    pic: { m: "M60 30H96V66H60ZM78 78V100M46 100H110", w: "M58 62V80M98 62V80", h: [78, 20], p: ["M78 36V64L50 72L54 96M78 64L106 72L102 96", "M78 40L64 54M78 40L92 54"], a: "M144 70H120" }
+  },
+  "Kliky o kuchyňskou linku": {
+    find: "Pevná linka nebo těžký stůl u zdi. Další krok, když ti jdou kliky o zeď.", q: "kliky o linku pro začátečníky incline push up",
+    pic: { m: "M106 58H146V100M106 58V100M14 100H150", w: "M104 58H146", h: [100, 26], p: ["M92 38L62 66L34 98", "M90 40L88 58L110 57"], a: "M74 34L60 48" }
+  },
+  "Bird dog na čtyřech": {
+    find: "Jen podložka. Pod kolena si klidně dej složený ručník.", q: "bird dog cvik technika",
+    pic: { m: "M10 100H148", w: "M46 96H112", h: [108, 40], p: ["M96 56L60 58L20 52M60 58L58 96L40 97", "M96 56L94 96M96 56L142 48"], a: "" }
+  },
+  "Boční plank na kolenou (sekundy)": {
+    find: "Jen podložka na zemi.", q: "boční plank na kolenou technika",
+    pic: { m: "M10 100H148", w: "M14 96H122", h: [112, 44], p: ["M98 56L64 78L44 94L22 92", "M98 58L100 94L122 95M94 60L74 66"], a: "M64 62V42" }
+  },
+  "Výstupy na schod": {
+    find: "Spodní schod doma nebo venku. Drž se zábradlí.", q: "výstupy na schod cvik step up technika",
+    pic: { m: "M84 82H116V64H146M84 82V100M16 100H146M116 82V100M100 82V40L146 18", w: "M84 82H116", h: [72, 14], p: ["M70 30L68 58L92 60L96 80M68 58L60 78L50 98", "M70 34L84 48L100 42"], a: "M32 62V36" }
+  }
+});
+Object.assign(window.GYM_BODY, {
+  "Mrtvý tah s kettlebellem": ["Nohy", "Zadek", "Záda"], "Farmářská chůze s jednoručkami (sekundy)": ["Záda", "Paže", "Břicho"], "Přitahování lana k obličeji (kladka)": ["Ramena", "Záda"],
+  "Pallof press na kladce": ["Břicho"], "Přinožování na stroji": ["Nohy"], "Kliky o kuchyňskou linku": ["Hrudník", "Ramena", "Paže"],
+  "Bird dog na čtyřech": ["Břicho", "Záda"], "Boční plank na kolenou (sekundy)": ["Břicho"], "Výstupy na schod": ["Nohy", "Zadek"]
+});
+Object.assign(window.GYM_LOAD, {
+  "Mrtvý tah s kettlebellem": ["nohy", "8–12 kg", 4], "Přinožování na stroji": ["nohy", "15–20 kg", 5], "Výstupy na schod": ["nohy", "bez závaží", 0],
+  "Farmářská chůze s jednoručkami (sekundy)": ["zada", "", 0], "Přitahování lana k obličeji (kladka)": ["hrud", "5–10 kg", 2.5], "Kliky o kuchyňskou linku": ["hrud", "bez závaží", 0],
+  "Pallof press na kladce": ["bricho", "2,5–5 kg", 2.5], "Bird dog na čtyřech": ["bricho", "bez závaží", 0], "Boční plank na kolenou (sekundy)": ["bricho", "", 0]
+});
+window.GYM_HOME.push("Kliky o kuchyňskou linku", "Výstupy na schod", "Bird dog na čtyřech", "Boční plank na kolenou (sekundy)");
+Object.assign(window.GYM_HOWTO, {
+  "Mrtvý tah s kettlebellem": ["Postav se nad kettlebell, nohy na šířku boků, a posuň zadek dozadu.", "Chyť ho oběma rukama, zpevni břicho a postav se přes celá chodidla. Stejně pomalu ho polož.", "Záda drž rovná. Poprvé si ho nech ukázat od trenéra."],
+  "Farmářská chůze s jednoručkami (sekundy)": ["Zvedni činky ze stojanu nebo z lavičky a stůj rovně, ramena dole.", "Choď pomalu malými kroky a normálně dýchej. Měř čas.", "Nenakláněj se. Když povoluje úchop, činky odlož."],
+  "Přitahování lana k obličeji (kladka)": ["Chyť konce lana, ustup o krok a stůj pevně.", "Přitáhni lano k očím, lokty do stran a lopatky k sobě. Pomalu ho vrať.", "Nezakláněj se. Ramena netahej k uším, radši uber váhu."],
+  "Pallof press na kladce": ["Stoupni si ke kladce bokem a madlo drž oběma rukama u hrudníku.", "Natáhni ruce před sebe, 2 vteřiny podrž a vrať je k hrudníku. Pak vyměň strany.", "Trup se nesmí otočit ke kladce. Opakování počítej na každou stranu."],
+  "Přinožování na stroji": ["Sedni si s opěrkami na vnitřní straně kolen a nastav rozsah, který nebolí.", "Stiskni kolena k sobě, chvilku podrž a pomalu je pusť zpátky.", "Neroztahuj nohy silou. Při bolesti v tříslech přestaň."],
+  "Kliky o kuchyňskou linku": ["Opři dlaně o hranu linky a ustup nohama dozadu, ať je tělo rovné.", "Pokrč lokty, přibliž hrudník k lince a zatlač zpátky.", "Linka musí být pevná a suchá, boty nesmí klouzat. Když to nejde, vrať se ke zdi."],
+  "Bird dog na čtyřech": ["Klekni si na čtyři, dlaně pod rameny a kolena pod boky.", "Natáhni jednu ruku dopředu a opačnou nohu dozadu, 2 vteřiny podrž a vyměň.", "Neprohýbej se v zádech. Když bolí zápěstí, opři se o předloktí. Opakování počítej na každou stranu."],
+  "Boční plank na kolenou (sekundy)": ["Lehni si na bok, loket pod ramenem a kolena pokrčená.", "Zvedni boky do roviny s tělem, drž a normálně dýchej. Pak vyměň strany.", "Začni klidně na 10 vteřinách. Když bolí rameno, skonči."],
+  "Výstupy na schod": ["Chyť se zábradlí a postav na schod celé chodidlo.", "Vystup silou horní nohy a pomalu sestup. Udělej všechna opakování a nohy vyměň.", "Neodrážej se spodní nohou. Když bolí koleno, zkus nižší schod nebo cvik vynech."]
+});
