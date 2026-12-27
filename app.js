@@ -1097,6 +1097,31 @@
       `</table>
       <div class="small muted" style="margin-top:6px">Celkem do hrnce asi ${grams(g5(tot))} surovin.${days === 2 ? " Polovinu dej do krabiček na zítra." : ""}${two ? ` Manžel má porci ${r1(k).replace(",0", "")}× větší.` : ""}</div>`;
   }
+  // Sous-vide varianta: jen pro celé kusy masa a ryb, ne pro mleté, karbanátky a řízky ve strouhance
+  function svOf(dish, items) {
+    if (/karbanát|řízek|řízk/i.test(dish)) return null;
+    const it = (items || []).find(i => (window.SOUSVIDE || {})[i[0]]);
+    return it ? window.SOUSVIDE[it[0]] : null;
+  }
+  function svHtml(dish, items) {
+    const sv = svOf(dish, items); if (!sv) return "";
+    const own = /sous-vide/i.test(dish);
+    const end = own ? "Dokonči podle postupu výš."
+      : /tortill|wrap|quesadill/i.test(dish) ? "Nakrájej na plátky a dej do tortilly. Opékat už nemusíš."
+      : /kari|paprice|omáč|rizot|stir-fry|kelé|těstovin|nudličk|kuskus|ragú/i.test(dish) ? "Zbytek uvař podle postupu výš, ale bez masa. Maso nakrájej, přidej úplně nakonec a jen prohřej."
+      : sv.fish ? "Opatrně osuš a jez rovnou, nebo opeč 30 sekund na rozpálené pánvi. Přílohu připrav podle postupu výš."
+      : "Osuš papírovou utěrkou a opeč 30–60 sekund z každé strany na rozpálené pánvi. Přílohu připrav podle postupu výš.";
+    return `<details class="sv"${own ? " open" : ""}><summary>🌡️ ${own ? "Jak na sous-vide" : "Připravit v sous-vide"}: ${sv.t} °C</summary>
+      <ol class="steps">
+        <li>${sv.frozen ? "Rybu nech přes noc rozmrazit v lednici. " : ""}Ohřej lázeň na <b>${sv.t} °C</b>. Maso vlož, až když má voda teplotu.</li>
+        <li>Osol a okořeň ${sv.name}. Česnek dej sušený, syrový do sáčku nepatří. Kousky naskládej vedle sebe v jedné vrstvě a zavakuuj.</li>
+        <li>Změř nejtlustší místo a vař podle tabulky. Sáček musí být celý pod vodou. Když je kousek mezi dvěma řádky, platí delší čas.</li>
+        <li>${end}</li>
+      </ol>
+      <table class="items svtable"><tr class="muted small"><td>Tloušťka</td><td class="k">Čas při ${sv.t} °C</td></tr>${sv.times.map(([a, b]) => `<tr><td>${a}</td><td class="k"><b>${b}</b></td></tr>`).join("")}</table>
+      <p class="small"><b>Na zítra:</b> sáček neotvírej, dej ho hned na 30 minut do vody s ledem a pak do lednice. Sněz do 3 dnů, nebo zamraz. Před jídlem pořádně prohřej, uvnitř aspoň na 70 °C. Na studeno jen rovnou z lednice.</p>
+      <p class="small muted">Časy platí pro maso z lednice, ne zmrzlé. Nezkracuj je a teplotu nesnižuj. Mleté maso takhle nevař. Pro těhotné, malé děti a lidi s oslabenou imunitou maso propeč běžně.</p></details>`;
+  }
   function showRecipe(dish, meal, cookDays) {
     const entry = catEntry(dish);
     const steps = (entry && entry.steps) || window.RECIPES[dish];
@@ -1112,6 +1137,7 @@
       h += `<div id="rcBox">${rcTable()}</div>`;
     } else RC = null;
     h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
+    h += svHtml(dish, meal ? meal.items : entry && entry.items);
     if (fromCatalog && entry) {
       const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
       const defSlot = entry.meal === "Snídaně" ? 0 : entry.meal === "Svačina" ? 1 : 2;
@@ -1214,7 +1240,7 @@
   });
   $("#modal").addEventListener("close", () => { ED = null; });
   function renderRecipes() {
-    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "❤️ Oblíbené", "Moje", "Nové"];
+    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "🌡️ Sous-vide", "❤️ Oblíbené", "Moje", "Nové"];
     $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}" style="flex:1;margin:0">
       <button class="btn" data-newrec>+ Vlastní recept</button></div>
       <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c === "Moje" ? "✍️ Moje" : c}</button>`).join("")}</div>
@@ -1241,7 +1267,7 @@
   function drawRecList() {
     if (!$("#rlist")) return;
     const q = fold(recQuery);
-    const ok = e => recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
+    const ok = e => recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "🌡️ Sous-vide" ? !!svOf(e.dish, e.items) : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
     const list = catalog().filter(e => ok(e) && (fold(e.dish).includes(q) || e.items.some(([n]) => fold(n).includes(q))));
     $("#rcount").textContent = `${list.length} ${plural(list.length, "recept", "recepty", "receptů")}`;
     $("#rlist").innerHTML = list.map(e => {
