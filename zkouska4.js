@@ -130,7 +130,7 @@ window.SPEECH = {
     "Začnu těhotnými. Neplatí, že se jí za dva. V prvním trimestru je navíc zhruba 70 kcal denně, ve druhém 260 a ve třetím 500. Důležitější je kvalita. Kyselinu listovou, 400 mikrogramů denně, má žena brát už před otěhotněním, protože nervová trubice plodu se uzavírá do čtvrtého týdne. Dál hlídám jód, železo, vápník, vitamin D a omega 3.",
     "Těhotná vynechá alkohol, syrové maso a ryby, syrová vejce, nepasterizované mléko a měkké zrající sýry, větší množství jater a velké dravé ryby. Kofein do 200 miligramů, to jsou asi dvě malé kávy. Proti ranní nevolnosti pomáhají malé porce často a suché pečivo. Když zvrací pořád, patří k lékaři.",
     "Kojící žena potřebuje asi o 500 kcal víc, část jde z tukových zásob. Přísné diety nejsou vhodné. Nemusí preventivně vyřazovat nadýmavá jídla ani alergeny, jen když dítě opravdu reaguje, a pak společně s pediatrem.",
-    "Kojenec dostává do čtvrtého až šestého měsíce jen mléko, potom příkrmy podle pediatra. Do roka žádný med kvůli botulismu, žádné solení a kravské mléko ne jako hlavní nápoj. Děti do šesti let jedí malé porce asi pětkrát denně, tuky jim nesnižuji jako dospělým a celé ořechy nedostanou, protože je mohou vdechnout. Rodiče učím: vy rozhodujete, co je na stole, dítě kolik sní.",
+    "Kojenec dostává jen mléko, ideálně do šesti měsíců. Příkrmy začínají podle pediatra, nejdřív po ukončeném čtvrtém a nejpozději po ukončeném šestém měsíci. Do roka žádný med kvůli botulismu, žádné solení a kravské mléko ne jako hlavní nápoj. Děti do šesti let jedí malé porce asi pětkrát denně, tuky jim nesnižuji jako dospělým a celé ořechy nedostanou, protože je mohou vdechnout. Rodiče učím: vy rozhodujete, co je na stole, dítě kolik sní.",
     "Senioři mají menší chuť k jídlu, horší chrup a ubývají jim svaly. Proto 1 až 1,2 gramu bílkovin na kilo, vitamin D, vápník a B12, měkčí úprava, menší porce a plán pití. Ptám se na nechtěné hubnutí, protože podvýživa u seniorů bývá přehlédnutá. U všech těchto skupin pracuji opatrně a při nemoci předávám odborníkovi."],
     d: [["Kolik má žena v těhotenství přibrat?", "Při normálním BMI asi 11,5 až 16 kilo, při nadváze 7 až 11,5. Sleduje to gynekolog."],
       ["Dítě odmítá zeleninu. Co poradíte?", "Nabízet malé množství opakovaně, i patnáctkrát, bez nátlaku, jíst ji s ním a nechat ho pomáhat při vaření."],
@@ -263,8 +263,8 @@ window.SPEECH = {
       ["Kam se může obrátit?", "K praktickému lékaři, psychiatrovi nebo psychologovi, na specializovanou jednotku a do center pro poruchy příjmu potravy. V krizi na linku krizové pomoci."]] },
   u10d: { s: [
     "Civilizační nemoci jsou neinfekční nemoci, které souvisí se životním stylem: nemoci srdce a cév, cukrovka 2. typu, obezita, vysoký tlak, některé nádory a řídnutí kostí. V Česku jsou nemoci srdce a cév nejčastější příčinou úmrtí. Velkou část předčasných případů lze ovlivnit.",
-    "Prevence má tři stupně. Primární předchází nemoci u zdravých, a tady pracuji hlavně já: strava, pohyb, nekuřáctví. Sekundární hledá nemoc včas, to jsou preventivní prohlídky a screening. Terciární brání zhoršení u lidí, kteří už nemocní jsou, a tu vede lékař.",
-    "U stravy říkám nejdřív, čeho přidat: 400 gramů zeleniny a ovoce, celozrnné obiloviny, luštěniny, ryby dvakrát týdně, hrst ořechů denně. Teprve pak, co ubrat: sůl do 5 gramů, volné cukry a nasycené tuky pod 10 % energie, uzeniny a alkohol co nejméně.",
+    "Prevence má tři stupně. Primární předchází nemoci u zdravých, a tady pracuji hlavně já: strava, pohyb, nekuřáctví. Sekundární hledá nemoc včas, to jsou preventivní prohlídky a screening, třeba rakoviny tlustého střeva od 45 let. Terciární brání zhoršení u lidí, kteří už nemocní jsou, a tu vede lékař.",
+    "U stravy říkám nejdřív, čeho přidat: aspoň 400 gramů zeleniny a ovoce, česká doporučení mluví až o 600, celozrnné obiloviny, luštěniny, ryby dvakrát týdně, hrst ořechů denně. Teprve pak, co ubrat: sůl do 5 gramů, volné cukry a nasycené tuky pod 10 % energie, uzeniny a alkohol co nejméně.",
     "Spojení s nemocemi umím doložit. Vláknina snižuje riziko rakoviny tlustého střeva a cukrovky, méně soli snižuje tlak, výměna nasycených tuků za nenasycené snižuje LDL. Alkohol je prokázaný karcinogen a bezpečná dávka z hlediska nádorů neexistuje.",
     "K jídlu patří pohyb, 150 až 300 minut týdně a dvakrát posilování, spánek 7 až 9 hodin a zvládání stresu. Doporučení musí být reálné. Klient, který nejí žádnou zeleninu, nezačne u 400 gramů, ale u jedné papriky ke svačině. Když vydrží malou změnu celý rok, má větší přínos než dokonalý měsíc. A nezapomenu připomenout, kdy byl naposledy na preventivní prohlídce."],
     d: [["Které rizikové faktory neovlivníme?", "Věk, pohlaví a dědičnost. O to důležitější jsou ty, které ovlivnit jdou."],
@@ -326,3 +326,23 @@ window.DEFENSE = {
   m20: ["Klientka má BMI {bmi}, výdej {tdee} kcal a plán {goal}. Hlavní překážkou jsou peníze a čas, proto je celý jídelníček z levných potravin: vločky, čočka, vejce, tvaroh, zelí a kuřecí stehna.","Ukážu jí, že luštěniny a vejce patří k nejlevnějším zdrojům bílkovin. Vaří jedno jídlo pro všechny, děti dostanou k čočce víc chleba a oleje a žádnou dietu. Dohodneme tři večeře, které se opakují, a nákup jednou týdně podle seznamu. Ovoce a zeleninu bere podle sezony a mraženou. Nic zvláštního nekupuje. První cíl je čtyři kila za dva až tři měsíce."]
 };
 for (const m of window.MODELS) m.def = window.DEFENSE[m.id];
+// Podle čeho se učivo porovnávalo 27. 12. 2026
+window.EXAM_SRC = [
+  ["Kontrola restaurací a školních jídelen", "https://mzd.gov.cz/cinnosti-krajskych-hygienickych-stanic-v-potravinarskych-podnicich/"],
+  ["Oznámení doplňku stravy ministerstvu", "https://portal.gov.cz/sluzby-vs/S11680"],
+  ["Vyhláška o doplňcích stravy 58/2018", "https://www.praceamzda.cz/predpisy/58-2018-sb"],
+  ["Trans tuky: nařízení EU 2019/649", "https://eur-lex.europa.eu/eli/reg/2019/649"],
+  ["Bio potraviny: Evropská komise", "https://agriculture.ec.europa.eu/farming/organic-farming/organic-production-and-products_cs"],
+  ["Česká potravina: vyhláška 417/2016", "https://www.praceamzda.cz/predpisy/417-2016-sb"],
+  ["Med: směrnice EU 2024/1438", "https://eur-lex.europa.eu/eli/dir/2024/1438/oj"],
+  ["Nemocniční diety: ministerstvo zdravotnictví", "https://mzd.gov.cz/tiskove-centrum-mz/revolucni-zmena-stravovani-v-nemocnicich-ceska-klasika-je-uspesna-v-boji-proti-podvyzive-ale-jasne-vitezi-fit-dieta/"],
+  ["Screening tlustého střeva 2026", "https://mzd.gov.cz/wp-content/uploads/2025/12/Program-screeningu-kolorektalniho-karcinomu-v-Ceske-republice-2026.pdf"],
+  ["Energie v těhotenství a při kojení: EFSA", "https://www.efsa.europa.eu/en/press/news/130110"],
+  ["Kofein: EFSA", "https://efsa.europa.eu/en/efsajournal/pub/4102"],
+  ["Horní hranice vitaminů: EFSA", "https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf"],
+  ["Příkrmy: ministerstvo zdravotnictví", "https://mzd.gov.cz/doporuceni-pro-zavadeni-prikrmu-u-kojencu/"],
+  ["Glykovaný hemoglobin: NZIP", "https://www.nzip.cz/data/cvlv/analyticke-studie/hba1c/hba1c.pdf"],
+  ["Výměnná jednotka: VFN Praha", "https://www.vfn.cz/pp/IP-ONT-016.pdf"],
+  ["Celiakie: SÚKL", "https://sukl.gov.cz/wp-content/uploads/2023/12/SUKL_Infolisty_2012_03_04_Celiakie.pdf"],
+  ["Uzeniny a rakovina: IARC", "https://www.iarc.who.int/wp-content/uploads/2018/11/Monographs-QA_Vol114.pdf"]
+];
