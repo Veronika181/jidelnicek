@@ -17,7 +17,7 @@ for (const tab of tabs) {
 }
 
 for (const theme of ['light', 'dark']) {
-  for (const accent of ['green', 'pink', 'blue', 'purple']) {
+  for (const accent of ['green', 'forest', 'pink', 'blue', 'purple']) {
     test(`barva ${accent}, režim ${theme}: text je čitelný`, async ({ page }) => {
       await openApp(page, { theme, accent });
       const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
@@ -25,3 +25,10 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+for (const theme of ['light', 'dark']) test(`tečky sedí, víc a míň kalorií se barvou nepletou (${theme})`, async ({ page }) => {
+  await openApp(page, { theme });
+  const c = await page.locator('.dlegend .sdot').evaluateAll(l => l.map(e => getComputedStyle(e).backgroundColor.match(/\d+/g)!.slice(0, 3).map(Number)));
+  expect(c).toHaveLength(3);
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(Math.hypot(...c[a].map((v, i) => v - c[b][i]))).toBeGreaterThan(90);
+});

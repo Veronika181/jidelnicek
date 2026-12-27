@@ -468,12 +468,12 @@
   }
 
   // ---------- vzhled a instalace ----------
-  const ACCENTS = { green: ["Zelená", "#2f7a45"], pink: ["Růžová", "#c2185b"], blue: ["Modrá", "#1f6fb2"], purple: ["Fialová", "#6a3fb5"] };
+  const ACCENTS = { green: ["Broskvová", "#f9b8a2"], forest: ["Zelená", "#2f7a45"], pink: ["Růžová", "#c2185b"], blue: ["Modrá", "#1f6fb2"], purple: ["Fialová", "#6a3fb5"] };
   function applyTheme() {
     if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
     else delete document.documentElement.dataset.theme;
     if (S.accent && S.accent !== "green") document.documentElement.dataset.accent = S.accent; else delete document.documentElement.dataset.accent;
-    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = ACCENTS[S.accent] ? ACCENTS[S.accent][1] : "#2f7a45";
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = getComputedStyle(document.documentElement).getPropertyValue("--top-a").trim() || "#ffd6c2";
     const b = document.getElementById("themeBtn");
     if (b) b.innerHTML = { auto: "🌗 Vzhled: podle systému", light: "☀️ Vzhled: světlý", dark: "🌙 Vzhled: tmavý" }[S.theme] || "";
   }
