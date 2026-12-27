@@ -226,7 +226,7 @@
   function calibration() {
     const T = targets(), all = sortedWeights(); if (!T || !all.length) return null;
     const last = all[all.length - 1], day = d => Math.round(tOf(d) / DAY_MS);
-    const from = Math.max(day(all[0].date) + 7, S.fitAt ? day(S.fitAt) + 7 : 0, day(last.date) - CAL.days);
+    const from = Math.max(day(all[0].date) + 7, planStartT() ? Math.round(planStartT() / DAY_MS) + 7 : 0, S.fitAt ? day(S.fitAt) + 7 : 0, day(last.date) - CAL.days);
     const ws = all.filter(w => day(w.date) >= from), span = ws.length ? day(last.date) - day(ws[0].date) : 0;
     if (day(todayISO()) - day(last.date) > 14) return { wait: "old" };
     if (ws.length < CAL.minWeights || span < CAL.minDays) return { wait: "weights", need: Math.max(1, CAL.minWeights - ws.length) };
@@ -538,7 +538,8 @@
       <button class="chip" data-out>🍴 Jím venku</button>
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
-    h += weighBanner() + summaryBanner() + backupBanner() + portionBanner();
+    const start = startCard();
+    h += start + weighBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -843,6 +844,7 @@
 
   $("#view").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.startshop != null) { S.week = 0; return setTab("shop"); }
     if (t.dataset.go) return setTab(t.dataset.go);
     if (t.dataset.pv) { S.planView = t.dataset.pv; save(true); return render(); }
     if (t.dataset.season != null) return showSeason(seasonOf(weekStart(S.week)));
@@ -1779,6 +1781,22 @@ Prázdné = vrátit původní odhad.`, per);
       ${!done && G ? `<div class="small" style="margin-top:6px">Přidá to ${r0(G.b)} g bílkovin a ${r0(G.kcal)} kcal do jídla ${esc(G.m.meal.toLowerCase())} (${esc(G.m.dish)}). Trénink spálí víc, takže se to do dne v klidu vejde.</div>` : ""}</div>`;
   }
 
+  // ---------- než začneš: příprava před Týdnem 1, zmizí po prvním dni nebo když je vše hotové ----------
+  function startCard() {
+    const P = planInfo(); if (!P || P.since > 0) return "";
+    const T = targets(), names = Object.keys(buyList(0)), got = S.shop[0] || {}, left = names.filter(n => !got[n]).length, from = iso(addDays(P.start, -3));
+    const steps = [
+      [!!T, "Vyplnit Profil", "Výška, věk, váha a cílová váha.", `<button class="btn sec" data-go="profile">Vyplnit</button>`],
+      [!!T && S.fitKcal > 0 && Math.abs(S.fitKcal - T.kcal) <= 60, "Přizpůsobit porce", T ? `Gramy v jídelníčku podle cíle ${r0(T.kcal)} kcal.` : "Půjde to, až bude vyplněný Profil.", T ? `<button class="btn sec" data-scale>Přizpůsobit</button>` : ""],
+      [!left, "Nakoupit na Týden 1", left ? `Zbývá ${left} ${plural(left, "položka", "položky", "položek")}. Čerstvé věci nech na poslední dny.` : "Všechno je odškrtnuté.", `<button class="btn sec" data-startshop>Otevřít nákup</button>`],
+      [S.weights.some(w => w.date >= from), "První vážení", `V den startu ${fmtDM(P.start)} ráno nalačno.`, `<button class="btn sec" data-go="weight">Zapsat</button>`]
+    ];
+    const done = steps.filter(x => x[0]).length; if (done === steps.length) return "";
+    const n = -P.since;
+    return `<div class="card" id="startCard"><div class="row between"><h2 style="margin:0">${n ? `Začínáš za ${n} ${plural(n, "den", "dny", "dní")}` : "Dnes začínáš 🎉"}</h2><span class="small muted">hotovo ${done} z ${steps.length}</span></div>
+      <ul class="startlist">${steps.map(([ok, t, d, b]) => `<li class="${ok ? "done" : ""}"><span class="sc" aria-hidden="true">${ok ? "✓" : ""}</span><div><b>${t}</b>${ok ? `<span class="sr-only"> (hotovo)</span>` : `<div class="small muted">${d}</div>`}</div>${ok ? "" : b}</li>`).join("")}</ul></div>`;
+  }
+
   // ---------- připomínka vážení ----------
   function weighDayNum() {
     if (S.profile.weighDay !== "" && S.profile.weighDay != null) return +S.profile.weighDay;
@@ -1877,13 +1895,15 @@ Prázdné = vrátit původní odhad.`, per);
     if (dW != null && dW < 0) good.push(`zhubla jsi ${r1(-dW)} kg`);
     if (W.full >= 5) good.push(`${W.full} ${plural(W.full, "den", "dny", "dní")} přesně podle plánu`);
     if (W.gyms >= 2) good.push("oba tréninky splněné");
-    if (W.walked >= 60) good.push(`${W.walked} minut chození`);
     if (W.water >= 7) good.push("piješ dost vody");
     if (!W.wNow) tips.push("Zvaž se jednou týdně, ideálně ve stejný den ráno.");
     else if (dW != null && dW >= 0) tips.push("Váha tenhle týden nespadla. To se stává (voda, cyklus, sůl). Když to vydrží 2 týdny, zkontroluj jídla navíc a porce.");
     if (W.planned && W.meals / W.planned < 0.7) tips.push("Odškrtávej si jídla, i když se nepovedou. Pak víš, kde to drhne.");
     if (W.over > 700) tips.push(`Jídla navíc a změny daly dohromady asi +${r0(W.over)} kcal. Zkus si připravit svačinu dopředu, ať nesáhneš po sladkém.`);
     if (W.gyms < 2) tips.push(`Fitko: ${W.gyms} z 2 tréninků. ${gymDayList().length || trainerDayList().length ? "Příští týden zase " + [...new Set(gymDayList().concat(trainerDayList()))].sort().map(i => DAY_SHORT[i]).join(" a ") + "." : "Naplánuj si pevné dny, třeba úterý a čtvrtek."}`);
+    const wg = walkGoal(mon);
+    if (W.walked >= wg) good.push("cíl chůze splněný");
+    else if (W.done) tips.push(`Chůze: ${W.walked} z ${wg} minut. Stačí přidat ${Math.ceil((wg - W.walked) / 5)} minut v pracovní den.`);
     if (W.water < 6) tips.push(`Vody v průměru ${r1(W.water)} sklenice denně. Zkus mít láhev pořád na stole.`);
     if (!tips.length) tips.push("Jen tak dál, tenhle týden byl skvělý! 💪");
     const st = (v, l, cls) => `<div class="stat"><div class="v ${cls || ""}">${v}</div><div class="l">${l}</div></div>`;
@@ -2322,9 +2342,9 @@ Prázdné = vrátit původní odhad.`, per);
       <p>⚠️ Když začnou bolet chodidla, lýtka nebo záda, dej si den volna a pak se vrať o řádek výš.</p></details>`;
   }
   // Týdenní cíl chůze: vlastní z Profilu, jinak podle tabulky pro pás (5 pracovních dnů)
-  function walkGoal() {
+  function walkGoal(t = tOf(todayISO())) {
     const own = Math.round(num(S.profile.walkGoal) || 0); if (own > 0) return own;
-    const P = planInfo(), wk = P ? Math.max(0, Math.floor(P.since / 7)) : 0, d = DESK.filter(x => x[0] <= wk).pop();
+    const P = planInfo(), wk = P ? Math.max(0, Math.floor(Math.round((t - P.start) / DAY_MS) / 7)) : 0, d = DESK.filter(x => x[0] <= wk).pop();
     return d[1] * d[2] * 5;
   }
   function walkGoalBar(min) {

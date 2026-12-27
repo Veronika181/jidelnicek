@@ -788,3 +788,11 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #runner .row { justify-content: center; }
 #run > details { border-top: 0; margin: 0; padding: 0; }
 .quickwalk { margin-top: 10px; align-items: center; }
+
+/* ---------- než začneš ---------- */
+.startlist { list-style: none; margin: 10px 0 0; padding: 0; }
+.startlist li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.startlist .sc { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.startlist .done .sc { background: var(--green); border-color: var(--green); color: #fff; }
+.startlist .done b { color: var(--muted); font-weight: 500; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
