@@ -136,14 +136,14 @@ window.ORAL = [
   { id: "u8c", part: 8, how: "ústně", q: "Jaká legislativa platí pro doplňky a jak se dostanou na trh?", a: [
     "Doplněk stravy je potravina, ne lék. Rámec dává směrnice 2002/46/ES, zákon 110/1997 o potravinách a vyhláška 58/2018.",
     "Před prvním prodejem se posílá oznámení s českým textem obalu Ministerstvu zemědělství. Není to schvalování účinku.",
-    "Na obalu: „doplněk stravy“, názvy a množství látek v denní dávce, dávkování, varování před překročením, mimo dosah dětí, nenahrazuje pestrou stravu.",
+    "Na obalu: „doplněk stravy“, názvy a množství látek v denní dávce, dávkování, varování před překročením, mimo dosah dětí, nenahrazuje pestrou stravu. U vitaminů a minerálů i procento referenční hodnoty.",
     "Zdravotní tvrzení jen schválená podle nařízení 1924/2006. Nesmí slibovat léčbu ani prevenci nemoci.",
     "Nová potravina, která se před květnem 1997 v EU ve větší míře nejedla, potřebuje povolení (nařízení 2015/2283).",
     "Kontroluje hlavně Státní zemědělská a potravinářská inspekce. Léky naopak schvaluje SÚKL. Zákony se mění, před zkouškou ověřím aktuální znění."] },
   { id: "u8d", part: 8, how: "prakticky", q: "Zařaď doplňky do stravovacího režimu konkrétního klienta.", a: [
     "Podívám se, co chybí v jídle, a nejdřív navrhnu potraviny.",
     "Zeptám se na nemoci, léky, těhotenství a alergie.",
-    "Vegan: B12 denně nebo ve vyšší dávce týdně, vitamin D v zimě, případně omega 3 z řas a jód.",
+    "Vegan: B12 denně nebo ve vyšší dávce týdně a kontrola krve, vitamin D v zimě, případně omega 3 z řas a jód.",
     "Zaneprázdněný sportovec: 25 až 30 g syrovátky, když nestihne jídlo. Kreatin 3 až 5 g denně, na čase nezáleží.",
     "Vitamin D a omega 3 k jídlu s tukem. Železo jen po rozboru krve, s vitaminem C a ne s kávou.",
     "Napíšu dávku, čas, dobu užívání a termín, kdy zhodnotíme, jestli má smysl pokračovat."] },
@@ -160,7 +160,7 @@ window.ORAL = [
     "Zpracování patří k názvu: sušený, uzený, pasterizovaný, hluboce zmrazený, rozmrazený, v prášku.",
     "Dál se uvádí „baleno v ochranné atmosféře“, „ošetřeno ionizací“ nebo „se sladidly“.",
     "Původ je povinný třeba u masa, ovoce a zeleniny, medu, ryb a olivového oleje. Vejce mají kód: 0 bio, 1 volný výběh, 2 hala, 3 klec.",
-    "U nebalených potravin a v restauraci musí být dostupná informace o alergenech."] },
+    "U nebaleného zboží v obchodě jsou alergeny napsané blízko něj. Restaurace je napíše, nebo upozorní nápisem, že se má host zeptat obsluhy."] },
   { id: "u9b", part: 9, how: "ústně", q: "Jak se kontrolují potraviny a jaké jsou zásady bezpečnosti?", a: [
     "Za bezpečnost odpovídá výrobce a prodejce. Základ je nařízení 178/2002: dohledatelnost a stažení nebezpečné potraviny.",
     "HACCP: najít nebezpečí, určit kritické body, nastavit meze, sledovat, napravit, ověřit a zapsat.",
@@ -180,7 +180,7 @@ window.ORAL = [
     "Bio: kontrolované hospodaření, aspoň 95 % složek ze zemědělství je bio. Značka EU s lístkem a česká „biozebra“, k tomu číslo kontrolní organizace.",
     "Bio výhody: méně reziduí pesticidů, ohled na zvířata a půdu. Nevýhody: vyšší cena, menší výběr, živin bývá podobně.",
     "Farmářské: čerstvé, podpora místních. Slovo „farmářský“ ale nezaručuje kvalitu, ptám se na původ. Syrové mléko převařit.",
-    "GMO: v EU jen schválené a značené nad 0,9 % ve složce. Pro lidi jsou schválené plodiny hodnocené jako bezpečné, část lidí je odmítá kvůli přírodě nebo zásadám.",
+    "GMO: v EU jen schválené a označené. Bez označení smí být jen náhodná stopa do 0,9 % ve složce. Pro lidi jsou schválené plodiny hodnocené jako bezpečné, část lidí je odmítá kvůli přírodě nebo zásadám.",
     "Pomoc při výběru: Klasa, Regionální potravina, Česká potravina. Zdravě se dá jíst i z běžného obchodu."] },
   { id: "u10a", part: 10, how: "ústně", q: "Vysvětli kvalitu života, well-being, body image, sebevědomí a sebehodnocení.", a: [
     "Kvalita života: jak člověk vnímá své zdraví, vztahy, práci a možnosti.",

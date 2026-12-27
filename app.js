@@ -1074,7 +1074,7 @@
         <p class="small"><a href="https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard" target="_blank" rel="noopener">Oficiální požadavky a seznam zkoušejících</a></p></details>
       <div class="card"><h2>🖨️ Na papír</h2><div class="row lchips"><button type="button" class="btn sec" data-eprint="all">Vytisknout učivo</button><button type="button" class="btn sec" data-eprint="card">Prázdná karta klienta</button></div>
         <p class="small muted">Texty a otázky jsou připravené pro učení, nejsou to oficiální otázky a odborník je nekontroloval. Zákony se mění, před zkouškou si je ověř.</p>
-        <details class="xdet"><summary>Podle čeho je učivo zkontrolované</summary><p class="small">Vybraná čísla a pravidla byla 27. 12. 2026 porovnaná s těmito zdroji. Ostatní si ověř v učebnici nebo kurzu.</p><ul class="small srcs">${window.EXAM_SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details></div>`;
+        <details class="xdet"><summary>Podle čeho je učivo zkontrolované</summary><p class="small">Celé učivo bylo 27. 12. 2026 přečtené a zákony a hlavní čísla porovnané s těmito zdroji. Ostatní, třeba anatomii a cvičení, si ověř v učebnici nebo kurzu. Zákony se mění, před zkouškou si přes odkazy zkontroluj, že platí stejné znění.</p><ul class="small srcs">${window.EXAM_SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details></div>`;
   }
   const nbUnits = s => s.replace(/(\d) (?=(?:%|g|kg|mg|µg|kcal|ml|l|cm|°C|\d{3})(?![\wá-ž]))/g, "$1\u00a0"); // číslo a jednotka zůstanou na jednom řádku
   function showCriterion(id) {
