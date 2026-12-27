@@ -63,3 +63,21 @@ test('tisk s recepty má každé jídlo jednou, porce zvlášť a u vaření pos
   expect(await kari.locator('tr', { hasText: 'Kuřecí prsa' }).locator('td').allTextContents()).toEqual(['Kuřecí prsa (syrová)', '140 g', '210 g', '700 g']);
   expect(await rec.evaluateAll(x => x.filter(r => !r.querySelector('ol')).map(r => r.querySelector('h2')!.textContent!).filter(t => !t.includes('Svačina')))).toEqual([]);
 });
+
+test('manžel se počítá jen na obědy, i v dřív upraveném týdnu', async ({ page }) => {
+  await openApp(page);
+  expect(await page.evaluate(() => (window as any).WEEKS.flatMap((w: any) => w.days.flatMap((d: any) => d.meals.filter((m: any) => m.husband !== (m.meal === 'Oběd')).map((m: any) => m.dish))))).toEqual([]);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('jidelnicek-v1')!), w = JSON.parse(JSON.stringify((window as any).WEEKS[0]));
+    w.days.forEach((d: any) => { d.meals[4].husband = true; });
+    s.plans = { '0@zima': w };
+    localStorage.setItem('jidelnicek-v1', JSON.stringify(s));
+  });
+  await page.reload();
+  await expect(page.locator('.husline')).toHaveCount(1);
+  // večeře se dál vaří na dva dny, jen pro mě
+  await page.locator('[data-tile="cook"]').click();
+  await expect(page.locator('.cookrow', { hasText: 'Zapečené těstoviny' })).toContainText('uvař na 2 dny');
+  await expect(page.locator('.cookrow', { hasText: 'Zapečené těstoviny' })).not.toContainText('pro vás dva');
+  await expect(page.locator('.cookrow', { hasText: 'Kuřecí kari' })).toContainText('pro vás dva');
+});

@@ -42,6 +42,8 @@
     if (!okDate(o.profile.planStart)) o.profile.planStart = "";
     o.pauses = (Array.isArray(o.pauses) ? o.pauses : []).filter(p => p && p.id && okDate(p.from) && (p.to === "" || (okDate(p.to) && p.to >= p.from)));
     o.profile.husband = defaults.profile.husband; // v Profilu se nenastavuje
+    // Manžel jí jen obědy, platí to i pro dřív upravené týdny.
+    for (const w of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (w && w.days) || []) for (const m of d.meals || []) if (!/Oběd/.test(m.meal)) m.husband = false;
     return o;
   }
   function load() {
@@ -539,15 +541,17 @@
   const isMilk = items => (items || []).some(([n, g]) => g >= 50 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n));
   // Co se bez manžela chystá na dva dny. Toasty, vajíčka na pánvi a svačiny se dělají čerstvé.
   const PREP_AHEAD = /kaše|lívance|pomazánk|pohár|pudink|natvrdo/i;
+  const isMain = m => /Oběd|Večeře/.test(m.meal); // manžel jí jen obědy, vaří se obojí
   function cookInfo(wk, di) {
     const day = wk.days[di], prev = wk.days[di - 1], next = wk.days[di + 1], k = +S.profile.husband || 0;
     const cook = [], box = [];
     day.meals.forEach((m, mi) => {
       const same = d => d && d.meals[mi] && d.meals[mi].dish === m.dish;
-      if (!m.husband && !PREP_AHEAD.test(m.dish)) return;
+      const main = isMain(m);
+      if (!main && !PREP_AHEAD.test(m.dish)) return;
       if (same(prev)) { box.push(m); return; }
       const days = same(next) ? 2 : 1;
-      if (days === 2 || m.husband) cook.push({ m, days, people: m.husband && k ? 2 : 1, mult: (1 + (m.husband ? k : 0)) * days });
+      if (days === 2 || main) cook.push({ m, days, people: m.husband && k ? 2 : 1, mult: (1 + (m.husband ? k : 0)) * days });
     });
     return { cook, box };
   }
@@ -557,7 +561,7 @@
     return `<div class="card cook"><h2>${isToday(S.week, S.day) ? "Dnes" : "Tenhle den"} v kuchyni</h2>
       ${cook.map(c => `<details class="cookrow"><summary><span class="ci">🍳</span><span><b>${esc(c.m.dish)}</b><br><span class="small muted">${esc(c.m.meal)} · ${c.days === 2 ? "uvař na 2 dny" : "uvař na dnes"}${c.people === 2 ? " · pro vás dva" : ""}</span></span></summary>
         <div class="small"><div class="muted" style="margin:4px 0">Celkem uvař:</div>${c.m.items.filter(i => i[0] && i[1]).map(([n, g]) => `<div class="row between"><span>${esc(n)}</span><b>${grams(g * c.mult)}</b></div>`).join("")}</div></details>`).join("")}
-      ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · ${m.husband ? "z krabičky, jen ohřát" : "připravené ze včerejška"}</span></span></div>`).join("")}
+      ${box.map(m => `<div class="cookrow plain"><span class="ci">📦</span><span><b>${esc(m.dish)}</b><br><span class="small muted">${esc(m.meal)} · ${isMain(m) ? "z krabičky, jen ohřát" : "připravené ze včerejška"}</span></span></div>`).join("")}
     </div>`;
   }
   // Co udělat dnes večer, ať je zítra snídaně i vaření bez hledání
@@ -1036,7 +1040,7 @@
           mk("Svačina", s1, false),
           mk("Oběd", l, true, cook),
           mk("Svačina 2", s2, false),
-          mk("Večeře", dn, true, cook)];
+          mk("Večeře", dn, false, cook)];
       });
       fitDays(g.map(i => days[i]), target);
     }
@@ -1338,7 +1342,7 @@
     [/těstovin|rizot|špaget/i, "oregano, bazalka a sušený česnek"], [/pohank|čočk/i, "majoránka a sušený česnek"], [/kuskus/i, "mletý koriandr, kurkuma a sušený česnek"],
     [/pečená/i, "sladká paprika, tymián a sušený česnek"], [/./, "pepř, sušený česnek a tymián"]];
   const meatKey = (t, w) => t == null ? `w${w}` : iso(mondayOf(t));
-  // Jeden sáček = jedno jídlo na jeden den (i pro manžela).
+  // Jeden sáček = jedno jídlo na jeden den, u oběda i pro manžela.
   function meatBags(wk) {
     const out = [], k = +S.profile.husband || 0;
     wk.days.forEach((day, di) => [2, 4].forEach(mi => {
@@ -1362,7 +1366,7 @@
     const eve = D.map((_, d) => [d, bags.filter(b => b.days.includes(d))]).filter(([d, l]) => d && l.length);
     $("#modalBody").innerHTML = `<div id="meat"><h2>🧊 Maso na celý týden</h2>
       <div class="row between"><b>${esc(wk.name)}${t != null ? ` (${fmtDM(t)}–${fmtDM(dayDate(w, 6))})` : ""}</b><button type="button" class="chip" data-meatnext>Další týden →</button></div>
-      <p class="small muted">V neděli všechno nachystáš a pak jen večer vyndáš sáček na zítřek. Jeden sáček je jedno jídlo na jeden den${+S.profile.husband ? " pro vás oba" : ""}.</p>
+      <p class="small muted">V neděli všechno nachystáš a pak jen večer vyndáš sáček na zítřek. Jeden sáček je jedno jídlo na jeden den. Obědy jsou pro vás oba, večeře jen pro tebe.</p>
       <div class="seg">${[["raw", "Naložit syrové"], ["cooked", "Uvařit předem"]].map(([v, n]) => `<button type="button" data-meatmode="${v}" class="${v === meatMode ? "on" : ""}" aria-pressed="${v === meatMode}">${n}</button>`).join("")}</div>
       <ol class="steps">${(raw ? ["Použij čerstvé maso, ne už jednou rozmrazené.", "Osol ho, okořeň podle seznamu a dej do sáčku v jedné vrstvě, ať je placatý. Syrový česnek do sáčku nedávej.", "Zavakuuj a napiš na něj jídlo a den.", "Sáčky na pondělí dej do lednice, ostatní hned do mrazáku. Spotřebuj je do měsíce."]
         : ["Osol, okořeň, zavakuuj v jedné vrstvě a popiš sáčky.", "Vař od nejnižší teploty po nejvyšší. Časy podle tloušťky najdeš u každého jídla.", "Sáčky neotvírej a hned je dej na 30 minut do vody s ledem.", "Na pondělí a úterý do lednice, ostatní do mrazáku. Spotřebuj je do měsíce."]).map(x => `<li>${x}</li>`).join("")}</ol>
@@ -1468,7 +1472,7 @@
         (both ? [d, d2] : [d]).forEach(x => {
           const m = days[x].meals[mi];
           m.dish = entry.dish; m.items = JSON.parse(JSON.stringify(entry.items)); m.note = "";
-          m.husband = /Oběd|Večeře/.test(m.meal);
+          m.husband = /Oběd/.test(m.meal);
         });
       });
       return window.scrollTo(0, 0);
@@ -1648,7 +1652,7 @@
     const byDep = {};
     Object.keys(agg).forEach(n => (byDep[FOOD[n].dep] = byDep[FOOD[n].dep] || []).push(n));
     const c = shopCounts();
-    let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · pro tebe i manžela</div>
+    let h = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">${esc(week(S.week).name)} · obědy i pro manžela</div>
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
