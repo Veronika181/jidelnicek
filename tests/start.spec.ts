@@ -51,6 +51,29 @@ test.describe('Než začneš', () => {
   });
 });
 
+test('před startem ukazuje první den a v neděli radí, co připravit na pondělí', async ({ page }) => {
+  await openOn(page, '2026-12-30');
+  await expect(page.locator('#view')).toContainText(/týden 1 · pondělí 4\. 1\./i);
+  await openOn(page, '2027-01-03');
+  await expect(page.locator('#view')).toContainText(/týden 1 · pondělí 4\. 1\./i);
+  const prep = page.locator('#prepCard');
+  await expect(prep).toHaveAttribute('open', '');
+  await expect(prep).toContainText('Dnes připrav na první den');
+  await expect(prep).toContainText('Zalij vločky mlékem');
+  await expect(prep).toContainText('Celozrnné špagety s boloňskou omáčkou');
+  await expect(prep).toContainText('hovězí mleté');
+  await page.locator('[data-day="1"]').first().click();
+  await expect(prep).toContainText('Večer připrav na zítra');
+});
+
+test('vážení před startem nepřipomíná a den vážení je pondělí startu', async ({ page }) => {
+  const data = { weights: [{ date: '2026-12-23', kg: 90 }] };
+  await openOn(page, '2026-12-28', data);
+  await expect(page.locator('.weigh')).toHaveCount(0);
+  await openOn(page, '2027-01-04', data);
+  await expect(page.locator('.weigh')).toContainText('Dnes je den vážení');
+});
+
 test('týden v kostce hodnotí cíl chůze', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-12T09:00:00+01:00'));
   await openApp(page, { walks: [{ id: 1, date: '2027-01-05', min: 30, kind: 'pas' }] });

@@ -820,7 +820,7 @@ window.MORE_RECIPES = [
   "steps": [
    "Na 4 plátky toastu natři passatu s oreganem.",
    "Dej šunku, papriku a mozzarellu.",
-   "Peč 8–10 minut na 200 °C. Ke stolu přidej zeleninový salát."
+   "Peč 8–10 minut na 200 °C. K tomu si nakrájej zbytek papriky."
   ]
  },
  {

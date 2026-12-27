@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab, stored } from './fixtures';
+import { test, expect, openApp, openTab, stored, profile } from './fixtures';
 
 type Item = [string, number];
 type Food = { n: string; kcal: number; b: number; s: number; t: number; pack: number; dep: string };
@@ -83,6 +83,28 @@ test.describe('Data jídelníčku', () => {
     await expect(page.getByText('uvařit 4', { exact: true })).toBeVisible();
     await page.locator('[data-day="3"]').first().click();
     await expect(page.getByText('📦 4', { exact: true })).toBeVisible();
+  });
+
+  test('každý oběd na dva dny radí vařit předem a rýži nenechat dva dny v lednici', async ({ page }) => {
+    await openApp(page);
+    const bad: string[] = [];
+    // zima, jaro, léto, podzim: výměny podle období mají vlastní poznámky
+    for (const d of ['2027-01-04', '2027-04-05', '2027-07-05', '2027-10-04']) {
+      await page.clock.setFixedTime(new Date(`${d}T09:00:00+02:00`));
+      await page.evaluate(([k, p]) => localStorage.setItem(k, JSON.stringify({ profile: { ...JSON.parse(p), planStart: JSON.parse(p).start } })), ['jidelnicek-v1', JSON.stringify({ ...profile, start: d })] as const);
+      await page.reload();
+      for (const w of ['0', '1', '2', '3']) {
+        await page.locator('#weekSel').selectOption(w);
+        for (const day of [0, 2, 4]) {
+          await page.locator(`[data-day="${day}"]`).first().click();
+          const lunch = page.locator('.meal').nth(2), t = await lunch.innerText();
+          if (!/Uvař už/.test(t)) bad.push(`${d} T${+w + 1} den ${day}: chybí vaření předem`);
+          if (/jen na dnešek/.test(t)) bad.push(`${d} T${+w + 1} den ${day}: jen na dnešek`);
+          if (/rýže/i.test(await lunch.locator('.items').innerHTML()) && !/rýži na druhý den/.test(t)) bad.push(`${d} T${+w + 1} den ${day}: rýže`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
   });
 
   test('potraviny ani recepty nejsou dvakrát', async ({ page }) => {

@@ -294,10 +294,10 @@
     const key = `${w}@${s}@${S.fitKcal}`; if (seasonCache[key]) return seasonCache[key];
     const base = window.WEEKS[w], wk = JSON.parse(JSON.stringify(base)), swap = window.SEASONS[s].swap[w] || {};
     wk.days.forEach((d, i) => d.meals.forEach((m, mi) => {
-      const to = swap[m.dish]; if (!to) return;
-      const same = j => base.days[j] && base.days[j].meals[mi].dish === m.dish, notes = window.SEASON_NOTES[to] || ["Vař dvojnásobek (pro 2 dny). Půlku dej do krabiček do lednice.", "Ze včerejška, stačí ohřát."];
+      const from = m.dish, to = swap[from]; if (!to) return;
+      const same = j => base.days[j] && base.days[j].meals[mi].dish === from, notes = window.SEASON_NOTES[to] || ["Vař dvojnásobek (pro 2 dny). Půlku dej do krabiček do lednice.", "Ze včerejška, stačí ohřát."];
       m.dish = to; m.items = JSON.parse(JSON.stringify(window.MORE_RECIPES.find(r => r.dish === to).items));
-      m.note = mi === 1 || mi === 3 ? "" : same(i - 1) ? notes[1] : same(i + 1) ? (mi === 2 ? "Uvař už den předem večer, nebo ráno. " : "") + notes[0] : mi === 2 ? "Dnes se vaří jen na dnešek." : "";
+      m.note = mi === 1 || mi === 3 ? "" : same(i - 1) ? notes[1] : same(i + 1) ? (mi === 2 ? "Uvař už den předem večer, nebo ráno. " : "") + notes[0] + (mi === 2 && m.items.some(([n]) => /rýže/i.test(n)) ? " Když vaříš už večer, rýži na druhý den zamraz, nebo ji uvař čerstvou." : "") : mi === 2 ? "Dnes se vaří jen na dnešek." : "";
     }));
     if (S.fitKcal) fitDays(wk.days, S.fitKcal);
     return seasonCache[key] = wk;
@@ -422,7 +422,8 @@
   }
   function isToday(w, d) { const t = dayDate(w, d); return t != null && iso(t) === todayISO(); }
   function goToday() {
-    const P = planInfo(); if (!P || P.since < 0) return false;
+    const P = planInfo(); if (!P) return false;
+    if (P.since < 0) { S.week = 0; S.day = 0; return true; } // před startem ukaž první den, ne dnešní den v týdnu
     S.week = P.wk % P.n; S.day = P.since % 7; return true;
   }
   const dayKey = (w, d) => { const t = dayDate(w, d); return t != null ? iso(t) : `t${w}d${d}`; };
@@ -590,15 +591,16 @@
     if (bags.length) { if (d) out.push(["🧊", "Z mrazáku do lednice", `sáček ${bags.map(b => `„${b.m.dish}“ (${b.name}, ${grams(b.g)})`).join(" a ")}. Přes noc rozmrzne.`]); }
     else if (Object.keys(meat).length) out.push(["🧊", "Maso na zítra", `${Object.keys(meat).map(n => `${searchName(n).toLowerCase()} ${grams(g5(meat[n]))}`).join(", ")}. Jestli je v mrazáku, dej ho teď rozmrazit do lednice.`]);
     const lunch = cook.find(c => c.m === meals[2]);
-    if (lunch && /večer/i.test(lunch.m.note || "")) out.push(["🍳", "Oběd", `${lunch.m.dish}. Když ráno nestíháš, uvař ho už dnes.`]);
+    if (lunch && /^Uvař už/.test(lunch.m.note || "")) out.push(["🍳", "Oběd", `${lunch.m.dish}. Když ráno nestíháš, uvař ho už dnes.`]);
     const bx = box.filter(m => meals.indexOf(m) === 2 || meals.indexOf(m) === 4);
     if (bx.length) out.push(["📦", "Do krabiček", `${bx.map(m => m.dish).join(" a ")}. Do lednice nejpozději do hodiny po uvaření.`]);
     return out;
   }
   function prepCard() {
-    const list = prepList(S.week, S.day); if (!list.length) return "";
-    const now = isToday(S.week, S.day) && new Date().getHours() >= 16;
-    return `<details class="card prep" id="prepCard"${now ? " open" : ""}><summary>🌙 ${isToday(S.week, S.day) ? "Dnes večer" : "Večer"} připrav na zítra <span class="small muted">(${list.length})</span></summary>
+    const P = planInfo(), first = P && P.since < 0 && P.since >= -3 && !S.week && !S.day; // příprava na úplně první den
+    const list = prepList(S.week, first ? -1 : S.day); if (!list.length) return "";
+    const now = first ? P.since === -1 : isToday(S.week, S.day) && new Date().getHours() >= 16;
+    return `<details class="card prep" id="prepCard"${now ? " open" : ""}><summary>🌙 ${first ? (P.since === -1 ? "Dnes připrav na první den" : `V neděli ${fmtDM(P.start - DAY_MS)} připrav na první den`) : `${isToday(S.week, S.day) ? "Dnes večer" : "Večer"} připrav na zítra`} <span class="small muted">(${list.length})</span></summary>
       <ul>${list.map(([i, t, x]) => `<li><span aria-hidden="true">${i}</span><span><b>${esc(t)}:</b> ${esc(x)}</span></li>`).join("")}</ul></details>`;
   }
   function waterCard() {
@@ -2534,9 +2536,10 @@ Prázdné = vrátit původní odhad.`, per);
   // ---------- připomínka vážení ----------
   function weighDayNum() {
     if (S.profile.weighDay !== "" && S.profile.weighDay != null) return +S.profile.weighDay;
-    const ws = sortedWeights(); return ws.length ? (new Date(tOf(ws[ws.length - 1].date)).getDay() + 6) % 7 : 0;
+    const P = planInfo(), ws = sortedWeights().filter(w => !P || tOf(w.date) >= P.start - 3 * DAY_MS); return ws.length ? (new Date(tOf(ws[ws.length - 1].date)).getDay() + 6) % 7 : 0;
   }
   function weighBanner() {
+    const P = planInfo(); if (P && P.since < 0) return ""; // před startem se neváží, první vážení hlídá karta Než začneš
     const today = todayISO(), ws = sortedWeights(), last = ws[ws.length - 1];
     if ((last && last.date === today) || S.weighSkip === today || pauseOn(today)) return "";
     const wd = (new Date(tOf(today)).getDay() + 6) % 7, ago = last ? Math.round((tOf(today) - tOf(last.date)) / DAY_MS) : null;
