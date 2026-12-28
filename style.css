@@ -995,3 +995,10 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .smore p { margin: 0; line-height: 1.6; }
 .speech p + p { margin-top: 12px; }
 .srcs a { display: inline-block; padding: 11px 0; }
+.husmeals { margin-top: 12px; }
+.husmeals .seg { margin-top: 6px; }
+.planbar .moreacts { margin: 0; padding: 0; border: 0; }
+.planbar .moreacts > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); }
+.planbar .moreacts > summary::-webkit-details-marker { display: none; }
+.planbar .moreacts[open] { flex: 1 0 100%; grid-column: 1 / -1; }
+.planbar .morerow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

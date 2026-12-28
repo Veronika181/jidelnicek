@@ -83,7 +83,7 @@ test('ceny zeleniny se řídí sezónou, vlastní cena má přednost', async ({ 
 
 test('přehled období ukáže týdny a nic neuloží', async ({ page }) => {
   await openApp(page);
-  await page.locator('[data-season]').click();
+  await page.locator('.moreacts summary').click(); await page.locator('[data-season]').click();
   await expect(page.locator('#season h2')).toContainText('Zimní jídelníček');
   await page.locator('[data-seas="leto"]').click();
   await expect(page.locator('#season')).toContainText('Lečo s vejci');

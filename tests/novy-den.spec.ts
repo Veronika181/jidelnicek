@@ -51,7 +51,7 @@ test('nákup na jiný týden se ráno nepřepne', async ({ page }) => {
 
 test('otevřené okno počká, den se posune po zavření', async ({ page }) => {
   await openApp(page);
-  await page.locator('[data-season]').click();
+  await page.locator('.moreacts summary').click(); await page.locator('[data-season]').click();
   await wake(page);
   await expect(page.locator('#season')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -73,7 +73,7 @@ for (const width of [320, 360]) test(`recepty a roční období se se širším 
   await page.setViewportSize({ width, height: 700 });
   await openApp(page); await wide(page);
   const over = () => page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth);
-  await page.locator('[data-season]').click(); expect(await over(), 'období').toBeLessThanOrEqual(0); await page.keyboard.press('Escape');
+  await page.locator('.moreacts summary').click(); await page.locator('[data-season]').click(); expect(await over(), 'období').toBeLessThanOrEqual(0); await page.keyboard.press('Escape');
   await openTab(page, 'recipes');
   // všechny recepty najednou: otevírat je klepnutím by trvalo minuty
   const bad = await page.evaluate(() => {

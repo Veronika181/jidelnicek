@@ -5,7 +5,7 @@ const P = (from: string, to: string, id = 'a') => ({ id, from, to, at: 1 });
 const at = (page: Page, d: string) => page.clock.setFixedTime(new Date(`${d}T09:00:00+01:00`));
 const weekLabel = (page: Page) => page.locator('#weekSel option:checked').textContent();
 const addPause = async (page: Page, from: string, to: string) => {
-  await page.locator('[data-pause]').first().click();
+  await page.locator('.moreacts summary').click(); await page.locator('[data-pause]').first().click();
   await page.locator('#pzFrom').fill(from);
   await page.locator('#pzTo').fill(to);
   await page.locator('#pauseForm button').click();
@@ -111,7 +111,7 @@ test.describe('Pauza plánu', () => {
     await imp({ profile, savedAt: 1, pauses: [P('2027-01-20', '2027-01-22', 'mob'), { id: 'x', from: 'nesmysl', to: '' }] });
     await expect.poll(async () => (await stored(page)).pauses.map((p: any) => p.id).sort()).toEqual(['mob', 'pc']);
     await openTab(page, 'plan');
-    await page.locator('[data-pause]').first().click();
+    await page.locator('.moreacts summary').click(); await page.locator('[data-pause]').first().click();
     await page.locator('[data-pzdel="mob"]').click();
     await openTab(page, 'profile');
     await imp({ profile, savedAt: 9.1e12, pauses: [P('2027-01-20', '2027-01-22', 'mob')] });

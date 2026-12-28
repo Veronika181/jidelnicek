@@ -33,7 +33,7 @@ test.describe('Jídelníček', () => {
 
   test('Nový týden se vytvoří se 7 dny po 5 jídlech', async ({ page }) => {
     await openApp(page);
-    await page.locator('[data-gen]').click();
+    await page.locator('.moreacts summary').click(); await page.locator('[data-gen]').click();
     await page.getByRole('button', { name: 'Sestavit týden' }).click();
     await expect(page.locator('#weekSel option')).toHaveCount(5);
     const [week] = (await stored(page)).customWeeks;
