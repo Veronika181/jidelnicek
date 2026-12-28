@@ -33,7 +33,7 @@ test.describe('Sous-vide', () => {
     await openTab(page, 'recipes');
     await page.locator('[data-rf="🌡️ Sous-vide"]').click();
     const names = await page.locator('[data-openrec]').evaluateAll(b => b.map(x => (x as HTMLElement).dataset.openrec!));
-    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(6);
+    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(10);
     expect(names).toContain('Pečená kuřecí stehna s batáty a brokolicí');
     expect(names).toContain('Pečený losos s batáty a fazolkami');
     expect(names.filter(n => /boloň|karbanát|burger|řízek|chilli/i.test(n))).toEqual([]);
@@ -85,4 +85,21 @@ test.describe('Sous-vide', () => {
       expect.soft(b, dish).toBeGreaterThan(28);
     }
   });
+});
+
+test('v každém lednovém týdnu jsou aspoň dva sous-vide obědy a každý je jiný', async ({ page }) => {
+  await openApp(page);
+  const weeks = await page.evaluate(() => (window as any).WEEKS.map((w: any) => [...new Set(w.days.map((d: any) => d.meals[2].dish).filter((x: string) => /sous-vide/i.test(x)))]));
+  for (const w of weeks) expect(w.length).toBeGreaterThanOrEqual(2);
+  expect(new Set(weeks.flat()).size).toBe(weeks.flat().length);
+});
+
+test('sous-vide oběd řekne, kdy vložit sáček, a druhý den už ne', async ({ page }) => {
+  await openApp(page);
+  const lunch = page.locator('.meal').nth(2);
+  await expect(lunch).toContainText('Na 12:00 vlož maso v 10:40 (65 °C, 2,5 cm, 1 h 10 min)');
+  await expect(lunch).toContainText('do vody s ledem');
+  await page.locator('[data-day="3"]').first().click();
+  await expect(lunch).toContainText('Maso máš hotové v sáčku');
+  await expect(lunch).not.toContainText('Na 12:00');
 });

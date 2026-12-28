@@ -6,7 +6,7 @@ test.describe('Maso na celý týden', () => {
     await openApp(page);
     await page.locator('.moreacts summary').click(); await page.locator('[data-meat]').click();
     const li = page.locator(`${modal} .mlist`).first().locator('li');
-    await expect(li).toHaveCount(5); // stehna, kari, paprika, losos, quesadilla
+    await expect(li).toHaveCount(6); // stehna, kari, panenka, paprika, losos, quesadilla
     // 140 g já + 210 g manžel, dva dny
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('2 sáčky po 350 g');
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('já 140 g + manžel 210 g');
@@ -27,7 +27,7 @@ test.describe('Maso na celý týden', () => {
     await page.getByRole('button', { name: 'Zavřít' }).click();
     // středa večer: na čtvrtek druhý sáček kari
     await expect(page.locator('#prepCard')).toContainText('Z mrazáku do lednice');
-    await expect(page.locator('#prepCard')).toContainText('Kuřecí kari');
+    await expect(page.locator('#prepCard')).toContainText('kuřecí kari');
     await expect(page.locator('#prepCard')).toContainText('350 g');
     await page.reload();
     await page.locator('.moreacts summary').click(); await page.locator('[data-meat]').click();
@@ -47,7 +47,7 @@ test.describe('Maso na celý týden', () => {
 test('oběd ukáže moji porci a zvlášť manželovu, snídaně podle nastavení', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openApp(page);
-  const lunch = page.locator('.meal', { hasText: 'Kuřecí kari' }).locator('.ingr li', { hasText: 'Kuřecí prsa' });
+  const lunch = page.locator('.meal', { hasText: 'Sous-vide kuřecí kari' }).locator('.ingr li', { hasText: 'Kuřecí prsa' });
   await expect(lunch.locator('b')).toHaveText(['140 g', '210 g']);
   await expect(page.locator('.husline')).toHaveCount(5);
   await openTab(page, 'shop');
@@ -63,7 +63,7 @@ test('tisk s recepty má každé jídlo jednou, porce zvlášť a u vaření pos
   await page.waitForFunction(() => (window as any).printed);
   const rec = page.locator('#report .rp-rec');
   await expect(rec).toHaveCount(20);
-  const kari = rec.filter({ hasText: 'Kuřecí kari' });
+  const kari = rec.filter({ hasText: 'Sous-vide kuřecí kari' });
   expect(await kari.locator('tr', { hasText: 'Kuřecí prsa' }).locator('td').allTextContents()).toEqual(['Kuřecí prsa (syrová)', '140 g', '210 g', '700 g']);
   expect(await rec.evaluateAll(x => x.filter(r => !r.querySelector('ol')).map(r => r.querySelector('h2')!.textContent!).filter(t => !t.includes('Svačina')))).toEqual([]);
 });
@@ -85,7 +85,7 @@ test('nákup počítá manžela na celý den, volba ho zúží a zůstane po obn
   await page.locator('[data-tile="cook"]').click();
   await expect(page.locator('.cookrow', { hasText: 'Těstovinový salát s tuňákem' })).toContainText('uvař na 2 dny');
   await expect(page.locator('.cookrow', { hasText: 'Těstovinový salát s tuňákem' })).not.toContainText('pro vás dva');
-  await expect(page.locator('.cookrow', { hasText: 'Kuřecí kari' })).toContainText('pro vás dva');
+  await expect(page.locator('.cookrow', { hasText: 'Sous-vide kuřecí kari' })).toContainText('pro vás dva');
 });
 
 test('dřív uložený týden taky počítá s manželem na celý den', async ({ page }) => {

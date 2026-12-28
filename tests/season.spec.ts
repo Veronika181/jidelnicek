@@ -26,7 +26,7 @@ test('každé období má platné výměny a dny s rozumnými kaloriemi', async 
 });
 
 for (const [day, icon, dish] of [
-  ['2027-01-06', '❄️ Zima', 'Kuřecí kari'], ['2027-03-03', '🌷 Jaro', 'Kuřecí kari'],
+  ['2027-01-06', '❄️ Zima', 'Sous-vide kuřecí kari'], ['2027-03-03', '🌷 Jaro', 'Sous-vide kuřecí kari'],
   ['2027-07-21', '☀️ Léto', 'Kuskus s kuřetem'], ['2027-09-15', '🍂 Podzim', 'Kuře s rýží a hráškem'],
 ]) {
   test(`období se přepne samo: ${icon}`, async ({ page }) => {

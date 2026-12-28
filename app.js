@@ -42,7 +42,14 @@
   let S = load();
   const husSlot = slot => { const v = S.profile.husMeals; return v === "all" || (v === "main" ? /Oběd|Večeře/ : /Oběd/).test(slot || ""); };
   const isHus = m => husSlot(m.meal);
-  const noteOf = m => isHus(m) ? (m.note || "").replace("ve 2 miskách", "ve 4 miskách (pro oba na 2 rána)").replace("večer 2 sklenice najednou", "večer 4 sklenice najednou (pro oba na 2 rána)").replace("Druhá miska je hotová", "Misky pro oba jsou hotové") : m.note || "";
+  // U sous-vide oběda rovnou řekni, kdy vložit sáček, ať se jí ve 12:00
+  const svNote = m => {
+    if (m.meal !== "Oběd" || !/sous-vide/i.test(m.dish) || !/^(Uvař už|Dnes se vaří)/.test(m.note || "")) return "";
+    const sv = svOf(m.dish, m.items); if (!sv) return "";
+    const [size, time] = sv.times[Math.min(1, sv.times.length - 1)], put = 12 * 60 - 10 - svMin(time);
+    return `Na 12:00 vlož maso v ${Math.floor(put / 60)}:${String(put % 60).padStart(2, "0")} (${sv.t} °C, ${size}, ${time}). `;
+  };
+  const noteOf = m => svNote(m) + (isHus(m) ? (m.note || "").replace("ve 2 miskách", "ve 4 miskách (pro oba na 2 rána)").replace("večer 2 sklenice najednou", "večer 4 sklenice najednou (pro oba na 2 rána)").replace("Druhá miska je hotová", "Misky pro oba jsou hotové") : m.note || "");
   function normalize(s) {
     const o = Object.assign(JSON.parse(JSON.stringify(defaults)), s, { profile: Object.assign({}, defaults.profile, s && s.profile) });
     delete o.app; delete o.verze; delete o.ulozeno;
@@ -1725,7 +1732,7 @@
     out.innerHTML = rows.sort((a, b) => a[0] - b[0]).map(([t, x]) => `<li><b>${at(t)}</b> ${x}</li>`).join("");
   }
   $("#modal").addEventListener("input", e => { if (e.target.id === "svEat" || e.target.id === "svThick") svPlan(); });
-  function svHtml(dish, items) {
+  function svHtml(dish, items, slot) {
     const sv = svOf(dish, items); if (!sv) return "";
     const own = /sous-vide/i.test(dish);
     const end = own ? "Dokonči podle postupu výš."
@@ -1742,7 +1749,7 @@
       </ol>
       <table class="svtable"><tr class="muted small"><td>Tloušťka</td><td>Čas při ${sv.t} °C</td></tr>${sv.times.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("")}</table>
       <h3>Kdy začít</h3>
-      <div class="row svplan"><label>Jíme v <input class="inp" type="time" id="svEat" value="18:00"></label>
+      <div class="row svplan"><label>Jíme v <input class="inp" type="time" id="svEat" value="${/^Oběd$/.test(slot) ? "12:00" : "18:00"}"></label>
         <label>Tloušťka <select class="inp" id="svThick">${sv.times.map(([a, b], i) => `<option value="${svMin(b)}"${i === Math.min(1, sv.times.length - 1) ? " selected" : ""}>${a}</option>`).join("")}</select></label></div>
       <ul id="svOut" aria-live="polite"></ul>
       <p class="small"><b>Na zítra:</b> sáček neotvírej, dej ho hned na 30 minut do vody s ledem a pak do lednice. Sněz do 3 dnů, nebo zamraz. Před jídlem pořádně prohřej, uvnitř aspoň na 70 °C. Na studeno jen rovnou z lednice.</p>
@@ -1815,7 +1822,7 @@
       h += `<div id="rcBox">${rcTable()}</div>`;
     } else RC = null;
     h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
-    h += svHtml(dish, meal ? meal.items : entry && entry.items);
+    h += svHtml(dish, meal ? meal.items : entry && entry.items, meal && meal.meal);
     if (fromCatalog && entry) {
       const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
       const defSlot = entry.meal === "Snídaně" ? 0 : entry.meal === "Svačina" ? 1 : 2;

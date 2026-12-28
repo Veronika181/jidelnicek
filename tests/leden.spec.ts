@@ -17,7 +17,7 @@ test.describe('Večer připrav na zítra', () => {
     await openApp(page);
     await expect(page.locator('#prepCard')).toContainText('kuřecí prsa');
     await expect(page.locator('#prepCard')).toContainText('rozmrazit do lednice');
-    await expect(page.locator('#prepCard')).toContainText('Kuřecí kari');
+    await expect(page.locator('#prepCard')).toContainText('kuřecí kari');
     await page.locator('[data-day="0"]').first().click();
     await expect(page.locator('#prepCard')).toContainText('Do krabiček');
     await expect(page.locator('#prepCard')).not.toContainText('Maso na zítra');

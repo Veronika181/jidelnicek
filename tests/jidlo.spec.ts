@@ -28,9 +28,9 @@ test('velikost manželovy porce změní nákup a zůstane po obnovení', async (
   await openApp(page);
   await openTab(page, 'shop');
   const row = page.locator('.shop-item', { has: page.locator('[data-shop="Hovězí mleté libové (syrové)"]') }).locator('.gr').first();
-  await expect(row).toContainText('já 440 g + manžel 660 g');
+  await expect(row).toContainText('já 240 g + manžel 360 g');
   await page.locator('[data-hussize="1.25"]').click();
-  await expect(row).toContainText('já 440 g + manžel 550 g');
+  await expect(row).toContainText('já 240 g + manžel 300 g');
   await page.reload();
   await expect(page.locator('[data-hussize="1.25"]')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
