@@ -33,7 +33,7 @@ test.describe('Sous-vide', () => {
     await openTab(page, 'recipes');
     await page.locator('[data-rf="🌡️ Sous-vide"]').click();
     const names = await page.locator('[data-openrec]').evaluateAll(b => b.map(x => (x as HTMLElement).dataset.openrec!));
-    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(10);
+    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(15);
     expect(names).toContain('Pečená kuřecí stehna s batáty a brokolicí');
     expect(names).toContain('Pečený losos s batáty a fazolkami');
     expect(names.filter(n => /boloň|karbanát|burger|řízek|chilli/i.test(n))).toEqual([]);

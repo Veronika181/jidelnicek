@@ -1689,7 +1689,7 @@
   function catalog() {
     const map = new Map();
     S.myRecipes.forEach(r => map.set(r.dish, Object.assign({}, r, { isMine: true, where: new Set() })));
-    (window.MORE_RECIPES || []).forEach(r => { if (!map.has(r.dish)) map.set(r.dish, Object.assign({}, r, { isNew: !r.base, where: new Set() })); });
+    (window.MORE_RECIPES || []).forEach(r => { if (!map.has(r.dish)) map.set(r.dish, Object.assign({}, r, { isNew: !!r.fresh, where: new Set() })); });
     allWeeks().forEach((_, wi) => week(wi).days.forEach(d => d.meals.forEach(m => {
       let e = map.get(m.dish);
       if (!e) map.set(m.dish, e = { dish: m.dish, meal: recCat(m.meal), items: m.items, steps: window.RECIPES[m.dish], where: new Set() });
@@ -1719,7 +1719,7 @@
   }
   // Sous-vide varianta: jen pro celé kusy masa a ryb, ne pro mleté, karbanátky a řízky ve strouhance
   function svOf(dish, items) {
-    if (/karbanát|řízek|řízk|fritéz/i.test(dish)) return null;
+    if (/karbanát|řízek|řízk|fritéz|vývar|polévk|guláš/i.test(dish)) return null;
     const it = (items || []).find(i => (window.SOUSVIDE || {})[i[0]]);
     return it ? window.SOUSVIDE[it[0]] : null;
   }
@@ -1760,7 +1760,7 @@
   function airOf(dish, items) {
     const own = /fritéz/i.test(dish);
     if (!own && (/sous-vide|kari|paprice|omáč|rizot|kelé|stir-fry|nudličk|ragú|chilli|polév|kaší|pekáčk|těstovin|noky|salát(?!em)|fazole|kuskus|bulgur/i.test(dish) || !/peče|řízek|karbanát|plátek|panenka s|losos s|treska s|kuřecí prsa s|kuřecí stehna s/i.test(dish))) return null;
-    const rows = (items || []).filter(([n]) => window.AIRFRY[n]).map(([n]) => { const x = window.AIRFRY_DISH.find(([re, f]) => f === n && re.test(dish)); return x ? x[2] : window.AIRFRY[n]; });
+    const rows = (items || []).filter(([n]) => window.AIRFRY[n]).map(([n]) => { const x = window.AIRFRY_DISH.find(([re, f]) => f === n && re.test(dish)); return x ? x[2] : window.AIRFRY[n]; }).filter(Boolean);
     return rows.length && (own || rows.some(r => r.core) || /batát/i.test(dish)) ? rows.sort((a, b) => b.max - a.max) : null;
   }
   function airHtml(dish, items) {
@@ -1971,7 +1971,7 @@
     drawRecList();
   }
   // Obrázek receptu podle hlavní suroviny: [hledané slovo, obrázek, odstín pozadí]
-  const REC_PICS = [[/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
+  const REC_PICS = [[/polévk|vývar|guláš|krém|šakšuk/, "🍲", 15], [/tacos/, "🌮", 40], [/falafel/, "🧆", 35], [/muffin/, "🧁", 32], [/sušenk/, "🍪", 30], [/nudle/, "🍜", 20], [/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
     [/ovesná kaše|chia|müsli/, "🥣", 30], [/těstovin|špaget/, "🍝", 10], [/salát(?!em)|caprese/, "🥗", 110], [/losos|tresk|tuňák/, "🐟", 200], [/čočk|fazole|chilli/, "🍲", 20], [/kuř|krůt/, "🍗", 25], [/vepřov|hověz|mlet/, "🥩", 355],
     [/rýže/, "🍚", 210], [/květák|brokolic/, "🥦", 120], [/vejc|vajíč/, "🥚", 45], [/chléb|chleb|rohlík/, "🍞", 35], [/banán/, "🍌", 52], [/jablk/, "🍎", 0], [/hrušk/, "🍐", 80], [/jahod/, "🍓", 350], [/kiwi/, "🥝", 95], [/pomeranč|mandarin/, "🍊", 28], [/hrozn/, "🍇", 280], [/ovoce/, "🫐", 235],
     [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205]];

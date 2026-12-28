@@ -22,6 +22,9 @@ window.AIRFRY = {
 window.AIRFRY_DISH = [
   [/karbanát/i, "Krůtí prsa (syrová)", { name: "Karbanátky", t: 180, min: 12, max: 15, core: 74 }],
   [/řízek|kousky/i, "Kuřecí prsa (syrová)", { name: "Kuře na tenko nebo na kousky", t: 190, min: 12, max: 15, core: 74 }],
+  [/falafel/i, "Cizrna (okapaná)", { name: "Falafel", t: 190, min: 12, max: 15 }],
+  [/plněné papriky/i, "Hovězí mleté libové (syrové)", { name: "Plněné papriky", t: 180, min: 18, max: 22, core: 71 }],
+  [/plněné papriky/i, "Paprika", null],
   [/plněné batáty/i, "Batáty", { name: "Batát vcelku", t: 200, min: 40, max: 45 }],
 ];
 window.MORE_RECIPES.push(...[
