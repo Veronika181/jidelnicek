@@ -1007,3 +1007,8 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .macro:nth-child(4) .mbar > i { background: #4f9a5b; }
 .husmeals .seg { display: flex; }
 .husmeals .seg button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+.airown { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.airown[hidden] { display: none; }
+.airown input { width: 22px; height: 22px; flex: none; }
+.airtable { max-width: none; }
+.airtable td + td { white-space: nowrap; padding-left: 10px; vertical-align: top; }

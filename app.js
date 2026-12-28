@@ -25,7 +25,7 @@
 
   // ---------- stav ----------
   const defaults = {
-    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, husMeals: "all", planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "" },
+    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, husMeals: "all", airfryer: false, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "" },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
@@ -1430,7 +1430,7 @@
   function genWeek(prep) {
     const T = targets(), target = T ? T.kcal : 1630;
     const pools = { "Snídaně": [], "Svačina": [], "Oběd / večeře": [] };
-    catalog().forEach(e => { if (S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
+    catalog().forEach(e => { if (!airHidden(e) && S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
     const used = new Set(), gm = monthOf(weekStart(S.week)); // jídla v sezóně mají přednost
     const pick = (cat, noMilk) => {
       let pool = pools[cat].filter(e => !used.has(e.dish)); if (!pool.length) pool = pools[cat];
@@ -1719,7 +1719,7 @@
   }
   // Sous-vide varianta: jen pro celé kusy masa a ryb, ne pro mleté, karbanátky a řízky ve strouhance
   function svOf(dish, items) {
-    if (/karbanát|řízek|řízk/i.test(dish)) return null;
+    if (/karbanát|řízek|řízk|fritéz/i.test(dish)) return null;
     const it = (items || []).find(i => (window.SOUSVIDE || {})[i[0]]);
     return it ? window.SOUSVIDE[it[0]] : null;
   }
@@ -1754,6 +1754,27 @@
       <ul id="svOut" aria-live="polite"></ul>
       <p class="small"><b>Na zítra:</b> sáček neotvírej, dej ho hned na 30 minut do vody s ledem a pak do lednice. Sněz do 3 dnů, nebo zamraz. Před jídlem pořádně prohřej, uvnitř aspoň na 70 °C. Na studeno jen rovnou z lednice.</p>
       <p class="small muted">Časy platí pro maso z lednice, ne zmrzlé. Nezkracuj je a teplotu nesnižuj. Mleté maso takhle nevař. Pro těhotné, malé děti a lidi s oslabenou imunitou maso propeč běžně.</p></details>`;
+  }
+  // Horkovzdušná fritéza: suché pečení, ne omáčky, rizota a jídla z hrnce
+  const airHidden = e => e.air && !S.profile.airfryer;
+  function airOf(dish, items) {
+    const own = /fritéz/i.test(dish);
+    if (!own && (/sous-vide|kari|paprice|omáč|rizot|kelé|stir-fry|nudličk|ragú|chilli|polév|kaší|pekáčk|těstovin|noky|salát(?!em)|fazole|kuskus|bulgur/i.test(dish) || !/peče|řízek|karbanát|plátek|panenka s|losos s|treska s|kuřecí prsa s|kuřecí stehna s/i.test(dish))) return null;
+    const rows = (items || []).filter(([n]) => window.AIRFRY[n]).map(([n]) => { const x = window.AIRFRY_DISH.find(([re, f]) => f === n && re.test(dish)); return x ? x[2] : window.AIRFRY[n]; });
+    return rows.length && (own || rows.some(r => r.core) || /batát/i.test(dish)) ? rows.sort((a, b) => b.max - a.max) : null;
+  }
+  function airHtml(dish, items) {
+    const own = /fritéz/i.test(dish), rows = own || S.profile.airfryer ? airOf(dish, items) : null; if (!rows) return "";
+    return `<details class="sv air"${own ? " open" : ""}><summary>🍟 ${own ? "Teploty a časy ve fritéze" : "Připravit ve fritéze"}</summary>
+      <table class="svtable airtable"><tr class="muted small"><td>Co</td><td>Teplota</td><td>Čas</td></tr>${rows.map(r => `<tr><td>${esc(r.name)}${r.core ? `<br><span class="small muted">uvnitř aspoň ${r.core} °C${r.rest ? `, pak ${r.rest} min odpočinek` : ""}</span>` : ""}</td><td>${r.t} °C</td><td><b>${r.min}–${r.max} min</b></td></tr>`).join("")}</table>
+      <ol class="steps">
+        <li>Fritézu 3 minuty předehřej.</li>
+        <li>Jídlo polož v jedné vrstvě a koš nepřeplňuj. Porce pro dva peč radši nadvakrát.</li>
+        ${rows.length > 1 ? "<li>Začni tím, co trvá nejdéle, a ostatní přidej později. V jednom koši nastav teplotu pro maso a přílohu nech o pár minut déle.</li>" : ""}
+        <li>V polovině maso otoč a zeleninu protřes.</li>
+        ${rows.some(r => r.core) ? "<li>Maso zkontroluj teploměrem v nejtlustším místě. Rozhoduje teplota, ne čas.</li>" : ""}
+      </ol>
+      <p class="small muted">Časy jsou orientační a liší se podle fritézy. Napoprvé zkontroluj jídlo dřív.</p></details>`;
   }
   // ---------- maso na celý týden: naložit, zavakuovat, zamrazit ----------
   const MARINADES = [
@@ -1822,7 +1843,7 @@
       h += `<div id="rcBox">${rcTable()}</div>`;
     } else RC = null;
     h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
-    h += svHtml(dish, meal ? meal.items : entry && entry.items, meal && meal.meal);
+    h += svHtml(dish, meal ? meal.items : entry && entry.items, meal && meal.meal) + airHtml(dish, meal ? meal.items : entry && entry.items);
     if (fromCatalog && entry) {
       const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
       const defSlot = entry.meal === "Snídaně" ? 0 : entry.meal === "Svačina" ? 1 : 2;
@@ -1932,13 +1953,15 @@
   });
   $("#modal").addEventListener("close", () => { ED = null; });
   function renderRecipes() {
-    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "🌡️ Sous-vide", "❤️ Oblíbené", "Moje", "Nové"];
+    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "🌡️ Sous-vide", "🍟 Fritéza", "❤️ Oblíbené", "Moje", "Nové"];
     $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}" style="flex:1;margin:0">
       <button class="btn" data-newrec>+ Vlastní recept</button></div>
       <button class="btn sec wide" data-leftopen style="margin:0 0 10px">🥕 Co se zbytky? Najdi recept</button>
       <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c === "Moje" ? "✍️ Moje" : c}</button>`).join("")}</div>
+      <label class="card airown" id="airown" hidden><input type="checkbox" id="airfryer"${S.profile.airfryer ? " checked" : ""}><span><b>Už mám fritézu</b><br><span class="small muted">Zapni to, až ji budeš mít. Recepty se pak objeví i v ostatních filtrech a v novém týdnu a jídla z plánu dostanou postup do fritézy.</span></span></label>
       <div id="rcount" class="small muted"></div>
       <div id="rlist" class="reclist"></div>`;
+    $("#airfryer").addEventListener("change", e => { S.profile.airfryer = e.target.checked; save(); drawRecList(); });
     $("#rsearch").addEventListener("input", e => { recQuery = e.target.value; drawRecList(); });
     $("#view").querySelectorAll("[data-rf]").forEach(b => b.addEventListener("click", () => {
       recFilter = b.dataset.rf;
@@ -1959,8 +1982,9 @@
   }
   function drawRecList() {
     if (!$("#rlist")) return;
-    const q = fold(recQuery);
-    const ok = e => recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "🌡️ Sous-vide" ? !!svOf(e.dish, e.items) : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
+    const q = fold(recQuery), air = recFilter === "🍟 Fritéza";
+    $("#airown").hidden = !air;
+    const ok = e => air ? !!e.air || S.profile.airfryer && !!airOf(e.dish, e.items) : airHidden(e) ? false : recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "🌡️ Sous-vide" ? !!svOf(e.dish, e.items) : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
     const list = catalog().filter(e => ok(e) && (fold(e.dish).includes(q) || e.items.some(([n]) => fold(n).includes(q))));
     $("#rcount").textContent = `${list.length} ${plural(list.length, "recept", "recepty", "receptů")}`;
     $("#rlist").innerHTML = list.map(e => {
