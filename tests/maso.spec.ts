@@ -6,7 +6,7 @@ test.describe('Maso na celý týden', () => {
     await openApp(page);
     await page.locator('.moreacts summary').click(); await page.locator('[data-meat]').click();
     const li = page.locator(`${modal} .mlist`).first().locator('li');
-    await expect(li).toHaveCount(4); // stehna, kari, paprika, losos
+    await expect(li).toHaveCount(5); // stehna, kari, paprika, losos, quesadilla
     // 140 g já + 210 g manžel, dva dny
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('2 sáčky po 350 g');
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('já 140 g + manžel 210 g');
@@ -83,8 +83,8 @@ test('nákup počítá manžela na celý den, volba ho zúží a zůstane po obn
   await expect(page.locator('.husline')).toHaveCount(1);
   // večeře se dál vaří na dva dny, jen pro mě
   await page.locator('[data-tile="cook"]').click();
-  await expect(page.locator('.cookrow', { hasText: 'Zapečené těstoviny' })).toContainText('uvař na 2 dny');
-  await expect(page.locator('.cookrow', { hasText: 'Zapečené těstoviny' })).not.toContainText('pro vás dva');
+  await expect(page.locator('.cookrow', { hasText: 'Těstovinový salát s tuňákem' })).toContainText('uvař na 2 dny');
+  await expect(page.locator('.cookrow', { hasText: 'Těstovinový salát s tuňákem' })).not.toContainText('pro vás dva');
   await expect(page.locator('.cookrow', { hasText: 'Kuřecí kari' })).toContainText('pro vás dva');
 });
 

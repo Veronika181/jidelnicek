@@ -37,6 +37,8 @@
   const okDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && d >= DATE_MIN && d <= DATE_MAX;
   // Která jídla se chystají a nakupují i pro manžela
   const HUS_MODES = [["all", "Celý den"], ["main", "Obědy a večeře"], ["lunch", "Jen obědy"]];
+  // Kolikrát větší porci má manžel
+  const HUS_SIZES = [1, 1.25, 1.5, 1.75, 2];
   let S = load();
   const husSlot = slot => { const v = S.profile.husMeals; return v === "all" || (v === "main" ? /Oběd|Večeře/ : /Oběd/).test(slot || ""); };
   const isHus = m => husSlot(m.meal);
@@ -46,7 +48,7 @@
     delete o.app; delete o.verze; delete o.ulozeno;
     if (!okDate(o.profile.planStart)) o.profile.planStart = "";
     o.pauses = (Array.isArray(o.pauses) ? o.pauses : []).filter(p => p && p.id && okDate(p.from) && (p.to === "" || (okDate(p.to) && p.to >= p.from)));
-    o.profile.husband = defaults.profile.husband; // v Profilu se nenastavuje
+    o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";
     return o;
   }
@@ -279,10 +281,10 @@
       <button class="btn" data-calib="${C.adj}">Změnit cíl z ${r0(C.now.kcal)} na ${r0(C.next.kcal)} kcal</button>`);
   }
   function nutr(items) {
-    const r = { kcal: 0, b: 0, s: 0, t: 0 };
+    const r = { kcal: 0, b: 0, s: 0, t: 0, v: 0 };
     for (const [n, g] of items) {
       const f = FOOD[n]; if (!f || !g) continue;
-      r.kcal += f.kcal * g / 100; r.b += f.b * g / 100; r.s += f.s * g / 100; r.t += f.t * g / 100;
+      r.kcal += f.kcal * g / 100; r.b += f.b * g / 100; r.s += f.s * g / 100; r.t += f.t * g / 100; r.v += (f.v || 0) * g / 100;
     }
     return r;
   }
@@ -665,8 +667,8 @@
           <div class="small hs-plan">Plán dne ${r0(tot.kcal)} kcal${T ? ` <span class="pill ${fit ? "ok" : over ? "bad" : "mid"}">${fit ? "✓ sedí na cíl" : over ? `+${r0(diff)}` : `−${r0(-diff)}`}</span>` : ""}</div>
         </div>
       </div>
-      <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}</div>
-      <div class="small muted" style="margin-top:4px">Makra jsou za celý den podle plánu.</div>
+      <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}${macro("Vláknina", tot.v, 25, "g")}</div>
+      <div class="small muted" style="margin-top:4px">Za celý den podle plánu. Vlákniny aspoň 25 g, víc nevadí.</div>
       ${altAdvice(day, key, T, tot)}
     </div>`;
     const showWater = !P || isToday(S.week, S.day), gc = gymCard(day, key), cc = cookCard(wk), CI = cookInfo(wk, S.day);
@@ -1533,6 +1535,7 @@
       const it = editableWeek(S.week).days[S.day].meals[mi].items[ii];
       it[1] = Math.max(0, (+it[1] || 0) + d); save(); return render();
     }
+    if (t.dataset.hussize) { S.profile.husband = +t.dataset.hussize; save(); return render(); }
     if (t.dataset.husmeals) { S.profile.husMeals = t.dataset.husmeals; save(); return render(); }
     if (t.dataset.add != null) {
       const mi = +t.dataset.add; editableWeek(S.week).days[S.day].meals[mi].items.push(["", 100]); save(); render();
@@ -2070,7 +2073,8 @@
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
       <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div>
-      <div class="no-print husmeals"><div class="small muted" id="husLbl">Co nakoupit i pro manžela</div><div class="seg" role="group" aria-labelledby="husLbl">${HUS_MODES.map(([v, n]) => `<button type="button" data-husmeals="${v}" class="${v === S.profile.husMeals ? "on" : ""}" aria-pressed="${v === S.profile.husMeals}">${n}</button>`).join("")}</div></div></div>${saleCard(agg)}<div class="shop">`;
+      <div class="no-print husmeals"><div class="small muted" id="husLbl">Co nakoupit i pro manžela</div><div class="seg" role="group" aria-labelledby="husLbl">${HUS_MODES.map(([v, n]) => `<button type="button" data-husmeals="${v}" class="${v === S.profile.husMeals ? "on" : ""}" aria-pressed="${v === S.profile.husMeals}">${n}</button>`).join("")}</div>
+        <div class="small muted" id="husSz" style="margin-top:10px">Jeho porce proti tvojí</div><div class="seg" role="group" aria-labelledby="husSz">${HUS_SIZES.map(v => `<button type="button" data-hussize="${v}" class="${v === S.profile.husband ? "on" : ""}" aria-pressed="${v === S.profile.husband}">${String(v).replace(".", ",")}×</button>`).join("")}</div></div></div>${saleCard(agg)}<div class="shop">`;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;

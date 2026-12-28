@@ -1002,3 +1002,8 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .planbar .moreacts > summary::-webkit-details-marker { display: none; }
 .planbar .moreacts[open] { flex: 1 0 100%; grid-column: 1 / -1; }
 .planbar .morerow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.macros { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 430px) { .macros { grid-template-columns: repeat(2, 1fr); gap: 10px 16px; } }
+.macro:nth-child(4) .mbar > i { background: #4f9a5b; }
+.husmeals .seg { display: flex; }
+.husmeals .seg button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }

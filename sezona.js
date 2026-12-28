@@ -13,28 +13,26 @@ window.SEASON_FOOD = {
 // swap[číslo týdne od nuly] = { původní jídlo: jídlo v tomhle období }
 window.SEASONS = {
   zima: { name: "Zima", adj: "Zimní", icon: "❄️", months: [12, 1, 2], swap: {
-    1: { "Kuskus s kuřetem, cuketou a balkánským sýrem": "Kuře s rýží a hráškem z jednoho pekáčku", "Zapečený květák se šunkou a sýrem": "Čočka na kyselo s vejcem a okurkou" },
-    3: { "Těstovinový salát s tuňákem": "Kuřecí noky se špenátem" } } },
+    1: { "Kuskus s kuřetem, cuketou a balkánským sýrem": "Kuře s rýží a hráškem z jednoho pekáčku" } } },
   jaro: { name: "Jaro", adj: "Jarní", icon: "🌷", months: [3, 4, 5], swap: {
     0: { "Pečená kuřecí stehna s batáty a brokolicí": "Kuřecí noky se špenátem", "Vajíčka natvrdo se zeleninou": "Chlebíčky s Lučinou a ředkvičkami", "Pečený losos s batáty a fazolkami": "Losos s kuskusem a česnekovým špenátem" },
-    1: { "Krůtí karbanátky s bramborovou kaší a okurkou": "Krůtí plátek s bramborem a máslovým hráškem", "Kuskus s kuřetem, cuketou a balkánským sýrem": "Kuře s rýží a hráškem z jednoho pekáčku", "Zapečený květák se šunkou a sýrem": "Brambory s tvarohem a ředkvičkami", "Vajíčka natvrdo se zeleninou": "Chlebíčky s Lučinou a ředkvičkami", "Tvaroh s medem": "Šunkové rolky se sýrem a paprikou" },
+    1: { "Krůtí karbanátky s bramborovou kaší a okurkou": "Krůtí plátek s bramborem a máslovým hráškem", "Kuskus s kuřetem, cuketou a balkánským sýrem": "Kuře s rýží a hráškem z jednoho pekáčku", "Vajíčka natvrdo se zeleninou": "Chlebíčky s Lučinou a ředkvičkami" },
     2: { "Jablko a sýr": "Chléb s tvarůžky a cibulí" },
     3: { "Kuře na paprice s rýží": "Kuřecí noky se špenátem", "Pečená kuřecí stehna s batáty a brokolicí": "Krůtí plátek s bramborem a máslovým hráškem", "Hruška s cottage sýrem": "Chlebíčky s Lučinou a ředkvičkami" } } },
   leto: { name: "Léto", adj: "Letní", icon: "☀️", months: [6, 7, 8], swap: {
-    0: { "Ovesná kaše s lesním ovocem a skyrem": "Ovesná kaše s nektarinkou a tvarohem", "Kuřecí kari s jasmínovou rýží a hráškem": "Kuskus s kuřetem, cuketou a balkánským sýrem", "Zapečené těstoviny se šunkou a brokolicí": "Zapečené brambory s květákem a sýrem", "Mexické fazole s mletým masem a tortillou": "Lečo s vejci, šunkou a chlebem", "Jablko s arašídovým máslem": "Meloun s balkánským sýrem" },
+    0: { "Ovesná kaše s lesním ovocem a skyrem": "Ovesná kaše s nektarinkou a tvarohem", "Kuřecí kari s jasmínovou rýží a hráškem": "Kuskus s kuřetem, cuketou a balkánským sýrem", "Mexické fazole s mletým masem a tortillou": "Lečo s vejci, šunkou a chlebem", "Jablko s arašídovým máslem": "Meloun s balkánským sýrem", "Šunkové rolky se sýrem a paprikou": "Vajíčka natvrdo se zeleninou" },
     1: { "Ovesná kaše s jablkem, skořicí a tvarohem": "Ovesná kaše s nektarinkou a tvarohem", "Chilli con carne s rýží": "Plněné papriky s mletým masem a rýží", "Kuřecí stehna s pohankou a mrkví": "Tuňáková pomazánka s chlebem a zeleninou", "Hruška s ořechy": "Rýžové chlebíčky s hummusem a rajčaty", "Pomeranč s ořechy": "Meloun s balkánským sýrem" },
     2: { "Jablko a sýr": "Meloun s balkánským sýrem", "Jablko s arašídovým máslem": "Meloun s balkánským sýrem" },
-    3: { "Zapečené těstoviny se šunkou a brokolicí": "Zapečené brambory s květákem a sýrem", "Hruška s cottage sýrem": "Meloun s balkánským sýrem", "Jablko s arašídovým máslem": "Banán s arašídovým máslem" } } },
+    3: { "Zapečený toast se šunkou a sýrem": "Míchaná vejce s chlebem a rajčaty", "Čočka na kyselo s vejcem a okurkou": "Zapečené brambory s květákem a sýrem", "Hruška s cottage sýrem": "Meloun s balkánským sýrem", "Jablko s arašídovým máslem": "Banán s arašídovým máslem" } } },
   podzim: { name: "Podzim", adj: "Podzimní", icon: "🍂", months: [9, 10, 11], swap: {
     0: { "Ovesná kaše s lesním ovocem a skyrem": "Ovesná kaše s jablkem, skořicí a tvarohem", "Kuřecí kari s jasmínovou rýží a hráškem": "Kuře s rýží a hráškem z jednoho pekáčku", "Skyr s banánem": "Cottage s hroznovým vínem" },
-    1: { "Kuskus s kuřetem, cuketou a balkánským sýrem": "Zapečené těstoviny se šunkou a brokolicí", "Pomeranč s ořechy": "Jablko s ořechy" },
-    2: { "Těstovinový salát se šunkou, sýrem a kukuřicí": "Zapečený květák se šunkou a sýrem" },
-    3: { "Těstovinový salát s tuňákem": "Čočka na kyselo s vejcem a okurkou" } } }
+    1: { "Kuskus s kuřetem, cuketou a balkánským sýrem": "Zapečené brambory s květákem a sýrem", "Pomeranč s ořechy": "Jablko s ořechy", "Chlebíčky se šunkou a okurkou": "Hruška s ořechy" } } }
 };
 // [první den, druhý den]; ostatní jídla mají obecnou poznámku
 const TRAY = ["Zapeč celý pekáč na 2 dny. Půlku dej do lednice.", "Ze včerejška, ohřej v troubě nebo mikrovlnce."];
 const PORRIDGE = ["Uvař na 2 rána. Tvaroh a ovoce přidej až na talíř.", "Kaše je ze včerejška, ohřej ji s trochou mléka a přidej tvaroh a ovoce."];
 window.SEASON_NOTES = {
+  "Míchaná vejce s chlebem a rajčaty": ["Dělej čerstvá, je to na 5 minut.", "Dělej čerstvá, je to na 5 minut."],
   "Zapečené brambory s květákem a sýrem": TRAY, "Zapečený květák se šunkou a sýrem": TRAY, "Zapečené těstoviny se šunkou a brokolicí": TRAY,
   "Kuře s rýží a hráškem z jednoho pekáčku": ["Upeč celý pekáč na 2 dny. Půlku dej do hodiny do lednice.", "Ze včerejška, pořádně prohřej."],
   "Ovesná kaše s nektarinkou a tvarohem": PORRIDGE, "Ovesná kaše s jablkem, skořicí a tvarohem": PORRIDGE,
