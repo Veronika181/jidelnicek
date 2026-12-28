@@ -1580,7 +1580,7 @@
       const w = S.week, any = shopCounts().done > 0;
       return withUndo(any ? "Zaškrtnutí zrušeno" : "Všechno zaškrtnuté", () => {
         if (any) { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }
-        else { S.shop[w] = {}; Object.keys(buyList(w)).forEach(n => { S.shop[w][n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
+        else { S.shop[w] = {}; Object.keys(buyList(w)).forEach(n => { S.shop[w][n] = true; }); if (bagCount(w)) S.shop[w][BAGS] = true; (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
       });
     }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
@@ -2008,6 +2008,13 @@
   }
   // Co je potřeba koupit: bez věcí, které mám doma
   function buyList(wi) { const a = shoppingList(wi); for (const n in a) if (S.pantry[n]) delete a[n]; return a; }
+  // Sáčky na sous-vide: každá porce má vlastní
+  const BAGS = "Vakuovací sáčky";
+  function bagCount(wi) {
+    if (S.pantry[BAGS]) return 0;
+    const mon = dayDate(wi, 0, true), wk = mon == null ? week(wi) : week(wi, mon);
+    return wk.days.filter((d, i) => mon == null || !pauseOn(iso(mon + i * DAY_MS))).flatMap(d => d.meals).filter(m => /sous-vide/i.test(m.dish)).reduce((a, m) => a + (isHus(m) ? 2 : 1), 0);
+  }
   function qtyOf(n, g) {
     const f = FOOD[n];
     if (f.pc) return `cca ${Math.ceil(g / f.pc - 1e-9)} ks`;
@@ -2064,27 +2071,33 @@
   const openShop = new Set(); // rozbalené položky nákupu
   let saleOpen = null; // null = na počítači otevřené, v mobilu sbalené
   $("#view").addEventListener("toggle", e => { if (e.target.id === "saleBox") saleOpen = e.target.open; }, true);
+  // Čím nahradit nejdražší položky, úspora při stejném množství
+  const CHEAPER = { "Losos filet (syrový)": "Treska filé (mražená)", "Vepřová panenka (syrová)": "Kuřecí stehna bez kůže a kosti (syrová)", "Krůtí prsa (syrová)": "Kuřecí stehna bez kůže a kosti (syrová)", "Kuřecí prsa (syrová)": "Kuřecí stehna bez kůže a kosti (syrová)", "Hovězí mleté libové (syrové)": "Krůtí prsa (syrová)", "Hovězí zadní (syrové)": "Vepřová panenka (syrová)", "Krevety (mražené)": "Treska filé (mražená)", "Šunka vepřová nejvyšší jakosti": "Vejce", "Krůtí šunka výběrová": "Vejce", "Tuňák ve vlastní šťávě (okapaný)": "Vejce" };
+  function cheaper(n, g) {
+    const to = CHEAPER[n]; if (!to) return "";
+    const d = costOf(n, g) - costOf(to, g); return d >= 30 ? `<br>Levněji: ${esc(searchName(to).toLowerCase())}, asi −${kc(d)}` : "";
+  }
   function saleCard(agg) {
-    const top = Object.keys(agg).map(n => [n, costOf(n, agg[n].me + agg[n].hus) || 0]).filter(x => x[1] >= 40).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const top = Object.keys(agg).map(n => [n, costOf(n, agg[n].me + agg[n].hus) || 0]).filter(x => x[1] >= 40).sort((a, b) => b[1] - a[1]).filter(([n], i) => i < 6 || onSale(n));
     const sl = saleList(), sv = saleSaved();
     return `<details class="card salecard no-print" id="saleBox"${(saleOpen == null ? !NARROW.matches : saleOpen) ? " open" : ""}><summary><h2>🏷️ Ušetřit podle akcí</h2>${sv >= 5 ? `<span class="small okt">−${kc(sv)}</span>` : ""}</summary>
       <label class="btn sec">📥 Načíst akce<input type="file" id="dealsFile" accept="application/json,.json" hidden></label>
       <p class="small muted" style="margin:6px 0 8px">Nejdražší položky tohoto týdne. <b>Rohlík ↗</b> ukáže slevy na Rohlíku, <b>jinde ↗</b> letáky ostatních obchodů. Když najdeš akci, dej <b>🏷️ V akci</b> a napiš cenu. Nebo načti připravený čtvrteční přehled ze složky Akce.</p>
-      ${top.map(([n, c]) => `<div class="saleitem${onSale(n) ? " on" : ""}"><span class="n">${esc(searchName(n))}<br><span class="small muted">${onSale(n) ? saleInfo(onSale(n)) + (onSale(n).name ? `<br>${esc(onSale(n).name)}` : "") : `asi ${kc(c)}`}</span></span>
+      ${top.map(([n, c]) => `<div class="saleitem${onSale(n) ? " on" : ""}"><span class="n">${esc(searchName(n))}<br><span class="small muted">${onSale(n) ? saleInfo(onSale(n)) + (onSale(n).name ? `<br>${esc(onSale(n).name)}` : "") : `asi ${kc(c)}${cheaper(n, agg[n].me + agg[n].hus)}`}</span></span>
         <a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener">Rohlík ↗</a><a class="rohlik" href="${kupiUrl(n)}" target="_blank" rel="noopener">jinde ↗</a><button type="button" class="chip${onSale(n) ? " on" : ""}" data-sale="${esc(n)}">${onSale(n) ? "🏷️ v akci ✓" : "🏷️ V akci"}</button></div>`).join("")}
       ${sv >= 5 ? `<div class="okline" style="margin-top:8px">Díky akcím ušetříš tenhle týden asi <b>${kc(sv)}</b>. 🎉</div>` : ""}
       ${sl.length ? `<p class="small muted" style="margin:8px 0 0">V akci máš: ${sl.map(n => esc(searchName(n))).join(", ")}. ✨ Nový týden dá přednost jídlům s nimi.</p>` : ""}
       <p class="small muted" style="margin:8px 0 0">💡 Maso, rybu a sýr v akci klidně kup do zásoby a zamraz (sýr nastrouhaný). Vydrží 2–3 měsíce.</p></details>`;
   }
   function shopCost() {
-    const agg = buyList(S.week), checked = S.shop[S.week] || {}; let total = 0, left = 0, missing = 0;
-    for (const n in agg) { const c = costOf(n, agg[n].me + agg[n].hus); if (c == null) { missing++; continue; } total += c; if (!checked[n]) left += c; }
-    return { total, left, missing };
+    const agg = buyList(S.week), checked = S.shop[S.week] || {}; let total = 0, left = 0, missing = 0, eaten = 0;
+    for (const n in agg) { const c = costOf(n, agg[n].me + agg[n].hus); if (c == null) { missing++; continue; } total += c; eaten += Math.min(c, pricePerKg(n) * (agg[n].me + agg[n].hus) / 1000); if (!checked[n]) left += c; }
+    return { total, left, missing, eaten };
   }
   const kc = x => r0(Math.round(x / 10) * 10) + " Kč";
   function shopCounts() {
     const agg = buyList(S.week), checked = S.shop[S.week] || {}, extra = S.shopExtra[S.week] || [];
-    const names = Object.keys(agg);
+    const names = Object.keys(agg).concat(bagCount(S.week) ? BAGS : []);
     return { total: names.length + extra.length, done: names.filter(n => checked[n]).length + extra.filter(x => x.done).length };
   }
   function updateShopCount() {
@@ -2118,13 +2131,18 @@
       });
       h += `</div>`;
     }
+    const bags = bagCount(S.week);
+    if (bags) h += `<div class="card shop-card"><div class="shop-dep">Na sous-vide</div><label class="shop-item buy open${checked[BAGS] ? " done" : ""}">
+      <input type="checkbox" data-shop="${BAGS}"${checked[BAGS] ? " checked" : ""}>
+      <span class="n">${BAGS}<button type="button" class="homebtn no-print" data-home="${BAGS}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted" style="display:block">Každá porce zvlášť. Do ceny se nepočítají.</span></span>
+      <span class="q"><b>${bags} ks</b></span></label></div>`;
     h += `<div class="card shop-card"><div class="shop-dep">Vlastní položky</div>` +
       extra.map((x, i) => `<label class="shop-item${x.done ? " done" : ""}"><input type="checkbox" data-xshop="${i}"${x.done ? " checked" : ""}><span class="n">${esc(x.n)}</span>
         <button class="icon-btn no-print" type="button" data-xdel="${i}" aria-label="Smazat">✕</button></label>`).join("") +
       `<form id="xform" class="row no-print" style="margin-top:8px"><input class="inp" id="xname" placeholder="např. pečivo, drogerie…" style="flex:1;text-align:left;width:auto"><button class="btn sec">Přidat</button></form></div>`;
-    const all = shoppingList(S.week), home = Object.keys(all).filter(n => S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
+    const all = shoppingList(S.week), home = Object.keys(all).concat(S.pantry[BAGS] ? BAGS : []).filter(n => S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
     h += `<div class="card shop-card no-print"><div class="shop-dep">🏠 Mám doma</div>` + (home.length
-      ? `<p class="small muted" style="margin:4px 0 6px">Tohle se nepočítá do nákupu ani do ceny. Platí pro všechny týdny.</p>` + home.map(n => `<div class="shop-item home"><span class="n">${esc(n)}<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}</span></span><button type="button" class="chip" data-home="${esc(n)}">Došlo, koupit</button></div>`).join("")
+      ? `<p class="small muted" style="margin:4px 0 6px">Tohle se nepočítá do nákupu ani do ceny. Platí pro všechny týdny.</p>` + home.map(n => `<div class="shop-item home"><span class="n">${esc(n)}${all[n] ? `<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}</span>` : ""}</span><button type="button" class="chip" data-home="${esc(n)}">Došlo, koupit</button></div>`).join("")
       : `<p class="small muted" style="margin:4px 0 0">Olej, med, rýži nebo vločky máš možná doma. Klikni u nich na 🏠 a nebudou se počítat do nákupu ani do ceny.</p>`) + `</div>`;
     h += `</div><p class="small muted">Množství je na celý týden. Balení je zaokrouhlené nahoru, něco ti zbyde na další týden. Ceny jsou ${Object.keys(S.shopPrices).length ? "z Rohlíku podle posledního načteného přehledu, zbytek je" : ""} orientační průměr supermarketů. Když znáš svou cenu, klikni na ni a přepiš ji.</p>`;
     $("#view").innerHTML = h;
@@ -2144,7 +2162,7 @@
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";
     const sv = saleSaved();
-    return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${sv >= 5 ? `<div class="small okt">🏷️ s akcemi −${kc(sv)}</div>` : ""}${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
+    return `<div class="eyebrow">Odhad ceny</div><div class="pv">~${kc(P.total)}</div>${P.total - P.eaten >= 100 ? `<div class="small muted">z toho ~${kc(P.total - P.eaten)} zbyde na příště</div>` : ""}${sv >= 5 ? `<div class="small okt">🏷️ s akcemi −${kc(sv)}</div>` : ""}${P.left && P.left < P.total - 5 ? `<div class="small muted">zbývá koupit ~${kc(P.left)}</div>` : ""}`;
   }
   function editPrice(n) {
     const f = FOOD[n], cur = pricePerKg(n), per = cur != null ? Math.round(cur * f.pack / 1000) : "";
@@ -2164,6 +2182,7 @@ Prázdné = vrátit původní odhad.`, per);
       if (!byDep[d]) continue;
       t += `\n${d}:\n` + byDep[d].sort((a, b) => a.localeCompare(b, "cs")).map(n => `▢ ${n.replace(/ \(.*\)$/, "")} – ${qtyOf(n, agg[n].me + agg[n].hus)}`).join("\n") + "\n";
     }
+    if (bagCount(S.week) && !checked[BAGS]) t += `\nNa sous-vide:\n▢ ${BAGS} – ${bagCount(S.week)} ks\n`;
     const ex = extra.filter(x => !x.done);
     if (ex.length) t += `\nDalší:\n` + ex.map(x => `▢ ${x.n}`).join("\n") + "\n";
     const P = shopCost(); if (P.left) t += `\nOdhad ceny: ~${kc(P.left)}\n`;

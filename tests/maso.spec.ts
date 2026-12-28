@@ -6,7 +6,7 @@ test.describe('Maso na celý týden', () => {
     await openApp(page);
     await page.locator('.moreacts summary').click(); await page.locator('[data-meat]').click();
     const li = page.locator(`${modal} .mlist`).first().locator('li');
-    await expect(li).toHaveCount(6); // stehna, kari, panenka, paprika, losos, quesadilla
+    await expect(li).toHaveCount(4); // stehna, kari, panenka, losos
     // 140 g já + 210 g manžel, dva dny
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('2 sáčky po 350 g');
     await expect(li.filter({ hasText: 'St + Čt' })).toContainText('já 140 g + manžel 210 g');
