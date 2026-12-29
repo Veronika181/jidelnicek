@@ -3401,7 +3401,8 @@ Prázdné = vrátit původní odhad.`, per);
     const mm = 96 / 25.4, W = (wide ? 281 : 186) * mm, H = (wide ? 194 : 273) * mm * .97; // 3 % rezerva na jiné písmo v telefonu
     r.style.cssText = `display:block;position:absolute;left:0;top:0;visibility:hidden;width:${W}px`;
     const ok = z => { el.style.setProperty("--z", z); return el.offsetHeight <= H && el.scrollWidth <= W + 1; };
-    let lo = .85, hi = 1.8; if (!ok(lo)) lo = 1; else for (let i = 0; i < 9; i++) { const z = (lo + hi) / 2; if (ok(z)) lo = z; else hi = z; }
+    let lo = 1.8; while (lo > .85 && !ok(lo)) lo = Math.round(lo * 100 - 1) / 100; // odshora: sloupce se lámou skokem, půlení intervalu by větší písmo minulo
+    if (!ok(lo)) lo = 1;
     el.style.setProperty("--z", lo.toFixed(3)); r.style.cssText = "";
   }
   function printHTML(html, wide) {
