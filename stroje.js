@@ -365,7 +365,7 @@ window.BELT_PLANS = [
 ];
 // Které tréninky se hodí od kterého týdne jídelníčku (0 = první)
 window.BELT_WEEKS = [
-  { from: 0, ids: ["jidlo"], text: "jen Po jídle, skoro každý pracovní den. Tělo a chodidla si teprve zvykají." },
+  { from: 0, ids: ["jidlo"], text: "jen trénink „Po jídle“, skoro každý pracovní den. Tělo a chodidla si teprve zvykají." },
   { from: 2, ids: ["jidlo", "prace"], text: "Po jídle nebo Při práci každý pracovní den." },
   { from: 4, ids: ["prace", "stridava"], text: "Při práci každý pracovní den a jednou týdně Střídavá chůze." },
   { from: 6, ids: ["prace", "stridava", "svizna"], text: "Při práci, k tomu jednou Střídavá a jednou Svižná chůze. Nikdy dvě svižné dva dny po sobě." },

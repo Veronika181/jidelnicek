@@ -1974,7 +1974,7 @@
   $("#modal").addEventListener("close", () => { ED = null; });
   function renderRecipes() {
     const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "🌡️ Sous-vide", "🍟 Fritéza", "❤️ Oblíbené", "Moje", "Nové"];
-    $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept… (např. kuřecí, toast, těstoviny)" value="${esc(recQuery)}" style="flex:1;margin:0">
+    $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept…" aria-label="Hledat recept, třeba kuřecí nebo toast" value="${esc(recQuery)}" style="flex:1;margin:0">
       <button class="btn" data-newrec>+ Vlastní recept</button></div>
       <button class="btn sec wide" data-leftopen style="margin:0 0 10px">🥕 Co se zbytky? Najdi recept</button>
       <div class="filters">${cats.map(c => `<button class="chip${c === recFilter ? " on" : ""}" data-rf="${c}">${c === "Nové" ? "✨ Nové" : c === "Moje" ? "✍️ Moje" : c}</button>`).join("")}</div>
@@ -2039,7 +2039,7 @@
     const f = FOOD[n];
     if (f.pc === f.pack) return `cca ${packN(g, f.pc)} ks`;
     const x = rohlikItem(n), k = packN(g, packG(n)); // balení, které opravdu objednáš
-    return `${k}× ${x && x.g && x.g !== f.pack ? grams(x.g) : f.packDesc.replace(/^1 /, "")}`;
+    return `${k}× ${x && x.g && x.g !== f.pack ? grams(x.g) : f.packDesc.replace(/^1 (?!kg|l$)/, "")}`;
   }
   // Cena: kupuješ celá balení, takže se počítá zaokrouhleno nahoru na balení.
   // Sezóna: "in" = teď levné, "off" = mimo sezónu a znatelně dražší
@@ -2768,7 +2768,7 @@ Prázdné = vrátit původní odhad.`, per);
     const wg = walkGoal(mon);
     if (W.walked >= wg) good.push("cíl chůze splněný");
     else if (W.done && !W.off) tips.push(`Chůze: ${W.walked} z ${wg} minut. Stačí přidat ${Math.ceil((wg - W.walked) / 5)} minut v pracovní den.`);
-    if (W.done && W.days && W.water < 6) tips.push(`Vody v průměru ${r1(W.water)} sklenice denně. Zkus mít láhev pořád na stole.`);
+    if (W.done && W.days && W.water < 6) tips.push(`Vody v průměru ${r1(W.water)} ${W.water >= 1 && W.water < 5 || r1(W.water).includes(",") ? "sklenice" : "sklenic"} denně. Zkus mít láhev pořád na stole.`);
     if (W.off) tips.push(`⏸️ Pauza: ${W.off} ${plural(W.off, "den", "dny", "dní")}. Tyhle dny se nehodnotí.`);
     if (!tips.length) tips.push(W.done ? "Jen tak dál, tenhle týden byl skvělý! 💪" : "Týden ještě běží, zhodnotím ho v neděli.");
     const st = (v, l, cls) => `<div class="stat"><div class="v ${cls || ""}">${v}</div><div class="l">${l}</div></div>`;

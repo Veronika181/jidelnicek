@@ -1029,3 +1029,25 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
   #report .stat .v, #report .stat .l, #report .mcal *, #report .muted { color: #000; }
   #report .mcal > span:not(.mh) { background: #fff; }
 }
+
+/* ---------- doladění na mobil ---------- */
+.mcal .md-x { min-height: 30px; }
+@media screen and (max-width: 600px) {
+  #wform, #cycForm { display: flex; flex-wrap: nowrap; }
+  #wform #wdate, #cycForm #cycDate { flex: 1 1 0; min-width: 0; }
+  #wform #wkg { flex: 0 0 82px; width: 82px !important; min-width: 0; }
+  #wform .btn, #cycForm .btn { flex: none; padding-left: 12px; padding-right: 12px; }
+  #kform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  #kform .seg { grid-column: 1 / -1; display: flex; } #kform .seg button { flex: 1; }
+  #kform #kdate { grid-column: 1 / -1; width: 100% !important; min-width: 0; text-align: left; }
+  .quickwalk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .quickwalk > span { grid-column: 1 / -1; } .quickwalk .chip { padding-left: 4px; padding-right: 4px; text-align: center; }
+  .chip.eat:not(.on) { border-color: var(--green); color: var(--green); font-weight: 700; }
+  .form .gdays { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: -4px; }
+  .form .gdays .chip { padding: 8px 0; text-align: center; justify-content: center; }
+  .form select { width: 100%; max-width: none; }
+}
+@media screen and (max-width: 350px) { #cycForm { flex-wrap: wrap; } }
+@media screen and (min-width: 351px) and (max-width: 600px) {
+  .form { grid-template-columns: minmax(0, 1fr) 140px; }
+  .form label:has(+ .gdays), .form label:has(+ select), .form > select { grid-column: 1 / -1; }
+}
