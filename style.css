@@ -289,7 +289,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 @media (max-width: 420px) { .items:not(.rctable) td.k { display: none; } .items td.g { width: 118px; } }
 
 /* ---------- Zpět ---------- */
-#toast {
+#toast { width: max-content;
   position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   background: var(--text); color: var(--card); border-radius: 12px; padding: 10px 10px 10px 16px; display: flex; gap: 14px; align-items: center;
   box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 20; transition: .2s; max-width: 92vw; font-size: 14px;
@@ -802,7 +802,9 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .vid .row { margin-top: 8px; }
 .vid a.btn { text-decoration: none; }
 #rout .rtvid { text-align: left; }
-#sup { text-align: left; }
+#sup, #other { text-align: left; }
+#other .oth { padding: 12px 0; border-top: 1px solid var(--line); }
+#other .quickx .chip { text-align: left; white-space: normal; height: auto; }
 #sup details { border-top: 1px solid var(--line); }
 #sup summary { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; cursor: pointer; }
 #sup summary > b { min-width: 0; overflow-wrap: anywhere; }
