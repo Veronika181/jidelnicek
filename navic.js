@@ -89,7 +89,13 @@ window.CIRCUITS = [
     ["Úkroky s předpažením", "Krok do strany a přinož, ruce tlač dopředu a zpátky.", "KR"],
     ["Vstávání ze židle", "Vstaň bez pomoci rukou a pomalu si zase sedni.", "KY"],
     ["Boxování do vzduchu", "Stůj pevně, břicho zpevněné. Střídej ruce a lokty nepropínej.", "RL"],
-    ["Zakopávání ve stoje", "Střídavě zvedej patu k zadku a ruce přitahuj k tělu.", "K"]] }
+    ["Zakopávání ve stoje", "Střídavě zvedej patu k zadku a ruce přitahuj k tělu.", "K"]] },
+  { id: "k-ramena", icon: "🏋️", name: "Ramena a ruce s činkami", when: "Připrav si činky 1,5 kg a židli. Dělej to pomalu, tím je i malá váha těžká. Nedávej ho den před fitkem.", sec: 40, rest: 20, rounds: 2, moves: [
+    ["Předpažování střídavě", "Zvedej jednu ruku před sebe nejvýš do výšky ramen. Nahoru 2 vteřiny, dolů 3.", "RL"],
+    ["Biceps pomalu", "Lokty u těla. Zvedni činky na 2 vteřiny a spouštěj na 3.", "LZ"],
+    ["Křídla v předklonu", "Sedni si na okraj židle, předkloň se s rovnými zády a zvedej ruce do stran. Lopatky k sobě.", "BR"],
+    ["Tlaky nad hlavu vsedě", "Seď rovně, činky u ramen. Zatlač nahoru a dolů jdi na 3 vteřiny.", "RCLB"],
+    ["Triceps dozadu", "Opři se jednou rukou o židli, loket drž u těla a natahuj ruku dozadu. V půlce ruce vyměň.", "RLB"]] }
 ];
 // Týdenní výzvy: kolikrát za týden (n) to splnit. Pořadí určuje, která je na řadě, nové přidávej na konec.
 window.CHALLENGES = [

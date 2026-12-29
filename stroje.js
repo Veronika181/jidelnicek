@@ -335,6 +335,34 @@ Object.assign(window.GYM_HOWTO, {
   "Zanožování na čtyřech": ["Klekni si na čtyři, dlaně pod rameny, břicho zpevni.", "Zvedni pokrčenou nohu dozadu, chodidlo tlač ke stropu, a pomalu ji vrať.", "Neprohýbej se v zádech, noha nemusí vysoko. Když bolí zápěstí, opři se o předloktí. Opakování počítej na každou stranu."],
   "Plank o kuchyňskou linku (sekundy)": ["Opři předloktí o linku a ustup nohama dozadu, ať je tělo rovné.", "Zpevni břicho i zadek, drž a normálně dýchej.", "Zadek nesmí viset ani trčet. Linka musí být pevná a suchá, boty nesmí klouzat."]
 });
+// Cviky s gumou na záda, ramena a střed těla, hlavně proti sezení u počítače.
+Object.assign(window.GYM_INFO, {
+  "Přitahování gumy k obličeji": {
+    find: "Dlouhá, spíš lehčí guma. Sedni si na zem a dej ji kolem chodidel.", video: ["VY1e-RF2CYs", "anglicky, stačí se dívat"],
+    pic: { m: "M10 100H148", w: "M66 30L126 78L126 92", h: [48, 24], p: ["M48 40V88H122V74", "M48 46L74 50L66 30"], a: "M112 50L88 32" }
+  },
+  "Vytáčení ramen ven s gumou": {
+    find: "Lehká guma. Drž ji před břichem, lokty u těla.", video: ["N2y44P9VoCQ", "česky, od FYZIOkliniky"],
+    pic: { m: "M40 100H116", w: "M44 54H112", h: [78, 16], p: ["M78 32V62L68 98M78 62L88 98", "M44 54L64 58L64 38H92L92 58L112 54"], a: "M120 54H144" }
+  },
+  "Chůze s gumou nad koleny": {
+    find: "Krátká guma kousek nad koleny a volné místo na pár kroků.", video: ["Xd5umYejk5I", "anglicky, stačí se dívat"],
+    pic: { m: "M20 100H140", w: "M62 72H96", h: [78, 16], p: ["M78 32V56L98 74L96 98M78 56L60 74L48 96", "M78 38L94 50L104 44M78 38L64 52L56 48"], a: "M112 72H142" }
+  },
+  "Držení gumy proti otočení (sekundy)": {
+    find: "Dlouhá guma v úchytu do dveří, nebo kolem něčeho, co se určitě nehne.", video: ["y1fOBVtANdM", "anglicky, stačí se dívat"],
+    pic: { m: "M20 20V100M14 100H130", w: "M20 50H68", h: [96, 16], p: ["M96 32V62L84 98M96 62L108 98", "M92 38L68 50M100 38L68 50"], a: "" }
+  }
+});
+Object.assign(window.GYM_BODY, { "Přitahování gumy k obličeji": ["Záda", "Ramena"], "Vytáčení ramen ven s gumou": ["Ramena"], "Chůze s gumou nad koleny": ["Zadek", "Nohy"], "Držení gumy proti otočení (sekundy)": ["Břicho"] });
+Object.assign(window.GYM_LOAD, { "Přitahování gumy k obličeji": ["zada", "guma", 0], "Vytáčení ramen ven s gumou": ["zada", "guma", 0], "Chůze s gumou nad koleny": ["nohy", "guma", 0], "Držení gumy proti otočení (sekundy)": ["bricho", "guma", 0] });
+window.GYM_HOME.push("Přitahování gumy k obličeji", "Vytáčení ramen ven s gumou", "Chůze s gumou nad koleny", "Držení gumy proti otočení (sekundy)");
+Object.assign(window.GYM_HOWTO, {
+  "Přitahování gumy k obličeji": ["Sedni si na zem, záda rovná, gumu dej kolem chodidel a chyť oba konce.", "Přitáhni ruce ke spánkům, lokty do stran a lopatky k sobě. Vteřinu podrž a pomalu je vrať.", "Guma musí držet na středu chodidel, ať ti nevystřelí do obličeje. Radši ber lehčí. Ramena netahej k uším."],
+  "Vytáčení ramen ven s gumou": ["Stůj nebo seď rovně, lokty u těla ohnuté do pravého úhlu, dlaněmi nahoru drž gumu.", "Roztáhni předloktí do stran, jako když otevíráš knihu, a pomalu je vrať.", "Lokty zůstávají u těla. Stačí malý pohyb a lehká guma, nesmí to píchat v rameni."],
+  "Chůze s gumou nad koleny": ["Guma nad koleny, nohy na šířku boků, kolena lehce pokrčená.", "Udělej 8 malých kroků dopředu a 8 dozadu, nohy pořád drž od sebe.", "Kolena nesmí padat dovnitř. Opakování počítej jako kroky."],
+  "Držení gumy proti otočení (sekundy)": ["Stoupni si k úchytu bokem, gumu drž oběma rukama u hrudníku a odstup, až se napne.", "Natáhni ruce před sebe a drž. Guma tě chce otočit a ty jí to nedovolíš. Pak vyměň strany.", "Úchyt nejdřív zkus zatáhnout a dveře zamkni. Dýchej a neprohýbej se v zádech. Čas měř na každou stranu."]
+});
 // Tréninky doma. light = hodí se i den před fitkem nebo po něm. ex chybí u D, to je v app.js.
 window.HOME_PLANS = [
   { id: "D", i: "💪", name: "Celé tělo", min: 25, sets: 3, rest: 45, info: "Když cvičíš doma jen jednou týdně, dej tenhle. Připrav si gumy, činky 1,5 kg a podložku." },
@@ -345,7 +373,9 @@ window.HOME_PLANS = [
   { id: "D4", i: "🧘", name: "Břicho a střed těla", min: 20, sets: 3, rest: 30, light: true, info: "Klidný trénink, stačí podložka a kuchyňská linka. Zpevní břicho a pomůže zádům, tuk z břicha ale mizí jídlem.",
     ex: ["Mrtvý brouk", "Bird dog na čtyřech", "Plank o kuchyňskou linku (sekundy)", "Zanožování na čtyřech", "Boční plank na kolenou (sekundy)"] },
   { id: "D5", i: "⏱️", name: "Rychlých 10 minut", min: 10, sets: 2, rest: 20, light: true, info: "Na dny, kdy se nechce nebo není čas. I to se počítá. Stačí židle, linka, dlouhá guma a podložka.",
-    ex: ["Vstávání ze židle", "Kliky o kuchyňskou linku", "Veslování s gumou vsedě", "Zvedání pánve vleže", "Mrtvý brouk"] }
+    ex: ["Vstávání ze židle", "Kliky o kuchyňskou linku", "Veslování s gumou vsedě", "Zvedání pánve vleže", "Mrtvý brouk"] },
+  { id: "D6", i: "💻", name: "Záda proti sezení", min: 20, sets: 2, rest: 30, light: true, info: "Na záda a ramena, když celý den sedíš u počítače. Stačí dlouhá, spíš lehčí guma a podložka.",
+    ex: ["Přitahování gumy k obličeji", "Vytáčení ramen ven s gumou", "Roztahování gumy před tělem", "Veslování s gumou vsedě", "Bird dog na čtyřech", "Zvedání pánve vleže"] }
 ];
 // Tréninky na chodícím pásu: části [název, minuty, 1 = svižně, km/h]. Rychlosti jsou pro chůzi, ne pro běh.
 const beltInt = (n, fast, slow) => Array.from({ length: n }, (_, i) => [[`Svižně ${i + 1} z ${n}`, fast, 1, "4–4,5"], ["Pomalu", slow, 0, "2,5–3"]]).flat();
@@ -385,6 +415,10 @@ window.GYM_HARDER = {
   "Veslování s gumou vsedě": ["U pasu 2 vteřiny podrž a gumu vracej na 3 vteřiny.", "Chyť gumu víc nakrátko.", "Vezmi silnější gumu, nebo přitahuj každou rukou zvlášť."],
   "Roztahování gumy před tělem": ["Ruce od sebe 2 vteřiny podrž a vracej je pomalu.", "Chyť gumu o kousek užeji.", "Přidej na 20 opakování. Silnější gumu ber, jen když ramena zůstanou dole."],
   "Tlaky na hrudník s gumou": ["S nataženýma rukama vteřinu podrž a vracej je na 3 vteřiny.", "Chyť gumu víc nakrátko.", "Vezmi silnější gumu, nebo cvik vyměň za kliky o kuchyňskou linku."],
+  "Přitahování gumy k obličeji": ["U obličeje 2 vteřiny podrž a vracej ji na 3 vteřiny.", "Přidej na 20 opakování.", "Vezmi silnější gumu, jen když ramena zůstanou dole."],
+  "Vytáčení ramen ven s gumou": ["Venku 2 vteřiny podrž a vracej ji pomalu.", "Přidej na 20 opakování.", "Chyť gumu o kousek užeji. Silnou gumu tady neber, ramena mají radši lehčí."],
+  "Chůze s gumou nad koleny": ["Dělej kroky pomaleji a po každém vteřinu zastav.", "Přidej na 12 kroků tam a 12 zpátky.", "Vezmi silnější gumu, nebo jdi o kousek níž do podřepu."],
+  "Držení gumy proti otočení (sekundy)": ["Odstup o půl kroku dál, guma se víc napne.", "Pomalu zvedej natažené ruce nad hlavu a zpátky.", "Vezmi silnější gumu, nebo dej nohy blíž k sobě."],
   "Mrtvý tah s gumou": ["Předkláněj se na 3 vteřiny, záda drž rovná.", "Stoupni si na gumu o kousek šířeji, víc se napne.", "Vezmi silnější gumu. Dřív ne, dokud ti cvik neukáže trenér."],
   "Tlaky nad hlavu s činkami 1,5 kg": ["Dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Tlač jen jednou rukou a břicho drž pevné. Pak už je čas na těžší činky, třeba 2–3 kg."],
   "Upažování s činkami 1,5 kg": ["Nahoře vteřinu podrž a dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Zkrať pauzu na 30 vteřin. Na těžší činky u tohohle cviku nespěchej, ramena jsou citlivá."],
@@ -428,7 +462,10 @@ window.ROUTINE_VIDEOS = {
   rano: [["KEF2_mLMOC4", "Protažení celého těla", 6, "Barre Days, Eli Sosnová", "česky, i pro začátečníky"], ["L0IE8TILVOk", "Jemné ranní protažení", 7, "Stretch with Roxana", "anglicky, na podložce"]],
   pocitac: [["aHHj9W7DQMs", "Uvolnění zad a krku po sezení", 4, "Royal Spa", "česky, podle popisu pod dohledem fyzioterapeuta"], ["2aU8dHwNVPQ", "Protažení u počítače", 10, "My Fitness Life", "česky, krk, záda a kyčle"]],
   vecer: [["pUxcfhmjjjo", "Večerní desetiminutovka", 11, "StillOnTheWay", "česky, klidně v pyžamu"], ["qhQMdzU3B6k", "Večerní jóga na dobrý spánek", 11, "StillOnTheWay", "česky, jemná"]],
-  kycle: [["L4X2vdB8AHY", "Uvolnění zad a kyčlí po sezení", 16, "Fyzio Klinik", "slovensky, s fyzioterapeutem"], ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "bez mluvení, na podložce"]]
+  kycle: [["L4X2vdB8AHY", "Uvolnění zad a kyčlí po sezení", 16, "Fyzio Klinik", "slovensky, s fyzioterapeutem"], ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "bez mluvení, na podložce"]],
+  "valec-nohy": [["klKKUst5nRQ", "Jak správně na masážní válec", 6, "GymBeam", "česky, ukázka cviků"], ["Oz4xHEgMaLY", "Celé tělo na válci", 10, "Tom Peto", "anglicky, s radami k technice"]],
+  "valec-zada": [["6QJheUwl2xI", "Horní část těla na válci", 12, "Julia Reppel", "bez mluvení, stačí opakovat"], ["iSsA1fgmrSE", "Cvičení s válcem", 26, "Gabriela Pelánová", "česky, delší, od fyzioterapeutky"]],
+  "k-ramena": [["P_XozGnxAAM", "Ruce s lehkými činkami", 11, "Barre Days, Eli Sosnová", "česky, jde i bez činek"], ["qpeIfg3kxpE", "Ruce ve stoje", 11, "Pamela Reif", "jen ve stoje, ke konci pořádně pálí"]]
 };
 // Celý pohybový plán po etapách. from = od kterého týdne plánu (1 = první), add = co k pevným dnům přibývá.
 // pam = videa od Pamely Reif místo domácího tréninku (id z VIDEOS). Víc skupin se střídá po týdnech.
@@ -502,5 +539,20 @@ window.ROUTINES = [
     ["Protažení kyčle v kleku", "Jedno koleno na podložce, druhá noha vepředu. Podsaď pánev a jemně se posuň dopředu. V půlce vystřídej.", "KY"],
     ["Otevírání knihy", "Lehni si na bok s pokrčenými koleny. Horní ruku opiš obloukem za sebe a hrudník otoč ke stropu. V půlce vystřídej.", "RB"],
     ["Žabka vsedě", "Sedni si, chodidla k sobě a kolena volně do stran. Záda měj rovná.", "KY"]
+  ] },
+  { id: "valec-nohy", icon: "🌀", name: "Válec na nohy", when: "Po procházce, fitku nebo běhu. Příjemný tlak ano, bolest ne. Nejezdi po bedrech, krku ani přes kolena a vynech křečové žíly a modřiny. Po žilní trombóze válec nepoužívej, dokud se nezeptáš lékaře.", sec: 60, moves: [
+    ["Lýtka", "Sedni si, válec dej pod lýtko a pomalu popojížděj. V půlce nohy vyměň.", "TZR"],
+    ["Zadní strana stehen", "Posuň válec výš pod stehno, ruce opři za sebou. V půlce nohy vyměň.", "ZR"],
+    ["Zadek na válci", "Sedni si na válec a nakloň se trochu na jednu stranu. V půlce vystřídej.", "YZR"],
+    ["Přední strana stehen", "Lehni si na břicho, opři se o předloktí a válec měj pod stehny. Ke kolenům nedojížděj.", "KBR"],
+    ["Vnější strana zadku", "Lehni si na bok, válec pod bok zadku kousek za kyčlí. Jen jemně, v půlce vystřídej.", "YR"],
+    ["Chodidla", "Stoj u zdi nebo seď a pomalu kutálej chodidlo po válci nebo tenisáku. V půlce vyměň.", "T"]
+  ] },
+  { id: "valec-zada", icon: "🌀", name: "Válec po dni u počítače", when: "Večer, když máš ztuhlá záda a ramena. Nejezdi po bedrech, krku ani přes kolena a vynech křečové žíly a modřiny. Po žilní trombóze válec nepoužívej, dokud se nezeptáš lékaře.", sec: 60, moves: [
+    ["Horní záda na válci", "Válec pod lopatky, ruce za hlavu, zadek nech na zemi. Jezdi jen mezi lopatkami, ne po bedrech.", "BCR"],
+    ["Otevření hrudníku", "Válec nech pod lopatkami, hlavu si drž v dlaních a s výdechem se jemně zakloň. Pak se vrať.", "BCR"],
+    ["Bok pod podpažím", "Lehni si na bok, válec kousek pod podpaží a malinko popojížděj. V půlce vystřídej.", "R"],
+    ["Zadek na válci", "Sedni si na válec a nakloň se trochu na jednu stranu. V půlce vystřídej.", "YZR"],
+    ["Klidný dech", "Válec odlož, lehni si na záda s pokrčenými koleny a rozpaž. Nádech nosem, dlouhý výdech.", ""]
   ] }
 ];

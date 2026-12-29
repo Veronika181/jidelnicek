@@ -12,6 +12,7 @@ window.PAIN_EX = {
   "Dřep s gumou nad koleny": "KYBT", "Zvedání pánve s gumou": "Y", "Úkroky do stran s gumou": "KYT", "Mrtvý tah s gumou": "YBLZ", "Unožování vleže na boku": "Y", "Zanožování na čtyřech": "KYBRLZ",
   "Veslování s gumou vsedě": "BL", "Roztahování gumy před tělem": "RL", "Tlaky na hrudník s gumou": "RLZ",
   "Tlaky nad hlavu s činkami 1,5 kg": "BCRLZ", "Upažování s činkami 1,5 kg": "CR", "Biceps s činkami 1,5 kg": "LZ", "Triceps s činkou 1,5 kg": "RLZ",
+  "Přitahování gumy k obličeji": "CRL", "Vytáčení ramen ven s gumou": "R", "Chůze s gumou nad koleny": "KYT", "Držení gumy proti otočení (sekundy)": "BRZ",
   "Kliky o kuchyňskou linku": "RLZ", "Plank o kuchyňskou linku (sekundy)": "BCRL"
 };
 // name = na tlačítku, tip = co dnes pomůže, stop = kdy s tím k lékaři

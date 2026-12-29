@@ -24,7 +24,7 @@ test('obrázek ukáže, co se za týden procvičilo, a sval otevře kartu s cvik
   await page.locator('svg [data-muscle="bricho"]').click();
   await expect(page.locator('#learn h2')).toHaveText('Břicho a střed těla');
   await expect(page.locator('#learn')).toContainText('Častá chyba');
-  await expect(page.locator('.mex')).toHaveCount(6);
+  await expect(page.locator('.mex')).toHaveCount(7);
   await expect(page.locator('#learn .mu.on')).toHaveCount(1);
 });
 
