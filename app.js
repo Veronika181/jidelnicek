@@ -1358,7 +1358,7 @@
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🛒 Jsem v obchodě", "jen co chybí košík", "shop", "#shopModeBtn"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
-    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
+    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
     ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
@@ -1387,7 +1387,7 @@
   $("#modal").addEventListener("input", e => { if (e.target.id === "aq") { appQ = e.target.value; drawApp(); } });
   $("#findBtn").addEventListener("click", openFind);
   function goPlace([, , tab, act, o = {}]) {
-    $("#modal").close(); if (o.gym) gymSel = o.gym; else if (tab === "gym" && gymSel === "D") gymSel = null; if (o.part) learnPart = o.part; if (tab === "learn") learnQ = "";
+    $("#modal").close(); if (o.gym) { gymSel = o.gym; homeMode = "own"; } else if (tab === "gym" && gymSel === "D") gymSel = null; if (o.part) learnPart = o.part; if (tab === "learn") learnQ = "";
     if (act === "#spices") spOpen = true;
     setTab(tab, /^#(todayGym|pain|gear)$/.test(act)); if (tab === "plan") { const v = $(`[data-pv="${o.week ? "week" : "day"}"]`); if (v) v.click(); const d = $("#view [data-today]"); if (d && !o.week && !act.includes("data-pv")) d.click(); } if (!act) return;
     const kind = act.slice(0, 2);
@@ -4182,6 +4182,19 @@ Prázdné = vrátit původní odhad.`, per);
     if (f.add.includes("walk") && W.length < 2 && busy() < 6) W = W.concat(pick(W.length ? W : fix).slice(0, 1)).sort((a, b) => a - b);
     return { T, G, W, H, run };
   }
+  // Videa od Pamely pro etapu. V aktuální etapě vybere skupinu podle týdne, jinak ukáže všechny.
+  function pamSets(k, now) {
+    const l = window.MOVE_PLAN[k].pam, A = now && planAt(tOf(todayISO())), V = Object.values(window.VIDEOS).flat(), s = l.map(x => x.map(id => V.find(v => v[0] === id)));
+    return A && s.length > 1 ? [s[A.wk % s.length]] : s;
+  }
+  const pamTxt = (k, now) => pamSets(k, now).map(s => s.map(v => `${v[1]} (${v[2]} min)`).join(" a potom ")).join(", další týden ");
+  const pamIntro = k => window.MOVE_PLAN[k].add.includes("home") ? "Můžeš je dát místo domácího tréninku, ne navíc." : "Dobrovolně, třeba večer po procházce.";
+  // done: i s tlačítkem Odcvičeno (jen na kartě Doma)
+  const pamRows = (k, now, done) => pamSets(k, now).map((s, i, a) => `${a.length > 1 ? `<p class="small"><b>${i ? "Další týden" : "Jeden týden"}</b></p>` : ""}${s.map(([id, t, min, who, info]) => { const name = `${t} (${who})`, c = videoCount(name);
+    return `<div class="vid"><div><b>${esc(t)}</b><div class="small muted">${min} min · ${esc(info)}${c ? ` · <b>✓ ${c}×</b>` : ""}</div></div><div class="row"><a class="btn${done ? "" : " sec"}" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}" aria-label="Pustit na YouTube: ${esc(t)}">▶ Pustit</a>${done ? `<button type="button" class="btn sec" data-viddone="${esc(name)}" aria-label="Odcvičeno: ${esc(t)}">✓ Odcvičeno</button>` : ""}</div></div>`; }).join("")}`).join("");
+  let pamOpen = false;
+  document.addEventListener("toggle", e => { if (e.target.id === "pamTip") pamOpen = e.target.open; }, true);
+  const pamTip = () => { const k = phaseNow(); return `<details class="howto small" id="pamTip"${pamOpen ? " open" : ""}><summary>▶ Radši s Pamelou? Tenhle týden: ${esc(pamTxt(k, true))}</summary><p>${pamIntro(k)}</p>${pamRows(k, true, true)}</details>`; };
   function planRows(f, now) {
     const D = phaseDays(f), wk = now && planAt(tOf(todayISO())) ? planAt(tOf(todayISO())).wk : f.from - 1, B = beltWeek(wk, [...D.T, ...D.G, ...D.H, ...D.run], D.run.length > 0).days, walkMinTxt = f.from < 3 ? "20 min" : f.from < 5 ? "20–30 min" : f.from < 9 ? "30 min" : "30–40 min";
     return DAY_SHORT.map((d, i) => {
@@ -4207,6 +4220,7 @@ Prázdné = vrátit původní odhad.`, per);
       <table class="wlist mpweek">${planRows(f, now).map(r => `<tr><td><b>${r.d}</b></td><td>${r.main}${r.b ? `<div class="small muted">${r.b}</div>` : ""}</td></tr>`).join("")}</table>
       ${now && diff ? `<button type="button" class="btn wide" data-mpset style="margin-top:10px">Nastavit tyhle dny do mého týdne</button>` : ""}
       <h3 class="pickh">Jak na to</h3>${planParts(mpSel, now).map(([i, n, t, sel]) => `<div class="mppart"><div><b>${i} ${n}</b><p class="small">${esc(t)}</p></div><button type="button" class="chip" data-mpgo="${sel}" aria-label="Otevřít: ${n}">Otevřít</button></div>`).join("")}
+      <div id="mpPam"><h3 class="pickh">▶ Videa od Pamely Reif</h3><p class="small">${pamIntro(mpSel)}</p>${pamRows(mpSel, now)}</div>
       <h3 class="pickh">Pravidla</h3><ul class="small"><li>Přidej vždycky jen jednu věc týdně: minuty, váhu, nebo rychlost.</li><li>Když tě něco bolí nebo jsi hodně unavená, zůstaň ještě týden ve stejné etapě. Nic se neděje.</li><li>Vynechaný trénink nedoháněj, pokračuj dalším dnem.</li><li>Nohy doma necvič den před posilovnou ani den po ní.</li><li>Při bolesti na hrudi, závrati nebo ostré bolesti přestaň.</li></ul>
       <button type="button" class="btn sec wide" data-mpprint>🖨️ Vytisknout tuhle etapu</button></div>`;
     if (!$("#modal").open) $("#modal").showModal(); $("#mplan h2").focus({ preventScroll: true });
@@ -4216,6 +4230,7 @@ Prázdné = vrátit původní odhad.`, per);
     return `<h1>${f.icon} Plán pohybu: ${esc(f.name)}</h1><div class="cp-n"><b>${phaseWhen(f)}${phaseFrom(f) ? `, ${phaseFrom(f)}` : "."}</b> ${esc(f.goal)}</div>
       <table class="mpprint">${planRows(f, now).map(r => `<tr><td><b>${r.d}</b></td><td>${r.main}</td><td>${r.b}</td></tr>`).join("")}</table>
       ${planParts(k, now).map(([i, n, t]) => `<p><b>${i} ${n}:</b> ${esc(t)}</p>`).join("")}
+      <p><b>▶ Videa od Pamely:</b> ${esc(pamTxt(k, now))}. ${pamIntro(k)}</p>
       <div class="cp-n">Přidej vždycky jen jednu věc týdně. Když něco bolí, zůstaň týden ve stejné etapě. Vynechaný trénink nedoháněj.</div>`;
   }
   $("#view").addEventListener("click", e => { if (e.target.closest("[data-moveplan]")) showMovePlan(); });
@@ -4645,6 +4660,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (b.dataset.homekey) { homeKey = b.dataset.homekey; render(); $("#gdate").value = date; return $(`[data-homekey="${homeKey}"]`).focus({ preventScroll: true }); }
     const note = b.dataset.viddone;
     if (S.workouts.some(w => w.date === date && w.plan === "D" && w.note === note)) return say("Tohle video už máš ten den zapsané.");
+    gymOpen = true; // ať jde hned zapsat i druhé video
     withUndo("Zapsáno, výborně! 💪", () => { S.workouts.push({ date, plan: "D", ex: [], note }); });
   });
   $("#modal").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b) pick(b.dataset.pick); });
@@ -4663,7 +4679,7 @@ Prázdné = vrátit původní odhad.`, per);
     const h = homePlan(homeKey), T = homeTip();
     return `<div class="homeplans" role="group" aria-label="Trénink doma">${window.HOME_PLANS.map(x => { const c = homeDone(x).length; return `<button type="button" class="chip${x.id === homeKey ? " on" : ""}" data-homekey="${x.id}">${x.i} ${esc(x.name)}${c ? ` <span class="small">✓ ${c}×</span>` : ""}</button>`; }).join("")}</div>
       <p class="small" id="homeTip">👉 <b>Teď se hodí: ${esc(T.h.name)}.</b> ${T.near ? "Máš fitko dnes, včera nebo zítra, tak doma jen něco lehčího." : homeDone(T.h).length ? "Tenhle jsi měla nejdéle ze všech." : "Ten jsi ještě nezkoušela."}</p>
-      <p class="small">🏠 <b>${esc(h.name)}, asi ${h.min} minut.</b> ${esc(h.info)} ${h.sets === 3 ? "Ze začátku stačí 2 série." : "Dvě série, pauzy jsou krátké."} Zahřej se 3–5 minut chůzí na pásu nebo po bytě. Gumu si předem prohlédni, natrženou nepoužívej.</p>`;
+      <p class="small">🏠 <b>${esc(h.name)}, asi ${h.min} minut.</b> ${esc(h.info)} ${h.sets === 3 ? "Ze začátku stačí 2 série." : "Dvě série, pauzy jsou krátké."} Zahřej se 3–5 minut chůzí na pásu nebo po bytě. Gumu si předem prohlédni, natrženou nepoužívej.</p>${pamTip()}`;
   }
   const videoCount = title => S.workouts.filter(w => w.plan === "D" && w.note === title).length;
   const videoList = () => `<p class="small">Vyber si jedno video, pusť ho a cvič s ním. Dělej přestávky, kdy potřebuješ. Všechna jsou podle popisu bez skákání.</p>

@@ -431,17 +431,18 @@ window.ROUTINE_VIDEOS = {
   kycle: [["L4X2vdB8AHY", "Uvolnění zad a kyčlí po sezení", 16, "Fyzio Klinik", "slovensky, s fyzioterapeutem"], ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "bez mluvení, na podložce"]]
 };
 // Celý pohybový plán po etapách. from = od kterého týdne plánu (1 = první), add = co k pevným dnům přibývá.
+// pam = videa od Pamely Reif místo domácího tréninku (id z VIDEOS). Víc skupin se střídá po týdnech.
 // Minuty na pásu se berou z DESK a BELT_WEEKS, příprava na běh z RUN_PREP, dny z Profilu.
 window.MOVE_PLAN = [
-  { from: 1, to: 2, icon: "🌱", name: "Rozjezd", goal: "Zvyknout si a nic nepřehnat. Stačí to, co už máš v týdnu.", add: [], home: "", walk: "20 minut pohodově. Povídat si zvládneš bez zadýchání.",
+  { from: 1, to: 2, icon: "🌱", name: "Rozjezd", pam: [["su_s3BPB4BM"]], goal: "Zvyknout si a nic nepřehnat. Stačí to, co už máš v týdnu.", add: [], home: "", walk: "20 minut pohodově. Povídat si zvládneš bez zadýchání.",
     gym: "Zvol lehčí váhy a uč se pohyb. Na konci série bys měla zvládnout ještě 3 až 4 opakování.", house: "Zatím nic navíc. Když máš chuť, dej si Ranní rozhýbání nebo Večerní uvolnění." },
-  { from: 3, to: 4, icon: "🚶", name: "Víc chůze", goal: "Přibývá druhá procházka. Ve fitku si najdeš svoje pracovní váhy.", add: ["walk"], home: "", walk: "2× týdně 20 až 30 minut. Jednu jdi v kuse.",
+  { from: 3, to: 4, icon: "🚶", name: "Víc chůze", pam: [["su_s3BPB4BM"]], goal: "Přibývá druhá procházka. Ve fitku si najdeš svoje pracovní váhy.", add: ["walk"], home: "", walk: "2× týdně 20 až 30 minut. Jednu jdi v kuse.",
     gym: "Najdi váhu, se kterou dáš 3× 15 a poslední 2 až 3 opakování už cítíš.", house: "Zatím dobrovolně Rychlých 10 minut, když se nechce nikam chodit." },
-  { from: 5, to: 8, icon: "💪", name: "Přidáváme sílu", goal: "Přibývá jedno cvičení doma a svižnější chůze.", add: ["walk", "home"], home: "D", walk: "2× týdně 30 minut. Při jedné střídej svižné a volné úseky.",
+  { from: 5, to: 8, icon: "💪", name: "Přidáváme sílu", pam: [["FGFfqCjtmS8", "1f8yoFFdkcY"]], goal: "Přibývá jedno cvičení doma a svižnější chůze.", add: ["walk", "home"], home: "D", walk: "2× týdně 30 minut. Při jedné střídej svižné a volné úseky.",
     gym: "Když dáš u cviku všechny série po 15, příště přidej nejmenší závaží. Radu 🎯 uvidíš u cviku.", house: "1× týdně Celé tělo s gumou a činkami, 25 minut." },
-  { from: 9, to: 12, icon: "⛰️", name: "Kondice", goal: "Nohy, kolena a kotníky se chystají na běh.", add: ["walk", "home"], home: "D2", walk: "2× týdně 30 až 40 minut, z toho kousky opravdu svižně.",
+  { from: 9, to: 12, icon: "⛰️", name: "Kondice", pam: [["ggSfmY8gmO4", "1f8yoFFdkcY"], ["nG69wuXHwxg", "1f8yoFFdkcY"]], goal: "Nohy, kolena a kotníky se chystají na běh.", add: ["walk", "home"], home: "D2", walk: "2× týdně 30 až 40 minut, z toho kousky opravdu svižně.",
     gym: "Pokračuj v přidávání. Po 6 až 8 těžších týdnech si dej jeden lehčí, appka ti ho sama nabídne.", house: "1× týdně, střídej Nohy a zadek, Záda a ruce a Celé tělo. K tomu 5 minut na lýtka a rovnováhu." },
-  { from: 13, to: 0, icon: "🏃", name: "Začínáme běhat", goal: "Běh nahradí procházky, nepřidává se k nim. Začni, až ti karta Běh ukáže splněné podmínky.", add: ["run", "home"], home: "D3", walk: "Procházky nahradí běh. V ostatní dny choď pohodově na pásu.",
+  { from: 13, to: 0, icon: "🏃", name: "Začínáme běhat", pam: [["UTPLeo6WAUc"]], goal: "Běh nahradí procházky, nepřidává se k nim. Začni, až ti karta Běh ukáže splněné podmínky.", add: ["run", "home"], home: "D3", walk: "Procházky nahradí běh. V ostatní dny choď pohodově na pásu.",
     gym: "Váhy drž, první 3 týdny běhu nepřidávej na nohy. Horní část těla může růst dál.", house: "1× týdně Záda a ruce nebo Břicho a střed těla, ať si nohy odpočinou." }
 ];
 // Příprava na běh po týdnech plánu: [od týdne, do týdne, co dělat]
