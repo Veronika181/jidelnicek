@@ -21,6 +21,11 @@ export async function openApp(page: Page, data: Record<string, unknown> = {}) {
 export const stored = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), KEY);
 export const openTab = (page: Page, tab: string) => page.locator(`.tabs [data-tab="${tab}"]`).click();
 
+/** Recepty se ukazují po 30, tohle rozbalí všechny. */
+export const allRecipes = async (page: Page) => { while (await page.locator('#rmore').isVisible()) await page.locator('#rmore').evaluate((b: HTMLElement) => b.click()); };
+/** Lekce jsou sbalené podle témat, tohle otevře to, kde lekce je. */
+export const lessonTopic = async (page: Page, id: string) => { const d = page.locator('.ltopic', { has: page.locator(`[data-lesson="${id}"]`) }); if (!(await d.evaluate((e: HTMLDetailsElement) => e.open))) await d.locator('summary').click(); };
+
 export const test = base.extend<{ jsErrors: string[] }>({
   // Každý test spadne, když appka vyhodí chybu v JavaScriptu.
   jsErrors: [async ({ page }, use) => {

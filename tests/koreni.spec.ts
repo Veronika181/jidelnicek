@@ -9,10 +9,12 @@ test('nákup ukáže kopr a koření z postupů, dá se odškrtnout i označit j
   expect(names).toEqual(expect.arrayContaining(['Kopr', 'Kari koření', 'Citron', 'Ocet', 'Oregano', 'Pažitka', 'Sladká paprika']));
   for (const n of names) await expect(page.locator(`[data-shop="${n}"]`)).toHaveCount(1); // nic není v nákupu dvakrát
   await expect(page.locator('#spices .shop-item', { hasText: 'Kopr' }).first()).toContainText('Koprová omáčka');
+  await page.locator('#spices summary').click();
   await page.locator('[data-shop="Kopr"]').check();
   await expect(page.locator('#shopCount')).toContainText('1 /');
   await page.reload();
   await expect(page.locator('[data-shop="Kopr"]')).toBeChecked();
+  await page.locator('#spices summary').click();
   await page.locator('[data-home="Kari koření"]').click();
   await expect(page.locator('#spices [data-shop="Kari koření"]')).toHaveCount(0);
   const back = page.locator('.shop-item.home', { hasText: 'Kari koření' });

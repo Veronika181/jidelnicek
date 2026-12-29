@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab, stored, profile } from './fixtures';
+import { test, expect, openApp, openTab, stored, profile, allRecipes } from './fixtures';
 
 type Item = [string, number];
 type Food = { n: string; kcal: number; b: number; s: number; t: number; pack: number; dep: string };
@@ -62,6 +62,7 @@ test.describe('Data jídelníčku', () => {
   test('výměna jídla platí pro oba stejné dny, neděle zůstane', async ({ page }) => {
     await openApp(page);
     await openTab(page, 'recipes');
+    await allRecipes(page);
     await page.getByText('Kuřecí noky se špenátem').first().click();
     await page.locator('#insDay').selectOption('3');
     await page.locator('#insMeal').selectOption('4');

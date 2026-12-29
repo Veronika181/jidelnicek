@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab, profile, stored } from './fixtures';
+import { test, expect, openApp, openTab, profile, stored, allRecipes } from './fixtures';
 
 const at = (page: any, day: string) => page.clock.setFixedTime(new Date(`${day}T09:00:00+01:00`));
 const lunch = (page: any) => page.locator('.meal').nth(2);
@@ -95,8 +95,10 @@ test('přehled období ukáže týdny a nic neuloží', async ({ page }) => {
 test('recepty jdou vyfiltrovat na sezónní a základní jídla nezmizí', async ({ page }) => {
   await openApp(page);
   await openTab(page, 'recipes');
+  await allRecipes(page);
   for (const dish of ['Čočkový dál s chlebem', 'Zapečený květák se šunkou a sýrem', 'Kuřecí nudličky s rýží a zeleninou']) await expect(page.locator(`[data-openrec="${dish}"]`)).toHaveCount(1);
   await page.locator('[data-rf="🌱 V sezóně"]').click();
   await expect(page.locator('[data-openrec="Mandarinky s mandlemi"]')).toHaveCount(1);
+  await allRecipes(page);
   await expect(page.locator('[data-openrec="Meloun s balkánským sýrem"]')).toHaveCount(0);
 });

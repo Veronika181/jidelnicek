@@ -1,9 +1,10 @@
-import { test, expect, openApp, openTab } from './fixtures';
+import { test, expect, openApp, openTab, allRecipes } from './fixtures';
 
 const minutes = (t: string) => Number(t.match(/(\d+) h/)?.[1] ?? 0) * 60 + Number(t.match(/(\d+) min/)?.[1] ?? 0);
 const show = async (page: any, dish: string) => {
   await openTab(page, 'recipes');
   await page.locator('#rsearch').fill(dish);
+  await allRecipes(page);
   await page.locator(`[data-openrec="${dish}"]`).click();
 };
 
@@ -32,6 +33,7 @@ test.describe('Sous-vide', () => {
     await openApp(page);
     await openTab(page, 'recipes');
     await page.locator('[data-rf="🌡️ Sous-vide"]').click();
+    await allRecipes(page);
     const names = await page.locator('[data-openrec]').evaluateAll(b => b.map(x => (x as HTMLElement).dataset.openrec!));
     expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(17);
     expect(names).toContain('Pečená kuřecí stehna s batáty a brokolicí');

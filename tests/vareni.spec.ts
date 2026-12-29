@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, openApp, openTab, TODAY } from './fixtures';
+import { test, expect, openApp, openTab, TODAY, allRecipes } from './fixtures';
 import type { Page } from '@playwright/test';
 
 const at = (page: Page, t: string) => page.clock.setFixedTime(new Date(`${TODAY}T${t}+01:00`));
 async function recipe(page: Page, dish: string) {
   await openTab(page, 'recipes');
+  await allRecipes(page);
   await page.locator(`[data-openrec="${dish}"]`).click();
   await expect(page.locator('#modal [data-ck="start"]')).toBeVisible();
 }

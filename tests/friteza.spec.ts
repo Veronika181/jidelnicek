@@ -1,7 +1,7 @@
-import { test, expect, openApp, openTab, stored } from './fixtures';
+import { test, expect, openApp, openTab, stored, allRecipes } from './fixtures';
 
 const filter = async (page: any) => { await openTab(page, 'recipes'); await page.locator('[data-rf="🍟 Fritéza"]').click(); };
-const names = (page: any) => page.locator('[data-openrec]').evaluateAll((b: any[]) => b.map(x => x.dataset.openrec));
+const names = async (page: any) => (await allRecipes(page), page.locator('[data-openrec]')).evaluateAll((b: any[]) => b.map(x => x.dataset.openrec));
 
 test('recepty do fritézy mají platné suroviny, kalorie, bílkoviny a bezpečnou teplotu masa', async ({ page }) => {
   await openApp(page);
@@ -32,6 +32,7 @@ test('dokud fritézu nemám, recepty jsou jen ve svém filtru a do nového týdn
   expect((await names(page)).filter((n: string) => /fritéz/.test(n))).toEqual([]);
   await filter(page);
   expect(await names(page)).toHaveLength(16);
+  await allRecipes(page);
   await page.locator('[data-openrec="Losos z fritézy s bramborem a brokolicí"]').click();
   await expect(page.locator('#modal .air')).toHaveAttribute('open', '');
   await expect(page.locator('#modal .airtable')).toContainText('uvnitř aspoň 63 °C');

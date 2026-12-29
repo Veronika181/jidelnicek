@@ -1165,3 +1165,8 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #beltSet label { display: inline-flex; align-items: center; gap: 6px; }
 .belt-tile small { white-space: normal; }
 @media (max-width: 600px) { .belt-tile:nth-child(odd) { grid-column: 1 / -1; } }
+#spices > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; margin: 0; }
+#spices > summary::after { content: "▾"; margin-left: auto; }
+#spices[open] > summary::after { transform: rotate(180deg); }
+#rmore { margin: 10px 0; }
+#rmore[hidden] { display: none; }

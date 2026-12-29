@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 
 const home = async (page: Page, data: Record<string, unknown> = {}) => {
   await openApp(page, data); await openTab(page, 'gym');
+  if (await page.locator('[data-gymopen]').count()) await page.locator('[data-gymopen]').click();
   await page.locator('[data-gymsel="D"]').click();
 };
 const pick = (page: Page, id: string) => page.locator(`[data-homekey="${id}"]`).click();

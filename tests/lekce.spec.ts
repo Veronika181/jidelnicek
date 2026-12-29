@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, openApp, openTab, stored, profile, TODAY } from './fixtures';
+import { test, expect, openApp, openTab, stored, profile, TODAY, lessonTopic } from './fixtures';
 
 test('každá lekce má téma, text, úkol a kvíz s platnou odpovědí', async ({ page }) => {
   await openApp(page);
@@ -14,6 +14,7 @@ test('každá lekce má téma, text, úkol a kvíz s platnou odpovědí', async 
 test('kvíz vysvětlí chybu, uloží ji a lekce jde zopakovat', async ({ page }) => {
   await openApp(page);
   await openTab(page, 'learn');
+  await lessonTopic(page, 'deficit');
   await page.locator('.llist [data-lesson="deficit"]').click();
   await page.locator('[data-lans="0"]').click();
   await expect(page.locator('#lres')).toContainText('Správně je: Kolik sním za celý den a týden.');
@@ -22,6 +23,7 @@ test('kvíz vysvětlí chybu, uloží ji a lekce jde zopakovat', async ({ page }
   await page.reload();
   await openTab(page, 'learn');
   await expect(page.locator('.llist [data-lesson="deficit"]')).toContainText('zopakovat');
+  await lessonTopic(page, 'deficit');
   await page.locator('.llist [data-lesson="deficit"]').click();
   await page.locator('[data-lans="1"]').click();
   await expect(page.locator('#lres')).toContainText('Správně!');
@@ -35,8 +37,9 @@ test('témata filtrují a v den fitka se nabídne pohyb', async ({ page }) => {
   await openApp(page, { profile: { ...profile, gymDays: '2' } });
   await openTab(page, 'learn');
   await expect(page.locator('#view .btn.wide[data-lesson]')).toContainText('Proč posilovat při hubnutí');
-  await page.locator('[data-ltopic="hlava"]').click();
-  await expect(page.locator('.llist li')).toHaveCount(18);
+  await expect(page.locator('.llist li:visible')).toHaveCount(0);
+  await page.locator('[data-ltopic="hlava"] summary').click();
+  await expect(page.locator('.llist li:visible')).toHaveCount(18);
 });
 
 test('po přečtení všeho nabídne nejdřív lekci, která nevyšla', async ({ page }) => {
@@ -68,6 +71,7 @@ for (const theme of ['light', 'dark']) test(`lekce jsou čitelné a nepřetékaj
     expect(violations.map(v => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   };
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await lessonTopic(page, 'krabicky');
   await page.locator('.llist [data-lesson="krabicky"]').click();
   await page.locator('[data-lans="0"]').click();
   await check();

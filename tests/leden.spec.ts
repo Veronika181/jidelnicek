@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab } from './fixtures';
+import { test, expect, openApp, openTab, allRecipes } from './fixtures';
 
 const at = (page: any, t: string) => page.clock.setFixedTime(new Date(`${t}+01:00`));
 
@@ -35,6 +35,7 @@ test.describe('Večer připrav na zítra', () => {
 test.describe('Kdy začít vařit v sous-vide', () => {
   const open = async (page: any, dish: string) => {
     await openTab(page, 'recipes'); await page.locator('#rsearch').fill(dish);
+    await allRecipes(page);
     await page.locator(`[data-openrec="${dish}"]`).click();
   };
   test('spočítá časy podle večeře a tloušťky', async ({ page }) => {

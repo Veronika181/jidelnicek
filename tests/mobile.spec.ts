@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab, profile, stored, TODAY } from './fixtures';
+import { test, expect, openApp, openTab, profile, stored, TODAY, allRecipes } from './fixtures';
 
 const narrow = { width: 390, height: 780 };
 
@@ -66,6 +66,7 @@ test('recept ukáže gramy pro mě, manžela i do hrnce', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openApp(page);
   await openTab(page, 'recipes');
+  await allRecipes(page);
   await page.locator('[data-openrec="Kuřecí noky se špenátem"]').click();
   const row = page.locator('.rctable tr', { hasText: 'Bramborové noky' });
   await expect(row.locator('td.k')).toHaveCount(3);

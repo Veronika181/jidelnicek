@@ -1,4 +1,4 @@
-import { test, expect, openApp, openTab } from './fixtures';
+import { test, expect, openApp, openTab, allRecipes } from './fixtures';
 
 test('nové recepty mají postup, známé suroviny a rozumné hodnoty', async ({ page }) => {
   await openApp(page);
@@ -20,6 +20,7 @@ test('filtr Nové ukáže poslední várku a polévka nenabízí sous-vide', asy
   await openApp(page);
   await openTab(page, 'recipes');
   await page.locator('[data-rf="Nové"]').click();
+  await allRecipes(page);
   await expect(page.locator('[data-openrec]')).toHaveCount(67);
   await page.locator('[data-openrec="Kuřecí vývar s nudlemi a zeleninou"]').click();
   await expect(page.locator('#modal .steps').first()).toBeVisible();

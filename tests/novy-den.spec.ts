@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openApp, openTab, stored, profile, TODAY } from './fixtures';
+import { test, expect, openApp, openTab, stored, profile, TODAY, allRecipes } from './fixtures';
 
 /** Telefon přes noc: appka zůstane otevřená, ráno se jen znovu ukáže. */
 const wake = async (page: Page, date = '2027-01-07') => {
@@ -75,6 +75,7 @@ for (const width of [320, 360]) test(`recepty a roční období se se širším 
   const over = () => page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth);
   await page.locator('.moreacts summary').click(); await page.locator('[data-season]').click(); expect(await over(), 'období').toBeLessThanOrEqual(0); await page.keyboard.press('Escape');
   await openTab(page, 'recipes');
+  await allRecipes(page);
   // všechny recepty najednou: otevírat je klepnutím by trvalo minuty
   const bad = await page.evaluate(() => {
     const m = document.querySelector('#modal') as HTMLDialogElement, out: string[] = [];
