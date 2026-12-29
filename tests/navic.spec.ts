@@ -85,3 +85,15 @@ test('test kondice ukáže zlepšení, stopky pípnou a smazání jde vrátit', 
   await page.getByRole('button', { name: 'Zpět', exact: true }).click();
   await expect(c).toContainText('+3');
 });
+
+test('můj důvod se uloží a připomene se v pondělí, v úterý ne', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-18T10:00:00+01:00'));
+  await openApp(page); await openTab(page, 'weight');
+  await page.locator('#whyIn').fill('Vyjít schody <b>bez</b> zadýchání'); await page.locator('#whyIn').blur();
+  await openTab(page, 'plan');
+  await expect(page.locator('.whyline')).toContainText('Vyjít schody <b>bez</b> zadýchání');
+  expect((await stored(page)).why).toContain('schody');
+  await page.clock.setFixedTime(new Date('2027-01-19T10:00:00+01:00')); await page.reload();
+  await expect(page.locator('.tabs')).toBeVisible();
+  await expect(page.locator('.whyline')).toHaveCount(0);
+});

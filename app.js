@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, cards: {}, kond: {}
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -141,6 +141,7 @@
     out.pain = Object.assign({}, older.pain, newer.pain);
     out.cards = Object.assign({}, older.cards);
     for (const k in newer.cards) if (!out.cards[k] || newer.cards[k].d >= out.cards[k].d) out.cards[k] = newer.cards[k];
+    out.why = newer.why || older.why;
     out.kond = Object.assign({}, older.kond);
     for (const k in newer.kond) if (!out.kond[k] || (newer.kond[k].at || 0) >= (out.kond[k].at || 0)) out.kond[k] = newer.kond[k];
     out.fitName = newer.fitName || older.fitName;
@@ -740,7 +741,7 @@
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
-    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
+    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + summaryBanner() + backupBanner() + (start ? "" : portionBanner() + whyBanner());
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T) + weekCheckCard(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -1589,6 +1590,15 @@
     () => { const ml = [200, 300, 500, 750][rnd(0, 3)], v = [5, 12, 13][rnd(0, 2)]; return [`Kolik kcal je z alkoholu v ${ml} ml nápoje s ${v} % alkoholu? (hustota 0,8 g/ml, 7 kcal na gram)`, ml * v / 100 * .8 * 7, 5, "kcal", `${ml} × ${r2(v / 100)} × 0,8 × 7`]; },
     () => { const g = rnd(40, 80, 10), t = 3; return [`Suchá rýže má 350 kcal na 100 g. Kolik kcal má ${g * t} g uvařené, když vařením ztrojnásobí váhu?`, g * 3.5, 4, "kcal", `${g * t} ÷ 3 = ${g} g suché, ${g} × 3,5`]; }
   ];
+  MATH.push(
+    () => { const kg = rnd(55, 110), cm = rnd(156, 188, 2); return [`Klient měří ${cm} cm a váží ${kg} kg. Jaké má BMI?`, kg / (cm / 100) ** 2, .3, "", `${kg} ÷ (${r2(cm / 100)} × ${r2(cm / 100)})`]; },
+    () => { const kg = rnd(55, 90, 5), cm = rnd(160, 175, 5), a = rnd(25, 60, 5); return [`Spočítej bazální výdej ženy podle Mifflina: ${kg} kg, ${cm} cm, ${a} let.`, 10 * kg + 6.25 * cm - 5 * a - 161, 5, "kcal", `10 × ${kg} + 6,25 × ${cm} − 5 × ${a} − 161`]; },
+    () => { const b = rnd(1300, 1700, 50), p = rnd(13, 17) / 10; return [`Bazální výdej je ${b} kcal, aktivita ${r1(p)}. Kolik je celkový výdej?`, b * p, 10, "kcal", `${b} × ${r1(p)}`]; },
+    () => { const k = rnd(1600, 2400, 100), b = rnd(90, 130, 10), f = rnd(50, 70, 10); return [`Plán má ${k} kcal, ${b} g bílkovin a ${f} g tuků. Kolik gramů zbývá na sacharidy?`, (k - b * 4 - f * 9) / 4, 3, "g", `(${k} − ${b} × 4 − ${f} × 9) ÷ 4`]; },
+    () => { const a = rnd(70, 110, 5), z = rnd(3, 9); return [`Klientka vážila ${a} kg a zhubla ${z} kg. Kolik procent původní váhy to je?`, z / a * 100, .2, "%", `${z} ÷ ${a} × 100`]; },
+    () => { const c = rnd(20, 60, 5), g = rnd(20, 60, 10); return [`Limonáda má ${r1(c / 5)} g cukru na 100 ml. Kolik gramů cukru je v ${g * 10} ml?`, c / 5 * g / 10, 1, "g", `${r1(c / 5)} × ${g * 10} ÷ 100`]; },
+    () => { const p = rnd(30, 90, 10), b = rnd(8, 24, 2), g = rnd(150, 500, 50); return [`Balení ${g} g stojí ${p} Kč a má ${b} g bílkovin na 100 g. Kolik korun stojí 10 g bílkovin?`, p / (g * b / 100) * 10, .3, "Kč", `${p} ÷ (${g} × ${b} ÷ 100) × 10`]; }
+  );
   let MT = null;
   function newMath(first) {
     if (first || !MT) MT = { n: 0, ok: 0, last: -1 };
@@ -1599,7 +1609,7 @@
   $("#modal").addEventListener("submit", e => {
     if (e.target.id !== "mathForm") return; e.preventDefault(); const [, v, tol, u, how] = MT.q, x = parseFloat($("#mathIn").value.replace(/\s/g, "").replace(",", ".")), ok = Math.abs(x - v) <= tol + 1e-9;
     if (!MT.done) { MT.done = true; MT.n++; if (ok) MT.ok++; }
-    const res = v < 10 ? r2(v) : r0(v);
+    const res = v < 10 ? r2(v) : v < 100 ? r1(v) : r0(v);
     $("#mathIn").classList.toggle("bad", !ok); $("#lres").innerHTML = `<p><b>${ok ? "✓ Správně!" : `Vychází ${res}${u ? ` ${u}` : ""}.`}</b> Postup: ${how} = ${res}${u ? ` ${u}` : ""}.</p><button type="button" class="btn wide" data-math="next">Další příklad →</button>`;
   });
   document.addEventListener("click", e => {
@@ -2620,6 +2630,11 @@ Prázdné = vrátit původní odhad.`, per);
   // ---------- zkušební kousek oblečení: S.fitTry[datum] = { v: jak sedí 1–5 (0 = smazáno), at } ----------
   const FIT_LV = ["", "Neobléknu", "Nedopnu", "Dopnu, ale těsné", "Akorát", "Volné"];
   const fitRows = () => Object.keys(S.fitTry).filter(d => okDate(d) && FIT_LV[S.fitTry[d].v]).sort();
+  function whyCard() {
+    return `<div class="card" id="whyCard"><h2>💛 Proč to dělám</h2><p class="small muted">Napiš si důvod, který je opravdu tvůj. V pondělí a ve čtvrtek ti ho připomenu nad jídelníčkem. Zůstává jen v tvých datech.</p><textarea class="inp" id="whyIn" rows="2" maxlength="200" aria-label="Proč to dělám" placeholder="např. chci vyjít schody bez zadýchání">${esc(S.why)}</textarea></div>`;
+  }
+  const whyBanner = () => S.why && [1, 4].includes(new Date(tOf(todayISO())).getDay()) ? `<p class="small whyline">💛 <b>Proč to dělám:</b> ${esc(S.why)}</p>` : "";
+  $("#view").addEventListener("change", e => { if (e.target.id === "whyIn") { S.why = e.target.value.trim(); save(); say(S.why ? "Uloženo 💛" : "Důvod smazaný"); } });
   function fitCard() {
     const l = fitRows(), last = l[l.length - 1], ago = last ? Math.round((tOf(todayISO()) - tOf(last)) / DAY_MS) : null, up = l.length > 1 ? S.fitTry[last].v - S.fitTry[l[0]].v : 0;
     return `<div class="card" id="fitCard"><h2>👖 Zkušební kousek</h2><p class="small muted">Vyber si džíny nebo sukni, které jsou ti teď těsné, a jednou za měsíc je zkus. Ukážou změnu, i když váha zrovna stojí.</p>
@@ -2713,7 +2728,7 @@ Prázdné = vrátit původní odhad.`, per);
     right += habitCards();
     left += rewardCard() + calibCard() + summaryCard() + monthCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
-    right += measuresCard() + fitCard() + `<div class="card" id="photos"></div>`;
+    right += measuresCard() + fitCard() + whyCard() + `<div class="card" id="photos"></div>`;
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
       ws.slice().reverse().map((w, i, arr) => {
         const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
