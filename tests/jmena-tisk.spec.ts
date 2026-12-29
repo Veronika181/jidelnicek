@@ -41,6 +41,19 @@ test('jeho kalorie přepočítají porci, bez nich platí násobek z Nákupu', a
   await expect(page.locator('[data-hussize].on')).toHaveText('1,5×');
 });
 
+test('nový odznak při otevření nepřebije novější Profil ze souboru', async ({ page }) => {
+  await start(page);
+  const now = await page.evaluate(() => Date.now());
+  await page.evaluate(([p, t]) => localStorage.setItem('jidelnicek-v1', JSON.stringify({ profile: p, savedAt: t, weights: [{ date: '2027-01-04', kg: 90 }] })), [profil, now - 3600e3] as const);
+  await page.reload(); // dostane odznak za první vážení
+  await page.locator('.tabs [data-tab="profile"]').click();
+  await page.locator('#importFile').setInputFiles({ name: 'data.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'jidelnicek', savedAt: now - 60e3, profile: { ...profil, meName: 'Alena' }, weights: [] })) });
+  await expect(page.locator('#p_meName')).toHaveValue('Alena');
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('jidelnicek-v1')!));
+  expect(s.weights).toHaveLength(1);
+  expect(Object.keys(s.badges).length).toBeGreaterThan(0);
+});
+
 test('týden na papír: dvojice dnů spolu, každý má svůj sloupec', async ({ page }) => {
   await start(page, { meName: 'Alena', husName: 'Karel' });
   await page.locator('[data-pv="week"]').click();

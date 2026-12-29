@@ -3000,7 +3000,7 @@ Prázdné = vrátit původní odhad.`, per);
     const c = badgeCtx(), fresh = BADGES.filter(b => b[4](c) && !S.badges[b[0]]);
     if (!fresh.length) return;
     fresh.forEach(b => { S.badges[b[0]] = todayISO(); });
-    save();
+    save(true); scheduleWrite(); // odznak není změna od uživatelky, novější Profil z jiného zařízení má přednost
     confetti();
     say(`🏅 Nový odznak: ${fresh[fresh.length - 1][2]}${fresh.length > 1 ? ` (a ${fresh.length - 1} ${plural(fresh.length - 1, "další", "další", "dalších")})` : ""}`);
   }
