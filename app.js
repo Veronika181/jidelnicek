@@ -28,7 +28,7 @@
     profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, husMeals: "all", husKcal: "", meName: "", husName: "", airfryer: false, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "" },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
-    eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
+    eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
     workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
@@ -120,6 +120,7 @@
     out.water = Object.assign({}, older.water);
     for (const k in newer.water) out.water[k] = Math.max(out.water[k] || 0, newer.water[k]);
     out.fav = Object.assign({}, older.fav, newer.fav);
+    out.favHus = Object.assign({}, older.favHus, newer.favHus);
     out.ate = {};
     for (const src of [older.ate, newer.ate]) for (const k in src) out.ate[k] = Object.assign({}, out.ate[k], src[k]);
     out.badges = Object.assign({}, newer.badges, older.badges);
@@ -650,6 +651,54 @@
   }
   const mealKind = n => /^Snídaně/.test(n) ? "mk-snid" : /^Svačina/.test(n) ? "mk-svac" : /^Oběd/.test(n) ? "mk-obed" : /^Večeře/.test(n) ? "mk-vec" : "mk-svac";
   const MEAL_ICON = { "mk-snid": "🌅", "mk-svac": "🍎", "mk-obed": "🍲", "mk-vec": "🌙" };
+  // ---------- chutnalo nám? ----------
+  const votes = who => who === "hus" ? S.favHus : S.fav;
+  // Druhý hlas platí jen u jídel, která spolu jedí
+  const noGood = (dish, meal) => S.fav[dish] === -1 || S.favHus[dish] === -1 && husSlot(meal);
+  function setVote(who, dish, v) {
+    const o = votes(who); if (o[dish] === v) delete o[dish]; else o[dish] = v;
+    save(); return o[dish] === -1;
+  }
+  const voteRow = (dish, who, attr) => { const v = votes(who)[dish], n = who === "hus" ? hus() : me(), b = (x, i, t) => `<button type="button" class="chip${v === x ? x > 0 ? " on" : " on bad" : ""}" ${attr} data-who="${who}" data-v="${x}" data-dish="${esc(dish)}" aria-pressed="${v === x}" aria-label="${n}: ${t}">${i}</button>`;
+    return `<span class="vote"><span>${Cap(n)}</span>${b(1, "❤️", "chutná")}${b(-1, "👎", "nechutná")}</span>`; };
+  function rateBox(m, open) {
+    const both = isHus(m), done = S.fav[m.dish] && (!both || S.favHus[m.dish]);
+    if (!open && (done || !isToday(S.week, S.day))) return "";
+    return `<div class="rate" role="group" aria-label="Chutnalo?"><b class="small">Chutnalo?</b>${voteRow(m.dish, "me", "data-vote")}${both ? voteRow(m.dish, "hus", "data-vote") : ""}</div>`;
+  }
+  // Dny, kterých se výměna týká: Po a Út, St a Čt, Pá a So jedí stejně. Co už bylo nebo je snědené, zůstane.
+  function pairOf(d, mi) {
+    const W = week(S.week), d2 = d === 6 ? -1 : d ^ 1, t2 = d2 >= 0 ? dayDate(S.week, d2) : null;
+    const same = d2 >= 0 && W.days[d2].meals[mi] && W.days[d2].meals[mi].dish === W.days[d].meals[mi].dish;
+    return same && !(t2 != null && t2 < tOf(todayISO())) && !(S.eaten[dayKey(S.week, d2)] || {})[mi] ? [d, d2].sort() : [d];
+  }
+  const canSwap = m => noGood(m.dish, m.meal) && !(dayDate(S.week, S.day) < tOf(todayISO()) && dayDate(S.week, S.day) != null);
+  function swapDisliked(mi) {
+    const W = week(S.week), day = W.days[S.day], m = day.meals[mi], cat = recCat(m.meal), gm = monthOf(weekStart(S.week));
+    const inWeek = new Set(W.days.flatMap(d => d.meals.map(x => x.dish)));
+    const milk = cat !== "Oběd / večeře" && day.meals.some((x, i) => i !== mi && !isMain(x) && isMilk(x.items));
+    let pool = catalog().filter(e => e.meal === cat && e.items.length && !airHidden(e) && !noGood(e.dish, m.meal) && !inWeek.has(e.dish));
+    if (milk) pool = pool.filter(e => !isMilk(e.items));
+    const e = pickDish(pool, gm); if (!e) return say("Žádné jiné jídlo teď nemám. Přidej si vlastní recept.");
+    const K = nutr(m.items).kcal, days = pairOf(S.day, mi);
+    withUndo(`Vyměněno${days.length > 1 ? " na oba dny" : ""}: ${e.dish}. Nákup je přepočítaný.`, () => {
+      const wk = editableWeek(S.week).days;
+      days.forEach((d, j) => {
+        const x = wk[d].meals[mi]; x.dish = e.dish; x.items = JSON.parse(JSON.stringify(e.items));
+        x.note = days.length > 1 && isMain(x) ? j ? "Ze včerejška, stačí ohřát." : "Vař dvojnásobek (pro 2 dny), půlku dej do krabiček." : "";
+        fitDays([{ meals: [x] }], K);
+      });
+    });
+  }
+  // Náhodný výběr: přednost má, co chutná, co je v akci a v sezóně
+  function pickDish(pool, gm) {
+    if (!pool.length) return null;
+    const sl = saleList();
+    const wts = pool.map(e => (S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1) * (S.favHus[e.dish] === 1 && husSlot(e.meal) ? 2 : 1) * (sl.length && e.items.some(([n]) => sl.includes(n)) ? 3 : 1) * (inSeason(e.items, gm) ? 2 : outSeason(e.items, gm) ? .3 : 1));
+    let r = Math.random() * wts.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
   let openTile = null;
   const openMeals = new Set(); // rozbalená jídla: "den|číslo jídla"
   const mealId = mi => `${dayKey(S.week, S.day)}|${mi}`;
@@ -724,6 +773,8 @@
       h += `<div class="card meal ${mealKind(m.meal)}${isEaten ? " eaten" : ""}${a ? " swapped" : ""}${open ? " open" : isEaten ? " folded" : ""}">
         <div class="meal-h"><span class="tag">${MEAL_ICON[mealKind(m.meal)]} ${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
         <div class="dish">${esc(m.dish)}</div>
+        ${isEaten && !a ? rateBox(m, open) : ""}
+        ${!isEaten && !a && canSwap(m) ? `<div class="altbox"><span>👎 ${[S.fav[m.dish] === -1 && Cap(me()), S.favHus[m.dish] === -1 && isHus(m) && Cap(hus())].filter(Boolean).join(" + ")}: tohle nechutnalo.</span><span><button class="chip" data-swapbad="${mi}">🔁 Vyměnit za jiné</button></span></div>` : ""}
         ${m.note ? `<div class="note">💡 ${esc(noteOf(m))}</div>` : ""}
         ${a ? `<div class="altbox"><span>🔄 Místo toho jsem jedla: <b>${esc(a.name || altLabel(a))}</b> · ${r0(entryN(a).kcal)} kcal</span><span><button class="chip" data-alt="${mi}">Upravit</button><button class="icon-btn" data-altdel="${mi}" aria-label="Zrušit">✕</button></span></div>` : ""}
         <ul class="ingr${isHus(m) ? " two" : ""}">${isHus(m) ? `<li class="small muted"><span>Porce</span><b>${me()}</b><b>${hus()}</b></li>` : ""}${m.items.map(([fn, g]) => `<li><span>${esc(fn)}</span><b>${grams(g)}</b>${isHus(m) ? `<b>${grams(husG(g))}</b>` : ""}</li>`).join("")}</ul>
@@ -1456,16 +1507,12 @@
   function genWeek(prep) {
     const T = targets(), target = T ? T.kcal : 1630;
     const pools = { "Snídaně": [], "Svačina": [], "Oběd / večeře": [] };
-    catalog().forEach(e => { if (!airHidden(e) && S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
+    catalog().forEach(e => { if (!airHidden(e) && !noGood(e.dish, e.meal) && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
     const used = new Set(), gm = monthOf(weekStart(S.week)); // jídla v sezóně mají přednost
     const pick = (cat, noMilk) => {
       let all = pools[cat]; if (noMilk) { const p = all.filter(e => !isMilk(e.items)); if (p.length) all = p; } // radši zopakovat jídlo než dvakrát mléčné
       let pool = all.filter(e => !used.has(e.dish)); if (!pool.length) pool = all;
-      const sl = saleList();
-      const wts = pool.map(e => (S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1) * (sl.length && e.items.some(([n]) => sl.includes(n)) ? 3 : 1) * (inSeason(e.items, gm) ? 2 : outSeason(e.items, gm) ? .3 : 1));
-      let r = Math.random() * wts.reduce((a, b) => a + b, 0);
-      let e = pool[pool.length - 1];
-      for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r <= 0) { e = pool[i]; break; } }
+      const e = pickDish(pool, gm);
       used.add(e.dish); return e;
     };
     const mk = (slot, e, hus, note) => ({ meal: slot, dish: e.dish, note: note || "", husband: hus, items: JSON.parse(JSON.stringify(e.items)) });
@@ -1489,12 +1536,12 @@
     return { name: `Týden ${allWeeks().length + 1}${prep ? " – vaření na 2 dny" : ""}`, days };
   }
   function showGen() {
-    const nf = Object.values(S.fav).filter(v => v === 1).length, nd = Object.values(S.fav).filter(v => v === -1).length;
+    const nf = new Set([S.fav, S.favHus].flatMap(o => Object.keys(o).filter(d => o[d] === 1))).size, nd = catalog().filter(e => noGood(e.dish, e.meal)).length;
     $("#modalBody").innerHTML = `<h2>✨ Nový týden</h2>
       <p>Sestavím nový týden z receptů v appce a gramy nastavím tak, aby každý den seděl na tvůj cíl${targets() ? ` (${r0(targets().kcal)} kcal)` : ""}.</p>
       <label class="row" style="margin:10px 0"><input type="checkbox" id="genPrep" checked> Dva dny po sobě stejné jídlo (Po a Út, St a Čt, Pá a So, neděle zvlášť)</label>
       ${saleList().length ? `<p class="small">🏷️ Přednost dostanou jídla s tím, co je v akci: <b>${saleList().map(n => esc(searchName(n))).join(", ")}</b>.</p>` : `<p class="small muted">🏷️ Tip: v Nákupu si označ, co je v akci, a já dám přednost jídlům s tím.</p>`}
-      <p class="small muted">Častěji vyberu recepty s ❤️ (máš jich ${nf}) a tvoje vlastní. Recepty s 👎 (${nd}) vynechám. Nový týden se přidá za ostatní a můžeš ho upravovat jako kterýkoli jiný.</p>
+      <p class="small muted">Častěji vyberu recepty s ❤️ (máš jich ${nf}) a tvoje vlastní. Recepty s 👎 (${nd}) vynechám, i když nechutnaly jen jednomu z vás. Nový týden se přidá za ostatní a můžeš ho upravovat jako kterýkoli jiný.</p>
       <button class="btn" type="button" data-m="gen">Sestavit týden</button>`;
     $("#modal").showModal();
   }
@@ -1524,6 +1571,8 @@
       if (o[mi] && eatenCount(key) === week(S.week).days[S.day].meals.length) { say("Celý den splněný, skvělá práce! 🎉"); confetti(); }
       return;
     }
+    if (t.dataset.vote != null) { const bad = setVote(t.dataset.who, t.dataset.dish, +t.dataset.v); render(); return bad ? say("Zapsáno. Do nových týdnů to nedám a příště nabídnu výměnu.") : undefined; }
+    if (t.dataset.swapbad != null) return swapDisliked(+t.dataset.swapbad);
     if (t.dataset.alt != null) return openAlt(t.dataset.alt);
     if (t.dataset.altdel != null) {
       const key = dayKey(S.week, S.day), v = t.dataset.altdel;
@@ -1866,10 +1915,8 @@
     const steps = (entry && entry.steps) || window.RECIPES[dish];
     const fromCatalog = !meal;
     if (!meal && entry) meal = { items: entry.items, meal: entry.meal };
-    const fav = S.fav[dish] || 0;
     let h = `<h2>${esc(dish)}${entry && entry.isMine ? ` <span class="mine">můj recept</span>` : ""}</h2>
-      <div class="row favrow"><button class="chip${fav === 1 ? " on" : ""}" type="button" data-m="fav" data-v="1" data-dish="${esc(dish)}">❤️ Chutná mi</button>
-      <button class="chip${fav === -1 ? " on bad" : ""}" type="button" data-m="fav" data-v="-1" data-dish="${esc(dish)}">👎 Nechutná</button>
+      <div class="row favrow">${voteRow(dish, "me", 'data-m="fav"')}${husSlot((meal && meal.meal) || (entry && entry.meal)) ? voteRow(dish, "hus", 'data-m="fav"') : ""}
       ${entry && entry.isMine ? `<button class="chip" type="button" data-m="edit" data-dish="${esc(dish)}">✏️ Upravit</button><button class="chip" type="button" data-m="delmine" data-dish="${esc(dish)}">🗑 Smazat</button>` : ""}</div>`;
     if (meal) {
       RC = { items: meal.items, two: isHus(meal), days: cookDays || 1, canDays: (cookDays || 1) > 1 || /Oběd|Večeře|večeře/.test(meal.meal || (entry && entry.meal) || "") };
@@ -1953,9 +2000,9 @@
     }
     const a = b.dataset.m; if (!a) return;
     if (a === "fav") {
-      const v = +b.dataset.v, d = b.dataset.dish;
-      if (S.fav[d] === v) delete S.fav[d]; else S.fav[d] = v;
-      save(); showRecipe(d); if (S.tab === "recipes") drawRecList();
+      const v = +b.dataset.v, d = b.dataset.dish, who = b.dataset.who;
+      setVote(who, d, v); document.querySelectorAll(`#modal [data-who="${who}"]`).forEach(x => { const on = votes(who)[d] === +x.dataset.v; x.classList.toggle("on", on); x.classList.toggle("bad", on && +x.dataset.v < 0); x.setAttribute("aria-pressed", on); });
+      if (S.tab === "plan") render(); if (S.tab === "recipes") drawRecList();
     } else if (a === "edit") { openEditor(b.dataset.dish); }
     else if (a === "delmine") {
       const d = b.dataset.dish; $("#modal").close();
@@ -1970,7 +2017,7 @@
       if (dish !== ED.orig && catEntry(dish)) return alert("Recept s tímhle názvem už existuje, zvol jiný.");
       const rec = { dish, meal: ED.meal, items, steps: ED.steps.split("\n").map(s => s.trim()).filter(Boolean) };
       S.myRecipes = S.myRecipes.filter(r => r.dish !== ED.orig).concat(rec);
-      if (ED.orig && ED.orig !== dish && S.fav[ED.orig]) { S.fav[dish] = S.fav[ED.orig]; delete S.fav[ED.orig]; }
+      if (ED.orig && ED.orig !== dish) [S.fav, S.favHus].forEach(o => { if (o[ED.orig]) { o[dish] = o[ED.orig]; delete o[ED.orig]; } });
       ED = null; save();
       if (S.tab === "recipes") render();
       showRecipe(dish); say("Recept uložený");
@@ -2023,7 +2070,7 @@
     $("#rlist").innerHTML = list.map(e => {
       const n = nutr(e.items), f = S.fav[e.dish];
       return `<button class="card rec${f === -1 ? " disliked" : ""}" data-openrec="${esc(e.dish)}">${recPic(e)}<span class="recb">
-        <span class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isMine ? `<span class="new mine">můj</span>` : e.isNew ? `<span class="new">nové</span>` : ""}${f === 1 ? "❤️" : f === -1 ? "👎" : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></span>
+        <span class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isMine ? `<span class="new mine">můj</span>` : e.isNew ? `<span class="new">nové</span>` : ""}${f === 1 ? "❤️" : f === -1 ? "👎" : ""}${S.favHus[e.dish] ? `<span class="small">${hus()} ${S.favHus[e.dish] === 1 ? "❤️" : "👎"}</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></span>
         <span class="rec-n">${esc(e.dish)}</span><span class="muted">${e.where.size ? "V jídelníčku: " + [...e.where].slice(0, 6).join(" · ") + (e.where.size > 6 ? " …" : "") : "Zatím není v jídelníčku"}</span></span></button>`;
     }).join("") || `<div class="empty muted">${recFilter === "Moje" ? "Zatím nemáš žádný vlastní recept. Přidej ho tlačítkem + Vlastní recept." : recFilter === "❤️ Oblíbené" ? "Zatím nic. Otevři recept a dej mu ❤️." : "Nic nenalezeno."}</div>`;
   }

@@ -1081,3 +1081,10 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
   .rp-rec .rp-t :is(th, td):not(:first-child) { text-align: right; }
   .sp li small { white-space: nowrap; }
 }
+
+/* ---------- chutnalo nám? ---------- */
+.rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0 2px; }
+.rate > b { flex-basis: 100%; }
+.vote .chip:not(.on) { filter: grayscale(1); opacity: .75; }
+.vote { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+@media print { .rate { display: none; } }
