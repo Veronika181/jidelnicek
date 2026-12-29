@@ -1260,7 +1260,7 @@
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🛒 Jsem v obchodě", "jen co chybí košík", "shop", "#shopModeBtn"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
-    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🏃 Běhání", "běh běžet", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
+    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
     ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
@@ -4580,9 +4580,9 @@ Prázdné = vrátit původní odhad.`, per);
   let RUN = null, runTick = null, runSel = null, runPhase = -1;
   try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && (RUNS[r.step - 1] || beltPlan(r.belt)) && r.t0 > 0) RUN = r; } catch (e) { /* poškozený rozběhnutý běh se zahodí */ }
   const runStore = () => { try { RUN ? localStorage.setItem(RUN_KEY, JSON.stringify(RUN)) : localStorage.removeItem(RUN_KEY); } catch (e) { /* plné úložiště: běží dál v paměti */ } };
-  const runCount = step => S.walks.filter(w => w.kind === "beh" && w.run === step).length;
+  const runCount = step => S.walks.filter(w => w.kind === "beh" && w.run === step && !(w.f >= 3)).length; // těžký nebo bolavý běh (f 3, 4) se nepočítá, krok se zopakuje
   const runNext = () => { const i = RUNS.findIndex((_, k) => runCount(k + 1) < 2); return i < 0 ? RUNS.length : i + 1; };
-  const phasesOf = step => { const [n, r, w] = RUNS[step - 1], out = [["Rozehřátí chůzí", WARM, 0]]; for (let i = 1; i <= n; i++) { out.push([`Běh ${i} z ${n}`, r, 1]); if (i < n) out.push(["Chůze", w, 0]); } return out.concat([["Zklidnění chůzí", WARM, 0]]); };
+  const phasesOf = step => { const [n, r, w] = RUNS[step - 1], out = [["Rozehřátí chůzí", WARM, 0]]; for (let i = 1; i <= n; i++) { out.push([`Běh ${i} z ${n}`, r, 1, "", RUN_CUES[(i - 1) % RUN_CUES.length]]); if (i < n) out.push(["Chůze", w, 0]); } return out.concat([["Zklidnění chůzí", WARM, 0]]); };
   // Odpočítávání běží buď pro krok běhu (RUN.step), nebo pro trénink na pásu (RUN.belt)
   // Vlastní rychlosti: S.belt = { slow, fast, mute, at }. Bez nich platí doporučené rozmezí z rozpisu.
   const beltOwn = k => { const v = num((S.belt || {})[k]); return v >= 1 && v <= 7 ? v : 0; }, beltVoice = () => !!speech && !(S.belt || {}).mute;
@@ -4601,7 +4601,8 @@ Prázdné = vrátit původní odhad.`, per);
   }
   // Co říct na začátku části: zrychli, zpomal, zastav pás
   function beltSay(wait) {
-    if (!RUN || !RUN.belt || RUN.paused) return;
+    if (RUN && !RUN.belt) return runSay(wait);
+    if (!RUN || RUN.paused) return;
     const { i, ph } = runAt(runElapsed()), p = ph[i], q = ph[i - 1];
     if (!p) return beltSpeak("Hotovo, výborně! Slez, až pás úplně stojí, a trénink ulož.", wait);
     const [n, , fast, kmh, cue] = p;
@@ -4685,6 +4686,34 @@ Prázdné = vrátit původní odhad.`, per);
       <p><b>5. Konec</b></p><ul><li>Poslední 2–5 minut zpomaluj. Slez, až pás úplně stojí. Chvilku se ti může zdát, že jedeš dál, to je normální.</li><li>Protáhni lýtka: ruce o zeď, jedna noha vzadu s patou na zemi, 30 vteřin na každou.</li></ul>
       <p><b>6. Co na pásu nedělat</b></p><ul><li>Nechoď pozadu ani bokem a necvič na něm s gumou nebo činkami. Cviky dělej vedle, když pás stojí, jako v tréninku Pás a posílení.</li><li>Neběhej, pokud to nemá výrobce v návodu.</li><li>Nepřidávej v jednom týdnu minuty i rychlost.</li></ul>
       <p>⚠️ Když bolí chodidla, lýtka nebo kolena, dej si den dva volno a vrať se k nižším minutám.</p></details>`;
+  // Dva dny na běh: ne ve dnech cvičení, aspoň den volna mezi nimi, nejradši místo procházky a ne těsně před fitkem
+  function runDays() {
+    const G = [...gymDayList(), ...trainerDayList(), ...dayList("homeDays")], W = walkDayList(); let best = null;
+    for (let i = 0; i < 7; i++) for (let j = i + 1; j < 7; j++) {
+      const gap = Math.min(j - i, 7 - j + i); if (gap < 2 || G.includes(i) || G.includes(j)) continue;
+      const v = Math.min(gap, 3) + [i, j].reduce((a, d) => a + (W.includes(d) ? 2 : 0) - (G.includes((d + 1) % 7) ? 1.5 : 0) - (G.includes((d + 6) % 7) ? .5 : 0), 0);
+      if (!best || v > best.v) best = { v, d: [i, j] };
+    }
+    return best && best.d;
+  }
+  const tempoBox = () => `<h3 class="pickh">Jaké tempo</h3><table class="xtab small tempo"><tbody>
+      <tr><td><b>Svižná chůze</b><br>5 až 6 km/h</td><td>Povídáš si, jen víc dýcháš.</td></tr>
+      <tr><td><b>Tvůj běh</b><br>6 až 7 km/h</td><td>Řekneš celou větu. Kilometr trvá asi 8 a půl až 10 minut.</td></tr>
+      <tr><td><b>Moc rychle</b></td><td>Zvládneš jen pár slov. Zpomal, nebo přejdi do chůze.</td></tr></tbody></table>
+      <p class="small muted">Čísla jsou jen pro představu, rozhoduje dech. Do kopce klidně jdi.</p>`;
+  function prepBox() {
+    const A = planAt(tOf(todayISO())), wk = beforePlan() || !A ? 0 : A.wk + 1;
+    return `<h3 class="pickh">Co dělat teď</h3><ul class="runprep small">${window.RUN_PREP.map(([a, b, t]) => `<li class="${wk >= a && wk <= b ? "now" : ""}"><b>${a}.–${b}. týden${wk >= a && wk <= b ? " (teď)" : ""}:</b> ${t}</li>`).join("")}</ul>
+      <p class="small"><b>K tomu dvakrát týdně na silnější nohy:</b> výpony na lýtka 2× 15, výstupy na nízký schod 2× 10 na každou nohu a stoj na jedné noze 2× 30 vteřin. Zabere to asi 5 minut, třeba u čištění zubů nebo po tréninku.</p>`;
+  }
+  const RUN_FEEL = [["1", "😌 V pohodě"], ["3", "🥵 Bylo to moc"], ["4", "🩹 Něco bolelo"]];
+  const RUN_CUES = ["Krátké kroky, dopadej lehce pod tělo.", "Ramena dolů, ruce volně.", "Tak pomalu, abys mohla mluvit.", "Dívej se před sebe, ne pod nohy."];
+  const timeSay = s => s === 60 ? "Jednu minutu" : s % 60 ? s < 120 ? `${s} vteřin` : `${Math.floor(s / 60)} minuty a ${s % 60} vteřin` : `${s / 60} ${plural(s / 60, "minutu", "minuty", "minut")}`;
+  function runSay(wait) {
+    if (!RUN || RUN.paused) return;
+    const { i, ph } = runAt(runElapsed()), p = ph[i]; if (!p) return exSay("run", "Hotovo, výborně! Řekni mi, jak to šlo, a běh ulož.", wait);
+    exSay("run", i === 0 ? "Začínáme. Pět minut svižné chůze na zahřátí." : i === ph.length - 1 ? "Běhání máš za sebou. Pět minut pomalé chůze." : p[2] ? `${p[0]}. ${timeSay(p[1])}. ${p[4]}` : `Přejdi do chůze. ${timeSay(p[1])}.`, wait);
+  }
   const runTotal = step => phasesOf(step).reduce((a, p) => a + p[1], 0);
   const minTxt = s => s < 60 ? `${s} vteřin` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s / 60} min`;
   const beltOn = () => !!(RUN && RUN.belt);
@@ -4692,19 +4721,23 @@ Prázdné = vrátit původní odhad.`, per);
   function runCard() {
     const RUN = curRun(), started = RUN || S.walks.some(w => w.kind === "beh"), sel = RUN ? RUN.step : runSel || runNext(), [n, r, w] = RUNS[sel - 1], P = planInfo();
     const from = P ? addDays(P.start, 84) : null, walked = walkMin(iso(addDays(tOf(todayISO()), -27)), todayISO()), okT = from != null && tOf(todayISO()) >= from, okW = walked >= 240;
+    const rd = runDays(), lastR = S.walks.filter(w => w.kind === "beh").sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).pop();
     const finished = RUNS.every((_, i) => runCount(i + 1) >= 2);
-    return `<div class="card" id="run"><details${started ? " open" : ""}><summary><b>🏃 ${started ? "Běh" : "Až budu chtít běhat"}</b></summary>
+    return `<div class="card" id="run"><details${started ? " open" : ""}><summary><b>🏃 ${started ? "Běh" : "Chci začít běhat"}</b></summary>
       ${started ? "" : `<p class="small">Nejdřív chůze a posilování, potom běh. Kolena a kotníky si zvykají pomaleji než dech. Začni, až budou platit všechny tři body:</p>
       <ul class="ready small"><li>${okT ? "✅" : "⬜"} Mám za sebou asi 12 týdnů chůze a cvičení${from ? ` (od ${fmtDate(iso(from))})` : ""}.</li>
         <li>${okW ? "✅" : "⬜"} Za poslední 4 týdny jsem nachodila aspoň 240 minut (teď ${walked}).</li>
         <li>👉 Ujdu 40 minut svižně, bez bolesti kolen, kotníků a zad.</li></ul>`}
-      ${finished ? `<p><b>Celý plán máš hotový! 🎉</b> Běhej dál dvakrát týdně a přidávej jen po pár minutách.</p>` : ""}
-      <div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
+      ${lastR && lastR.f === 4 ? `<p class="note">🩹 <b>Minule tě něco bolelo.</b> Dej si aspoň 3 dny jen chůzi a znovu běž, až to při ní nebolí. Když to do týdne nepřejde, zajdi k lékaři.</p>` : lastR && lastR.f === 3 ? `<p class="note">🥵 <b>Minule to bylo moc.</b> Zopakuj stejný krok a běž pomaleji. Klidně se vrať i o krok zpátky.</p>` : ""}
+      ${started ? "" : prepBox()}${finished ? `<p><b>Celý plán máš hotový! 🎉</b> Běhej dál dvakrát týdně a přidávej jen po pár minutách.</p>` : ""}
+      ${started ? "" : `<h3 class="pickh">Potom 12 kroků běhu</h3>`}<div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
       <p style="margin:6px 0"><b>Krok ${sel} z ${RUNS.length}:</b> ${n}× běh ${minTxt(r)}, mezi tím chůze ${minTxt(w)}</p>
-      <p class="small muted">Na začátku a na konci 5 minut chůze, celkem asi ${Math.round(runTotal(sel) / 60)} minut. Hotovo ${runCount(sel)}×, na další krok jdi po dvou.</p>
-      <div class="row"><button type="button" class="btn" data-runstart${beltOn() ? " disabled" : ""}>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button>`}</div>
+      <p class="small muted">Na začátku a na konci 5 minut chůze, celkem asi ${Math.round(runTotal(sel) / 60)} minut. Hotovo ${runCount(sel)}×, na další krok jdi po dvou.${rd ? ` Podle tvého týdne se na běh nejvíc hodí <b>${rd.map(i => DAY_SHORT[i]).join(" a ")}</b>.` : ""}</p>
+      <div class="row"><button type="button" class="btn" data-runstart${beltOn() ? " disabled" : ""}>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button><button type="button" class="chip" data-rt="beh">🤸 Rozhýbat se</button>`}</div>
+      ${tempoBox()}
       <details class="howto small"><summary>Jak na běh</summary><ol>
-        <li><b>Tempo:</b> tak pomalu, abys u toho zvládla mluvit celou větou. Klidně jen o trochu rychleji než chůze.</li>
+        <li><b>Tělo:</b> krátké rychlé kroky, došlapuj lehce pod tělo. Ramena dole, ruce volně, dívej se před sebe.</li>
+        <li><b>Dýchání:</b> nosem i pusou, jak je ti to příjemné. Když nestíháš, zpomal.</li>
         <li><b>Jak často:</b> dvakrát týdně, mezi běhy aspoň jeden den volna. Ten den vynech procházku, ne fitko.</li>
         <li><b>Kdy dál:</b> když krok zvládneš dvakrát a druhý den nic nebolí. Jinak ho zopakuj, třeba třikrát.</li>
         <li><b>Boty:</b> běžecké, vyzkoušené v obchodě. Ze začátku raději park nebo lesní cesta než beton.</li>
@@ -4720,11 +4753,11 @@ Prázdné = vrátit původní odhad.`, per);
   function drawRun() {
     const c = runAt(runElapsed()), end = c.i >= c.ph.length, p = c.ph[c.i], nx = c.ph[c.i + 1], B = beltPlan(RUN.belt); runPhase = c.i;
     $("#modalBody").innerHTML = `<div id="runner"><h2>${B ? `${B.i} ${esc(B.name)}` : `🏃 Krok ${RUN.step} z ${RUNS.length}`}</h2>
-      ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div><button type="button" class="btn wide" data-run="save">${B ? "✓ Uložit chůzi" : "✓ Uložit běh"}</button>`
+      ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div>${B ? "" : `<div class="gfeel" role="group" aria-label="Jak to šlo?"><b class="small">Jak to šlo?</b><div>${RUN_FEEL.map(([v, l]) => `<button type="button" class="chip${RUN.f === +v ? " on" : ""}" data-run="f${v}" aria-pressed="${RUN.f === +v}">${l}</button>`).join("")}</div></div>`}<button type="button" class="btn wide" data-run="save">${B ? "✓ Uložit chůzi" : "✓ Uložit běh"}</button>`
         : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div>${p[3] ? `<span class="kmh">${p[3]} km/h</span>` : ""}<span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}${nx[3] ? `, ${nx[3]} km/h` : ""}` : "Poslední část"}</span></div>${p[4] ? `<p class="cue">💡 ${esc(p[4])}</p>` : ""}
       <div class="bar"><i id="runBar" style="width:${pct(runElapsed(), nowTotal())}%"></i></div>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-run="${RUN.paused ? "resume" : "pause"}">${RUN.paused ? "▶ Pokračovat" : "⏸ Pauza"}</button><button type="button" class="btn sec" data-run="skip">Další část →</button></div>
-      <div class="row" style="margin-top:14px"><button type="button" class="chip" data-run="save">Ukončit a uložit</button><button type="button" class="chip" data-run="drop">Zahodit</button>${B && speech ? `<button type="button" class="chip" data-run="voice" aria-pressed="${beltVoice()}">${beltVoice() ? "🔊 Hlas zapnutý" : "🔇 Hlas vypnutý"}</button>` : ""}</div>`}
+      <div class="row" style="margin-top:14px"><button type="button" class="chip" data-run="save">Ukončit a uložit</button><button type="button" class="chip" data-run="drop">Zahodit</button>${speech ? `<button type="button" class="chip" data-run="voice" aria-pressed="${B ? beltVoice() : voiceOn("run")}">${(B ? beltVoice() : voiceOn("run")) ? "🔊 Hlas zapnutý" : "🔇 Hlas vypnutý"}</button>` : ""}</div>`}
       <p class="small muted">Nech telefon rozsvícený a se zapnutým zvukem. Se zhasnutou obrazovkou nemusí pípat. ${B ? "Dvě pípnutí = zrychli, jedno hluboké = zpomal." : "Dvě pípnutí = běž, jedno hluboké = jdi."}</p></div>`;
     clearInterval(runTick); runTick = !end && !RUN.paused ? setInterval(runTickFn, 250) : null;
   }
@@ -4735,7 +4768,7 @@ Prázdné = vrátit původní odhad.`, per);
     el.textContent = mmss(c.left); $("#runBar").style.width = pct(runElapsed(), nowTotal()) + "%";
   }
   const audioOn = () => { try { gwAudio = gwAudio || new (window.AudioContext || window.webkitAudioContext)(); if (gwAudio.state === "suspended") gwAudio.resume(); } catch (err) { /* bez zvuku */ } };
-  function addRun(min, step) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; runSel = null; withUndo("Běh zapsaný, jsi skvělá! 🏃", () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "beh" }, step ? { run: step } : {})); }); }
+  function addRun(min, step, f) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; runSel = null; withUndo("Běh zapsaný, jsi skvělá! 🏃", () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "beh" }, step ? { run: step } : {}, f ? { f } : {})); }); }
   function openRun(start) { audioOn(); const fresh = !RUN; if (!RUN) { RUN = Object.assign({ t0: Date.now(), paused: 0 }, start); runStore(); } drawRun(); if (!$("#modal").open) $("#modal").showModal(); keepAwake(); if (fresh) beltSay(); }
   function addBelt(min, b, done) { let id = Date.now(); while (S.walks.some(w => w.id === id)) id++; withUndo(`Zapsáno ${min} minut na pásu 🚶`, () => { S.walks.push(Object.assign({ id, date: todayISO(), min, kind: "pas" }, done ? { belt: b } : {})); }); }
   $("#view").addEventListener("click", e => {
@@ -4754,6 +4787,8 @@ Prázdné = vrátit původní odhad.`, per);
   const keepTypedGym = () => $("#gdate") ? keepTyped(render) : render();
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-run]"); if (!b || !RUN) return; const a = b.dataset.run; audioOn();
+    if (/^f\d$/.test(a)) { if (RUN.f === +a[1]) delete RUN.f; else RUN.f = +a[1]; runStore(); drawRun(); return $(`#runner [data-run="${a}"]`).focus({ preventScroll: true }); }
+    if (a === "voice" && !beltOn()) { S.voice = Object.assign({}, S.voice, { run: !voiceOn("run"), at: Date.now() }); save(); drawRun(); $('#runner [data-run="voice"]').focus({ preventScroll: true }); return voiceOn("run") ? runSay() : beltHush(); }
     if (a === "voice") { S.belt = Object.assign({}, S.belt, { mute: beltVoice(), at: Date.now() }); save(); drawRun(); $('#runner [data-run="voice"]').focus({ preventScroll: true }); return beltVoice() ? beltSay() : beltHush(); }
     if (a === "pause") { RUN.paused = Date.now(); beltHush(); }
     if (a === "resume") { RUN.t0 += Date.now() - RUN.paused; RUN.paused = 0; }
@@ -4761,8 +4796,8 @@ Prázdné = vrátit původní odhad.`, per);
     if (a === "drop") { if (!confirm(beltOn() ? "Zahodit rozběhnutý trénink? Nic se neuloží." : "Zahodit rozběhnutý běh? Nic se neuloží.")) return; RUN = null; runStore(); return $("#modal").close(); }
     if (a === "save") {
       // krok se počítá, jen když je hotový poslední běh; jinak se uloží jen minuty
-      const sec = runElapsed(), { step, belt } = RUN, c = runAt(sec), min = Math.round(Math.min(sec, nowTotal()) / 60); if (min < 1) return say("Ještě není co uložit.");
-      RUN = null; runStore(); $("#modal").close(); if (belt) return addBelt(min, belt, c.i >= c.ph.length - 1); return addRun(min, c.i >= c.ph.length - 1 ? step : 0);
+      const sec = runElapsed(), { step, belt, f } = RUN, c = runAt(sec), min = Math.round(Math.min(sec, nowTotal()) / 60); if (min < 1) return say("Ještě není co uložit.");
+      RUN = null; runStore(); $("#modal").close(); if (belt) return addBelt(min, belt, c.i >= c.ph.length - 1); return addRun(min, c.i >= c.ph.length - 1 ? step : 0, f);
     }
     runStore(); drawRun(); const f = $("#runner [data-run]"); if (f) f.focus({ preventScroll: true });
     if (a === "skip" || a === "resume") beltSay();

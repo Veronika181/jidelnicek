@@ -421,6 +421,12 @@ window.HOME_GEAR = {
   safe: "Gumu před každým cvičením prohlédni, natržená může prasknout. Úchyt dej do dveří, které se zavírají směrem k tobě, zamkni je a nejdřív za něj zkusmo zatáhni."
 };
 // Krátké sestavy s časovačem: [cvik, jak na to, místa jako v PAINS]. Cvik na místo, které dnes bolí, se vynechá.
+// Příprava na běh po týdnech plánu: [od týdne, do týdne, co dělat]
+window.RUN_PREP = [
+  [1, 4, "Choď pohodově a pravidelně. Jednou týdně jdi 20 až 30 minut v kuse."],
+  [5, 8, "Při jedné procházce týdně střídej 5× 1 minutu svižně a 2 minuty volně. Jednou jdi 30 minut v kuse."],
+  [9, 12, "Při jedné procházce týdně střídej 6× 2 minuty svižně a 1 minutu volně. Jednou jdi 40 minut v kuse."]
+];
 window.ROUTINES = [
   { id: "fitko", icon: "🔥", name: "Rozcvička před cvičením", when: "Po 5 minutách chůze, před první sérií. Hodí se před fitko i před cvičení doma.", sec: 25, moves: [
     ["Kroužení rameny", "Ramena velkým obloukem dozadu, ruce volně. V půlce změň směr.", "R"],
@@ -431,6 +437,13 @@ window.ROUTINES = [
     ["Předklon s rovnými zády", "Mírně pokrč kolena, pošli zadek dozadu a záda drž rovná. Pak se silou zadku postav.", "BY"],
     ["Dřepy do půlky", "Zadek pošli dozadu jako na židli, stačí do půlky. Paty drž na zemi.", "KY"],
     ["Výpony na špičky", "Pomalu nahoru na špičky a pomalu dolů. Přidrž se, ať nevrávoráš.", "T"]
+  ] },
+  { id: "beh", icon: "🏃", name: "Rozhýbání před během", when: "Těsně před tím, než spustíš odpočítávání běhu.", sec: 25, moves: [
+    ["Kroužení kotníky", "Přidrž se a krouž špičkou nohy. V půlce nohy vyměň.", "T"],
+    ["Výpony na špičky u zdi", "Pomalu nahoru a pomalu dolů. Přidrž se zdi nebo stromu.", "T"],
+    ["Houpání nohou u zdi", "Přidrž se a volně houpej nohou dopředu a dozadu. V půlce nohy vyměň.", "Y"],
+    ["Zvedání kolen na místě", "Střídavě zvedej kolena do pohodlné výšky a pohybuj k tomu rukama.", "KY"],
+    ["Zakopávání na místě", "Střídavě zvedej patu k zadku. Bez skákání.", "K"]
   ] },
   { id: "rano", icon: "☀️", name: "Ranní rozhýbání", when: "Hned po ránu, klidně v pyžamu. Bez věcí a bez skákání.", sec: 30, moves: [
     ["Protažení do výšky", "Natáhni ruce nad hlavu, jako bys chtěla dosáhnout na strop. Dýchej do břicha.", "R"],
