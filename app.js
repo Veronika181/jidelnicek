@@ -3312,12 +3312,14 @@ Prázdné = vrátit původní odhad.`, per);
   const goalReps = n => /stroji|kladk|leg press|gum|1,5 kg/i.test(n) ? { max: 15, min: 10, next: 12, after: "10–12×", down: "12–15×" } : { max: 12, min: 8, next: 10, after: "8–10×", down: "10–12×" };
   // Jak těžké to bylo: 1 lehké, 2 akorát, 3 těžké (nepovinné, u cviku jako f)
   const FEEL = [["1", "😌 Lehké"], ["2", "👌 Akorát"], ["3", "🥵 Těžké"]], feelName = f => f ? ["lehké", "akorát", "těžké"][f - 1] : "";
+  // Když je cvik lehký: první rada při splněném cíli, poslední o 5 opakování výš (u výdrže od 60 vteřin)
+  const harder = (n, more) => { const h = window.GYM_HARDER[n]; return h ? h[more ? h.length - 1 : 0] : ""; };
   const mustDrop = (n, lo, kg, step) => lo < goalReps(n).min && kg > step && step;
   // Co s tím příště, ukáže se hned po klepnutí
   function feelNote(n, x) {
     const lo = Math.min(...x.reps.filter(r => r > 0)), step = (window.GYM_LOAD[n] || [0, 0, 2.5])[2], t = isTime(n), R = goalReps(n);
     if (x.f === 3) return !t && mustDrop(n, lo, x.kg, step) ? "Příště uberu váhu." : "Příště zůstaneš na stejném a nic nepřidám.";
-    if (x.f === 1) return t ? "Příště zkusíš o 10 sekund víc." : lo < R.min ? "Příště zkusíš víc opakování." : step ? "Příště přidáme váhu." : isBand(n) ? "Příště zkus silnější gumu." : "Příště zkusíš víc opakování.";
+    if (x.f === 1) return t ? "Příště zkusíš o 10 sekund víc." : lo < R.min ? "Příště zkusíš víc opakování." : step && (x.kg > 0 || !harder(n)) ? "Příště přidáme váhu." : isBand(n) ? "Příště zkus silnější gumu, nebo cvič pomaleji." : lo >= R.max ? "Příště ti poradím, jak si cvik ztížit." : "Příště zkusíš víc opakování.";
     return "Tak to má být.";
   }
   // Rada k váze: podle posledního záznamu. Cílový počet opakování ve všech sériích = přidat.
@@ -3327,13 +3329,15 @@ Prázdné = vrátit původní odhad.`, per);
     const reps = L.e.reps.filter(r => r > 0), lo = Math.min(...reps), kg = L.e.kg, F = L.e.f, days = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS;
     if (!reps.length) return "";
     if (lightOn()) { const s = lightSug(n, L); return `🌿 Lehčí týden: stačí 2 série po ${s.reps}${t ? " s" : ""}${t || noKg(n) || !s.kg ? "" : ` s ${kgStr(s.kg)}`}.`; }
-    if (t) return days > 21 ? `Po pauze začni kratší dobou, třeba ${Math.max(10, r5(lo * .7))} s.` : F === 3 ? `Minule to bylo těžké. Zůstaň na ${lo} s.` : F === 1 && lo < 45 ? `Minule to bylo lehké. Dnes zkus ${Math.min(45, lo + 10)} s.` : lo >= 45 ? "Výborně! Zkus ruce o kousek níž." : `Dnes zkus ${lo + 5} s.`;
+    if (t) return days > 21 ? `Po pauze začni kratší dobou, třeba ${Math.max(10, r5(lo * .7))} s.` : F === 3 ? `Minule to bylo těžké. Zůstaň na ${lo} s.` : F === 1 && lo < 45 ? `Minule to bylo lehké. Dnes zkus ${Math.min(45, lo + 10)} s.` : lo >= 45 ? `Výborně! ${harder(n, lo >= 60) || "Zkus vydržet o 5 s déle."}` : `Dnes zkus ${lo + 5} s.`;
     if (days > 21 && step === 0) return "Po pauze začni v klidu, stačí 10 opakování.";
     if (days > 21 && kg > 0) return `Po pauze uber, zkus asi ${kgStr(Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)))}.`;
     const R = goalReps(n);
     if (F === 3 && !mustDrop(n, lo, kg, step)) return `Minule to bylo těžké. Zůstaň ${isBand(n) ? "u stejné gumy" : kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a stačí ${lo} opakování. Přidáš, až to půjde líp.`;
-    if (F === 1 && lo >= R.min && lo < R.max && (step || isBand(n))) return `Minule to bylo lehké. ${isBand(n) ? "Zkus silnější gumu." : `Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.`}`;
-    if (lo >= R.max) return isBand(n) ? "Výborně! Vezmi silnější gumu, nebo cvič pomaleji." : !step ? "Výborně! Cvič pomaleji nebo přidej 2 opakování." : kg > 0 ? `Přidej! Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.` : `Bez závaží ti to jde. Zkus přidat ${kgStr(step)}, klidně jen ${R.after}.`;
+    const more = harder(n, lo >= R.max + 5);
+    if (more && step && !kg && (lo >= R.max || F === 1 && lo >= R.min)) return `${lo >= R.max ? "Výborně!" : "Minule to bylo lehké."} ${more} Ve fitku můžeš zkusit přidat ${kgStr(step)}.`;
+    if (F === 1 && lo >= R.min && lo < R.max && (step || isBand(n))) return `Minule to bylo lehké. ${isBand(n) ? `Zkus silnější gumu. Když ji nemáš: ${more}` : `Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.`}`;
+    if (lo >= R.max) return isBand(n) ? `Výborně! ${lo >= R.max + 5 ? "" : "Vezmi silnější gumu. Když ji nemáš: "}${more}` : !step ? `Výborně! ${more || "Cvič pomaleji nebo přidej 2 opakování."}` : kg > 0 ? `Přidej! Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.` : `Bez závaží ti to jde. Zkus přidat ${kgStr(step)}, klidně jen ${R.after}.`;
     if (lo < R.min && kg > step && step) return `Bylo to těžké. Uber na ${kgStr(kg - step)} a dej ${R.down}.`;
     return `Zůstaň ${isBand(n) ? "u stejné gumy" : kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a zkus o 1–2 opakování víc, cíl je 3× ${R.max}.`;
   }
@@ -3866,7 +3870,8 @@ Prázdné = vrátit původní odhad.`, per);
     const { video: v, q } = window.GYM_INFO[n] || {};
     return `<a class="gvid" target="_blank" rel="noopener" href="${v ? `https://www.youtube.com/watch?v=${v[0]}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(q || n + " technika cviku")}`}">▶ ${v ? "Video" : "Najít video"}<span class="muted">${v ? ` (${v[1]})` : ""}</span></a>`;
   };
-  const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol><p>⚠️ ${esc(h[2])}</p></details>` : ""; };
+  const harderBox = n => { const h = window.GYM_HARDER[n]; return h ? `<details class="harder small"><summary>⬆️ Když je to lehké</summary><ol>${h.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p>Zkoušej vždycky jen jednu změnu a zůstaň u ní, dokud nezvládneš zase celý cíl. Když se zhorší provedení nebo něco zabolí, vrať se zpátky.</p></details>` : ""; };
+  const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol><p>⚠️ ${esc(h[2])}</p></details>${harderBox(n)}` : harderBox(n); };
   const isTime = n => /sekund/i.test(n);
   function renderGym() {
     const tr = trains();

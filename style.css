@@ -430,13 +430,13 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .gpic .gb.arm { stroke-width: 6; stroke: var(--text); }
 .gpic .gh { fill: var(--green-2); }
 .gpic .ga { stroke: var(--accent); stroke-width: 3; }
-.gx .howto { flex: 1 1 100%; border: 0; margin: 0; padding: 0; }
+.gx .howto, .gx .harder { flex: 1 1 100%; border: 0; margin: 0; padding: 0; }
 .say { display: flex; gap: 6px; }
 .say input { flex: 1; min-width: 0; }
 .say .on { background: var(--green-bg); border-color: var(--green-2); }
-.howto summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 4px 0; }
-.howto ol { margin: 4px 0; padding-left: 20px; }
-.howto p { margin: 4px 0; }
+.howto summary, .harder summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 4px 0; }
+.howto ol, .harder ol { margin: 4px 0; padding-left: 20px; }
+.howto p, .harder p { margin: 4px 0; }
 .gset { gap: 4px; flex-wrap: nowrap; }
 .tnote { width: 100%; text-align: left; font: inherit; resize: vertical; margin: 4px 0 8px; }
 .tlast, .wnote { white-space: pre-line; overflow-wrap: anywhere; }

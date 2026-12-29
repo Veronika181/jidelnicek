@@ -371,3 +371,31 @@ window.BELT_WEEKS = [
   { from: 6, ids: ["prace", "stridava", "svizna"], text: "Při práci, k tomu jednou Střídavá a jednou Svižná chůze. Nikdy dvě svižné dva dny po sobě." },
   { from: 9, ids: ["prace", "svizna", "pyramida", "dlouha"], text: "Při práci, k tomu jednou Svižná nebo Pyramida a jednou Dlouhá se seriálem." }
 ];
+// Když je cvik lehký: jak ho ztížit bez přidávání kil, od nejmenší změny po největší. Každý domácí cvik a každá výdrž tu musí mít aspoň dva kroky.
+window.GYM_HARDER = {
+  "Dřep s gumou nad koleny": ["Dolů jdi na 3 vteřiny a dole chvilku podrž.", "Přidej na 20 opakování.", "Vezmi silnější gumu, nebo drž v rukou u hrudníku obě činky."],
+  "Zvedání pánve s gumou": ["Nahoře 3 vteřiny podrž a zatni zadek.", "Přidej na 20 opakování.", "Vezmi silnější gumu, nebo nahoře ještě pětkrát roztáhni kolena od sebe."],
+  "Úkroky do stran s gumou": ["Kroky dělej pomaleji a nohy nikdy nesraz úplně k sobě.", "Přidej na 20 kroků na každou stranu.", "Vezmi silnější gumu, nebo jdi o kousek níž do podřepu."],
+  "Veslování s gumou vsedě": ["U pasu 2 vteřiny podrž a gumu vracej na 3 vteřiny.", "Chyť gumu víc nakrátko.", "Vezmi silnější gumu, nebo přitahuj každou rukou zvlášť."],
+  "Roztahování gumy před tělem": ["Ruce od sebe 2 vteřiny podrž a vracej je pomalu.", "Chyť gumu o kousek užeji.", "Přidej na 20 opakování. Silnější gumu ber, jen když ramena zůstanou dole."],
+  "Tlaky na hrudník s gumou": ["S nataženýma rukama vteřinu podrž a vracej je na 3 vteřiny.", "Chyť gumu víc nakrátko.", "Vezmi silnější gumu, nebo cvik vyměň za kliky o kuchyňskou linku."],
+  "Mrtvý tah s gumou": ["Předkláněj se na 3 vteřiny, záda drž rovná.", "Stoupni si na gumu o kousek šířeji, víc se napne.", "Vezmi silnější gumu. Dřív ne, dokud ti cvik neukáže trenér."],
+  "Tlaky nad hlavu s činkami 1,5 kg": ["Dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Tlač jen jednou rukou a břicho drž pevné. Pak už je čas na těžší činky, třeba 2–3 kg."],
+  "Upažování s činkami 1,5 kg": ["Nahoře vteřinu podrž a dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Zkrať pauzu na 30 vteřin. Na těžší činky u tohohle cviku nespěchej, ramena jsou citlivá."],
+  "Biceps s činkami 1,5 kg": ["Dolů jdi na 3 vteřiny a nešvihej.", "V polovině se zastav, 2 vteřiny podrž a teprve pak dotáhni.", "Místo činek vezmi dlouhou gumu a stoupni si na ni, nebo si pořiď těžší činky, třeba 3–4 kg."],
+  "Triceps s činkou 1,5 kg": ["S nataženou rukou 2 vteřiny podrž a vracej pomalu.", "Přidej na 20 opakování.", "Pak už je čas na těžší činku, třeba 2–3 kg."],
+  "Vstávání ze židle": ["Sedej si na 3 vteřiny a zadkem se židle jen dotkni.", "Drž v rukou činky 1,5 kg.", "Vyměň cvik za dřep s gumou nad koleny."],
+  "Kliky o zeď": ["Ke zdi jdi na 3 vteřiny.", "Postav se o krok dál od zdi.", "Vyměň cvik za kliky o kuchyňskou linku."],
+  "Kliky o kuchyňskou linku": ["K lince jdi na 3 vteřiny a dole vteřinu podrž.", "Ustup nohama o kousek dál.", "Opři se o něco nižšího, co se nehne, třeba o pevnou lavičku ve fitku."],
+  "Zvedání pánve vleže": ["Nahoře 3 vteřiny podrž a zatni zadek.", "Dej si nad kolena krátkou gumu.", "Opři se víc o jednu nohu, druhá jen pomáhá. Pak nohy vyměň."],
+  "Výpony na lýtka": ["Nahoře 2 vteřiny podrž a dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Opři se víc o jednu nohu, druhá jen pomáhá. Pevně se přidržuj."],
+  "Výstupy na schod": ["Dolů sestupuj na 3 vteřiny.", "Přidej 2–3 opakování na každou nohu.", "Do jedné ruky vezmi činku 1,5 kg, druhou se pořád drž zábradlí."],
+  "Mrtvý brouk": ["Ruku a nohu spouštěj na 3 vteřiny, bedra drž na podložce.", "Dole 2 vteřiny podrž.", "Nohu natahuj víc do dálky. Když se zvednou bedra, vrať se o krok zpátky."],
+  "Bird dog na čtyřech": ["Nataženou ruku a nohu drž 5 vteřin.", "Mezi opakováními se rukou ani kolenem nedotkni podložky.", "Do natažené ruky vezmi činku 1,5 kg, jen když nebolí rameno."],
+  "Unožování vleže na boku": ["Nahoře 2 vteřiny podrž a dolů jdi na 3 vteřiny.", "Přidej na 20 opakování.", "Dej si krátkou gumu kousek nad kolena."],
+  "Zanožování na čtyřech": ["Nahoře 2 vteřiny podrž a zatni zadek.", "Přidej na 20 opakování na každou nohu.", "Dej si krátkou gumu kousek nad kolena."],
+  "Boční plank na kolenou (sekundy)": ["Horní ruku natáhni ke stropu.", "Přidej jednu sérii navíc.", "Horní nohu natáhni a zvedni. Když bolí rameno, vrať se k lehčí verzi."],
+  "Plank o kuchyňskou linku (sekundy)": ["Ustup nohama o kousek dál.", "Střídavě zvedej jedno chodidlo na 2 vteřiny.", "Opři se o něco nižšího, co se nehne, třeba o pevnou lavičku ve fitku."],
+  "Plank s rukama na lavičce (sekundy)": ["Ustup nohama o kousek dál.", "Opři se o předloktí místo o dlaně.", "Zkus to na nižší lavičce nebo stepu."],
+  "Farmářská chůze s jednoručkami (sekundy)": ["Choď pomaleji a ramena drž dole.", "Vezmi o kousek těžší činky a čas zkrať na 20–30 vteřin."]
+};

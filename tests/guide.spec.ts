@@ -180,7 +180,7 @@ test.describe('Doma s gumou a činkami', () => {
   test('s lehkými činkami neradí přidat váhu', async ({ page }) => {
     const tip = (x: string) => tipOf(page, x);
     await open(page, done('2027-01-01'), 'D');
-    await expect(tip(n)).toContainText('Cvič pomaleji nebo přidej 2 opakování');
+    await expect(tip(n)).toContainText('Výborně! Dolů jdi na 3 vteřiny.');
     await expect(tip(band)).toContainText('silnější gumu');
     await expect(page.locator('.gx', { hasText: band })).not.toContainText('kg');
   });
