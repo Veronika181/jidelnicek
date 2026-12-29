@@ -353,5 +353,12 @@ window.EXAM_SRC = [
   ["Med a cukrovinky: vyhláška 490/2025", "https://www.zakonyprolidi.cz/cs/2025-490"],
   ["B12 u kojících veganek: Pediatrie pro praxi 2020", "https://www.pediatriepropraxi.cz/savepdfs/ped/2020/06/05.pdf"],
   ["B12 a rostlinná strava u dětí: Pediatrie pro praxi 2025", "https://www.pediatriepropraxi.cz/artkey/ped-202505-0005_rostlinne_stravovani_u_deti_-_prakticky_navod_pro_lekare.php"],
+  ["Nejvyšší bezpečný příjem vitaminů a minerálů: EFSA", "https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf"],
+  ["Spánek a příjem energie: studie 2022", "https://pubmed.ncbi.nlm.nih.gov/35129580/"],
+  ["Semaglutid a váha: studie 2021", "https://pubmed.ncbi.nlm.nih.gov/33567185/"],
+  ["Málo energie u sportovců: olympijský výbor 2023", "https://pubmed.ncbi.nlm.nih.gov/37752011/"],
+  ["Kreatin: ISSN 2017", "https://pubmed.ncbi.nlm.nih.gov/28615996/"],
+  ["Kofein a výkon: ISSN 2021", "https://pubmed.ncbi.nlm.nih.gov/33388079/"],
+  ["Jídlo kolem tréninku: ISSN 2017", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/"],
   ["Standard zkoušky 69-042-N", "https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard"]
 ];

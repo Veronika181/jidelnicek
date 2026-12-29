@@ -42,7 +42,7 @@ test('zkouška nanečisto má 24 otázek ze všech témat a pamatuje si nejlepš
   await expect(page.locator('#learn')).toContainText('Zkouška nanečisto by vyšla');
   const { study } = await stored(page);
   expect(study.exam).toBe(100);
-  expect(new Set(Object.keys(study).filter(k => k !== 'exam').map(k => k.split('.')[0])).size).toBe(12);
+  expect(new Set(Object.keys(study).filter(k => k !== 'exam').map(k => k.split('.')[0])).size).toBe(24);
 });
 
 test('cvičný klient zkontroluje výpočet a ukáže postup', async ({ page }) => {
@@ -62,4 +62,30 @@ test('cvičný klient zkontroluje výpočet a ukáže postup', async ({ page }) 
   await expect(page.locator('[data-clres="prot"]')).toContainText(`Vychází ${Math.round(kg * (loss ? 1.6 : 1.2))}`);
   await page.locator('#modal [data-client]').click();
   await expect(page.locator('#lres')).toBeEmpty();
+});
+
+test('témata do hloubky mají výklad, kvíz a nikde se neopakuje otázka', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(() => {
+    const S = (window as any).STUDY, D = S.filter((m: any) => m.deep), q = S.flatMap((m: any) => m.q.map((x: any) => x[0]));
+    return { n: D.length, ids: new Set(S.map((m: any) => m.id)).size, dup: q.filter((x: string, i: number) => q.indexOf(x) !== i),
+      short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 14 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
+  });
+  expect(r).toEqual({ n: 12, ids: 24, dup: [], short: [] });
+  await page.locator('[data-study="streva"]').click();
+  await expect(page.locator('#learn .smore h4')).toHaveCount(6);
+  await page.locator('#learn [data-squiz]').click();
+  await expect(page.locator('#learn')).toContainText('otázka 1 z 14');
+});
+
+test('slovníček je podle abecedy a vejde se na mobil', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await open(page);
+  const l = page.locator('#view details:has(.terms)');
+  await l.evaluateAll(a => a.forEach(x => { (x as HTMLDetailsElement).open = true; }));
+  const t = await page.locator('.terms dt').allTextContents();
+  expect(t).toEqual(t.slice().sort((a, b) => a.localeCompare(b, 'cs')));
+  expect(t.length).toBe(await page.evaluate(() => (window as any).TERMS.length));
+  expect(new Set(t).size).toBe(t.length);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });

@@ -1097,16 +1097,18 @@
         <ul class="llist">${L.filter(l => !learnTopic || l.t === learnTopic).map(l => { const r = S.learned[l.id]; return `<li><button type="button" data-lesson="${l.id}"><span aria-hidden="true">${T[l.t].icon}</span><span>${esc(l.name)}</span><span class="small muted">${r ? r.ok ? "✓ umím" : "🔁 zopakovat" : ""}</span></button></li>`; }).join("")}</ul></div>`;
       return;
     }
+    const mods = l => `<ul class="llist">${l.map(m => { const d = studyDone(m); return `<li><button type="button" data-study="${m.id}"><span aria-hidden="true">${m.icon}</span><span>${esc(m.name)}</span><span class="small muted">${d === m.q.length ? "✓ umím" : `${d} / ${m.q.length}`}</span></button></li>`; }).join("")}</ul>`;
     const all = M.reduce((x, m) => x + m.q.length, 0), ok = M.reduce((x, m) => x + studyDone(m), 0), bad = badQ().length;
     $("#view").innerHTML = head + `<div class="card"><h2>🎓 Příprava na výživovou poradkyni</h2>
-      <p class="small muted">${M.length} témat podle oficiální zkoušky. Umíš ${ok} z ${all} otázek.</p>
+      <p class="small muted">${M.length} témat ke zkoušce i nad její rámec. Umíš ${ok} z ${all} otázek.</p>
       <div class="lbar"><i style="width:${r0(ok / all * 100)}%"></i></div>
       <div class="row lchips"><button type="button" class="btn" data-exam>📝 Rychlá zkouška (24 otázek)</button>${bad ? `<button type="button" class="btn sec" data-badq>🔁 Moje chyby (${bad})</button>` : ""}</div>
       ${S.study.exam ? `<p class="small">Nejlepší zkouška nanečisto: <b>${S.study.exam} %</b>${S.study.exam >= 80 ? " ✓" : ", potřebuješ 80 %"}</p>` : ""}
-      <ul class="llist">${M.map(m => { const d = studyDone(m); return `<li><button type="button" data-study="${m.id}"><span aria-hidden="true">${m.icon}</span><span>${esc(m.name)}</span><span class="small muted">${d === m.q.length ? "✓ umím" : `${d} / ${m.q.length}`}</span></button></li>`; }).join("")}</ul></div>
+      <h3 class="pickh">Základ ke zkoušce</h3>${mods(M.filter(m => !m.deep))}<h3 class="pickh">Do hloubky</h3>${mods(M.filter(m => m.deep))}</div>
       <div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
-        <h3 class="pickh">Co bys řekla?</h3>${window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;
+        <h3 class="pickh">Co bys řekla?</h3>${window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+      <div class="card"><h2>📖 Slovníček pojmů</h2><p class="small muted">${window.TERMS.length} slov, která se ti u zkoušky hodí. Ťukni na písmeno.</p>${terms()}</div>`;
   }
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bank = id => [...window.STUDY, ...window.EXAM, window.MUSCLE_QUIZ].find(x => x.id === id);
@@ -1114,6 +1116,11 @@
   const badQ = () => [...window.STUDY, ...window.EXAM].flatMap(m => m.q.map((_, i) => `${m.id}.${i}`)).filter(id => S.study[id] === 0);
   const moreHTML = m => m.more ? `<h3 class="pickh">📖 Podrobný výklad</h3><div class="smore">${m.more.map(([h, t]) => `<h4>${esc(h)}</h4><p>${nbUnits(esc(t))}</p>`).join("")}</div>` : "";
   const moreParts = m => (m.more || []).map(([h, t]) => `<b>${esc(h)}.</b> ${esc(t)}`);
+  function terms() {
+    const by = {};
+    window.TERMS.slice().sort((a, b) => a[0].localeCompare(b[0], "cs")).forEach(t => { const c = t[0][0].toUpperCase(); (by[c] = by[c] || []).push(t); });
+    return Object.entries(by).map(([c, l]) => `<details class="xdet"><summary>${c} <span class="small muted">${l.length}</span></summary><dl class="terms">${l.map(([n, x]) => `<dt>${esc(n)}</dt><dd>${esc(x)}</dd>`).join("")}</dl></details>`).join("");
+  }
   function showStudy(id) {
     const m = window.STUDY.find(x => x.id === id), deep = m.more ? [] : window.EXAM.filter(e => e.old.some(o => o.startsWith(id + ".")));
     openLearn(`<div id="learn"><h2 tabindex="-1">${m.icon} ${esc(m.name)}</h2><ul class="snotes">${m.notes.map(n => `<li>${n}</li>`).join("")}</ul>${moreHTML(m)}
@@ -1183,7 +1190,7 @@
         <p class="small"><a href="https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard" target="_blank" rel="noopener">Oficiální požadavky a seznam zkoušejících</a></p></details>
       <div class="card"><h2>🖨️ Na papír</h2><div class="row lchips"><button type="button" class="btn sec" data-eprint="all">Vytisknout učivo</button><button type="button" class="btn sec" data-eprint="card">Prázdná karta klienta</button></div>
         <p class="small muted">Texty a otázky jsou připravené pro učení, nejsou to oficiální otázky a odborník je nekontroloval. Zákony se mění, před zkouškou si je ověř.</p>
-        <details class="xdet"><summary>Podle čeho je učivo zkontrolované</summary><p class="small">Celé učivo bylo 27. 12. 2026 přečtené a zákony a hlavní čísla porovnané s těmito zdroji. Ostatní, třeba anatomii a cvičení, si ověř v učebnici nebo kurzu. Zákony se mění, před zkouškou si přes odkazy zkontroluj, že platí stejné znění.</p><ul class="small srcs">${window.EXAM_SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details></div>`;
+        <details class="xdet"><summary>Podle čeho je učivo zkontrolované</summary><p class="small">Zákony a hlavní čísla základního učiva byly 27. 12. 2026 porovnané s těmito zdroji. U témat Do hloubky byly 29. 12. 2026 ověřené jen dávky vitaminů a minerálů a několik studií. Ostatní, třeba anatomii a cvičení, si ověř v učebnici nebo kurzu. Zákony se mění, před zkouškou si přes odkazy zkontroluj, že platí stejné znění.</p><ul class="small srcs">${window.EXAM_SRC.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></details></div>`;
   }
   const nbUnits = s => s.replace(/(\d) (?=(?:%|g|kg|mg|µg|kcal|ml|l|cm|°C|\d{3})(?![\wá-ž]))/g, "$1\u00a0"); // číslo a jednotka zůstanou na jednom řádku
   function showCriterion(id) {
@@ -1466,8 +1473,8 @@
     if (d.squiz) { const m = bank(d.squiz); return startQuiz(m.name, shuffle(m.q.map((_, i) => `${m.id}.${i}`))); }
     if (d.lesson) return showLesson(d.lesson);
     if (d.study) return showStudy(d.study);
-    if (d.exam != null) { // z každého tématu dvě otázky
-      return startQuiz("Zkouška nanečisto", shuffle(window.STUDY.flatMap(m => shuffle(m.q.map((_, i) => `${m.id}.${i}`)).slice(0, 2))), true);
+    if (d.exam != null) { // z každého ze 24 témat jedna otázka
+      return startQuiz("Zkouška nanečisto", shuffle(window.STUDY.map(m => shuffle(m.q.map((_, i) => `${m.id}.${i}`))[0])), true);
     }
     if (d.badq != null) return startQuiz("Moje chyby", shuffle(badQ()));
     if (d.lpart) learnPart = d.lpart; else learnTopic = d.ltopic;
