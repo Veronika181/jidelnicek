@@ -91,3 +91,19 @@ window.CIRCUITS = [
     ["Boxování do vzduchu", "Stůj pevně, břicho zpevněné. Střídej ruce a lokty nepropínej.", "RL"],
     ["Zakopávání ve stoje", "Střídavě zvedej patu k zadku a ruce přitahuj k tělu.", "K"]] }
 ];
+// Týdenní výzvy: kolikrát za týden (n) to splnit. Pořadí určuje, která je na řadě, nové přidávej na konec.
+window.CHALLENGES = [
+  { id: "po-obede", i: "🚶", name: "Po jídle se 10 minut projdi", n: 3, why: "Venku nebo na pásu, obojí se počítá." },
+  { id: "zelenina", i: "🥦", name: "K večeři si přidej zeleninu navíc", n: 4, why: "Stačí hrst okurky nebo papriky. Zasytí a skoro nic nestojí." },
+  { id: "vecer", i: "📦", name: "Večer si nachystej jídlo na zítra", n: 4, why: "Ráno pak nemusíš nic řešit." },
+  { id: "voda", i: "💧", name: "Vypij 8 sklenic vody", n: 4, why: "Měj láhev pořád na očích." },
+  { id: "obrazovka", i: "📵", name: "Jedno jídlo bez telefonu a televize", n: 5, why: "Líp poznáš, kdy už máš dost." },
+  { id: "pomalu", i: "🐢", name: "U oběda seď aspoň 15 minut", n: 4, why: "Pocit sytosti přichází se zpožděním." },
+  { id: "spanek", i: "😴", name: "Jdi spát o půl hodiny dřív", n: 4, why: "Po špatném spánku bývá větší chuť na sladké." },
+  { id: "odskrtat", i: "✅", name: "Odškrtni všech 5 jídel", n: 5, why: "I když sníš něco jiného, zapiš to. Uvidíš, kde to drhne." },
+  { id: "protazeni", i: "🧘", name: "5 minut se protáhni", n: 3, why: "Sestavu s časovačem máš ve Fitku." },
+  { id: "sladke", i: "🍫", name: "Den bez sladkého navíc", n: 4, why: "Sladké z jídelníčku se nepočítá, to je v plánu." },
+  { id: "vstan", i: "🪑", name: "U počítače každou hodinu vstaň", n: 4, why: "Stačí dojít si pro vodu." },
+  { id: "schody", i: "🪜", name: "Místo výtahu jdi po schodech", n: 4, why: "Když bolí kolena, vyměň výzvu za jinou." },
+  { id: "radost", i: "💛", name: "Napiš si jednu věc, která se povedla", n: 5, why: "Třeba do Poznámek k týdnu." }
+];

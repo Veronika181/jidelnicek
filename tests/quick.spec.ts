@@ -34,7 +34,7 @@ test.describe('Rychlé přidání drobností', () => {
   test('na úzkém telefonu nepřetéká', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openApp(page);
-    await expect(page.locator('.quickx')).toBeVisible();
+    await expect(page.locator('.extra .quickx')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });
