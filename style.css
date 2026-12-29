@@ -991,6 +991,13 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 }
 @media (min-width: 900px) { .tabs button.active .ico { background: none; } }
 /* podrobný výklad ve Vzdělávání */
+.lfind { margin-bottom: 10px; }
+.lfind .inp { width: 100%; }
+.fhide { display: none !important; }
+.fsnip { display: block; font-size: 14px; color: var(--muted); font-weight: 400; line-height: 1.45; }
+.fsnip mark { background: var(--accent-bg); color: var(--text); border-radius: 4px; padding: 0 2px; }
+.fterm { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.smore h4 { scroll-margin-top: 12px; }
 .terms { margin: 6px 0 0; }
 .terms dt { font-weight: 600; }
 .terms dd { margin: 0 0 10px; line-height: 1.5; }

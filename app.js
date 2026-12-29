@@ -1083,7 +1083,46 @@
   // Záložka Vzdělávání: krátké lekce pro sebe a příprava na zkoušku výživové poradkyně
   let learnPart = "lessons", QZ = null;
   const studyDone = m => m.q.filter((_, i) => S.study[`${m.id}.${i}`] === 1).length;
+  // Hledání v celém Vzdělávání: bez háčků, na velikosti písmen nezáleží a koncovka slova se odřízne (železo najde i železa, cukrovka i cukrovce)
+  let learnQ = "";
+  const stems = q => fold(q).split(/[^a-z0-9]+/).filter(Boolean).map(w => new RegExp("(^|[^a-z0-9])" + (w.length < 3 ? w + "(?![a-z0-9])" : w.length > 3 ? w.slice(0, 3) + w.slice(3).replace(/[aeiouy]+$/, "").replace(/k$/, "[kc]") : w)));
+  const plain = s => s.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+  function snippet(t, re) {
+    const f = fold(t), m = f.length === t.length && re.map(r => r.exec(f)).filter(Boolean).map(x => ({ index: x.index + x[1].length })).sort((a, b) => a.index - b.index)[0];
+    if (!m) return esc(t.slice(0, 140)) + (t.length > 140 ? "…" : "");
+    const a = m.index < 60 ? 0 : t.lastIndexOf(" ", m.index - 40) + 1, z = m.index + (/^[a-z0-9]+/.exec(f.slice(m.index)) || [""])[0].length, e = z + 100 >= t.length ? t.length : t.lastIndexOf(" ", z + 100);
+    return `${a ? "…" : ""}${esc(t.slice(a, m.index))}<mark>${esc(t.slice(m.index, z))}</mark>${esc(t.slice(z, Math.max(e, z)))}${e < t.length ? "…" : ""}`;
+  }
+  function findLearn(q) {
+    const re = stems(q); if (!re.length) return [];
+    const S3 = window.STUDY, E = window.EXAM, go = (a, id, n, t, h) => ({ n, t, a, id, h });
+    const text = (a, m) => [go(a, m.id, m.name, m.notes.map(plain).join(" ")), ...(m.more || []).map(([h, t]) => go(a, m.id, h, t, h))];
+    const groups = [["📖 Pojmy", window.TERMS.map(([n, t]) => ({ n, t }))],
+      ["📘 Výklad", [...S3.flatMap(m => text("study", m)), ...E.flatMap(m => text("ew", m))]],
+      ["📚 Lekce", window.LESSONS.map(l => go("lesson", l.id, l.name, [...l.p, l.tip].join(" ")))],
+      ["💪 Svaly", window.MUSCLES.map(m => go("muscle", m.id, m.name, `${m.lat}. ${m.where} ${m.does} ${m.err} ${m.stretch}`))],
+      ["🗣️ Ústní otázky", window.ORAL.map(o => go("eo", o.id, o.q, o.a.join(" ")))],
+      ["❓ Otázky z testů", [...S3, ...E, window.MUSCLE_QUIZ].flatMap(m => m.q.map(x => ({ n: x[0], t: `${x[1][0]}. ${x[2]}`, ask: 1 })))]];
+    const hit = s => { const f = fold(s); return re.every(r => r.test(f)); };
+    return groups.map(([g, l]) => [g, l.filter(x => hit(x.n + " " + x.t)).map(x => ({ ...x, top: hit(x.n) })).sort((a, b) => b.top - a.top)]).filter(g => g[1].length)
+      .map(([g, l]) => [g, l.map(x => x.ask ? `<li><details class="case"><summary>${esc(x.n)}</summary><p>${nbUnits(esc(x.t))}</p></details></li>`
+        : x.a ? `<li><button type="button" data-${x.a}="${x.id}"${x.h ? ` data-fh="${esc(x.h)}"` : ""}><span><b>${esc(x.n)}</b><span class="fsnip">${snippet(x.t, re)}</span></span></button></li>`
+        : `<li class="fterm"><b>${esc(x.n)}</b><span class="fsnip">${esc(x.t)}</span></li>`)]);
+  }
+  function drawFind() {
+    const on = fold(learnQ).length > 1, box = $("#lfound");
+    [...$("#view").children].forEach(x => { if (!x.classList.contains("lfind") && x !== box) x.classList.toggle("fhide", on); });
+    if (!on) { box.innerHTML = ""; return; }
+    const g = findLearn(learnQ), n = g.reduce((x, y) => x + y[1].length, 0), ul = l => `<ul class="llist lfl">${l.join("")}</ul>`;
+    box.innerHTML = `<div class="card"><p class="small muted" role="status">${n ? `Nalezeno: ${n}` : "Nic jsem nenašla. Zkus jiné nebo kratší slovo."}</p>${g.map(([h, l]) => `<h3 class="pickh">${h} <span class="small muted">${l.length}</span></h3>${ul(l.slice(0, 5))}${l.length > 5 ? `<details class="xdet"><summary>Ukázat dalších ${l.length - 5}</summary>${ul(l.slice(5))}</details>` : ""}`).join("")}</div>`;
+  }
+  $("#view").addEventListener("input", e => { if (e.target.id === "lq") { learnQ = e.target.value; drawFind(); } });
   function renderLearn() {
+    learnView();
+    $("#view").insertAdjacentHTML("afterbegin", `<div class="lfind"><input class="inp search" id="lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Hledat, třeba železo" aria-label="Hledat ve Vzdělávání" value="${esc(learnQ)}"></div><div id="lfound"></div>`);
+    drawFind();
+  }
+  function learnView() {
     const L = window.LESSONS, T = window.LESSON_TOPICS, M = window.STUDY, done = L.filter(l => S.learned[l.id]).length, nx = nextLesson();
     const head = `<div class="viewbar"><div class="seg lseg" role="group" aria-label="Co se učit"><button type="button" data-lpart="lessons" class="${learnPart === "lessons" ? "on" : ""}">Lekce</button><button type="button" data-lpart="study" class="${learnPart === "study" ? "on" : ""}">Výživa</button><button type="button" data-lpart="muscles" class="${learnPart === "muscles" ? "on" : ""}">Svaly</button><button type="button" data-lpart="exam" class="${learnPart === "exam" ? "on" : ""}">Zkouška</button></div></div>`;
     if (learnPart === "exam") { $("#view").innerHTML = head + examHTML(); return; }
@@ -1479,6 +1518,11 @@
     if (d.badq != null) return startQuiz("Moje chyby", shuffle(badQ()));
     if (d.lpart) learnPart = d.lpart; else learnTopic = d.ltopic;
     renderLearn(); $(d.lpart ? `[data-lpart="${learnPart}"]` : `[data-ltopic="${learnTopic}"]`).focus();
+  });
+  // Výsledek hledání z podrobného výkladu: otevře téma rovnou u toho odstavce
+  $("#view").addEventListener("click", e => {
+    const b = e.target.closest("[data-fh]"), h = b && [...document.querySelectorAll("#learn .smore h4")].find(x => x.textContent === b.dataset.fh); if (!h) return;
+    h.tabIndex = -1; h.focus(); h.scrollIntoView({ block: "start" });
   });
   $("#modal").addEventListener("close", () => { if (S.tab === "learn") renderLearn(); });
   function showLesson(id) {
