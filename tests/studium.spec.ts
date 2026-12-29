@@ -71,7 +71,7 @@ test('témata do hloubky mají výklad, kvíz a nikde se neopakuje otázka', asy
     return { n: D.length, ids: new Set(S.map((m: any) => m.id)).size, dup: q.filter((x: string, i: number) => q.indexOf(x) !== i),
       short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 14 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
   });
-  expect(r).toEqual({ n: 12, ids: 24, dup: [], short: [] });
+  expect(r).toEqual({ n: 16, ids: 28, dup: [], short: [] });
   await page.locator('[data-study="streva"]').click();
   await expect(page.locator('#learn .smore h4')).toHaveCount(6);
   await page.locator('#learn [data-squiz]').click();

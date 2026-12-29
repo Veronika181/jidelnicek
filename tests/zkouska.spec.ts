@@ -156,7 +156,7 @@ test('tisk učiva obsahuje plán, písemné i ústní body', async ({ page }) =>
   await open(page);
   await page.locator('[data-eprint="all"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).printed)).toBe(true);
-  expect(await page.locator('#report section').count()).toBe(1 + 18 + 19 + 32 + 20);
+  expect(await page.locator('#report section').count()).toBe(1 + 18 + 23 + 32 + 20);
 });
 
 for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a je přístupná (${theme})`, async ({ page }) => {

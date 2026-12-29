@@ -47,7 +47,7 @@ test.describe('Úprava tréninku', () => {
     await gym(page);
     await card(page, 'Přítahy horní kladky').getByLabel('Váha kg').fill('17.5');
     await card(page, 'Leg press').getByRole('button', { name: 'Vyměnit' }).click();
-    await expect(page.locator('.pickh').first()).toHaveText('Nohy a zadek');
+    await expect(page.locator('#modal .pickh').first()).toHaveText('Nohy a zadek');
     await expect(page.locator('[data-pick="Zakopávání na stroji"]')).toHaveCount(0); // už v tréninku je
     await page.locator('[data-pick="Předkopávání na stroji"]').click();
     await expect(page.locator('.gx').first()).toContainText('Předkopávání na stroji');
@@ -90,7 +90,7 @@ test.describe('Celé tělo', () => {
     await gym(page, { train: { A: ['Leg press', 'Přítahy horní kladky k hrudníku', 'Tlaky na hrudník na stroji', 'Mrtvý brouk'], B: [] } });
     await expect(page.locator('.gbody')).toContainText('Chybí: ramena');
     await page.locator('.gpart.miss').click();
-    await expect(page.locator('.pickh').first()).toHaveText('Hrudník a ramena');
+    await expect(page.locator('#modal .pickh').first()).toHaveText('Hrudník a ramena');
     await page.locator('[data-pick="Tlaky na ramena na stroji"]').click();
     await expect(page.locator('.gbody')).toContainText('Procvičíš celé tělo');
   });

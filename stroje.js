@@ -414,3 +414,50 @@ window.HOME_GEAR = {
   skip: "pásy na zpocení břicha, vibrační plošiny, kolečko na břicho a zatím i švihadlo a závaží na kotníky. Skoky a tahání za kotníky zbytečně zatíží klouby.",
   safe: "Gumu před každým cvičením prohlédni, natržená může prasknout. Úchyt dej do dveří, které se zavírají směrem k tobě, zamkni je a nejdřív za něj zkusmo zatáhni."
 };
+// Krátké sestavy s časovačem: [cvik, jak na to, místa jako v PAINS]. Cvik na místo, které dnes bolí, se vynechá.
+window.ROUTINES = [
+  { id: "fitko", icon: "🔥", name: "Rozcvička před cvičením", when: "Po 5 minutách chůze, před první sérií. Hodí se před fitko i před cvičení doma.", sec: 25, moves: [
+    ["Kroužení rameny", "Ramena velkým obloukem dozadu, ruce volně. V půlce změň směr.", "R"],
+    ["Otevírání hrudníku", "Natáhni ruce před sebe, pak je rozpaž a jemně stáhni lopatky k sobě. Střídej plynule.", "R"],
+    ["Otáčení trupu", "Stoj na šířku boků, ruce zkřížené na prsou. Pomalu se otáčej ze strany na stranu.", "B"],
+    ["Kroužení kyčlemi", "Ruce v bok, dělej boky velký kruh. V půlce změň směr.", "YB"],
+    ["Houpání nohou", "Jednou rukou se drž stroje nebo zdi. Volně houpej nohou dopředu a dozadu, v půlce nohy vyměň.", "Y"],
+    ["Předklon s rovnými zády", "Mírně pokrč kolena, pošli zadek dozadu a záda drž rovná. Pak se silou zadku postav.", "BY"],
+    ["Dřepy do půlky", "Zadek pošli dozadu jako na židli, stačí do půlky. Paty drž na zemi.", "KY"],
+    ["Výpony na špičky", "Pomalu nahoru na špičky a pomalu dolů. Přidrž se, ať nevrávoráš.", "T"]
+  ] },
+  { id: "rano", icon: "☀️", name: "Ranní rozhýbání", when: "Hned po ránu, klidně v pyžamu. Bez věcí a bez skákání.", sec: 30, moves: [
+    ["Protažení do výšky", "Natáhni ruce nad hlavu, jako bys chtěla dosáhnout na strop. Dýchej do břicha.", "R"],
+    ["Úklony do stran", "Jedna ruka v bok, druhá nad hlavou. Jemně se ukloň a vystřídej strany.", "BR"],
+    ["Kolébání hlavou", "Bradu volně k hrudníku a pomalu od ramene k rameni. Hlavu nezakláněj.", "C"],
+    ["Kočičí hřbet ve stoje", "Opři ruce o stehna. S výdechem záda vyhrb, s nádechem je narovnej.", "B"],
+    ["Zvedání kolen na místě", "Střídavě zvedej kolena, jak je to příjemné. Ruce jdou s tebou.", "KY"],
+    ["Kroužení kotníky", "Drž se židle, zvedni nohu a kruž chodidlem. V půlce nohy vyměň.", "T"],
+    ["Pomalé dřepy k židli", "Sedni si zlehka na okraj židle a zase vstaň. Kolena míří za špičkami.", "KY"]
+  ] },
+  { id: "pocitac", icon: "💻", name: "Pauza u počítače", when: "Jednou nebo dvakrát za pracovní den, když tě táhne krk nebo záda.", sec: 25, moves: [
+    ["Vstaň a protřepej se", "Vstaň, protřepej ruce a nohy a párkrát se zhluboka nadechni.", ""],
+    ["Zasunutí brady", "Dívej se rovně a posuň bradu rovně dozadu, jako bys dělala dvojitou. Chvíli drž a povol.", "C"],
+    ["Ucho k rameni", "Hlavu nakloň k jednomu rameni, druhé rameno nech dole. V půlce vystřídej.", "C"],
+    ["Lopatky k sobě", "Lokty u těla, stáhni lopatky dozadu a dolů, dvě vteřiny drž a povol.", "R"],
+    ["Hrudník ve dveřích", "Předloktí opři o rám dveří a jemně vykroč, až ucítíš tah na prsou.", "R"],
+    ["Protažení zápěstí", "Natáhni ruku před sebe a druhou jemně přitáhni prsty k sobě. V půlce vystřídej.", "Z"],
+    ["Protažení boků ve výkroku", "Udělej krok dozadu, zadní nohu nech nataženou a zadek stáhni. V půlce vystřídej.", "KY"]
+  ] },
+  { id: "vecer", icon: "🌙", name: "Večerní uvolnění", when: "Před spaním na podložce nebo na koberci. Všechno pomalu a s dechem.", sec: 40, moves: [
+    ["Kolena k hrudníku", "Lehni si na záda a přitáhni kolena k sobě, jak je to příjemné. Dýchej do beder.", "KY"],
+    ["Kolena ze strany na stranu", "Vleže pokrč nohy a pomalu je pokládej na jednu a na druhou stranu. Ramena nech na zemi.", "BY"],
+    ["Protažení zadku", "Vleže dej kotník přes druhé koleno a přitáhni si stehno k sobě. V půlce nohy vyměň.", "KY"],
+    ["Protažení zadní strany stehna", "Vleže zvedni nohu a drž ji pod kolenem nebo ručníkem. V půlce nohy vyměň.", "YB"],
+    ["Poloha dítěte", "Klekni si, sedni na paty a natáhni ruce dopředu. Když to tlačí v kolenou, zůstaň vleže.", "KYT"],
+    ["Klidné dýchání", "Lehni si, ruku na břicho. Nádech nosem na 4, výdech pusou na 6.", ""]
+  ] },
+  { id: "kycle", icon: "🧘", name: "Kyčle a záda", when: "V den volna nebo po dlouhém sezení. Potřebuješ jen podložku.", sec: 40, moves: [
+    ["Kočka a kráva", "Na čtyřech: s výdechem záda vyhrb, s nádechem je pusť dolů. Pomalu.", "KZB"],
+    ["Zvedání pánve vleže", "Lehni si, pokrč nohy, stáhni zadek a zvedni pánev. Nahoře chvíli drž.", "Y"],
+    ["Mrtvý brouk", "Na zádech, ruce a kolena nahoře. Střídavě natahuj protilehlou ruku a nohu, bedra drž na zemi.", ""],
+    ["Protažení kyčle v kleku", "Jedno koleno na podložce, druhá noha vepředu. Podsaď pánev a jemně se posuň dopředu. V půlce vystřídej.", "KY"],
+    ["Otevírání knihy", "Lehni si na bok s pokrčenými koleny. Horní ruku opiš obloukem za sebe a hrudník otoč ke stropu. V půlce vystřídej.", "RB"],
+    ["Žabka vsedě", "Sedni si, chodidla k sobě a kolena volně do stran. Záda měj rovná.", "KY"]
+  ] }
+];

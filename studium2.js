@@ -58,5 +58,17 @@ window.CASES = [
   ["Mladá klientka s nízkou váhou říká, že je tlustá, a skoro nejí.", "Neper se s ní o váhu a nedávej jí dietu. Klidně řekni, že máš starost o její zdraví, a doporuč lékaře a psychologa. U nezletilé zapoj rodiče."],
   ["Klient má v dotazníku krev ve stolici a únavu.", "Jídelníček odlož a pošli ho co nejdřív k lékaři. Zapiš si do karty, že jsi to doporučila."],
   ["Klientka pracuje na směny a v noci se přejídá.", "Naplánujte hlavní jídlo před směnou, lehčí jídlo v noci a připravené krabičky. Hlídejte kávu v druhé půlce směny a spánek."],
-  ["Klient se ptá, který spalovač tuku si má koupit.", "Řekni po pravdě, že účinek je malý nebo žádný a některé mají rizika. Vysvětli, že víc udělá deficit, bílkoviny, kroky a spánek."]
+  ["Klient se ptá, který spalovač tuku si má koupit.", "Řekni po pravdě, že účinek je malý nebo žádný a některé mají rizika. Vysvětli, že víc udělá deficit, bílkoviny, kroky a spánek."],
+  ["Klient tvrdí, že jí 1 200 kcal a přibírá.", "Neobviňuj ho ze lhaní. Řekni, že odhad jídla je těžký pro každého. Projděte tři běžné dny i s nápoji, oleji a ochutnáváním a domluvte se na vážení jídla na pár dní."],
+  ["Klientka chce plán bez jediného sacharidu.", "Zeptej se, co od toho čeká. Vysvětli, že hubne deficit energie, a nabídni menší přílohu a víc vlákniny. Když trvá na svém, ať to probere s lékařem, hlavně při lécích."],
+  ["Klient přinesl krevní testy a chce, abys je vyložila.", "Diagnózu z nich nedělej. Zeptej se, co mu k nim řekl lékař, a s jeho doporučením pak pracujte v jídelníčku."],
+  ["Maminka chce dietu pro osmiletého syna.", "Hubnoucí dietu dítěti nesestavuj a neváž ho před ostatními. Doporuč dětského lékaře. Rodině můžeš pomoct se společným jídlem, pitím vody a pohybem."],
+  ["Klientka oznámí, že je těhotná.", "Pogratuluj a hubnutí hned zastav. Doporuč, ať o jídle a doplňcích mluví s lékařem, a proberte bezpečnost potravin a pravidelné jídlo."],
+  ["Klient nepřišel už podruhé a neomluvil se.", "Napiš krátce a bez výčitek, zeptej se, jestli chce pokračovat. Připomeň podmínky ze smlouvy. Může za tím být stud, že se plán nedaří."],
+  ["Klientka pláče, že zase všechno pokazila.", "Nejdřív ji vyslechni. Potom oddělte jeden den od celku a najděte, co se povedlo. Domluvte nejmenší možný krok na zítra. Když je smutek dlouhý a silný, doporuč odborníka."],
+  ["Klient bere warfarin a chce jíst víc zeleniny.", "Zeleninu nezakazuj. Příjem vitaminu K má být stálý, proto ať změnu předem probere s lékařem, který mu hlídá krev."],
+  ["Klientka chce tvůj názor na čaj na hubnutí ze sítí.", "Podívejte se spolu na složení a na to, co výrobce opravdu tvrdí. Projímavé byliny berou vodu, ne tuk. Pozor na léky, které bere."],
+  ["Klient sedí celý den a nemá čas na sport.", "Začněte tím, co se vejde: deset minut chůze po obědě a telefonáty ve stoje. Domluvte jednu věc a kdy přesně ji udělá."],
+  ["Klientka má rozpočet 1 500 Kč na jídlo na týden pro dva.", "Stav na luštěninách, vejcích, tvarohu, mražené zelenině, bramborách a kuřecích stehnech. Naplánujte vaření na dva dny, ať se nic nevyhodí."],
+  ["Známá chce jídelníček zadarmo a hned.", "Přátelsky nastav hranici. Nabídni krátkou obecnou radu, nebo spolupráci za stejných podmínek jako ostatním, i s dotazníkem."]
 ];
