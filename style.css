@@ -1161,3 +1161,5 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #runner .cue { margin: 12px 0 0; font-weight: 600; text-align: center; }
 #beltToday { background: var(--accent-bg); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
 #beltToday .row { margin-top: 8px; }
+.beltvoice { min-height: 44px; flex-wrap: nowrap; margin: 6px 0; }
+#beltSet label { display: inline-flex; align-items: center; gap: 6px; }
