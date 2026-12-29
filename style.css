@@ -1012,3 +1012,20 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .airown input { width: 22px; height: 22px; flex: none; }
 .airtable { max-width: none; }
 .airtable td + td { white-space: nowrap; padding-left: 10px; vertical-align: top; }
+
+/* ---------- měsíc v kostce ---------- */
+.mcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0 8px; }
+.mcal > span { display: flex; flex-direction: column; align-items: center; min-height: 50px; padding: 3px 0; border: 1px solid transparent; border-radius: 8px; line-height: 1.15; }
+.mcal > .mh { min-height: 0; font-size: 12px; color: var(--muted); }
+.mcal small { font-size: 12px; color: var(--muted); }
+.mcal i { font-style: normal; font-size: 13px; }
+.mcal .md-full { background: var(--green-bg); border-color: var(--green-line); }
+.mcal .md-full b { color: var(--green); }
+.mcal .md-part, .mcal .md-none, .mcal .md-off { border-color: var(--line); }
+.mcal .now { outline: 2px solid var(--green); }
+@media print {
+  #report .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+  #report .stat { border: 1px solid #bbb; border-radius: 6px; padding: 6px 10px; background: #fff; }
+  #report .stat .v, #report .stat .l, #report .mcal *, #report .muted { color: #000; }
+  #report .mcal > span:not(.mh) { background: #fff; }
+}

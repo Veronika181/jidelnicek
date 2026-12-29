@@ -1532,6 +1532,11 @@
     if (t.dataset.pause != null) return showPause();
     if (t.dataset.resume != null) return endPause();
     if (t.dataset.sumnav != null) { sumMon = shownSumMonday() + (+t.dataset.sumnav) * 7 * DAY_MS; const c = $("#sumcard"); if (c) c.innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(sumMon)}`; return; }
+    if (t.dataset.monthnav != null) {
+      const d = t.dataset.monthnav; sumMonth = monthStart(shownMonth(), +d); $("#monthcard").outerHTML = monthCard();
+      const x = $(`#monthcard [data-monthnav="${d}"]`); return (x.disabled ? $(`#monthcard [data-monthnav="${-d}"]`) : x).focus();
+    }
+    if (t.dataset.monthprint != null) { const m = shownMonth(); return printHTML(`<header class="rp-head"><h1>${monthName(m)}</h1><div>Měsíc v kostce</div></header>${monthHTML(m)}`); }
     if (t.dataset.sumhide != null) { S.sumSeen = iso(defaultSumMonday()); save(true); return render(); }
     if (t.dataset.sumshow != null) { S.sumSeen = iso(defaultSumMonday()); save(true); sumMon = null; render(); $("#modalBody").innerHTML = `<h2>Týden v kostce</h2>${summaryHTML(defaultSumMonday())}`; return $("#modal").showModal(); }
     if (t.dataset.fm) { foodMode = t.dataset.fm; return render(); }
@@ -2334,7 +2339,7 @@ Prázdné = vrátit původní odhad.`, per);
     }
     if (!modes.length) { const pl = planLine(ws, goal); right += `<div class="card"><h2>Vývoj váhy</h2>${pl ? `<div class="chart" id="planChart"></div><div class="legend small muted"><span><i class="lg-dash"></i>plán podle tvého cíle</span>${ws.length ? `<span><i class="lg-line"></i>první vážení</span>` : ""}</div>` : ""}<p class="small muted">Graf tvojí váhy se ukáže po druhém vážení.${pl ? " Zatím vidíš, jak by to mohlo jít. Skutečnost bude kolísat a obvykle se časem zpomalí." : ""}</p></div>`; }
     right += habitCards();
-    left += calibCard() + summaryCard() + adherenceCard() + badgesCard();
+    left += calibCard() + summaryCard() + monthCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
     right += measuresCard() + `<div class="card" id="photos"></div>`;
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
@@ -2788,6 +2793,87 @@ Prázdné = vrátit původní odhad.`, per);
     const today = tOf(todayISO()), wd = new Date(today).getDay(); if (wd !== 0 && wd !== 1) return "";
     const mon = defaultSumMonday(); if (S.sumSeen === iso(mon) || mon < P.start || [0, 1, 2, 3, 4, 5, 6].every(i => pauseOn(iso(mon + i * DAY_MS)))) return "";
     return `<div class="card notice small"><span>📊 Shrnutí týdne ${fmtDM(mon)}–${fmtDM(mon + 6 * DAY_MS)} je hotové.</span><button class="btn" data-sumshow>Ukázat</button><button class="btn sec" data-sumhide>Skrýt</button></div>`;
+  }
+
+  // ---------- měsíc v kostce ----------
+  const monthStart = (t, n = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + n, 1, 12).getTime(); };
+  let sumMonth = null;
+  // Prvních pět dní se ukazuje ještě minulý měsíc, ať je co zhodnotit
+  function shownMonth() {
+    const now = tOf(todayISO()), first = monthStart(planInfo().start), def = new Date(now).getDate() <= 5 ? monthStart(now, -1) : monthStart(now);
+    return Math.min(monthStart(now), Math.max(first, sumMonth == null ? def : sumMonth));
+  }
+  function monthSummary(m) {
+    const today = tOf(todayISO()), start = planInfo().start, end = addDays(monthStart(m, 1), -1), a = iso(m), b = iso(end), T = targets();
+    const plan = [...new Set(gymDayList().concat(trainerDayList()))], R = { m, end, done: end < today, cells: [], days: 0, meals: 0, planned: 0, full: 0, water: 0, off: 0, gymPlan: 0, kcal: 0, T };
+    for (let t = m; t <= end; t = addDays(t, 1)) {
+      const k = iso(t), c = { t, k, st: "", gym: S.workouts.some(w => isGymW(w) && w.date === k) }; R.cells.push(c);
+      if (t < start || t > today) continue;
+      if (pauseOn(k)) { c.st = "off"; R.off++; continue; }
+      const d = planDay(t); if (!d) continue;
+      const DE = dayEaten(k, d), full = DE.n >= d.meals.length;
+      if (t === today && !full) { c.st = DE.n ? "part" : ""; continue; } // dnešek se počítá, až bude celý
+      c.st = full ? "full" : DE.n ? "part" : "none";
+      R.days++; R.meals += DE.n; R.planned += d.meals.length; R.water += S.water[k] || 0;
+      if (full) { R.full++; R.kcal += DE.kcal; }
+      if (plan.includes((new Date(t).getDay() + 6) % 7)) R.gymPlan++;
+    }
+    if (!plan.length) R.gymPlan = Math.round(R.days / 7 * 2);
+    // Změna od posledního zápisu před měsícem, jinak od prvního zápisu v měsíci
+    const diff = (l, key) => { const v = l.filter(x => x[key] != null), i = v.filter(x => x.date >= a && x.date <= b), to = i[i.length - 1], from = v.filter(x => x.date < a).pop() || i[0]; return to && from !== to ? { d: to[key] - from[key], to: to[key], n: Math.round((tOf(to.date) - tOf(from.date)) / DAY_MS) } : to ? { d: null, to: to[key] } : null; };
+    const ms = [...S.measures].sort((x, y) => x.date.localeCompare(y.date)), inM = S.workouts.filter(w => w.date >= a && w.date <= b);
+    R.kg = diff(sortedWeights(), "kg"); R.meas = MEAS_SER.map(([k, l]) => [l, diff(ms, k)]).filter(x => x[1] && x[1].d != null);
+    R.gyms = inM.filter(isGymW).length; R.home = inM.length - R.gyms; R.walked = walkMin(a, b);
+    const old = records(S.workouts.filter(w => w.date < a)), now = records(inM);
+    R.rec = Object.keys(now).filter(n => old[n] && now[n].v > old[n].v).map(n => `${n.replace(/ \(.*\)$/, "")} ${recStr(n, now[n].v)}`);
+    return R;
+  }
+  function monthTip(R) {
+    const pace = R.kg && R.kg.d != null && R.kg.n >= 14 ? -R.kg.d / R.kg.n * 7 : null, wg = Math.round(walkGoal(R.m) / 7 * R.days);
+    if (pace > 1.2) return "Hubneš hodně rychle. Nevynechávej jídla, hlavně maso, skyr a tvaroh. Když jsi unavená, poraď se s lékařem.";
+    if (!R.kg) return "Zvaž se aspoň jednou týdně, ať je vidět, jak to jde.";
+    if (pct(R.meals, R.planned) < 70) return "Odškrtávej si jídla každý den, i ta nepovedená. Pak bude vidět, co změnit.";
+    if (pace != null && pace <= 0 && R.kg.n >= 21) return "Váha tenhle měsíc neklesla. Podívej se na jídla navíc a na to, jestli porce sedí na gramy.";
+    if (R.gyms < R.gymPlan * .75) return `Naplánuj si tréninky dopředu. Tenhle měsíc jich bylo ${R.gyms} z ${R.gymPlan}.`;
+    if (R.walked < wg * .75) return "Přidej chůzi. Stačí 15 minut v pracovní den.";
+    if (R.water / R.days < 6) return "Pij víc vody. Měj láhev pořád na očích.";
+    return "Pokračuj stejně, tohle funguje.";
+  }
+  const monthName = m => { const d = new Date(m), n = MONTHS[d.getMonth()]; return `${n[0].toUpperCase()}${n.slice(1)} ${d.getFullYear()}`; };
+  const DAY_ST = { full: ["✓", "celý podle plánu"], part: ["◐", "jen část jídel"], none: ["–", "nic odškrtnuté"], off: ["⏸", "pauza"] };
+  function monthHTML(m) {
+    const R = monthSummary(m), chg = (x, u) => (x < 0 ? "−" : x > 0 ? "+" : "±") + r1(Math.abs(x)) + " " + u;
+    const st = (v, l, good) => `<div class="stat"><div class="v${good ? " good" : ""}">${v}</div><div class="l">${l}</div></div>`;
+    const P = R.done && monthStart(R.m, -1) >= monthStart(planInfo().start) ? monthSummary(monthStart(R.m, -1)) : null, cmp = [];
+    if (P && P.days && R.days) {
+      const x = r0(pct(P.meals, P.planned)), y = r0(pct(R.meals, R.planned)); cmp.push(`jídla podle plánu ${x} % → ${y} %`);
+      cmp.push(`voda ${r1(P.water / P.days)} → ${r1(R.water / R.days)} sklenic denně`, `tréninky ${P.gyms} → ${R.gyms}`);
+      if (P.kg && P.kg.d != null && R.kg && R.kg.d != null) cmp.unshift(`váha ${chg(P.kg.d, "kg")} → ${chg(R.kg.d, "kg")}`);
+    }
+    return `<div class="stats">
+        ${R.kg ? R.kg.d != null ? st(chg(R.kg.d, "kg"), `váha, teď ${r1(R.kg.to)} kg`, R.kg.d < 0) : st(r1(R.kg.to) + " kg", "první vážení") : st("–", "vážení")}
+        ${R.meas.map(([l, x]) => st(chg(x.d, "cm"), l.toLowerCase(), x.d < 0)).join("")}
+        ${R.days ? st(r0(pct(R.meals, R.planned)) + " %", "jídel podle plánu") + st(`${R.full}/${R.days}`, "dní celých") : ""}
+        ${st(R.gymPlan ? `${R.gyms}/${R.gymPlan}` : R.gyms, "tréninky ve fitku", R.gyms && R.gyms >= R.gymPlan)}
+        ${R.home ? st(R.home, "cvičení doma") : ""}${R.walked ? st(R.walked, "minut chození") : ""}
+        ${R.days ? st(r1(R.water / R.days), "sklenic vody denně") : ""}
+        ${R.full ? st(r0(R.kcal / R.full), `kcal v celých dnech${R.T && !R.done ? `, cíl ${r0(R.T.kcal)}` : ""}`) : ""}
+      </div>
+      <div class="mcal" role="list" aria-label="Dny v měsíci">${DAY_SHORT.map(d => `<span class="mh" aria-hidden="true">${d}</span>`).join("")}${"<span aria-hidden=\"true\"></span>".repeat((new Date(R.m).getDay() + 6) % 7)}${R.cells.map(c => `<span role="listitem" class="md-${c.st || "x"}${c.k === todayISO() ? " now" : ""}" aria-label="${fmtDM(c.t)}${c.st ? " " + DAY_ST[c.st][1] : ""}${c.gym ? ", trénink" : ""}"><small>${new Date(c.t).getDate()}</small><b>${c.st ? DAY_ST[c.st][0] : ""}</b><i>${c.gym ? "🏋️" : ""}</i></span>`).join("")}</div>
+      <p class="small muted">✓ celý den podle plánu · ◐ jen část jídel · – nic odškrtnuté${R.off ? " · ⏸ pauza, nehodnotí se" : ""} · 🏋️ trénink</p>
+      ${R.rec.length ? `<p class="small"><b>🏆 Nové rekordy:</b> ${esc(R.rec.slice(0, 4).join(", "))}${R.rec.length > 4 ? ` a ${R.rec.length - 4} další` : ""}.</p>` : ""}
+      ${cmp.length ? `<p class="small"><b>Proti minulému měsíci:</b> ${cmp.join(", ")}.</p>` : ""}
+      ${R.days >= 7 ? `<p class="small"><b>💡 ${R.done ? "Na další měsíc" : "Teď"}:</b> ${monthTip(R)}</p>` : `<p class="small muted">Rada se ukáže, až bude za sebou aspoň 7 dní.</p>`}`;
+  }
+  function monthCard() {
+    const P = planInfo(); if (!P) return "";
+    if (beforePlan()) return `<div class="card" id="monthcard"><h2>Měsíc v kostce</h2><p class="small muted">První bude ${MONTHS[new Date(P.start).getMonth()]}. Váha, míry, tréninky a dodržené dny se tu začnou plnit od ${fmtDM(P.start)}</p></div>`;
+    const m = shownMonth();
+    return `<div class="card" id="monthcard"><div class="row between"><h2 style="margin:0">Měsíc v kostce</h2><button class="chip" data-monthprint>🖨️ PDF</button></div>
+      <div class="row between"><button class="icon-btn" data-monthnav="-1" aria-label="Předchozí měsíc"${m <= monthStart(P.start) ? " disabled" : ""}>‹</button>
+        <b aria-live="polite">${monthName(m)}${monthStart(m, 1) > tOf(todayISO()) ? " (probíhá)" : ""}</b>
+        <button class="icon-btn" data-monthnav="1" aria-label="Další měsíc"${m >= monthStart(tOf(todayISO())) ? " disabled" : ""}>›</button></div>
+      ${monthHTML(m)}</div>`;
   }
 
   // ---------- odznaky ----------
