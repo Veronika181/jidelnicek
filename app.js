@@ -788,6 +788,7 @@
       const wn = S.water[todayISO()] || 0;
       h += `<div class="strip">${tiles.map(t => `<button class="tile${openTile === t[0] ? " on" : ""}" data-tile="${t[0]}" aria-expanded="${openTile === t[0]}"><span class="ti">${t[1]}</span><span><b>${t[2]}</b><small>${t[3]}</small></span><span class="chev">▾</span></button>`).join("")}
         ${walk ? `<button class="tile walk-tile" data-go="gym"><span class="ti">🚶</span><span><b>Procházka</b><small>${walkMin(key) ? `✓ ${walkMin(key)} minut` : "15–30 minut · zapsat"}</small></span></button>` : ""}
+        ${beltTile(key)}
         ${showWater ? `<div class="tile water-tile"><span class="ti">💧</span><span><b>Voda ${wn}/${WATER_GOAL}</b><small>${r1(wn * 0.25)} l</small></span><span class="wbtns"><button class="step" data-water="${Math.max(0, wn - 1)}" aria-label="Ubrat sklenici"${wn ? "" : " disabled"}>−</button><button class="step plus" data-water="${wn + 1}" aria-label="Přidat sklenici">+</button></span><i class="wbar" style="width:${pct(wn, WATER_GOAL)}%"></i></div>` : ""}</div>`;
       if (openTile === "gym") h += gc; else if (openTile === "cook") h += cc;
     }
@@ -4377,6 +4378,17 @@ Prázdné = vrátit původní odhad.`, per);
     }
     return { now, days };
   }
+  // Dlaždice na hlavní stránce: spustí to, co dnes na pásu ještě zbývá. Nejdřív pohodové kousky, pak svižnější trénink.
+  function beltTile(key) {
+    const P = planInfo(); if (!P || P.since < 0 || !isToday(S.week, S.day) || pauseOn(key)) return "";
+    const x = beltWeek(Math.max(0, P.wk)).days[S.day], base = x.n * x.min, exDone = !x.extra || S.walks.some(w => w.date === key && w.belt === x.extra.id);
+    if (!base && !x.extra && !beltOn()) return "";
+    const min = walkMin(key) - (x.extra && exDone ? beltMin(x.extra) : 0), tile = (attr, t) => `<button class="tile belt-tile" ${attr}><span class="ti">👟</span><span><b>Pás</b><small>${t}</small></span></button>`;
+    if (beltOn()) return tile(`data-beltstart="${RUN.belt}"`, "▶ pokračovat");
+    if (min < base) return tile(`data-beltstart="kus${x.min}"`, `▶ ${x.min} min${min > 0 ? ` · máš ${min} z ${base}` : x.n > 1 ? ` · dnes ${x.n}×` : ""}`);
+    if (!exDone) return tile(`data-beltstart="${x.extra.id}"`, `▶ ${esc(x.extra.name)}`);
+    return tile(`data-af="${APP_MAP.findIndex(m => m[3] === "#belt")}"`, "✓ dnes splněno");
+  }
   const beltDayTxt = x => [x.n ? `${x.n}× ${x.min} min pohodově` : "", x.extra ? `${x.extra.i} ${esc(x.extra.name)}` : ""].filter(Boolean).join(" + ") || "volno";
   function beltCard() {
     const P = planInfo(), wk = P ? Math.max(0, P.wk) : 0, W = window.BELT_WEEKS, { now, days } = beltWeek(wk), di = (new Date(tOf(todayISO())).getDay() + 6) % 7, x = days[di], act = RUN && RUN.belt;
@@ -4490,7 +4502,7 @@ Prázdné = vrátit původní odhad.`, per);
     runStore(); drawRun(); const f = $("#runner [data-run]"); if (f) f.focus({ preventScroll: true });
     if (a === "skip" || a === "resume") beltSay();
   });
-  $("#modal").addEventListener("close", () => { clearInterval(runTick); if ($("#runner")) { beltHush(); $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); } });
+  $("#modal").addEventListener("close", () => { clearInterval(runTick); if ($("#runner")) { beltHush(); $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); else if (S.tab === "plan") { render(); const b = $(".belt-tile"); if (b) b.focus({ preventScroll: true }); } } });
   const gymPic = n => {
     const g = window.GYM_INFO[n]; if (!g) return "";
     const { m, w, p, h, a } = g.pic;
