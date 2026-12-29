@@ -1119,8 +1119,12 @@
   }
   $("#view").addEventListener("input", e => { if (e.target.id === "lq") { learnQ = e.target.value; drawFind(); } });
   function renderLearn() {
+    const old = $("#view .lfind"), had = old && old.contains(document.activeElement); // políčko zůstane stejné, aby se při překreslení neztratilo, co se zrovna píše
     learnView();
-    $("#view").insertAdjacentHTML("afterbegin", `<div class="lfind"><input class="inp search" id="lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Hledat, třeba železo" aria-label="Hledat ve Vzdělávání" value="${esc(learnQ)}"></div><div id="lfound"></div>`);
+    $("#view").insertAdjacentHTML("afterbegin", `<div id="lfound"></div>`);
+    if (old) $("#view").prepend(old);
+    else $("#view").insertAdjacentHTML("afterbegin", `<div class="lfind"><input class="inp search" id="lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Hledat, třeba železo" aria-label="Hledat ve Vzdělávání" value="${esc(learnQ)}"></div>`);
+    if (had) $("#lq").focus({ preventScroll: true });
     drawFind();
   }
   function learnView() {
