@@ -4,9 +4,9 @@ test('sáčky na sous-vide se spočítají, odškrtnou a dají se označit jako 
   await openApp(page);
   await openTab(page, 'shop');
   const row = page.locator('.shop-item', { has: page.locator('[data-shop="Vakuovací sáčky"]') });
-  await expect(row).toContainText('10 ks');
+  await expect(row).toContainText('8 ks');
   await page.locator('[data-husmeals="lunch"]').click();
-  await expect(row).toContainText('10 ks');
+  await expect(row).toContainText('8 ks');
   await page.locator('[data-hussize="1.25"]').click();
   await page.locator('[data-shop="Vakuovací sáčky"]').check();
   await expect(page.locator('#shopCount')).toContainText('1 /');

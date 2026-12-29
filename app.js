@@ -2722,7 +2722,7 @@
     });
   }
   // Nákup na dvakrát: ovoce a zelenina, které do pátku až neděle nevydrží, se dokoupí do čtvrtka. Celkem je to stejně balení jako najednou.
-  const FRESH = /^(Banán|Brokolice|Cuketa|Ledový salát|Okurka salátová|Paprika|Rajčata|Cherry|Jahody|Hroznové|Rukola|Ředkvičky|Nektarinka|Avokádo)/, LATE = "|2";
+  const FRESH = /^(Banán|Brokolice|Cuketa|Ledový salát|Okurka salátová|Paprika|Rajčata|Cherry|Jahody|Hroznové|Rukola|Polníček|Ředkvičky|Nektarinka|Avokádo)/, LATE = "|2";
   const unitOf = n => FOOD[n].pc === FOOD[n].pack ? FOOD[n].pc : packG(n), sumG = a => a ? a.me + a.hus : 0;
   function lateList(wi) {
     const out = {}; if (S.oneShop) return out;

@@ -9,7 +9,7 @@ test('čerstvá zelenina na konec týdne je v dokupu a celkem je to stejně', as
   await expect(page.locator('#late')).toContainText('do čtvrtka 7. 1.');
   const packs = async (n: string) => +(await row(page, n).locator('.q b').innerText()).match(/\d+/)![0];
   const names = await page.locator('#late [data-shop]').evaluateAll(a => a.map(x => (x as HTMLElement).dataset.shop!.replace('|2', '')));
-  expect(names).toEqual(expect.arrayContaining(['Rajčata', 'Brokolice', 'Okurka salátová']));
+  expect(names).toEqual(expect.arrayContaining(['Rajčata', 'Brokolice', 'Polníček']));
   expect(names).not.toContain('Mrkev');
   const price = await page.locator('#shopPrice').innerText(), split: Record<string, number> = {};
   for (const n of names) split[n] = (await row(page, n).count() ? await packs(n) : 0) + await packs(n + '|2');
@@ -57,7 +57,7 @@ test('list co kdy uvařit má všechny dny a maso vyndá večer před vařením'
   await expect(day(3)).toContainText('Z mrazáku do lednice: vepřová panenka');
   await expect(day(4)).toContainText('Dokup:');
   await expect(day(5)).toContainText('kopr');
-  await expect(day(7)).toContainText('Na oběd: Sous-vide losos');
+  await expect(day(7)).toContainText('Na oběd: Losos na čočce');
   await expect(page.locator('#report .cp-n').first()).toContainText('Do mrazáku:');
 });
 

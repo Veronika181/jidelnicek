@@ -21,14 +21,14 @@ window.MORE_RECIPES = [
     100
    ],
    [
-    "Okurka salátová",
-    100
+    "Polníček",
+    50
    ]
   ],
   "steps": [
    "Na 3 plátky toastu dej šunku a sýr.",
    "Zapeč v troubě na 200 °C nebo v toastovači asi 5 minut, až se sýr rozpustí.",
-   "K tomu nakrájená rajčata a okurka. Můžeš si dát lžičku kečupu."
+   "K tomu nakrájená rajčata a polníček. Můžeš si dát lžičku kečupu."
   ]
  },
  {
@@ -1943,7 +1943,7 @@ window.MORE_RECIPES.push(
  {"meal":"Snídaně","dish":"Zapečené toasty se šunkou a sýrem + skyr","items":[["Toastový chléb celozrnný",50],["Šunka vepřová nejvyšší jakosti",50],["Eidam 30 %",30],["Kečup",15],["Okurka salátová",100],["Skyr bílý",100]],"steps":["Toasty potři kečupem, oblož šunkou a sýrem.","Zapeč v troubě na 200 °C asi 6–8 minut nebo v sendvičovači.","K tomu okurka a skyr."],"base":true},
  {"meal":"Oběd / večeře","dish":"Špagety boloňské s parmazánem","items":[["Hovězí mleté libové (syrové)",120],["Celozrnné těstoviny (suché)",70],["Rajčatové pasírované (passata)",150],["Cibule",30],["Parmazán (Grana Padano)",10],["Olivový olej",5]],"steps":["Na oleji osmahni cibuli, přidej mleté maso a opeč do sypka.","Přilej passatu, okořeň (oregano, bazalka, česnek, sůl) a vař aspoň 15 minut.","Podávej se špagetami a posyp parmazánem."],"base":true},
  {"meal":"Svačina","dish":"Šunkové rolky s cottage a okurkou","items":[["Šunka vepřová nejvyšší jakosti",50],["Cottage sýr",80],["Okurka salátová",100]],"base":true},
- {"meal":"Oběd / večeře","dish":"Kuřecí tortilla se sýrem a kečupem","items":[["Celozrnná tortilla",60],["Kuřecí prsa (syrová)",100],["Ledový salát",50],["Rajčata",80],["Eidam 30 %",20],["Kečup",15]],"steps":["Kuřecí nudličky okořeň a opeč.","Ohřátou tortillu potři kečupem, dej salát, rajčata, maso a sýr a zabal.","Můžeš ji krátce opéct na pánvi, aby se sýr rozpustil."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Kuřecí tortilla se sýrem a kečupem","items":[["Celozrnná tortilla",60],["Kuřecí prsa (syrová)",100],["Polníček",50],["Rajčata",80],["Eidam 30 %",20],["Kečup",15]],"steps":["Kuřecí nudličky okořeň a opeč.","Ohřátou tortillu potři kečupem, dej salát, rajčata, maso a sýr a zabal.","Můžeš ji krátce opéct na pánvi, aby se sýr rozpustil."],"base":true},
  {"meal":"Snídaně","dish":"Míchaná vejce se šunkou a toastem","items":[["Vejce",110],["Šunka vepřová nejvyšší jakosti",40],["Toastový chléb celozrnný",50],["Rajčata",100],["Kečup",10]],"steps":["Šunku nakrájej a krátce opeč, přilej rozšlehaná vejce a zatáhni.","Toast opeč v toustovači.","Podávej s rajčaty a lžičkou kečupu."],"base":true},
  {"meal":"Svačina","dish":"Jablko s ořechy","items":[["Jablko",150],["Vlašské ořechy",10]],"base":true},
  {"meal":"Oběd / večeře","dish":"Pizza z tortilly se šunkou a mozzarellou","items":[["Celozrnná tortilla",60],["Rajčatové pasírované (passata)",50],["Šunka vepřová nejvyšší jakosti",50],["Mozzarella light",80],["Paprika",50],["Ledový salát",100]],"steps":["Tortillu dej na plech, potři passatou s oreganem.","Oblož šunkou, paprikou a natrhanou mozzarellou.","Peč na 220 °C asi 8–10 minut. K tomu ledový salát."],"base":true},
@@ -1967,7 +1967,7 @@ window.MORE_RECIPES.push(
  {"meal":"Oběd / večeře","dish":"Krůtí prsa s bulgurem a zeleninou","items":[["Krůtí prsa (syrová)",150],["Bulgur (suchý)",60],["Cuketa",150],["Paprika",100],["Olivový olej",5]],"steps":["Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat.","Krůtí prsa okořeň a opeč na oleji.","Cuketu a papriku nakrájej a orestuj na stejné pánvi."],"base":true},
  {"meal":"Snídaně","dish":"Chléb s vejcem, avokádem a rajčaty","items":[["Celozrnný chléb",60],["Vejce",110],["Avokádo",40],["Rajčata",100]],"steps":["Avokádo rozmačkej vidličkou se solí a citronem a natři na chléb.","Vejce připrav natvrdo nebo jako volské oko, dej navrch.","Přidej plátky rajčat."],"base":true},
  {"meal":"Svačina","dish":"Cottage s paprikou a chlebíčkem","items":[["Cottage sýr",120],["Paprika",100],["Rýžové chlebíčky",8]],"base":true},
- {"meal":"Oběd / večeře","dish":"Tortilla s tuňákem a kukuřicí","items":[["Celozrnná tortilla",60],["Tuňák ve vlastní šťávě (okapaný)",100],["Kukuřice (okapaná)",40],["Ledový salát",50],["Rajčata",80],["Skyr bílý",50],["Eidam 30 %",20]],"steps":["Tuňáka okapej a smíchej se skyrem a kukuřicí, osol a opepři.","Tortillu ohřej, dej salát, rajčata, tuňákovou směs a sýr a zabal."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Tortilla s tuňákem a kukuřicí","items":[["Celozrnná tortilla",60],["Tuňák ve vlastní šťávě (okapaný)",100],["Kukuřice (okapaná)",40],["Polníček",50],["Rajčata",80],["Skyr bílý",50],["Eidam 30 %",20]],"steps":["Tuňáka okapej a smíchej se skyrem a kukuřicí, osol a opepři.","Tortillu ohřej, dej salát, rajčata, tuňákovou směs a sýr a zabal."],"base":true},
  {"meal":"Svačina","dish":"Skyr s hruškou","items":[["Skyr bílý",150],["Hruška",170]],"base":true},
  {"meal":"Oběd / večeře","dish":"Špenátová omeleta s mozzarellou","items":[["Vejce",110],["Špenát listový (mražený)",100],["Mozzarella light",40],["Olivový olej",5],["Celozrnný chléb",50],["Rajčata",100]],"steps":["Špenát na pánvi s olejem rozmraz a odpař vodu, osol, přidej česnek.","Přilej rozšlehaná vejce, navrch natrhanou mozzarellu, pod pokličkou nech ztuhnout.","Podávej s chlebem a rajčaty."],"base":true},
  {"meal":"Oběd / večeře","dish":"Losos s rýží a brokolicí","items":[["Losos filet (syrový)",120],["Rýže basmati (suchá)",50],["Brokolice",200]],"steps":["Rýži uvař.","Losos osol, opepři a upeč na 200 °C 12–15 minut (nebo opeč na pánvi kůží dolů).","Brokolici povař nebo dej na páru."],"base":true},

@@ -15,7 +15,7 @@ test.describe('Maso na celý týden', () => {
     await expect(page.locator(modal)).toContainText('znovu ho nemraz');
     await page.locator('[data-meatmode="cooked"]').click();
     await expect(page.locator(modal)).toContainText('30 minut do vody s ledem');
-    await page.locator('[data-meatnext]').click();
+    await page.locator('[data-meatnext]').click(); await page.locator('[data-meatnext]').click(); // treska je ve 3. týdnu
     await expect(page.locator(modal)).toContainText('Kup mražené');
   });
 
