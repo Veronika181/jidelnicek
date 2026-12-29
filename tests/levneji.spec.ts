@@ -15,6 +15,7 @@ test('sáčky na sous-vide se spočítají, odškrtnou a dají se označit jako 
   await page.locator('#shopAll').click();
   await expect(page.locator('#shopCount')).toContainText('0 /');
   await page.locator('#shopAll').click();
+  for (const x of await page.locator('#late [data-shop]').all()) await x.check();
   const c = (await page.locator('#shopCount').innerText()).match(/(\d+)\s*\/\s*(\d+)/)!;
   expect(c[1]).toBe(c[2]);
   await page.locator('[data-home="Vakuovací sáčky"]').click();

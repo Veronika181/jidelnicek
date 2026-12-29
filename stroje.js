@@ -361,15 +361,21 @@ window.BELT_PLANS = [
   { id: "pyramida", i: "⛰️", name: "Pyramida", info: "svižné úseky 1, 2, 3, 2 a 1 minuta", tip: "Nejtěžší je prostředek, pak už to jde jen dolů. Nech si ji na den, kdy máš sílu.",
     parts: [["Rozehřátí", 5, 0, "2,5"], ...[1, 2, 3, 2, 1].flatMap((m, i) => [[`Svižně ${i + 1} z 5`, m, 1, "4–4,5"], ["Pomalu", 2, 0, "2,5–3"]]), ["Zklidnění", 4, 0, "2"]] },
   { id: "dlouha", i: "🎧", name: "Dlouhá se seriálem", info: "jeden díl seriálu nebo podcast v klidném tempu", tip: "Nejvíc kroků za nejmíň námahy. Připrav si pití v zavřené láhvi.",
-    parts: [["Rozchození", 5, 0, "2"], ["Pohodová chůze", 35, 0, "2,5–3,5"], ["Zklidnění", 5, 0, "2"]] }
+    parts: [["Rozchození", 5, 0, "2"], ["Pohodová chůze", 35, 0, "2,5–3,5"], ["Zklidnění", 5, 0, "2"]] },
+  { id: "kombi", i: "💪", name: "Pás a posílení", info: "chůze a čtyři domácí cviky vedle stojícího pásu", tip: "Připrav si k pásu gumu a podložku. Když u cviku něco bolí, vynech ho a jen se projdi na místě.",
+    parts: [["Rozehřátí", 5, 0, "2,5"],
+      ["Dřepy k židli", 2, 0, "", "Zastav pás a slez. 2× 12 dřepů, zadkem se židle jen dotkni."], ["Chůze", 3, 0, "2,5–3,5"],
+      ["Kliky o zeď", 2, 0, "", "Zastav pás a slez. 2× 10 kliků, tělo drž rovné jako prkno."], ["Chůze", 3, 0, "2,5–3,5"],
+      ["Zvedání pánve vleže", 2, 0, "", "Zastav pás a slez. 2× 12, nahoře zatni zadek."], ["Chůze", 3, 0, "2,5–3,5"],
+      ["Veslování s gumou", 2, 0, "", "Zastav pás a slez. 2× 12, lokty táhni k tělu a lopatky k sobě."], ["Chůze", 3, 0, "2,5–3,5"], ["Zklidnění", 3, 0, "2"]] }
 ];
-// Které tréninky se hodí od kterého týdne jídelníčku (0 = první)
+// Svižnější tréninky od kterého týdne jídelníčku (0 = první). mix = střídá se po týdnech, minuty v pracovní dny určuje DESK v app.js
 window.BELT_WEEKS = [
-  { from: 0, ids: ["jidlo"], text: "jen trénink „Po jídle“, skoro každý pracovní den. Tělo a chodidla si teprve zvykají." },
-  { from: 2, ids: ["jidlo", "prace"], text: "Po jídle nebo Při práci každý pracovní den." },
-  { from: 4, ids: ["prace", "stridava"], text: "Při práci každý pracovní den a jednou týdně Střídavá chůze." },
-  { from: 6, ids: ["prace", "stridava", "svizna"], text: "Při práci, k tomu jednou Střídavá a jednou Svižná chůze. Nikdy dvě svižné dva dny po sobě." },
-  { from: 9, ids: ["prace", "svizna", "pyramida", "dlouha"], text: "Při práci, k tomu jednou Svižná nebo Pyramida a jednou Dlouhá se seriálem." }
+  { from: 0, mix: [[]], text: "Jen krátká pohodová chůze v pracovní dny. Tělo a chodidla si teprve zvykají." },
+  { from: 2, mix: [[]], text: "Kousky jsou delší. Jeden si dej hned po jídle, ať se z ní stane zvyk." },
+  { from: 4, mix: [["stridava"]], text: "Přibývá jeden svižnější trénink týdně, Střídavá chůze." },
+  { from: 6, mix: [["stridava", "svizna"], ["stridava", "kombi"]], text: "Dva tréninky týdně, vždycky ve dny bez fitka a nikdy dva dny po sobě." },
+  { from: 9, mix: [["svizna", "dlouha"], ["kombi", "dlouha"], ["pyramida", "dlouha"]], text: "Jeden svižnější nebo posilovací trénink a jeden dlouhý v klidu. Po týdnech se střídají, ať to nenudí." }
 ];
 // Když je cvik lehký: jak ho ztížit bez přidávání kil, od nejmenší změny po největší. Každý domácí cvik a každá výdrž tu musí mít aspoň dva kroky.
 window.GYM_HARDER = {

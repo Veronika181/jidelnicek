@@ -33,7 +33,9 @@ test('první nákup a dokup se odškrtávají zvlášť', async ({ page }) => {
   expect((await stored(page)).shop[0]).toEqual({ 'Rajčata': true, 'Rajčata|2': true });
   await page.locator('#shopAll').click();
   await page.locator('#shopAll').click();
-  await expect(page.locator('[data-shop]:not(:checked)')).toHaveCount(0);
+  await expect(page.locator('[data-shop]:not(:checked):not([data-shop$="|2"])')).toHaveCount(0);
+  await expect(page.locator('#late [data-shop]:checked')).toHaveCount(0);
+  for (const x of await page.locator('#late [data-shop]').all()) await x.check();
   const c = (await page.locator('#shopCount').innerText()).match(/(\d+)\s*\/\s*(\d+)/)!;
   expect(c[1]).toBe(c[2]);
   await page.locator('#late [data-home="Rajčata"]').click();

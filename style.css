@@ -1158,3 +1158,6 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .flashy { animation: flashy 1.6s ease-out; }
 @keyframes flashy { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .flashy { animation: none; } }
+#runner .cue { margin: 12px 0 0; font-weight: 600; text-align: center; }
+#beltToday { background: var(--accent-bg); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+#beltToday .row { margin-top: 8px; }

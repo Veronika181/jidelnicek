@@ -643,6 +643,10 @@
     const t0 = dayDate(w, di), bags = S.meat[meatKey(t0 == null ? null : t0 + DAY_MS, last ? (w + 1) % allWeeks().length : w)] ? meatBags(wk).filter(b => b.days.includes(d)) : [];
     if (bags.length) { if (d) out.push(["🧊", "Z mrazáku do lednice", `sáček ${bags.map(b => `„${b.m.dish}“ (${b.name}, ${grams(b.g)})`).join(" a ")}. Přes noc rozmrzne.`]); }
     else if (Object.keys(meat).length) out.push(["🧊", "Maso na zítra", `${Object.keys(meat).map(n => `${searchName(n).toLowerCase()} ${grams(g5(meat[n]))}`).join(", ")}. Jestli je v mrazáku, dej ho teď rozmrazit do lednice.`]);
+    if (!d && !S.meat[meatKey(t0 == null ? null : t0 + DAY_MS, last ? (w + 1) % allWeeks().length : w)]) {
+      const later = [...new Set(wk.days.slice(2).flatMap(x => x.meals.flatMap(m => m.items)).filter(([n, g]) => g > 0 && /\(syrov/.test(n)).map(([n]) => searchName(n).toLowerCase()))];
+      if (later.length) out.push(["❄️", "Maso na středu až neděli", `${later.join(", ")}. Co je ještě čerstvé, dej dnes nejpozději do mrazáku, po porcích na jeden den. Rozmrazené maso znovu nemraz.`]);
+    }
     const lunch = !bags.length && cook.find(c => c.m === meals[2]);
     if (lunch && /^Uvař už/.test(lunch.m.note || "")) out.push(["🍳", "Oběd", `${lunch.m.dish}. Když ráno nestíháš, uvař ho už dnes.`]);
     // Oběd na pozítří se dá uvařit už zítra večer, jenže to maso musí být rozmrzlé. Ze sáčků (🧊 Maso na týden) se vaří až v den jídla.
@@ -741,7 +745,7 @@
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
-    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + summaryBanner() + backupBanner() + (start ? "" : portionBanner() + whyBanner());
+    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + lateBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner() + whyBanner());
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T) + weekCheckCard(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -1167,7 +1171,7 @@
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
-    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás sklon rychlost", "gym", "#belt"], ["🏃 Běhání", "běh běžet", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
+    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🏃 Běhání", "běh běžet", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
     ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
@@ -1913,9 +1917,9 @@
     if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { tomb("m:" + dd); S.measures = S.measures.filter(w => w.date !== dd); }); }
     if (t.dataset.shopreset != null) {
       const w = S.week, any = shopCounts().done > 0;
-      return withUndo(any ? "Zaškrtnutí zrušeno" : "Všechno zaškrtnuté", () => {
+      return withUndo(any ? "Zaškrtnutí zrušeno" : lateKeys(w).length ? "Velký nákup zaškrtnutý, zbývá čtvrteční dokup" : "Všechno zaškrtnuté", () => {
         if (any) { Object.keys(S.shop[w] || {}).forEach(n => noteStock(n, w, false)); delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }
-        else { S.shop[w] = {}; Object.keys(firstList(w)).concat(lateKeys(w).map(n => n + LATE)).forEach(n => { S.shop[w][n] = true; noteStock(n, w, true); }); if (bagCount(w)) S.shop[w][BAGS] = true; spices(w).forEach(x => { S.shop[w][x.n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
+        else { S.shop[w] = {}; Object.keys(firstList(w)).forEach(n => { S.shop[w][n] = true; noteStock(n, w, true); }); if (bagCount(w)) S.shop[w][BAGS] = true; spices(w).forEach(x => { S.shop[w][x.n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
       });
     }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
@@ -2512,11 +2516,19 @@
     const names = Object.keys(firstList(S.week)).concat(lateKeys(S.week).map(n => n + LATE), bagCount(S.week) ? BAGS : [], spices(S.week).map(x => x.n));
     return { total: names.length + extra.length, done: names.filter(n => checked[n]).length + extra.filter(x => x.done).length };
   }
+  const tickAllTxt = () => lateKeys(S.week).length ? "✓ Zaškrtnout velký nákup" : "✓ Zaškrtnout vše";
+  // Od středy do neděle je dokup na řadě, dokud není celý odškrtnutý
+  const lateTodo = w => [2, 3, 4, 5, 6].some(d => isToday(w, d)) ? lateKeys(w).filter(n => !(S.shop[w] || {})[n + LATE]) : [];
+  function lateBanner() {
+    const l = lateTodo(S.week); if (!l.length || !Object.keys(S.shop[S.week] || {}).length || pauseOn(todayISO())) return "";
+    const when = isToday(S.week, 2) ? "Do zítřka" : isToday(S.week, 3) ? "Dnes" : "Ještě";
+    return `<div class="card notice small no-print" id="lateBanner"><span>🥬 <b>${when} dokup čerstvé:</b> ${l.map(n => esc(searchName(n).toLowerCase())).join(", ")}.</span> <button class="btn sec" data-af="${APP_MAP.findIndex(m => m[3] === "#late")}">Otevřít</button></div>`;
+  }
   function updateShopCount() {
     const c = shopCounts(), el = $("#shopCount"), bar = $("#shopBar");
     if (el) el.innerHTML = `${c.done}<span> / ${c.total} v košíku</span>`;
     if (bar) bar.style.width = pct(c.done, c.total) + "%";
-    const all = $("#shopAll"); if (all) all.textContent = c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše";
+    const all = $("#shopAll"); if (all) all.textContent = c.done ? "↺ Zrušit zaškrtnutí" : tickAllTxt();
     const pc = $("#shopPrice"); if (pc) pc.innerHTML = priceLine();
   }
   function renderShop() {
@@ -2528,12 +2540,21 @@
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>
-      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : "✓ Zaškrtnout vše"}</button></div>
+      <div class="row no-print" style="margin-top:10px"><button class="btn" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : tickAllTxt()}</button></div>
       <div class="no-print husmeals"><div class="small muted" id="husLbl">Která jídla má i ${hus()}</div><div class="seg" role="group" aria-labelledby="husLbl">${HUS_MODES.map(([v, n]) => `<button type="button" data-husmeals="${v}" class="${v === S.profile.husMeals ? "on" : ""}" aria-pressed="${v === S.profile.husMeals}">${n}</button>`).join("")}</div>
         ${okHusKcal() ? `<p class="small" id="husAuto" style="margin:10px 0 0">${Cap(hus())} má porci <b>${kx(husK())}</b> proti tvojí, podle ${r0(okHusKcal())} kcal denně. <button type="button" class="chip" data-go="profile">Změnit</button></p>` : `<div class="small muted" id="husSz" style="margin-top:10px">Jeho porce proti tvojí</div><div class="seg" role="group" aria-labelledby="husSz">${HUS_SIZES.map(v => `<button type="button" data-hussize="${v}" class="${v === S.profile.husband ? "on" : ""}" aria-pressed="${v === S.profile.husband}">${String(v).replace(".", ",")}×</button>`).join("")}</div>`}</div></div>${saleCard(all0)}<div class="shop">`;
+    const lk = lateKeys(S.week);
+    const lateTop = lateTodo(S.week).length > 0, lateHTML = !lk.length ? "" : `<div class="card shop-card" id="late"><div class="shop-dep">🥬 Dokup ${lateDay(S.week)}</div>
+      <p class="small muted" style="margin:4px 0 6px">Čerstvé na pátek až neděli, ať ti to nezvadne. Do ceny je to už započítané.</p>${lk.map(n => `<label class="shop-item buy open${checked[n + LATE] ? " done" : ""}">
+      <input type="checkbox" data-shop="${esc(n + LATE)}"${checked[n + LATE] ? " checked" : ""}>
+      <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted gr">${grams(late[n].g)}${late[n].k * unitOf(n) < late[n].g * .92 ? ", část ti zbyde z prvního nákupu" : ""}</span></span>
+      <span class="q"><b>${esc(qtyOf(n, 0, late[n].k))}</b><a class="rohlik no-print" href="${rohlikUrl(n)}" target="_blank" rel="noopener">Rohlík ↗</a></span></label>`).join("")}
+      <button type="button" class="chip no-print" data-oneshop style="margin-top:8px">Koupit všechno najednou</button></div>`;
+    if (lateTop) h += lateHTML;
     for (const d of DEP_ORDER) {
       if (!byDep[d]) continue;
       h += `<div class="card shop-card"><div class="shop-dep">${esc(d)}</div>`;
+      if (d === "Maso a ryby" && !S.meat[meatKey(dayDate(S.week, 0), S.week)]) h += `<p class="small muted no-print" id="freezeTip" style="margin:4px 0 6px">🧊 V lednici nech jen maso, které uvaříš do pondělí. Zbytek dej hned po nákupu do mrazáku, po porcích na jeden den.</p>`;
       byDep[d].sort((a, b) => a.localeCompare(b, "cs")).forEach(n => {
         const a = agg[n], g = a.me + a.hus;
         h += `<label class="shop-item buy${checked[n] ? " done" : ""}${openShop.has(n) ? " open" : ""}">
@@ -2543,13 +2564,7 @@
       });
       h += `</div>`;
     }
-    const lk = lateKeys(S.week);
-    if (lk.length) h += `<div class="card shop-card" id="late"><div class="shop-dep">🥬 Dokup ${lateDay(S.week)}</div>
-      <p class="small muted" style="margin:4px 0 6px">Čerstvé na pátek až neděli, ať ti to nezvadne. Do ceny je to už započítané.</p>${lk.map(n => `<label class="shop-item buy open${checked[n + LATE] ? " done" : ""}">
-      <input type="checkbox" data-shop="${esc(n + LATE)}"${checked[n + LATE] ? " checked" : ""}>
-      <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted gr">${grams(late[n].g)}${late[n].k * unitOf(n) < late[n].g * .92 ? ", část ti zbyde z prvního nákupu" : ""}</span></span>
-      <span class="q"><b>${esc(qtyOf(n, 0, late[n].k))}</b><a class="rohlik no-print" href="${rohlikUrl(n)}" target="_blank" rel="noopener">Rohlík ↗</a></span></label>`).join("")}
-      <button type="button" class="chip no-print" data-oneshop style="margin-top:8px">Koupit všechno najednou</button></div>`;
+    if (lk.length) h += lateTop ? "" : lateHTML;
     else if (S.oneShop) h += `<div class="card shop-card no-print"><button type="button" class="chip" data-oneshop>🥬 Rozdělit na dva nákupy</button><p class="small muted" style="margin:6px 0 0">Rajčata, okurky a další čerstvé věci na konec týdne se přesunou do malého dokupu ve čtvrtek.</p></div>`;
     const bags = bagCount(S.week);
     if (bags) h += `<div class="card shop-card"><div class="shop-dep">Na sous-vide</div><label class="shop-item buy open${checked[BAGS] ? " done" : ""}">
@@ -3045,7 +3060,7 @@ Prázdné = vrátit původní odhad.`, per);
     const steps = [
       [!!T, "Vyplnit Profil", "Výška, věk, váha a cílová váha.", `<button class="btn sec" data-go="profile">Vyplnit</button>`],
       [!!T && S.fitKcal > 0 && Math.abs(S.fitKcal - T.kcal) <= 60, "Přizpůsobit porce", T ? `Gramy v jídelníčku podle cíle ${r0(T.kcal)} kcal.` : "Půjde to, až bude vyplněný Profil.", T ? `<button class="btn sec" data-scale>Přizpůsobit</button>` : ""],
-      [!left, "Nakoupit na Týden 1", left ? `Zbývá ${left} ${plural(left, "položka", "položky", "položek")}. Čerstvé věci nech na poslední dny.` : "Všechno je odškrtnuté.", `<button class="btn sec" data-startshop>Otevřít nákup</button>`],
+      [!left, "Nakoupit na Týden 1", left ? `Zbývá ${left} ${plural(left, "potravina", "potraviny", "potravin")}. Koření a čtvrteční dokup jsou v nákupu zvlášť.` : "Všechno je odškrtnuté.", `<button class="btn sec" data-startshop>Otevřít nákup</button>`],
       [S.weights.some(w => w.date >= from), "První vážení", `V den startu ${fmtDM(P.start)} ráno nalačno.`, `<button class="btn sec" data-go="weight">Zapsat</button>`]
     ];
     if (!steps[3][0] && weighBanner()) steps.pop(); // zapsat váhu jde rovnou v kartě vážení
@@ -4292,16 +4307,12 @@ Prázdné = vrátit původní odhad.`, per);
         <li><b>Přidávej nejdřív minuty, pak rychlost.</b> Nikdy obojí v jednom týdnu.</li>
         <li><b>Prostřídej boty</b> a po chůzi protáhni lýtka, 30 vteřin každou nohu.</li>
         <li><b>Kalorie na displeji ber s rezervou.</b> Bývají nadsazené, proto si podle nich nepřidávej jídlo.</li>
-        <li><b>Starej se o něj:</b> pás otírej, hlídej, ať běží rovně, a maž ho podle návodu.</li></ol></details>
-      <details class="howto small"><summary>Svižná chůze na pásu</summary><ol>
-        <li>Prvních 5 minut pomalu. Jestli má pás sklon, nech ho na nule.</li>
-        <li>Pak tempo, při kterém ještě zvládneš mluvit, asi 3–4,5 km/h.</li>
-        <li>Začni 15–20 minutami. Když to jde dobře, přidej každý týden 5 minut.</li>
-        <li>Poslední 2–3 minuty zpomal a z pásu slez, až když stojí.</li></ol>
-        <p>⚠️ Cvič v botách a za pásem nech volné místo. Jestli má pás bezpečnostní klips, připni si ho. Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></details></div>`;
+        <li><b>Starej se o něj:</b> pás otírej, hlídej, ať běží rovně, a maž ho podle návodu.</li></ol></details></div>`;
   }
   // ---------- od chůze k běhu ----------
-  const RUN_KEY = "jidelnicek-beh", WARM = 300, RUNS = window.RUN_PLAN, BELT = window.BELT_PLANS, beltPlan = id => BELT.find(b => b.id === id);
+  const RUN_KEY = "jidelnicek-beh", WARM = 300, RUNS = window.RUN_PLAN, BELT = window.BELT_PLANS, beltPlan = id => BELT.find(b => b.id === id) || beltBit(id);
+  // Obyčejný kousek chůze podle tabulky: "kus15" = 15 minut
+  function beltBit(id) { const m = /^kus(10|15|20|30)$/.exec(id || ""); return m ? { id, i: "🚶‍♀️", name: `Chůze ${m[1]} minut`, parts: [["Rozchození", 2, 0, "1,5–2"], ["Pohodová chůze", m[1] - 3, 0, "2–3"], ["Zpomalení", 1, 0, "1,5"]] } : undefined; }
   let RUN = null, runTick = null, runSel = null, runPhase = -1;
   try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && (RUNS[r.step - 1] || beltPlan(r.belt)) && r.t0 > 0) RUN = r; } catch (e) { /* poškozený rozběhnutý běh se zahodí */ }
   const runStore = () => { try { RUN ? localStorage.setItem(RUN_KEY, JSON.stringify(RUN)) : localStorage.removeItem(RUN_KEY); } catch (e) { /* plné úložiště: běží dál v paměti */ } };
@@ -4309,20 +4320,52 @@ Prázdné = vrátit původní odhad.`, per);
   const runNext = () => { const i = RUNS.findIndex((_, k) => runCount(k + 1) < 2); return i < 0 ? RUNS.length : i + 1; };
   const phasesOf = step => { const [n, r, w] = RUNS[step - 1], out = [["Rozehřátí chůzí", WARM, 0]]; for (let i = 1; i <= n; i++) { out.push([`Běh ${i} z ${n}`, r, 1]); if (i < n) out.push(["Chůze", w, 0]); } return out.concat([["Zklidnění chůzí", WARM, 0]]); };
   // Odpočítávání běží buď pro krok běhu (RUN.step), nebo pro trénink na pásu (RUN.belt)
-  const beltPhases = b => b.parts.map(([n, min, fast, kmh]) => [n, min * 60, fast, kmh]), beltMin = b => b.parts.reduce((a, p) => a + p[1], 0);
+  const beltPhases = b => b.parts.map(([n, min, fast, kmh, cue], i, l) => [n, min * 60, fast, kmh, cue || (i ? i === l.length - 1 ? CUES.end : CUES[fast ? "fast" : "slow"][i % 3] : CUES.start)]), beltMin = b => b.parts.reduce((a, p) => a + p[1], 0);
+  const CUES = { start: "Zapni nejnižší rychlost, pomalu nastup a teprve pak přidej.", end: "Zpomaluj až na nejnižší rychlost. Slez, až pás úplně stojí.",
+    slow: ["Dívej se před sebe, ne na nohy.", "Ramena dolů, ruce nech volně houpat.", "Zhluboka dýchej, klidně si povídej."], fast: ["Kratší krok a rychlejší nohy.", "Zatni trochu břicho a jdi zpříma, nepředkláněj se.", "Pokrč lokty a pomáhej si rukama."] };
   const nowPhases = () => RUN.belt ? beltPhases(beltPlan(RUN.belt)) : phasesOf(RUN.step), nowTotal = () => nowPhases().reduce((a, p) => a + p[1], 0);
   const beltCount = id => S.walks.filter(w => w.belt === id).length;
-  // Co na pásu tenhle týden: podle toho, kolikátý týden jídelníčku běží
-  function beltCard() {
-    const P = planInfo(), wk = P ? Math.max(0, P.wk) : 0, W = window.BELT_WEEKS, at = W.reduce((a, x, i) => x.from <= wk ? i : a, 0), now = W[at], act = RUN && RUN.belt;
-    return `<div class="card" id="belt"><h2>👟 Tréninky na pásu</h2>
-      <p class="small">👉 <b>${wk ? "Tenhle týden" : "První týdny"}:</b> ${esc(now.text)}</p>
-      <div class="belts">${BELT.map(b => { const c = beltCount(b.id), on = now.ids.includes(b.id);
-        return `<div class="vid${on ? " now" : ""}"><div><b>${b.i} ${esc(b.name)}</b>${on ? ` <span class="pill ok">hodí se teď</span>` : ""}<div class="small muted">${beltMin(b)} min · ${esc(b.info)}${c ? ` · <b>✓ ${c}×</b>` : ""}</div></div>
-          <div class="row"><button type="button" class="btn${on || act === b.id ? "" : " sec"}" data-beltstart="${b.id}"${RUN && act !== b.id ? " disabled" : ""} aria-label="${act === b.id ? "Pokračovat" : "Spustit"}: ${esc(b.name)}">▶ ${act === b.id ? "Pokračovat" : "Spustit"}</button><details class="howto small"><summary>Rozpis</summary><ol>${b.parts.map(p => `<li>${esc(p[0])}: <b>${p[1]} min</b>, ${p[3]} km/h</li>`).join("")}</ol><p>${esc(b.tip)}</p></details></div></div>`; }).join("")}</div>
-      <details class="howto small"><summary>Jak přidávat po týdnech</summary><table class="wlist">${W.map((x, i) => `<tr${i === at ? ' class="now"' : ""}><td>${W[i + 1] ? `${x.from + 1}.–${W[i + 1].from}. týden` : `od ${x.from + 1}. týdne`}</td><td>${esc(x.text)}</td></tr>`).join("")}</table></details>
-      <p class="small muted">Rychlost ber jako vodítko a nastav si ji na pásu sama, appka ho neovládá. Správné tempo poznáš podle řeči: při pomalém si povídáš, při svižném zvládneš jen kratší věty. Nedrž se madel a z pásu slez, až když stojí. Při bolesti na hrudi, závrati nebo ostré bolesti přestaň.</p></div>`;
+  // Týden na pásu: v pracovní den kousky podle tabulky DESK, svižnější tréninky jen ve dnech bez fitka a nikdy dva dny po sobě
+  function beltWeek(wk) {
+    const W = window.BELT_WEEKS, now = W.filter(x => x.from <= wk).pop(), mix = now.mix[wk % now.mix.length], busy = [...gymDayList(), ...trainerDayList(), ...dayList("homeDays")];
+    const d = DESK.filter(x => x[0] <= wk).pop(), days = Array.from({ length: 7 }, (_, i) => ({ n: i < 5 ? d[1] : 0, min: d[2], extra: null })), used = [];
+    for (const id of mix) {
+      const free = [0, 5, 1, 6, 3, 2, 4].filter(i => !used.includes(i)), far = i => used.every(u => Math.min(Math.abs(u - i), 7 - Math.abs(u - i)) > 1);
+      const i = [free.find(i => !busy.includes(i) && far(i)), free.find(i => !busy.includes(i))].find(x => x != null); if (i == null) break;
+      used.push(i); days[i].extra = beltPlan(id); if (days[i].n > 1) days[i].n--; else days[i].n = 0;
+    }
+    return { now, days };
   }
+  const beltDayTxt = x => [x.n ? `${x.n}× ${x.min} min pohodově` : "", x.extra ? `${x.extra.i} ${esc(x.extra.name)}` : ""].filter(Boolean).join(" + ") || "volno";
+  function beltCard() {
+    const P = planInfo(), wk = P ? Math.max(0, P.wk) : 0, W = window.BELT_WEEKS, { now, days } = beltWeek(wk), di = (new Date(tOf(todayISO())).getDay() + 6) % 7, x = days[di], act = RUN && RUN.belt;
+    const ids = days.filter(d => d.extra).map(d => d.extra.id).concat(act && BELT.some(b => b.id === act) ? act : []), walked = walkMin(todayISO()), off = pauseOn(todayISO());
+    const go = (id, txt, sec) => `<button type="button" class="btn${sec ? " sec" : ""}" data-beltstart="${id}"${RUN && act !== id ? " disabled" : ""}>▶ ${act === id ? "Pokračovat" : txt}</button>`;
+    const row = b => { const c = beltCount(b.id), on = ids.includes(b.id);
+      return `<div class="vid${on ? " now" : ""}"><div><b>${b.i} ${esc(b.name)}</b>${on ? ` <span class="pill ok">tenhle týden</span>` : ""}<div class="small muted">${beltMin(b)} min · ${esc(b.info)}${c ? ` · <b>✓ ${c}×</b>` : ""}</div></div>
+          <div class="row"><button type="button" class="btn${on || act === b.id ? "" : " sec"}" data-beltstart="${b.id}"${RUN && act !== b.id ? " disabled" : ""} aria-label="${act === b.id ? "Pokračovat" : "Spustit"}: ${esc(b.name)}">▶ ${act === b.id ? "Pokračovat" : "Spustit"}</button><details class="howto small"><summary>Rozpis</summary><ol>${b.parts.map(p => `<li>${esc(p[0])}: <b>${p[1]} min</b>${p[3] ? `, ${p[3]} km/h` : ", pás stojí"}</li>`).join("")}</ol><p>${esc(b.tip)}</p></details></div></div>`; };
+    const mine = BELT.filter(b => ids.includes(b.id)), rest = BELT.filter(b => !ids.includes(b.id));
+    return `<div class="card" id="belt"><h2>👟 Tréninky na pásu</h2>
+      <div id="beltToday"><p style="margin:0 0 4px"><b>Dnes:</b> ${off ? "pauza, odpočívej" : beltDayTxt(x)}</p>
+      ${walked ? `<p class="small okt" style="margin:0 0 4px">✓ Dnes už máš ${walked} min chůze. Počítá se i procházka venku.</p>` : ""}
+      ${off || !(x.n || x.extra) ? "" : `<div class="row">${x.n ? go("kus" + x.min, `Pustit ${x.min} minut`) : ""}${x.extra ? go(x.extra.id, esc(x.extra.name), x.n) : ""}</div>`}</div>
+      <details class="howto small" id="beltPlan"><summary>Celý týden na pásu</summary><table class="wlist">${days.map((d, i) => `<tr${i === di ? ' class="now"' : ""}><td>${DAY_SHORT[i]}</td><td>${beltDayTxt(d)}</td></tr>`).join("")}</table>
+        <p>${esc(now.text)} Kousky si rozděl, jak se ti hodí, nejlíp po jídle nebo u e-mailů. Když jdeš ven na procházku, jeden kousek vynech.</p>
+        <p><b>Jak přidávat po týdnech</b></p><table class="wlist">${W.map((w, i) => `<tr${w === now ? ' class="now"' : ""}><td>${W[i + 1] ? `${w.from + 1}.–${W[i + 1].from}. týden` : `od ${w.from + 1}. týdne`}</td><td>${esc(w.text)}</td></tr>`).join("")}</table></details>
+      ${beltHow()}
+      ${mine.length ? `<div class="belts">${mine.map(row).join("")}</div>` : ""}
+      <details class="howto" id="beltMore"><summary>${mine.length ? "Další tréninky" : "Všechny tréninky"} (${rest.length})</summary><div class="belts">${rest.map(row).join("")}</div></details>
+      <p class="small muted">Rychlost ber jako vodítko a nastav si ji na pásu sama, appka ho neovládá. Při bolesti na hrudi, závrati nebo ostré bolesti přestaň.</p></div>`;
+  }
+  const beltHow = () => `<details class="howto small" id="beltHow"><summary>Jak na pásu cvičit krok za krokem</summary>
+      <p><b>1. Než začneš</b></p><ul><li>Pevné boty, zavázané tkaničky, žádné ponožky.</li><li>Za pásem nech aspoň metr a půl volno. Ovladač a pití měj po ruce.</li><li>Jestli má pás bezpečnostní klips, připni si ho. Sklon nech na nule.</li></ul>
+      <p><b>2. Nástup</b></p><ul><li>Zapni nejnižší rychlost, nastup a prvních pár kroků se klidně přidrž stolu.</li><li>První 2–5 minut jdi pomalu, teprve pak přidávej po půl kilometru v hodině.</li></ul>
+      <p><b>3. Jak jít</b></p><ul><li>Hlava nahoru, dívej se před sebe. Ramena dolů, břicho lehce zpevni.</li><li>Došlápni na patu a převal se na špičku. Radši kratší krok než dlouhý.</li><li>Drž se uprostřed pásu, spíš vpředu. Při svižné chůzi se nedrž a pomáhej si rukama.</li></ul>
+      <p><b>4. Jak rychle</b></p><table class="wlist"><tr><td><b>Při práci</b></td><td>1,5–2,5 km/h</td><td>v klidu píšeš a čteš</td></tr><tr><td><b>Pohodově</b></td><td>2–3 km/h</td><td>povídáš si celými větami</td></tr><tr><td><b>Svižně</b></td><td>3,5–4,5 km/h</td><td>zvládneš jen krátké věty</td></tr></table>
+      <p>Důležitější než číslo je, jak se ti mluví. Když neřekneš ani krátkou větu, zpomal.</p>
+      <p><b>5. Konec</b></p><ul><li>Poslední 2–5 minut zpomaluj. Slez, až pás úplně stojí. Chvilku se ti může zdát, že jedeš dál, to je normální.</li><li>Protáhni lýtka: ruce o zeď, jedna noha vzadu s patou na zemi, 30 vteřin na každou.</li></ul>
+      <p><b>6. Co na pásu nedělat</b></p><ul><li>Nechoď pozadu ani bokem a necvič na něm s gumou nebo činkami. Cviky dělej vedle, když pás stojí, jako v tréninku Pás a posílení.</li><li>Neběhej, pokud to nemá výrobce v návodu.</li><li>Nepřidávej v jednom týdnu minuty i rychlost.</li></ul>
+      <p>⚠️ Když bolí chodidla, lýtka nebo kolena, dej si den dva volno a vrať se k nižším minutám.</p></details>`;
   const runTotal = step => phasesOf(step).reduce((a, p) => a + p[1], 0);
   const minTxt = s => s < 60 ? `${s} vteřin` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s / 60} min`;
   const beltOn = () => !!(RUN && RUN.belt);
@@ -4359,7 +4402,7 @@ Prázdné = vrátit původní odhad.`, per);
     const c = runAt(runElapsed()), end = c.i >= c.ph.length, p = c.ph[c.i], nx = c.ph[c.i + 1], B = beltPlan(RUN.belt); runPhase = c.i;
     $("#modalBody").innerHTML = `<div id="runner"><h2>${B ? `${B.i} ${esc(B.name)}` : `🏃 Krok ${RUN.step} z ${RUNS.length}`}</h2>
       ${end ? `<div class="phase run"><b>Hotovo! 🎉</b></div><button type="button" class="btn wide" data-run="save">${B ? "✓ Uložit chůzi" : "✓ Uložit běh"}</button>`
-        : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div>${p[3] ? `<span class="kmh">${p[3]} km/h</span>` : ""}<span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}${nx[3] ? `, ${nx[3]} km/h` : ""}` : "Poslední část"}</span></div>
+        : `<div class="phase${p[2] ? " run" : ""}"><b>${p[0]}</b><div class="runclock" role="timer">${mmss(c.left)}</div>${p[3] ? `<span class="kmh">${p[3]} km/h</span>` : ""}<span>${RUN.paused ? "Pozastaveno" : nx ? `Potom: ${nx[0].toLowerCase()}, ${minTxt(nx[1])}${nx[3] ? `, ${nx[3]} km/h` : ""}` : "Poslední část"}</span></div>${p[4] ? `<p class="cue">💡 ${esc(p[4])}</p>` : ""}
       <div class="bar"><i id="runBar" style="width:${pct(runElapsed(), nowTotal())}%"></i></div>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-run="${RUN.paused ? "resume" : "pause"}">${RUN.paused ? "▶ Pokračovat" : "⏸ Pauza"}</button><button type="button" class="btn sec" data-run="skip">Další část →</button></div>
       <div class="row" style="margin-top:14px"><button type="button" class="chip" data-run="save">Ukončit a uložit</button><button type="button" class="chip" data-run="drop">Zahodit</button></div>`}

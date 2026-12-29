@@ -77,10 +77,10 @@ test.describe('Tréninky na pásu', () => {
     await openApp(page);
     const r = await page.evaluate(() => {
       const w = window as any, ids = w.BELT_PLANS.map((b: any) => b.id);
-      return { min: w.BELT_PLANS.map((b: any) => b.parts.reduce((a: number, p: any) => a + p[1], 0)), missing: w.BELT_WEEKS.flatMap((x: any) => x.ids).filter((i: string) => !ids.includes(i)),
+      return { min: w.BELT_PLANS.map((b: any) => b.parts.reduce((a: number, p: any) => a + p[1], 0)), missing: w.BELT_WEEKS.flatMap((x: any) => x.mix.flat()).filter((i: string) => !ids.includes(i)),
         fast: w.BELT_PLANS.flatMap((b: any) => b.parts.map((p: any) => Math.max(...p[3].split('–').map((v: string) => +v.replace(',', '.'))))) };
     });
-    expect(r.min).toEqual([10, 30, 25, 30, 28, 45]);
+    expect(r.min).toEqual([10, 30, 25, 30, 28, 45, 28]);
     expect(r.missing).toEqual([]);
     expect(Math.max(...r.fast)).toBeLessThanOrEqual(4.5);
   });
@@ -88,7 +88,8 @@ test.describe('Tréninky na pásu', () => {
   test('odpočítávání ukáže rychlost, přežije zavření a zapíše chůzi', async ({ page }) => {
     await openApp(page);
     await openTab(page, 'gym');
-    await expect(page.locator('#belt .vid.now')).toHaveCount(1);
+    await expect(page.locator('#belt .vid.now')).toHaveCount(0);
+    await page.locator('#beltMore > summary').click();
     await page.locator('[data-beltstart="stridava"]').click();
     await expect(page.locator('#runner')).toContainText('2,5 km/h');
     await page.locator('[data-run="skip"]').click();
@@ -109,6 +110,7 @@ test.describe('Tréninky na pásu', () => {
   test('předčasný konec uloží minuty, ale trénink nepočítá', async ({ page }) => {
     await openApp(page);
     await openTab(page, 'gym');
+    await page.locator('#beltMore > summary').click();
     await page.locator('[data-beltstart="svizna"]').click();
     await page.locator('[data-run="skip"]').click();
     await page.locator('[data-run="save"]').click();
@@ -122,8 +124,8 @@ test.describe('Tréninky na pásu', () => {
     await page.clock.setFixedTime(new Date('2027-02-17T09:00:00+01:00')); // 7. týden
     await openApp(page);
     await openTab(page, 'gym');
-    await expect(page.locator('#belt .vid.now')).toHaveCount(3);
-    await page.locator('#belt details').first().locator('summary').click();
+    await expect(page.locator('#belt .vid.now')).toHaveCount(2);
+    for (const id of ['beltPlan', 'beltHow', 'beltMore']) await page.locator(`#${id} > summary`).click();
     await noOverflow(page);
     await page.locator('[data-gymsel="D"]').click();
     for (const id of ['D', 'D2', 'D3', 'D4', 'D5']) { await pick(page, id); await noOverflow(page); }
