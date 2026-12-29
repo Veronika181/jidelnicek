@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitAt: "", pauses: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -304,7 +304,7 @@
   const weekStart = w => { const t = dayDate(w, 0, S.tab === "shop"); return t != null ? t : tOf(todayISO()); };
   const seasonCache = {};
   function seasonWeek(w, s) {
-    const key = `${w}@${s}@${S.fitKcal}`; if (seasonCache[key]) return seasonCache[key];
+    const key = `${w}@${s}@${S.fitKcal}@${S.fitB}`; if (seasonCache[key]) return seasonCache[key];
     const base = window.WEEKS[w], wk = JSON.parse(JSON.stringify(base)), swap = window.SEASONS[s].swap[w] || {};
     wk.days.forEach((d, i) => d.meals.forEach((m, mi) => {
       const from = m.dish, to = swap[from]; if (!to) return;
@@ -312,7 +312,7 @@
       m.dish = to; m.items = JSON.parse(JSON.stringify(window.MORE_RECIPES.find(r => r.dish === to).items));
       m.note = mi === 1 || mi === 3 ? "" : same(i - 1) ? notes[1] : same(i + 1) ? (mi === 2 ? "Uvař už den předem večer, nebo ráno. " : "") + notes[0] + (mi === 2 && m.items.some(([n]) => /rýže/i.test(n)) ? " Když vaříš už večer, rýži na druhý den zamraz, nebo ji uvař čerstvou." : "") : mi === 2 ? "Dnes se vaří jen na dnešek." : "";
     }));
-    if (S.fitKcal) fitDays(wk.days, S.fitKcal);
+    if (S.fitKcal) fitDays(wk.days, S.fitKcal, S.fitB);
     return seasonCache[key] = wk;
   }
   // Úpravy platí pro to období, ve kterém vznikly. Starší úpravy bez období mají přednost vždy.
@@ -324,17 +324,26 @@
     if (!S.plans[k]) S.plans[k] = JSON.parse(JSON.stringify(week(w)));
     return S.plans[k];
   }
-  // Porce: potraviny pod 60 kcal/100 g (zelenina, ovoce) zůstávají, ostatní se zmenší/zvětší tak, aby dny seděly na cíl.
-  function fitDays(days, target) {
-    let fixed = 0, rest = 0;
-    for (const d of days) for (const m of d.meals) for (const [n, g] of m.items) {
-      const f = FOOD[n]; if (!f || !g) continue;
-      const k = f.kcal * g / 100; if (f.kcal < 60) fixed += k; else rest += k;
-    }
-    if (!rest) return;
-    const fac = Math.max(0.6, Math.min(1.35, (target * days.length - fixed) / rest));
-    for (const d of days) for (const m of d.meals) for (const it of m.items) {
-      const f = FOOD[it[0]]; if (f && it[1] && f.kcal >= 60) it[1] = Math.max(5, Math.round(it[1] * fac / 5) * 5);
+  // Porce, každý den zvlášť. Zelenina a ovoce pod 60 kcal/100 g zůstávají, vejce, toasty a tortilly jsou po celých kusech.
+  // Bílkoviny (maso, skyr, tvaroh, šunka) se neubírají a dorovnají se k cíli, zbytek kalorií se vezme z příloh a tuků.
+  // Kolik balení koupit. Když chybí míň než 8 % balení, další se kvůli tomu nekupuje.
+  const packN = (g, pack) => Math.max(1, Math.ceil(g / pack - .08));
+  const PIECES = /^(Vejce|Celozrnná tortilla|Toastový|Rýžové chlebíčky|Rohlík|Grahamový)/;
+  function fitDays(days, target, protein = 0) {
+    const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+    for (const d of days) {
+      const list = d.meals.flatMap(m => m.items).filter(([n, g]) => FOOD[n] && g).map(it => { const f = FOOD[it[0]]; return { it, f, was: it[1], kind: f.kcal < 60 ? "fix" : PIECES.test(f.n) ? "pcs" : f.b * 4 / f.kcal >= .4 ? "prot" : "rest" }; });
+      const sum = (kinds, k) => list.filter(x => kinds.includes(x.kind)).reduce((a, x) => a + x.f[k] * x.it[1] / 100, 0);
+      const solve = (fix, rest) => {
+        const K = target - sum(fix, "kcal"), Pk = sum(["prot"], "kcal"), Pb = sum(["prot"], "b"), Rk = sum(rest, "kcal"), Rb = sum(rest, "b");
+        const rate = Rk ? Rb / Rk : 0, gain = Pb - Pk * rate; // kolik bílkovin přibude, když se příloha vymění za maso
+        const x = gain > 0 ? lim((protein - sum(fix, "b") - K * rate) / gain, 1, 1.25) : 1, y = Rk ? lim((K - x * Pk) / Rk, .6, 1.35) : 1;
+        return { x: Pk ? lim((K - y * Rk) / Pk, .6, Math.max(x, 1.25)) : 1, y };
+      };
+      const y0 = solve(["fix"], ["pcs", "rest"]).y;
+      for (const p of list) if (p.kind === "pcs" && p.was % p.f.pc === 0) p.it[1] = Math.max(1, Math.round(p.was / p.f.pc * y0)) * p.f.pc;
+      const { x, y } = solve(["fix", "pcs"], ["rest"]);
+      for (const p of list) if (p.kind === "prot" || p.kind === "rest") p.it[1] = Math.max(5, Math.round(p.was * (p.kind === "prot" ? x : y) / 5) * 5);
     }
   }
   const weekAvgKcal = wk => wk.days.reduce((a, d) => a + nutr(d.meals.flatMap(m => m.items)).kcal, 0) / wk.days.length;
@@ -351,16 +360,17 @@
   }
   function scaleAllWeeks() {
     const T = targets(); if (!T) return;
-    withUndo(`Porce upravené na ${r0(T.kcal)} kcal denně`, () => fitAllWeeks(T.kcal));
+    withUndo(`Porce upravené na ${r0(T.kcal)} kcal denně`, () => fitAllWeeks(T));
   }
-  function fitAllWeeks(kcal) {
-    allWeeks().forEach((_, w) => { const wk = editableWeek(w); fitDays(wk.days, kcal); });
-    S.fitKcal = kcal; // stejný cíl dostanou i další roční období
+  // Hotové týdny se počítají vždy znovu z původních gramů, přepíšou se jen upravené a vlastní.
+  function fitAllWeeks({ kcal, b }) {
+    for (const wk of [...Object.values(S.plans), ...S.customWeeks]) fitDays(wk.days, kcal, b);
+    S.fitKcal = kcal; S.fitB = b;
     S.portionBase = currentWeight(); S.fitAt = todayISO();
   }
   function setCalib(adj) {
     const T = targets(adj); if (!T) return;
-    withUndo(`Nový cíl ${r0(T.kcal)} kcal, porce jsou upravené`, () => { S.profile.tdeeAdj = adj; fitAllWeeks(T.kcal); });
+    withUndo(`Nový cíl ${r0(T.kcal)} kcal, porce jsou upravené`, () => { S.profile.tdeeAdj = adj; fitAllWeeks(T); });
   }
 
   // ---------- pomocné ----------
@@ -1458,7 +1468,7 @@
           mk("Svačina 2", s2, false),
           mk("Večeře", dn, false, cook)];
       });
-      fitDays(g.map(i => days[i]), target);
+      fitDays(g.map(i => days[i]), target, (targets() || { b: 0 }).b);
     }
     return { name: `Týden ${allWeeks().length + 1}${prep ? " – vaření na 2 dny" : ""}`, days };
   }
@@ -2017,9 +2027,9 @@
   }
   function qtyOf(n, g) {
     const f = FOOD[n];
-    if (f.pc) return `cca ${Math.ceil(g / f.pc - 1e-9)} ks`;
-    const q = rohlikQty(n, g); // balení, které opravdu objednáš
-    return q ? `${q}× ${grams(rohlikItem(n).g)}` : `${Math.ceil(g / f.pack - 1e-9)}× ${f.packDesc}`;
+    if (f.pc === f.pack) return `cca ${packN(g, f.pc)} ks`;
+    const x = rohlikItem(n), k = packN(g, packG(n)); // balení, které opravdu objednáš
+    return `${k}× ${x && x.g && x.g !== f.pack ? grams(x.g) : f.packDesc.replace(/^1 /, "")}`;
   }
   // Cena: kupuješ celá balení, takže se počítá zaokrouhleno nahoru na balení.
   // Sezóna: "in" = teď levné, "off" = mimo sezónu a znatelně dražší
@@ -2032,7 +2042,8 @@
   // Akce: platí do data "until" (standardně týden), cena v akci je v Kč/kg
   const onSale = n => { const x = S.sale[n]; return x && x.until >= todayISO() ? x : null; };
   const pricePerKg = n => { const x = onSale(n); return x && x.p ? x.p : basePerKg(n); };
-  const packs = (n, g) => rohlikQty(n, g) ? rohlikQty(n, g) * rohlikItem(n).g / 1000 : Math.ceil(g / FOOD[n].pack - 1e-9) * FOOD[n].pack / 1000;
+  const packG = n => { const x = rohlikItem(n); return x && x.g ? x.g : FOOD[n].pack; };
+  const packs = (n, g) => packN(g, packG(n)) * packG(n) / 1000;
   function costOf(n, g) { const p = pricePerKg(n); if (p == null) return null; return packs(n, g) * p; }
   function saleSaved() {
     const agg = buyList(S.week); let x = 0;
@@ -2157,7 +2168,7 @@
   const rohlikItem = n => Object.prototype.hasOwnProperty.call(window.ROHLIK || {}, n) ? window.ROHLIK[n] : null;
   const rohlikUrl = n => { const x = rohlikItem(n); return x ? x.url : rohlikFind(n); };
   // 8 % chybějících gramů se nevyplatí řešit dalším balením
-  const rohlikQty = (n, g) => { const x = rohlikItem(n); return x && x.g ? Math.max(1, Math.ceil(g / x.g - 0.08)) : 0; };
+  const rohlikQty = (n, g) => { const x = rohlikItem(n); return x && x.g ? packN(g, x.g) : 0; };
   const rohlikFind = n => "https://www.rohlik.cz/hledat?q=" + encodeURIComponent(n.replace(/\s*\(.*?\)/g, "").replace(/\s+\d+([,.]\d+)?\s*%/, "").trim()) + "&companyId=1";
   function priceLine() {
     const P = shopCost(); if (!P.total) return "";

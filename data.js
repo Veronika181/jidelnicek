@@ -580,7 +580,7 @@ window.FOODS = [
 "s": 44,
 "t": 4,
 "pack": 500,
-"packDesc": "balení 500 g (cca 20 plátků)",
+"packDesc": "balení 500 g",
 "pc": 25
 },
 {
