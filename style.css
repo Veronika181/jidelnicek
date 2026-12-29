@@ -1183,3 +1183,12 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .linkish { background: none; border: 0; padding: 10px 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 #exg h3 { margin: 14px 0 4px; font-size: 14px; }
 .gwvoice { margin: 10px 0; gap: 8px; }
+/* ---------- etiketa, přehled bodů ---------- */
+.etik { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.etik table { margin: 6px 0; width: 100%; }
+.etik caption { text-align: left; }
+.etik td { padding: 3px 0; }
+.etik p { margin: 6px 0 0; }
+.wbars { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 10px; }
+.wbars li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: end; }
+.wbars .lbar { grid-column: 1 / -1; margin: 0; }

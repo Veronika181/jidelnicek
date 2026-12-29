@@ -134,6 +134,7 @@
     out.study = Object.assign({}, older.study, newer.study);
     out.rep = Object.assign({}, older.rep, newer.rep);
     if (older.study.exam > (out.study.exam || 0)) out.study.exam = older.study.exam; if (older.study.myth > (out.study.myth || 0)) out.study.myth = older.study.myth;
+    for (const k of ["tip", "label"]) if (older.study[k] > (out.study[k] || 0)) out.study[k] = older.study[k];
     out.meat = Object.assign({}, older.meat, newer.meat);
     out.light = Object.assign({}, older.light, newer.light);
     out.prices = Object.assign({}, older.prices, newer.prices);
@@ -1260,7 +1261,7 @@
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🏃 Běhání", "běh běžet", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
-    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
@@ -1331,6 +1332,7 @@
         <p class="small muted">Přečteno ${done} z ${L.length}. Můžeš přeskakovat a vracet se, jak chceš.</p>
         ${done === L.length ? `<p class="note">🎉 <b>Všechny lekce máš přečtené.</b> Teď stačí pár minut opakování denně, aby ti to zůstalo v hlavě.</p><button type="button" class="btn wide" data-daily>🔁 Dnešní opakování</button><button type="button" class="btn sec wide" data-lpart="exam">🎓 Pokračovat plánem na zkoušku</button>` : ""}
         <button type="button" class="btn sec wide" data-myth style="margin-bottom:8px">🤔 Pravda, nebo mýtus?${S.study.myth ? ` Nejlíp ${S.study.myth} z 10` : ""}</button>
+        <button type="button" class="btn sec wide" data-tipgame style="margin-bottom:8px">🥕 Tipni si kalorie${S.study.tip ? ` Nejlíp ${S.study.tip} z 10` : ""}</button>
         <button type="button" class="btn wide" data-lesson="${nx.id}">${done === L.length ? "🔁 Zopakovat" : "▶ Teď se hodí"}: ${esc(nx.name)}</button>
         ${Object.entries(T).map(([k, v]) => { const l = L.filter(x => x.t === k); return `<details class="xdet ltopic" data-ltopic="${k}"${openTopics.has(k) ? " open" : ""}><summary>${v.icon} ${v.name} <span class="small muted">${l.filter(x => S.learned[x.id]).length} z ${l.length}</span></summary>
         <ul class="llist">${l.map(x => { const r = S.learned[x.id]; return `<li><button type="button" data-lesson="${x.id}"><span aria-hidden="true">${v.icon}</span><span>${esc(x.name)}</span><span class="small muted">${r ? r.ok ? "✓ umím" : "🔁 zopakovat" : ""}</span></button></li>`; }).join("")}</ul></details>`; }).join("")}</div>`;
@@ -1347,6 +1349,7 @@
       <div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
         <button type="button" class="btn sec wide" data-math style="margin-top:8px">⚡ Rychlé počty</button>
+        <button type="button" class="btn sec wide" data-labels style="margin-top:8px">🏷️ Přečti etiketu${S.study.label ? ` (nejlíp ${S.study.label} z 10)` : ""}</button>
         <h3 class="pickh">Co bys řekla?</h3>${window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
       <div class="card"><h2>📖 Slovníček pojmů</h2><p class="small muted">${window.TERMS.length} slov, která se ti u zkoušky hodí. Ťukni na písmeno.</p>${(d => `<button type="button" class="btn wide" data-cards>🃏 ${d ? `Kartičky: ${d} na dnešek` : "Kartičky: dnes hotovo, projet navíc"}</button><p class="small muted">Umíš ${cardsKnown()} z ${window.TERMS.length}. Co nevíš, přijde znovu brzy, co víš, až za pár dní.</p>`)(cardsDue().length)}${terms()}</div>`;
   }
@@ -1398,15 +1401,16 @@
     const E = window.EXAM, O = window.ORAL, M = window.MODELS, P = window.EXAM_PLAN, w = planWeek(), left = P.filter(p => weekParts(p).some(x => !x.ok)).length;
     const nw = E.filter(wDone).length, no = O.filter(o => isOk(o.id)).length, nm = M.filter(m => isOk(m.id)).length, start = Math.max(tOf(todayISO()), planStartT() || 0), daily = dailyIds().length;
     const oral = p => O.filter(o => o.part === +p);
-    return `<div class="card"><h2>🎓 Plán na zkoušku</h2>
+    return `<div class="card" id="examPlan"><h2>🎓 Plán na zkoušku</h2>
       <p class="small muted">Přesně podle oficiálních požadavků na výživovou poradkyni (69-042-N).</p>
       <div class="lbar"><i style="width:${r0((nw + no + nm) / (E.length + O.length + M.length) * 100)}%"></i></div>
       <p class="xstat small"><span>Test: <b>${nw} / ${E.length}</b> bodů</span><span>Ústní: <b>${no} / ${O.length}</b></span><span>Klienti: <b>${nm} / ${M.length}</b></span></p>
       ${w < 0 ? `<p class="note">🎉 <b>Celý plán máš hotový.</b> Do zkoušky opakuj každý den a jednou týdně si dej celý test.</p>`
         : `<div class="xbox"><h3>Teď: ${w + 1}. týden, ${esc(P[w].name.toLowerCase())}</h3><ul class="llist">${weekParts(P[w]).map(xli).join("")}</ul><p class="small">👉 <b>Do praxe:</b> ${esc(P[w].task)}</p></div>
         <p class="small muted">Stačí 3× týdně půl hodiny. Když uděláš jeden týden plánu za týden, budeš hotová kolem ${fmtDate(iso(start + left * 7 * DAY_MS))}. Nic se nestane, když se to protáhne.</p>`}
-      ${speech ? `<button type="button" class="btn sec wide" data-play="week">🎧 Poslouchat ${w < 0 ? "ústní otázky" : "učivo týdne"}</button>` : ""}
+      ${speech ? `<button type="button" class="btn sec wide" data-play="week">🎧 Poslouchat ${w < 0 ? "ústní otázky" : "učivo týdne"}</button><button type="button" class="btn sec wide" data-hq="start">🗣️ Zkoušení do sluchátek</button>` : ""}
       ${daily ? `<button type="button" class="btn wide" data-daily>🔁 Dnešní opakování (${daily} otázek)</button>` : `<p class="small">✓ Dnes nemáš co opakovat.</p>`}</div>
+      ${weakCard()}
       <div class="card"><h2>📝 Test jako u zkoušky</h2><p class="small muted">75 otázek, 75 minut. Potřebuješ 80 % celkem a v každém bodu aspoň polovinu. Odpovědi uvidíš až na konci.</p>
         <button type="button" class="btn wide" data-sim>${S.sim ? `▶ Pokračovat (${S.sim.ans.filter(x => x != null).length} z ${S.sim.ids.length})` : "Začít test"}</button>
         ${S.study.full != null ? `<p class="small">Nejlepší výsledek: <b>${S.study.full} %</b>${S.study.pass ? " ✓ prošla bys" : ""}</p>` : ""}</div>
@@ -1681,6 +1685,117 @@
     $("#lres").innerHTML = `<p><b>${ok} z ${CL.ans.length} správně.</b> ${ok === CL.ans.length ? "Přesně tohle se u zkoušky počítá." : "Oprav to podle postupu, nebo zkus dalšího."}</p><button type="button" class="btn sec wide" data-client>Další klient →</button>`;
   });
   $("#modal").addEventListener("click", e => { if (e.target.closest("[data-client]")) newClient(); });
+  // ---------- co mi jde a kde získám nejvíc bodů: podle počtu otázek, které z bodu bývají v testu ----------
+  const ptsOf = e => e.test * okIn(e) / poolOf(e).length, weakList = () => window.EXAM.slice().sort((a, b) => (b.test - ptsOf(b)) - (a.test - ptsOf(a))).filter(e => okIn(e) < poolOf(e).length);
+  function weakCard() {
+    const E = window.EXAM, max = E.reduce((a, e) => a + e.test, 0), have = E.reduce((a, e) => a + ptsOf(e), 0), w = weakList().slice(0, 3), P = Object.entries(window.EXAM_PARTS).map(([k, n]) => ({ n, l: E.filter(e => e.part === +k) })).filter(x => x.l.length);
+    return `<div class="card" id="weakCard"><h2>📊 Co už mi jde</h2><p class="small">Bez hádání bys teď v testu měla asi <b>${r0(have)} z ${max} bodů</b>. Potřebuješ ${Math.ceil(max * .8)}.</p>
+      <ul class="wbars">${P.map(x => { const v = r0(x.l.reduce((a, e) => a + ptsOf(e), 0) / x.l.reduce((a, e) => a + e.test, 0) * 100); return `<li><span class="small">${esc(x.n)}</span><b class="small">${v} %</b><div class="lbar"><i style="width:${v}%"></i></div></li>`; }).join("")}</ul>
+      ${w.length ? `<h3 class="pickh">Tady získáš nejvíc bodů</h3><ul class="llist">${w.map(e => xli({ a: "ew", id: e.id, n: e.name, t: `${okIn(e)} / ${poolOf(e).length}`, ok: false })).join("")}</ul><button type="button" class="btn wide" data-weak>💪 Procvičit tyhle tři (10 otázek)</button>` : `<p class="note">🎉 Umíš všechny otázky.</p>`}</div>`;
+  }
+  // Nejdřív to, co nevěděla, potom to, co ještě neviděla
+  const weakIds = () => shuffle([...new Set(weakList().slice(0, 3).flatMap(poolOf))].filter(id => S.study[id] !== 1)).sort((a, b) => (S.study[a] == null) - (S.study[b] == null)).slice(0, 10);
+
+  // ---------- hry se třemi možnostmi: Tipni si a Přečti etiketu ----------
+  // otázka = { q, o: [správně, špatně, špatně], why, html }; nejlepší výsledek je v S.study[key]
+  let GM = null;
+  function drawGame(ans) {
+    const G = GM, x = G.l[G.i];
+    if (!x) {
+      if (G.ok > (S.study[G.key] || 0)) { S.study[G.key] = G.ok; save(); }
+      openLearn(`<div id="learn"><h2 tabindex="-1">${G.ok >= 8 ? "🎉" : G.icon} ${G.ok} z ${G.l.length} správně</h2>${G.wrong.length ? `<h3 class="pickh">Tohle si zapamatuj</h3><ul class="snotes">${G.wrong.map(w => `<li><b>${esc(w.q)}</b><br>${nbUnits(esc(w.o[0]))}. ${nbUnits(esc(w.why))}</li>`).join("")}</ul>` : "<p>Bez jediné chyby!</p>"}<button type="button" class="btn wide" data-${G.again}>Dalších 10</button></div>`);
+      return renderLearn();
+    }
+    if (ans == null) x.ord = shuffle([0, 1, 2]);
+    openLearn(`<div id="learn"><p class="small muted">${G.icon} ${G.title} · ${G.i + 1} z ${G.l.length}</p>${x.html || ""}<h2 tabindex="-1">${nbUnits(esc(x.q))}</h2>
+      <div class="lopts">${x.ord.map(i => `<button type="button" class="btn sec${ans == null ? "" : i === 0 ? " right" : i === ans ? " wrong" : ""}" data-gopt="${i}"${ans == null ? "" : " disabled"}>${nbUnits(esc(x.o[i]))}</button>`).join("")}</div>
+      <div id="lres" role="status">${ans == null ? "" : `<p><b>${ans === 0 ? "✓ Správně!" : "Kdepak."}</b> ${nbUnits(esc(x.why))}</p><button type="button" class="btn wide" data-gopt="next">${G.i + 1 < G.l.length ? "Další →" : "Ukázat výsledek"}</button>`}</div></div>`);
+    if (ans != null) { const b = $('[data-gopt="next"]'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" }); }
+  }
+  const tens = x => Math.max(10, Math.round(x / 10) * 10);
+  function tipQs() {
+    const F = window.FOODS.filter(f => f.kcal >= 10), nm = f => f.n, per = f => `${nm(f)}: ${r0(f.kcal)} kcal a ${r1(f.b)} g bílkovin`, one = l => l[rnd(0, l.length - 1)], used = new Set();
+    const pick = ok => { let f, k = 0; do f = one(F); while ((used.has(f.n) || !ok(f)) && ++k < 300); used.add(f.n); return f; };
+    const kc = () => { const f = pick(() => true), v = tens(f.kcal), o = shuffle(v < 60 ? [v + 70, v + 160, v + 260] : [v * .4, v * .65, v * 1.5, v * 2].map(tens)).filter(x => Math.abs(x - v) >= 20).slice(0, 2); return { q: `Kolik kcal má zhruba 100 g? ${nm(f)}`, o: [v, ...o].map(x => `${x} kcal`), why: `Na 100 g: ${per(f)}.` }; };
+    const top = (key, gap, q) => () => { const a = pick(f => f[key] >= (key === "b" ? 10 : 150)), l = [a]; while (l.length < 3) l.push(pick(f => f[key] <= a[key] * gap)); return { q, o: l.map(nm), why: `Na 100 g: ${l.map(per).join("; ")}.` }; };
+    const swap = () => { const a = pick(f => f.kcal >= 380), b = pick(f => f.kcal <= 90 && f.dep === "Ovoce a zelenina"), g = tens(a.kcal * .3 / b.kcal * 100); return { q: `${nm(b)}: kolik gramů má stejně kcal jako 30 g potraviny ${nm(a)}?`, o: [g, tens(g / 2.2), tens(g / 5)].map(x => `asi ${x} g`), why: `Obojí má zhruba ${r0(a.kcal * .3)} kcal. Čím víc vody a vlákniny, tím větší porce za stejné kalorie.` }; };
+    const T = [kc, top("b", .6, "Co má na 100 g nejvíc bílkovin?"), kc, swap, top("kcal", .7, "Co má na 100 g nejvíc kalorií?")];
+    return Array.from({ length: 10 }, (_, i) => Object.assign(T[i % T.length](), { html: `<p class="small muted">Maso počítej syrové, rýži a těstoviny suché.</p>` }));
+  }
+  const LAB = window.LABELS.map(x => Object.assign({ kcal: Math.round(x.t * 9 + x.s * 4 + x.b * 4 + x.fib * 2) }, x));
+  const labelHTML = x => `<div class="etik"><b>${x.i} ${esc(x.n)}</b> <span class="small muted">${x.pack} g</span><table class="xtab small"><caption class="small muted">Výživové údaje na 100 g</caption><tbody>${[["Energie", `${r0(x.t * 37 + x.s * 17 + x.b * 17 + x.fib * 8)} kJ / ${x.kcal} kcal`], ["Tuky", r1(x.t) + " g"], ["– z toho nasycené", r1(x.sat) + " g"], ["Sacharidy", r1(x.s) + " g"], ["– z toho cukry", r1(x.sug) + " g"], ["Vláknina", r1(x.fib) + " g"], ["Bílkoviny", r1(x.b) + " g"], ["Sůl", r2(x.salt) + " g"]].map(([a, b]) => `<tr><td>${a}</td><td>${nbUnits(b)}</td></tr>`).join("")}</tbody></table>
+    <p class="small"><b>Složení:</b> ${esc(x.ing.join(", "))}.</p></div>`;
+  function labelQs() {
+    const out = [], C = window.CLAIMS, noAl = ["cukr", "sůl", "škrob", "řepkový olej", "voda", "kakao"];
+    for (const x of shuffle(LAB)) {
+      const yes = C.filter(c => c[1](x)), no = C.filter(c => !c[1](x)), kc = x.kcal * x.pack / 100, sg = x.sug * x.por / 100, l = [];
+      l.push({ q: "Kolik kcal má celé balení?", o: [kc, ...(x.pack > 100 ? [x.kcal, kc * 1.6] : [x.kcal, kc / 2])].map(v => `asi ${r0(v)} kcal`), why: `Údaje jsou na 100 g, balení má ${x.pack} g: ${x.kcal} × ${x.pack} ÷ 100.` });
+      if (yes.length && no.length > 1) { const y = shuffle(yes)[0], n = shuffle(no).slice(0, 2); l.push({ q: "Které tvrzení smí být na obalu?", o: [y, ...n].map(c => c[0]), why: `${y[0]}: ${y[2]}. Ostatní nevyšla: ${n.map(c => `${c[0].toLowerCase()} znamená ${c[2]}`).join(", ")}.` }); }
+      if (x.ing.length > 2) l.push({ q: "Čeho je ve výrobku nejvíc?", o: [x.ing[0], ...shuffle(x.ing.slice(1)).slice(0, 2)].map(i => i.replace(/ \d+ %$/, "")), why: "Složení se píše od největšího množství po nejmenší." });
+      if (sg >= 3) l.push({ q: `Kolik gramů cukrů má porce ${x.por} g?`, o: [sg, ...(x.por === 100 ? [sg / 2, sg * 2] : [Math.abs(x.sug - sg) >= 1 ? x.sug : sg * 1.6, sg / 2.5])].map(v => `asi ${r1(v)} g`), why: `${r1(x.sug)} × ${x.por} ÷ 100. Kostka cukru má asi 4 g.` });
+      const al = x.al.length && noAl.filter(a => x.ing.some(i => i.includes(a))); if (al && al.length > 1) l.push({ q: "Co musí být ve složení zvýrazněné?", o: [x.al[0], ...shuffle(al).slice(0, 2)], why: `Zvýrazňují se alergeny. Tady: ${x.al.join(", ")}.` });
+      out.push(...shuffle(l).slice(0, 2).map(y => Object.assign(y, { html: labelHTML(x) }))); if (out.length >= 10) break;
+    }
+    return out.slice(0, 10);
+  }
+
+  // ---------- zkoušení do sluchátek: otázka, chvíle na odpověď, správně a proč; ruce zůstanou volné ----------
+  let HQ = null, hqT = null;
+  const HQ_N = 15, HQ_WAIT = [5, 8, 12];
+  function hqStop() { clearTimeout(hqT); if (HQ) { HQ.run++; hush(); } }
+  function hqStart() {
+    const all = [...new Set([...window.EXAM.flatMap(poolOf), ...window.STUDY.flatMap(m => m.q.map((_, i) => `${m.id}.${i}`))])], first = dailyIds();
+    HQ = { l: [...first, ...shuffle(all.filter(id => !first.includes(id) && S.study[id] !== 1)), ...shuffle(all.filter(id => !first.includes(id) && S.study[id] === 1))].slice(0, HQ_N), i: 0, st: "ask", on: true, run: 0, wait: HQ ? HQ.wait : 8, ok: 0, bad: 0 };
+    hqGo(); keepAwake();
+  }
+  function hqSay(txt, then) {
+    const run = ++HQ.run; hush();
+    try {
+      const u = HQ.u = new SpeechSynthesisUtterance(spoken(txt)), v = speech.getVoices().find(x => /^cs/i.test(x.lang)); u.lang = "cs-CZ"; if (v) u.voice = v;
+      u.onend = () => { if (HQ && HQ.run === run) then(); };
+      u.onerror = e => { if (!HQ || HQ.run !== run || /interrupted|canceled/.test(e.error)) return; HQ.on = false; HQ.err = true; drawHq(); };
+      speech.speak(u);
+    } catch (e) { HQ.on = false; HQ.err = true; drawHq(); }
+  }
+  function hqGo() {
+    clearTimeout(hqT); HQ.err = false; const id = HQ.l[HQ.i]; if (!id) { drawHq(); return hqSay("Konec zkoušení. Dobrá práce!", () => {}); }
+    if (HQ.st === "ask" && !(HQ.ord && HQ.ord.id === id)) HQ.ord = { id, o: shuffle([0, 1, 2]) };
+    const q = qOf(id); drawHq(); if (!HQ.on) return;
+    if (HQ.st === "ask") hqSay(`${HQ.i + 1}. otázka. ${q[0]} Možnosti: ${HQ.ord.o.map((k, n) => `${n === 2 ? "nebo " : ""}${q[1][k]}`).join(", ")}.`, () => { hqT = setTimeout(() => { HQ.st = "ans"; hqGo(); }, HQ.wait * 1000); });
+    else hqSay(`Správně je: ${q[1][0]}. ${q[2]}`, () => { hqT = setTimeout(() => { HQ.i++; HQ.st = "ask"; hqGo(); }, 3500); });
+  }
+  function drawHq() {
+    const id = HQ.l[HQ.i], q = id && qOf(id), f = document.activeElement, k = f && f.dataset && f.dataset.hq;
+    const h = !q ? `<div id="learn"><h2 tabindex="-1">🎧 Hotovo, ${HQ.l.length} otázek</h2><p>${HQ.ok + HQ.bad ? `Označila jsi ${HQ.ok}× věděla a ${HQ.bad}× nevěděla. Co nešlo, přijde znovu v opakování.` : "Příště můžeš po odpovědi klepnout, jestli jsi ji věděla. Appka si to zapamatuje."}</p><button type="button" class="btn wide" data-hq="start">Dalších ${HQ_N}</button></div>`
+      : `<div id="learn"><p class="small muted">🎧 Zkoušení do sluchátek · ${HQ.i + 1} z ${HQ.l.length}</p><h2 tabindex="-1">${esc(q[0])}</h2><ul class="snotes">${HQ.ord.o.map(n => `<li class="${HQ.st === "ans" && n === 0 ? "now" : ""}">${HQ.st === "ans" && n === 0 ? "✓ " : ""}${esc(q[1][n])}</li>`).join("")}</ul>
+      ${HQ.st === "ans" ? `<p>${esc(q[2])}</p><div class="row lchips"><button type="button" class="btn sec" data-hq="bad">🔁 Nevěděla</button><button type="button" class="btn" data-hq="ok">✓ Věděla</button></div>` : `<p class="small muted">Odpověz si nahlas nebo v duchu.</p>`}
+      <div class="row lchips"><button type="button" class="btn sec" data-hq="toggle">${HQ.on ? "⏸ Pauza" : "▶ Pokračovat"}</button><button type="button" class="btn sec" data-hq="next">${HQ.st === "ask" ? "Ukázat odpověď" : "Další →"}</button></div>
+      ${HQ.err ? `<p class="note" role="status">Čtení se nepovedlo. Zkontroluj, že má telefon český hlas a zapnutý zvuk.</p>` : ""}
+      <div class="row lchips" role="group" aria-label="Čas na odpověď">${HQ_WAIT.map(w => `<button type="button" class="chip${HQ.wait === w ? " on" : ""}" aria-pressed="${HQ.wait === w}" data-hq="w${w}">${w} s</button>`).join("")}</div>
+      <p class="small muted">Tohle je čas na odpověď. Otázky jdou samy za sebou. Nech appku otevřenou a displej nezamykej.</p></div>`;
+    $("#modalBody").innerHTML = h; if (!$("#modal").open) $("#modal").showModal();
+    const b = k && $(`#learn [data-hq="${k}"]`); if (b) b.focus({ preventScroll: true }); else { $("#modal").scrollTop = 0; $("#learn h2").focus({ preventScroll: true }); }
+  }
+  $("#modal").addEventListener("close", () => { if (HQ) { hqStop(); HQ = null; if (S.tab === "learn") renderLearn(); } GM = null; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-tipgame], [data-labels], [data-gopt], [data-hq], [data-weak]"); if (!b) return; const d = b.dataset;
+    if (d.weak != null) return startQuiz("Kde získáš body", weakIds());
+    if (d.tipgame != null) { GM = { title: "Tipni si", icon: "🥕", key: "tip", again: "tipgame", l: tipQs(), i: 0, ok: 0, wrong: [] }; return drawGame(); }
+    if (d.labels != null) { GM = { title: "Přečti etiketu", icon: "🏷️", key: "label", again: "labels", l: labelQs(), i: 0, ok: 0, wrong: [] }; return drawGame(); }
+    if (d.gopt) {
+      if (!GM || !GM.l[GM.i]) return; if (d.gopt === "next") { GM.i++; return drawGame(); }
+      const a = +d.gopt; if (a === 0) GM.ok++; else GM.wrong.push(GM.l[GM.i]); return drawGame(a);
+    }
+    if (d.hq === "start") { if (HQ) hqStop(); return hqStart(); }
+    if (!HQ) return; const id = HQ.l[HQ.i], a = d.hq;
+    if (a[0] === "w") { HQ.wait = +a.slice(1); return document.querySelectorAll('[data-hq^="w"]').forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+    hqStop();
+    if (a === "toggle") HQ.on = !HQ.on;
+    if (a === "ok" || a === "bad") { note(id, a === "ok"); HQ[a]++; save(); HQ.i++; HQ.st = "ask"; }
+    if (a === "next") { if (HQ.st === "ask") HQ.st = "ans"; else { HQ.i++; HQ.st = "ask"; } }
+    hqGo();
+  });
+
   // ---------- pravda, nebo mýtus: deset náhodných tvrzení, S.study.myth = nejlepší výsledek ----------
   let MY = null;
   function drawMyth(ans) {
