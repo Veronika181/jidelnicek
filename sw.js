@@ -1,5 +1,5 @@
 // Offline cache. Při změně souborů zvyš verzi.
-const CACHE = "jidelnicek-v107";
+const CACHE = "jidelnicek-v108";
 const FILES = ["./", "index.html", "style.css", "app.js", "data.js", "recepty.js", "zachrana.js", "venku.js", "sousvide.js", "friteza.js", "recepty2.js", "rohlik.js", "hlas.js", "stroje.js", "bolest.js", "sezona.js", "lekce.js", "studium.js", "studium2.js", "studium3.js", "studium4.js", "studium5.js", "svaly.js", "zkouska.js", "zkouska2.js", "zkouska3.js", "zkouska4.js", "navic.js", "manifest.webmanifest", "icon.svg", "ikona-180.png", "ikona-192.png", "ikona-512.png", "ikona-cela-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(

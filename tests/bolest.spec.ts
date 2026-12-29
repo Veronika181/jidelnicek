@@ -62,7 +62,7 @@ test('žádná kombinace míst nenabídne cvik, který je zatěžuje, a nespadne
 
 test('uprostřed tréninku hotové série zůstanou a zbytek se upraví', async ({ page }) => {
   await open(page);
-  await page.locator('#todayGym [data-gwstart]').click();
+  await page.locator('#todayGym [data-gwstart]:not([data-short])').click();
   await act(page, 'done').click();
   await act(page, 'hurt').click();
   await page.locator('#guide [data-gw="ow"][data-p="K"]').click();

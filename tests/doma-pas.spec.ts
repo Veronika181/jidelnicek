@@ -36,12 +36,12 @@ test.describe('Tréninky doma', () => {
     await home(page);
     await pick(page, 'D5');
     await expect(page.locator('[data-grep^="0."]')).toHaveCount(2);
-    await page.locator('#todayGym [data-gwstart]').click();
+    await page.locator('#todayGym [data-gwstart]:not([data-short])').click();
     await page.locator('[data-gw="done"]').click();
     await expect(page.locator('.gwclock')).toHaveText('0:20');
     await page.reload();
-    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat: Doma: Rychlých 10 minut');
-    await page.locator('#todayGym [data-gwstart]').click();
+    await expect(page.locator('#todayGym [data-gwstart]:not([data-short])')).toContainText('Pokračovat: Doma: Rychlých 10 minut');
+    await page.locator('#todayGym [data-gwstart]:not([data-short])').click();
     for (let i = 0; i < 5; i++) {
       while (await page.locator('[data-gw="done"]').count()) await page.locator('[data-gw="done"]').click();
       await page.locator(`[data-gw="${i < 4 ? 'next' : 'save'}"]`).click();

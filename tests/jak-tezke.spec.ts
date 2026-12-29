@@ -15,7 +15,7 @@ for (const [reps, f, kg, next] of [[15, 0, 45, 12], [15, 2, 45, 12], [15, 3, 40,
     await open(page, rec([reps, reps, reps], f));
     const tip = page.locator('.gx').first().locator('.gtip'); // rada a průvodce musí říkat totéž
     await expect(tip).toContainText(`${kg} kg`);
-    await page.locator('#todayGym [data-gwstart]').click();
+    await page.locator('#todayGym [data-gwstart]:not([data-short])').click();
     await expect(page.locator('#gwKg')).toHaveText(`${kg} kg`);
     await expect(page.locator('#gwReps')).toHaveText(`${next}`);
   });
@@ -23,7 +23,7 @@ for (const [reps, f, kg, next] of [[15, 0, 45, 12], [15, 2, 45, 12], [15, 3, 40,
 
 test('v průvodci se uloží, co vybere, a jde to zrušit', async ({ page }) => {
   await open(page);
-  await page.locator('#todayGym [data-gwstart]').click();
+  await page.locator('#todayGym [data-gwstart]:not([data-short])').click();
   await expect(act(page, 'f3')).toHaveCount(0);
   for (let i = 0; i < 3; i++) await act(page, 'done').click();
   await act(page, 'f1').click();

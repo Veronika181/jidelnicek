@@ -8,7 +8,7 @@ const open = async (page: Page, state = {}, plan = 'A') => {
   await page.locator(`[data-gymsel="${plan}"]`).click();
 };
 const act = (page: Page, a: string) => page.locator(`#guide [data-gw="${a}"]`);
-const start = (page: Page) => page.locator('#todayGym [data-gwstart]').click();
+const start = (page: Page) => page.locator('#todayGym [data-gwstart]:not([data-short])').click();
 
 test.describe('Průvodce tréninkem', () => {
   test('série, pauza, uložení a návrat přes Zpět', async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe('Průvodce tréninkem', () => {
     expect((await stored(page)).workouts.map((w: any) => [w.plan, w.ex])).toEqual([['A', [{ n: 'Leg press', kg: 25, reps: [16, 16, 16] }]]]);
     await page.getByRole('button', { name: 'Zpět', exact: true }).click();
     expect((await stored(page)).workouts).toHaveLength(0);
-    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat');
+    await expect(page.locator('#todayGym [data-gwstart]:not([data-short])')).toContainText('Pokračovat');
   });
 
   test('rozdělaný trénink přežije zavření appky a jde zahodit', async ({ page }) => {
@@ -42,12 +42,12 @@ test.describe('Průvodce tréninkem', () => {
     await act(page, 'done').click();
     await page.reload();
     await openTab(page, 'gym');
-    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Pokračovat: Trénink A (cvik 1 z 7)');
+    await expect(page.locator('#todayGym [data-gwstart]:not([data-short])')).toContainText('Pokračovat: Trénink A (cvik 1 z 7)');
     await start(page);
     await expect(page.locator('.gwsets .done')).toHaveCount(1);
     page.once('dialog', d => d.accept());
     await act(page, 'drop').click();
-    await expect(page.locator('#todayGym [data-gwstart]')).toContainText('Začít trénink');
+    await expect(page.locator('#todayGym [data-gwstart]:not([data-short])')).toContainText('Začít trénink');
     expect((await stored(page)).workouts ?? []).toHaveLength(0);
   });
 

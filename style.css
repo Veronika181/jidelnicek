@@ -1179,3 +1179,7 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #notes .quickx { margin-bottom: 10px; }
 #hungry h3 { margin: 16px 0 4px; }
 #hungry p { margin: 4px 0 8px; }
+/* ---------- graf cviku, hlas při cvičení ---------- */
+.linkish { background: none; border: 0; padding: 10px 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+#exg h3 { margin: 14px 0 4px; font-size: 14px; }
+.gwvoice { margin: 10px 0; gap: 8px; }

@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 const act = (page: Page, a: string) => page.locator(`#guide [data-gw="${a}"]`);
 const at = (page: Page, s: number) => page.clock.setFixedTime(new Date(Date.parse(`${TODAY}T09:00:00+01:00`) + s * 1000));
 const open = async (page: Page, data = {}, plan = 'A') => { await openApp(page, data); await openTab(page, 'gym'); await page.locator(`[data-gymsel="${plan}"]`).click(); };
-const start = (page: Page) => page.locator('#todayGym [data-gwstart]').click();
+const start = (page: Page) => page.locator('#todayGym [data-gwstart]:not([data-short])').click();
 const done = { workouts: [{ date: TODAY, plan: 'A', ex: [{ n: 'Leg press', kg: 50, reps: [15, 15, 15] }] }] };
 
 test('obsazený stroj: cvik jde odložit na konec a plán zůstane stejný', async ({ page }) => {
