@@ -1109,3 +1109,4 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 /* ---------- jak těžké to bylo ---------- */
 .gfeel { text-align: center; margin: 6px 0 10px; } .gfeel > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; } .gfeel .chip { padding-left: 4px; padding-right: 4px; justify-content: center; } .gfeel p { margin: 6px 0 0; }
 .gfl { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .gfl select { width: auto; min-width: 140px; }
+.stockbtn { border: 0; background: none; padding: 6px 4px; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }

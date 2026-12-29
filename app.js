@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -70,6 +70,7 @@
     o.pauses = (Array.isArray(o.pauses) ? o.pauses : []).filter(p => p && p.id && okDate(p.from) && (p.to === "" || (okDate(p.to) && p.to >= p.from)));
     o.cycle = (Array.isArray(o.cycle) ? o.cycle : []).filter(c => c && okDate(c.date));
     o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
+    if (!o.stock || typeof o.stock !== "object" || Array.isArray(o.stock)) o.stock = {};
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";
     return o;
   }
@@ -134,6 +135,7 @@
     out.sale = Object.assign({}, older.sale, newer.sale);
     out.shopPrices = Object.assign({}, older.shopPrices, newer.shopPrices);
     out.pantry = Object.assign({}, older.pantry, newer.pantry);
+    out.stock = Object.assign({}, older.stock, newer.stock);
     out.gymAdd = Object.assign({}, older.gymAdd, newer.gymAdd);
     out.gymNotes = Object.assign({}, older.gymNotes, newer.gymNotes);
     out.pain = Object.assign({}, older.pain, newer.pain);
@@ -1722,12 +1724,13 @@
     if (t.dataset.shopreset != null) {
       const w = S.week, any = shopCounts().done > 0;
       return withUndo(any ? "Zaškrtnutí zrušeno" : "Všechno zaškrtnuté", () => {
-        if (any) { delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }
-        else { S.shop[w] = {}; Object.keys(buyList(w)).forEach(n => { S.shop[w][n] = true; }); if (bagCount(w)) S.shop[w][BAGS] = true; spices(w).forEach(x => { S.shop[w][x.n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
+        if (any) { Object.keys(S.shop[w] || {}).forEach(n => noteStock(n, w, false)); delete S.shop[w]; (S.shopExtra[w] || []).forEach(x => { x.done = false; }); }
+        else { S.shop[w] = {}; Object.keys(buyList(w)).forEach(n => { S.shop[w][n] = true; noteStock(n, w, true); }); if (bagCount(w)) S.shop[w][BAGS] = true; spices(w).forEach(x => { S.shop[w][x.n] = true; }); (S.shopExtra[w] || []).forEach(x => { x.done = true; }); }
       });
     }
     if (t.dataset.xdel != null) { const w = S.week, i = +t.dataset.xdel; return withUndo("Položka smazána", () => { S.shopExtra[w].splice(i, 1); }); }
     if (t.dataset.share != null) return shareShop();
+    if (t.dataset.stock != null) { e.preventDefault(); return editStock(t.dataset.stock); }
     if (t.dataset.price != null) { e.preventDefault(); return editPrice(t.dataset.price); }
     if (t.dataset.sale != null) { e.preventDefault(); return editSale(t.dataset.sale); }
     if (t.dataset.home != null) {
@@ -1776,7 +1779,7 @@
       if (hit) { editableWeek(S.week).days[S.day].meals[mi].items[ii][0] = hit; save(); }
       return render();
     }
-    if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
+    if (t.dataset.shop) { S.shop[S.week] = S.shop[S.week] || {}; S.shop[S.week][t.dataset.shop] = t.checked; noteStock(t.dataset.shop, S.week, t.checked); save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.xshop != null) { const x = S.shopExtra[S.week][+t.dataset.xshop]; x.done = t.checked; save(); t.closest(".shop-item").classList.toggle("done", t.checked); return updateShopCount(); }
     if (t.dataset.gd != null) { const f = t.dataset.gf, set = new Set(dayList(f)); t.checked ? set.add(+t.dataset.gd) : set.delete(+t.dataset.gd); S.profile[f] = [...set].sort().join(","); t.parentElement.classList.toggle("on", t.checked); return save(); }
     if (t.dataset.p === "planStart" && !okDate(t.value)) return; // ještě se píše, dořeší focusout
@@ -2138,9 +2141,9 @@
   }
 
   // ---------- nákup ----------
-  function shoppingList(wi) {
+  function shoppingList(wi, monday) {
     const k = husK(), agg = {};
-    const mon = dayDate(wi, 0, true), days = (mon == null ? week(wi) : week(wi, mon)).days.filter((d, i) => mon == null || !pauseOn(iso(mon + i * DAY_MS))); // na dny pauzy se nenakupuje
+    const mon = monday == null ? dayDate(wi, 0, true) : monday, days = (mon == null ? week(wi) : week(wi, mon)).days.filter((d, i) => mon == null || !pauseOn(iso(mon + i * DAY_MS))); // na dny pauzy se nenakupuje
     for (const d of days) for (const m of d.meals) for (const [n, g] of m.items) {
       if (!FOOD[n] || !g) continue;
       const a = agg[n] = agg[n] || { me: 0, hus: 0 };
@@ -2149,7 +2152,48 @@
     return agg;
   }
   // Co je potřeba koupit: bez věcí, které mám doma
-  function buyList(wi) { const a = shoppingList(wi); for (const n in a) if (S.pantry[n]) delete a[n]; return a; }
+  function buyList(wi) {
+    const a = shoppingList(wi), needs = {};
+    for (const n in a) {
+      if (S.pantry[n]) { delete a[n]; continue; }
+      const need = a[n].me + a[n].hus, home = stockAt(n, dayDate(wi, 0, true), needs); if (!home) continue;
+      const buy = need - home;
+      if (buy <= need * 0.05) { delete a[n]; continue; } // pár gramů chybí, kvůli tomu se nové balení nekupuje
+      a[n] = { me: a[n].me * buy / need, hus: a[n].hus * buy / need, need, home };
+    }
+    return a;
+  }
+  // ---------- zbytky z minulých týdnů ----------
+  // S.stock[potravina][pondělí] = kolik gramů je doma na začátku toho týdne. Jen trvanlivé a mražené, čerstvé by se zkazilo.
+  const WEEK_MS = 7 * DAY_MS;
+  const keeps = n => !!FOOD[n] && (FOOD[n].dep === "Trvanlivé" || FOOD[n].dep === "Mražené");
+  function stockAt(n, mon, needs = {}) {
+    const rec = S.stock[n]; if (!rec || mon == null || !keeps(n)) return 0;
+    const from = Object.keys(rec).filter(d => okDate(d) && d <= iso(mon) && rec[d] >= 0).sort().pop(); if (!from) return 0;
+    let g = +rec[from] || 0;
+    // týdny, na které se pak nic nedokupovalo, zásobu snědí
+    for (let t = tOf(from); t < mon && g > 0; t = addDays(t, 7)) {
+      const k = iso(t), A = planAt(t), l = needs[k] = needs[k] || (A ? shoppingList(A.w, t) : {});
+      if (l[n]) g -= l[n].me + l[n].hus;
+    }
+    return g > 0 ? g : 0;
+  }
+  function noteStock(n, wi, bought) {
+    const mon = dayDate(wi, 0, true); if (mon == null || !keeps(n)) return;
+    const next = iso(addDays(mon, 7)), rec = S.stock[n] || {}, a = buyList(wi)[n], all = shoppingList(wi)[n];
+    if (bought && a && all) { rec[next] = Math.max(0, Math.round((a.home || 0) + packs(n, a.me + a.hus) * 1000 - all.me - all.hus)); } else delete rec[next];
+    Object.keys(rec).sort().slice(0, -4).forEach(d => delete rec[d]);
+    if (Object.keys(rec).length) S.stock[n] = rec; else delete S.stock[n];
+  }
+  function editStock(n) {
+    const mon = dayDate(S.week, 0, true), cur = Math.round(stockAt(n, mon));
+    const v = prompt(`Kolik gramů máš doma: ${searchName(n)}?\nU tekutin počítej ml jako gramy, u konzerv bez nálevu. Nula = nic nezbylo.`, cur); if (v === null) return;
+    const x = parseFloat(String(v).replace(",", ".")); if (!(x >= 0 && x < 100000)) return;
+    withUndo(`${searchName(n)}: doma ${grams(x)}`, () => {
+      S.stock = { ...S.stock, [n]: { ...S.stock[n], [iso(mon)]: Math.round(x) } };
+      if ((S.shop[S.week] || {})[n]) noteStock(n, S.week, true);
+    });
+  }
   // Sáčky na sous-vide: každá porce má vlastní
   const BAGS = "Vakuovací sáčky";
   // Jídla, na která se v tom týdnu nakupuje (bez dnů pauzy)
@@ -2275,7 +2319,7 @@
         const a = agg[n], g = a.me + a.hus;
         h += `<label class="shop-item buy${checked[n] ? " done" : ""}${openShop.has(n) ? " open" : ""}">
           <input type="checkbox" data-shop="${esc(n)}"${checked[n] ? " checked" : ""}>
-          <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button><span class="small muted gr">${grams(g)}${a.hus ? ` (${me()} ${grams(a.me)} + ${hus()} ${grams(a.hus)})` : ""}</span>${rohlikRow(n, g)}</span>
+          <span class="n">${esc(n)}<button type="button" class="homebtn no-print" data-home="${esc(n)}" title="Tohle mám doma, nekupovat">🏠</button>${a.home ? `<span class="small okt" style="display:block">na týden ${grams(a.need)}, doma asi ${grams(a.home)} <button type="button" class="stockbtn no-print" data-stock="${esc(n)}">opravit</button></span>` : ""}<span class="small muted gr">${a.home ? "koupit " : ""}${grams(g)}${a.hus ? ` (${me()} ${grams(a.me)} + ${hus()} ${grams(a.hus)})` : ""}</span>${rohlikRow(n, g)}</span>
           <span class="q"><b>${onSale(n) ? `<span class="onsale" title="V akci">🏷️ </span>` : ""}${seasonState(n) === "in" ? `<span title="Teď v sezóně">🌱 </span>` : ""}${esc(qtyOf(n, g))}</b><span class="qlinks no-print"><a class="rohlik" href="${rohlikUrl(n)}" target="_blank" rel="noopener" title="${rohlikItem(n) ? "Otevřít výrobek na Rohlik.cz" : "Hledat na Rohlik.cz"}">Rohlík ↗</a><a class="rohlik" href="${esc(rohlikSale(n))}" target="_blank" rel="noopener" title="Co je z toho na Rohlíku v akci">Akce ↗</a></span>${(() => { const c = costOf(n, g), sl = onSale(n); return `<span class="qlinks"><button type="button" class="salebtn no-print${sl ? " on" : ""}" data-sale="${esc(n)}" title="${sl ? saleInfo(sl) + " – klikni pro zrušení" : "Označit, že je v akci"}">🏷️</button><button type="button" class="pricebtn${sl && sl.p ? " sale" : ""}" data-price="${esc(n)}" title="Klikni a napiš svou cenu">${c == null ? "cena?" : "~" + kc(c)}${S.prices[n] != null ? " ✎" : ""}</button></span>`; })()}</span><button type="button" class="more no-print" data-more="${esc(n)}" aria-expanded="${openShop.has(n)}" aria-label="Podrobnosti: ${esc(n)}">▾</button></label>`;
       });
       h += `</div>`;
@@ -2296,6 +2340,9 @@
         <button class="icon-btn no-print" type="button" data-xdel="${i}" aria-label="Smazat">✕</button></label>`).join("") +
       `<form id="xform" class="row no-print" style="margin-top:8px"><input class="inp" id="xname" placeholder="např. pečivo, drogerie…" style="flex:1;text-align:left;width:auto"><button class="btn sec">Přidat</button></form></div>`;
     const all = shoppingList(S.week), home = [...new Set(Object.keys(all).concat(S.pantry[BAGS] ? BAGS : [], window.SPICES.map(x => x[0])))].filter(n => S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
+    const mon = dayDate(S.week, 0, true), cover = Object.keys(all).filter(n => !agg[n] && !S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
+    if (cover.length) h += `<div class="card shop-card no-print" id="stockCard"><div class="shop-dep">🥫 Zbylo z minula, nekupuj</div>
+      <p class="small muted" style="margin:4px 0 6px">Spočítané z toho, co jsi minule odškrtla. Kdyby to nesedělo, oprav číslo.</p>${cover.map(n => `<div class="shop-item home"><span class="n">${esc(n)}<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}, doma asi ${grams(stockAt(n, mon))}</span></span><button type="button" class="chip" data-stock="${esc(n)}">Opravit</button></div>`).join("")}</div>`;
     h += `<div class="card shop-card no-print"><div class="shop-dep">🏠 Mám doma</div>` + (home.length
       ? `<p class="small muted" style="margin:4px 0 6px">Tohle se nepočítá do nákupu ani do ceny. Platí pro všechny týdny.</p>` + home.map(n => `<div class="shop-item home"><span class="n">${esc(n)}${all[n] ? `<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}</span>` : ""}</span><button type="button" class="chip" data-home="${esc(n)}">Došlo, koupit</button></div>`).join("")
       : `<p class="small muted" style="margin:4px 0 0">Olej, med, rýži nebo vločky máš možná doma. Klikni u nich na 🏠 a nebudou se počítat do nákupu ani do ceny.</p>`) + `</div>`;
