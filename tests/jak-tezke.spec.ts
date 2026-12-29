@@ -28,10 +28,10 @@ test('v průvodci se uloží, co vybere, a jde to zrušit', async ({ page }) => 
   for (let i = 0; i < 3; i++) await act(page, 'done').click();
   await act(page, 'f1').click();
   await expect(act(page, 'f1')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.gfeel')).toContainText('přidáme váhu');
+  await expect(page.locator('#modal .gfeel')).toContainText('přidáme váhu');
   await act(page, 'f3').click();
   await expect(act(page, 'f1')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('.gfeel')).toContainText('nic nepřidám');
+  await expect(page.locator('#modal .gfeel')).toContainText('nic nepřidám');
   await act(page, 'undo').click();
   await act(page, 'done').click();
   await expect(act(page, 'f3')).toHaveAttribute('aria-pressed', 'false');

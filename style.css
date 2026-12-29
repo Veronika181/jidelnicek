@@ -801,6 +801,17 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .vid { padding: 12px 0; border-top: 1px solid var(--line); }
 .vid .row { margin-top: 8px; }
 .vid a.btn { text-decoration: none; }
+#rout .rtvid { text-align: left; }
+#sup { text-align: left; }
+#sup details { border-top: 1px solid var(--line); }
+#sup summary { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; cursor: pointer; }
+#sup summary > b { min-width: 0; overflow-wrap: anywhere; }
+#sup details p { margin: 0 0 10px; }
+.runform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.runform .wide2 { grid-column: 1 / -1; }
+.runform label .inp { display: block; width: 100%; margin-top: 4px; }
+.runform .gfeel { margin: 0; }
+.runlist .btns { white-space: nowrap; }
 
 /* ---------- běh ---------- */
 .runsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -1198,3 +1209,14 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .runprep li.now { border-color: var(--green); background: var(--green-bg); }
 .tempo td:last-child { white-space: normal; text-align: left; }
 .tempo td:first-child { white-space: nowrap; padding-right: 12px; }
+#sup .pill.mid { color: var(--text); }
+/* ---------- celý plán pohybu ---------- */
+#mplan { text-align: left; }
+.mpsteps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.mpweek td { vertical-align: top; }
+.mpweek td:last-child { text-align: left; }
+.mpweek td:first-child { width: 40px; }
+.mppart { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.mppart p { margin: 2px 0 0; }
+#report .mpprint { width: 100%; border-collapse: collapse; margin: 0 0 .6em; }
+#report .mpprint td { padding: .35em .5em .35em 0; border-bottom: 1px solid #ccc; vertical-align: top; text-align: left; }

@@ -22,7 +22,7 @@ test.describe('Sous-vide', () => {
       expect(r.t, food).toBeGreaterThanOrEqual(60);
       for (const [size, time] of r.times) {
         // stehna mají 74 °C, porovnávají se s přísnější hodnotou pro 66 °C
-        const need = r.t === 74 ? 81 : min[r.t][size];
+        const need = r.t === 74 ? 81 : r.long ? { 65: 17 * 60, 74: 12 * 60 }[r.t as 65 | 74] : min[r.t][size];
         expect(need, `${food} ${size}`).toBeGreaterThan(0);
         expect(minutes(time), `${food} ${size}`).toBeGreaterThanOrEqual(need);
       }
@@ -35,7 +35,7 @@ test.describe('Sous-vide', () => {
     await page.locator('[data-rf="🌡️ Sous-vide"]').click();
     await allRecipes(page);
     const names = await page.locator('[data-openrec]').evaluateAll(b => b.map(x => (x as HTMLElement).dataset.openrec!));
-    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(17);
+    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(24);
     expect(names).toContain('Pečená kuřecí stehna s batáty a brokolicí');
     expect(names).toContain('Pečený losos s batáty a fazolkami');
     expect(names.filter(n => /boloň|karbanát|burger|řízek|chilli/i.test(n))).toEqual([]);

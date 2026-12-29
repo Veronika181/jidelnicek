@@ -15,7 +15,7 @@ window.SEASONS = {
   zima: { name: "Zima", adj: "Zimní", icon: "❄️", months: [12, 1, 2], swap: {} },
   jaro: { name: "Jaro", adj: "Jarní", icon: "🌷", months: [3, 4, 5], swap: {
     0: { "Pečená kuřecí stehna s batáty a brokolicí": "Kuřecí noky se špenátem", "Vajíčka natvrdo se zeleninou": "Chlebíčky s Lučinou a ředkvičkami" },
-    3: { "Pečená kuřecí stehna s batáty a brokolicí": "Krůtí plátek s bramborem a máslovým hráškem", "Hruška s cottage sýrem": "Chlebíčky s Lučinou a ředkvičkami" } } },
+    3: { "Hruška s cottage sýrem": "Chlebíčky s Lučinou a ředkvičkami" } } },
   leto: { name: "Léto", adj: "Letní", icon: "☀️", months: [6, 7, 8], swap: {
     0: { "Ovesná kaše s lesním ovocem a skyrem": "Ovesná kaše s nektarinkou a tvarohem", "Sous-vide kuřecí kari s jasmínovou rýží a hráškem": "Kuskus s kuřetem, cuketou a balkánským sýrem", "Sous-vide vepřová panenka s batáty a brokolicí": "Lečo s vejci, šunkou a chlebem", "Jablko s arašídovým máslem": "Meloun s balkánským sýrem", "Šunkové rolky se sýrem a paprikou": "Vajíčka natvrdo se zeleninou" },
     1: { "Ovesná kaše s jablkem, skořicí a tvarohem": "Ovesná kaše s nektarinkou a tvarohem", "Chilli con carne s rýží": "Plněné papriky s mletým masem a rýží", "Polévka z červené čočky s krůtím masem": "Tuňáková pomazánka s chlebem a zeleninou", "Hruška s ořechy": "Rýžové chlebíčky s hummusem a rajčaty", "Pomeranč s ořechy": "Meloun s balkánským sýrem" },

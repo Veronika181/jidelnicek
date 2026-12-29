@@ -421,6 +421,29 @@ window.HOME_GEAR = {
   safe: "Gumu před každým cvičením prohlédni, natržená může prasknout. Úchyt dej do dveří, které se zavírají směrem k tobě, zamkni je a nejdřív za něj zkusmo zatáhni."
 };
 // Krátké sestavy s časovačem: [cvik, jak na to, místa jako v PAINS]. Cvik na místo, které dnes bolí, se vynechá.
+// Videa k sestavám, když se nechce cvičit podle časovače. [id videa, název, minuty, kdo, co čekat]
+window.ROUTINE_VIDEOS = {
+  fitko: [["jkv-RMuigaA", "Zahřátí celého těla, pomalá verze", 6, "Pamela Reif", "bez mluvení, nic nepotřebuješ"], ["87gg0Fr5FJM", "Rozcvička před cvičením", 7, "Barre Days, Eli Sosnová", "česky, vyber si variantu bez skákání"]],
+  beh: [["DLQtsigVL4I", "Rozcvička před během", 4, "Hanka Kynychová", "česky, krátká"], ["vmnyMBArp04", "Rozcvička před během", 6, "Josef Šverma", "česky, jde udělat ještě doma"]],
+  rano: [["KEF2_mLMOC4", "Protažení celého těla", 6, "Barre Days, Eli Sosnová", "česky, i pro začátečníky"], ["L0IE8TILVOk", "Jemné ranní protažení", 7, "Stretch with Roxana", "anglicky, na podložce"]],
+  pocitac: [["aHHj9W7DQMs", "Uvolnění zad a krku po sezení", 4, "Royal Spa", "česky, podle popisu pod dohledem fyzioterapeuta"], ["2aU8dHwNVPQ", "Protažení u počítače", 10, "My Fitness Life", "česky, krk, záda a kyčle"]],
+  vecer: [["pUxcfhmjjjo", "Večerní desetiminutovka", 11, "StillOnTheWay", "česky, klidně v pyžamu"], ["qhQMdzU3B6k", "Večerní jóga na dobrý spánek", 11, "StillOnTheWay", "česky, jemná"]],
+  kycle: [["L4X2vdB8AHY", "Uvolnění zad a kyčlí po sezení", 16, "Fyzio Klinik", "slovensky, s fyzioterapeutem"], ["su_s3BPB4BM", "Protažení nohou a zadku", 10, "Pamela Reif", "bez mluvení, na podložce"]]
+};
+// Celý pohybový plán po etapách. from = od kterého týdne plánu (1 = první), add = co k pevným dnům přibývá.
+// Minuty na pásu se berou z DESK a BELT_WEEKS, příprava na běh z RUN_PREP, dny z Profilu.
+window.MOVE_PLAN = [
+  { from: 1, to: 2, icon: "🌱", name: "Rozjezd", goal: "Zvyknout si a nic nepřehnat. Stačí to, co už máš v týdnu.", add: [], home: "", walk: "20 minut pohodově. Povídat si zvládneš bez zadýchání.",
+    gym: "Zvol lehčí váhy a uč se pohyb. Na konci série bys měla zvládnout ještě 3 až 4 opakování.", house: "Zatím nic navíc. Když máš chuť, dej si Ranní rozhýbání nebo Večerní uvolnění." },
+  { from: 3, to: 4, icon: "🚶", name: "Víc chůze", goal: "Přibývá druhá procházka. Ve fitku si najdeš svoje pracovní váhy.", add: ["walk"], home: "", walk: "2× týdně 20 až 30 minut. Jednu jdi v kuse.",
+    gym: "Najdi váhu, se kterou dáš 3× 15 a poslední 2 až 3 opakování už cítíš.", house: "Zatím dobrovolně Rychlých 10 minut, když se nechce nikam chodit." },
+  { from: 5, to: 8, icon: "💪", name: "Přidáváme sílu", goal: "Přibývá jedno cvičení doma a svižnější chůze.", add: ["walk", "home"], home: "D", walk: "2× týdně 30 minut. Při jedné střídej svižné a volné úseky.",
+    gym: "Když dáš u cviku všechny série po 15, příště přidej nejmenší závaží. Radu 🎯 uvidíš u cviku.", house: "1× týdně Celé tělo s gumou a činkami, 25 minut." },
+  { from: 9, to: 12, icon: "⛰️", name: "Kondice", goal: "Nohy, kolena a kotníky se chystají na běh.", add: ["walk", "home"], home: "D2", walk: "2× týdně 30 až 40 minut, z toho kousky opravdu svižně.",
+    gym: "Pokračuj v přidávání. Po 6 až 8 těžších týdnech si dej jeden lehčí, appka ti ho sama nabídne.", house: "1× týdně, střídej Nohy a zadek, Záda a ruce a Celé tělo. K tomu 5 minut na lýtka a rovnováhu." },
+  { from: 13, to: 0, icon: "🏃", name: "Začínáme běhat", goal: "Běh nahradí procházky, nepřidává se k nim. Začni, až ti karta Běh ukáže splněné podmínky.", add: ["run", "home"], home: "D3", walk: "Procházky nahradí běh. V ostatní dny choď pohodově na pásu.",
+    gym: "Váhy drž, první 3 týdny běhu nepřidávej na nohy. Horní část těla může růst dál.", house: "1× týdně Záda a ruce nebo Břicho a střed těla, ať si nohy odpočinou." }
+];
 // Příprava na běh po týdnech plánu: [od týdne, do týdne, co dělat]
 window.RUN_PREP = [
   [1, 4, "Choď pohodově a pravidelně. Jednou týdně jdi 20 až 30 minut v kuse."],
