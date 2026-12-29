@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -139,6 +139,8 @@
     out.gymAdd = Object.assign({}, older.gymAdd, newer.gymAdd);
     out.gymNotes = Object.assign({}, older.gymNotes, newer.gymNotes);
     out.pain = Object.assign({}, older.pain, newer.pain);
+    out.rewards = Object.assign({}, older.rewards);
+    for (const k in newer.rewards) if (!out.rewards[k] || (newer.rewards[k].at || 0) >= (out.rewards[k].at || 0)) out.rewards[k] = newer.rewards[k];
     for (const k in out.pantry) if (!newer.pantry[k] && (newer.del || {})["p:" + k]) delete out.pantry[k];
     out.savedAt = Math.max(cur.savedAt || 0, inc.savedAt || 0);
     return out;
@@ -731,7 +733,7 @@
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
-    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
+    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -2551,7 +2553,7 @@ Prázdné = vrátit původní odhad.`, per);
     }
     if (!modes.length) { const pl = planLine(ws, goal); right += `<div class="card"><h2>Vývoj váhy</h2>${pl ? `<div class="chart" id="planChart"></div><div class="legend small muted"><span><i class="lg-dash"></i>plán podle tvého cíle</span>${ws.length ? `<span><i class="lg-line"></i>první vážení</span>` : ""}</div>` : ""}<p class="small muted">Graf tvojí váhy se ukáže po druhém vážení.${pl ? " Zatím vidíš, jak by to mohlo jít. Skutečnost bude kolísat a obvykle se časem zpomalí." : ""}</p></div>`; }
     right += habitCards();
-    left += calibCard() + summaryCard() + monthCard() + adherenceCard() + badgesCard();
+    left += rewardCard() + calibCard() + summaryCard() + monthCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
     right += measuresCard() + `<div class="card" id="photos"></div>`;
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
@@ -3143,6 +3145,45 @@ Prázdné = vrátit původní odhad.`, per);
         <button class="icon-btn" data-monthnav="1" aria-label="Další měsíc"${m >= monthStart(tOf(todayISO())) ? " disabled" : ""}>›</button></div>
       ${monthHTML(m)}</div>`;
   }
+
+  // ---------- odměny za mezicíle ----------
+  // S.rewards[k] = { n: co si dopřeju, got: kdy jsem si to dopřála, at: poslední změna }. k = shozená kila, "m" = první měsíc, "goal" = cíl.
+  const rwText = k => String((S.rewards[k] || {}).n || "");
+  function rewardSteps() {
+    const ws = sortedWeights(), P = planInfo(), goal = num(S.profile.goal), start = ws.length ? ws[0].kg : num(S.profile.weight), today = todayISO(), out = [];
+    if (P) { const t = addDays(P.start, 28), d = iso(t); out.push({ k: "m", name: "První 4 týdny vydržím", hit: d <= today ? d : "", when: `od ${fmtDM(t)}` }); }
+    if (!goal || !start || goal >= start) return out;
+    const at = kg => (ws.find(w => w.kg <= kg + .001) || {}).date || "", total = start - goal;
+    for (const kg of [3, 5, 10, 15, 20, 25, 30, 40, 50]) if (kg < total - 1) out.push({ k: String(kg), name: `${kg} kg dole`, hit: at(start - kg) });
+    out.push({ k: "goal", name: `Cíl ${r1(goal)} kg`, hit: at(goal) });
+    return out;
+  }
+  const RW_IDEAS = ["třeba masáž", "třeba nové legíny", "třeba kino", "třeba kadeřnice", "třeba kniha", "třeba výlet", "třeba nové džíny"];
+  const rewardList = () => {
+    const l = rewardSteps().filter(x => rwText(x.k));
+    return l.length ? `<ul class="rwlist">${l.map(x => { const got = S.rewards[x.k].got; return `<li class="${got ? "got" : x.hit ? "hit" : ""}"><span aria-hidden="true">${got ? "✅" : x.hit ? "🎁" : "🔒"}</span><span><b>${esc(rwText(x.k))}</b><small>${esc(x.name)}${got ? ` · užito ${fmtDate(got)}` : x.hit ? " · máš splněno!" : x.when ? ` · ${x.when}` : ""}</small></span>${x.hit && !got ? `<button type="button" class="btn" data-rwgot="${x.k}">Užito</button>` : ""}</li>`; }).join("")}</ul>` : `<p class="small muted">Napiš si, čím si uděláš radost, a já ti to připomenu, až to splníš.</p>`;
+  };
+  function rewardCard() {
+    const st = rewardSteps(); if (!st.length) return "";
+    return `<div class="card" id="rewards"><h2>🎁 Moje odměny</h2><div id="rwList">${rewardList()}</div>
+      <details class="howto small"><summary>✏️ Napsat odměny</summary><p>Nejlepší je něco jiného než jídlo. Prázdné řádky nevadí.</p>
+      ${st.map((x, i) => `<label class="rwin"><span>${esc(x.name)}</span><input class="inp" type="text" maxlength="60" data-rw="${x.k}" value="${esc(rwText(x.k))}" placeholder="${RW_IDEAS[i % RW_IDEAS.length]}"></label>`).join("")}</details></div>`;
+  }
+  function rewardBanner() {
+    const x = rewardSteps().find(y => y.hit && rwText(y.k) && !S.rewards[y.k].got); if (!x) return "";
+    return `<div class="card notice"><span><b>🎁 ${esc(x.name)}: splněno!</b> Zasloužíš si: ${esc(rwText(x.k))}.</span> <button type="button" class="btn" data-rwgot="${x.k}">Užito</button></div>`;
+  }
+  $("#view").addEventListener("change", e => {
+    const k = e.target.dataset.rw; if (k == null) return;
+    const n = e.target.value.trim(), o = S.rewards[k] || {}; if (n === rwText(k)) return;
+    S.rewards[k] = { n, got: n ? o.got || "" : "", at: Date.now() }; save(); $("#rwList").innerHTML = rewardList();
+  });
+  $("#view").addEventListener("click", e => {
+    const b = e.target.closest("[data-rwgot]"); if (!b) return; const k = b.dataset.rwgot, o = S.rewards[k];
+    const redo = () => { save(); if ($("#rwList")) $("#rwList").innerHTML = rewardList(); if ($("#rwBox")) $("#rwBox").innerHTML = rewardBanner(); };
+    S.rewards[k] = { n: o.n, got: todayISO(), at: Date.now() }; redo(); confetti();
+    say("Užij si to, zasloužíš si to! 🎉", () => { S.rewards[k] = { n: o.n, got: "", at: Date.now() }; redo(); });
+  });
 
   // ---------- odznaky ----------
   const BADGES = [

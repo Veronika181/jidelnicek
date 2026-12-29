@@ -1129,3 +1129,11 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 .cktimer > span:not(.ckbtns) { flex: 1 1 90px; }
 .cktimer.due { border: 2px solid var(--accent); }
 .ckbtns { display: flex; gap: 8px; }
+
+/* ---------- odměny ---------- */
+.rwlist { list-style: none; margin: 8px 0; padding: 0; }
+.rwlist li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.rwlist li > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rwlist small { display: block; font-size: 13px; color: var(--muted); }
+.rwin { display: block; margin: 10px 0; } .rwin span { display: block; margin-bottom: 4px; }
+.rwin .inp { width: 100%; text-align: left; min-height: 44px; }
