@@ -1069,34 +1069,15 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
   .form label:has(+ .gdays), .form label:has(+ select), .form > select { grid-column: 1 / -1; }
 }
 
-/* ---------- týden a nákup na papír ---------- */
 @media print {
   #report { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #report.wide { page: auto; }
   #report .rp-head { gap: 16px; margin-bottom: 6px; }
-  .wp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.6pt; line-height: 1.22; }
-  .wp > tbody > tr { break-inside: avoid; }
-  .wp > tbody > tr > th, .wp > tbody > tr > td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; text-align: left; }
-  .wp > tbody > tr > th { background: #e8f3ea; font-size: 9.5pt; }
-  .wp > tbody > tr > th:first-child { width: 58px; font-size: 8.6pt; }
-  .wp-d { display: block; font-size: 9.6pt; margin-bottom: 1px; }
-  .wp-i { width: 100%; border-collapse: collapse; }
-  .wp-i td { padding: 0; } .wp-i td + td { text-align: right; width: 44px; white-space: nowrap; font-weight: 600; }
-  .wp-i .wp-n td { color: #555; font-weight: 400; font-size: 7.6pt; }
-  .wp-sum td { font-weight: 700; }
-  #report .sp { columns: 2; column-gap: 26px; }
-  #report .sp h2 { font-size: 11pt; margin: 9px 0 2px; break-after: avoid; } #report .sp section:first-child h2 { margin-top: 0; }
-  #report .sp section { break-inside: auto; }
-  .sp ul { list-style: none; margin: 0; padding: 0; }
-  .sp li { display: flex; align-items: center; gap: 8px; padding: 3.2px 0; border-bottom: 1px solid #ddd; font-size: 11pt; break-inside: avoid; }
-  .sp li i { flex: none; width: 12px; height: 12px; border: 1.5px solid #333; border-radius: 3px; }
-  .sp li span { flex: 1; } .sp li small { color: #666; font-size: 8.5pt; } .sp li b { text-align: right; font-size: 10pt; }
 }
 .ingr.two li > b { overflow-wrap: anywhere; }
 @media print {
   .rp-rec .rp-t { table-layout: fixed; } .rp-rec .rp-t th:not(:first-child) { width: 25mm; } .rp-rec .rp-t th:nth-child(4) { width: 36mm; }
   .rp-rec .rp-t :is(th, td):not(:first-child) { text-align: right; }
-  .sp li small { white-space: nowrap; }
 }
 
 /* ---------- chutnalo nám? ---------- */
@@ -1109,11 +1090,32 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 /* ---------- jak těžké to bylo ---------- */
 .gfeel { text-align: center; margin: 6px 0 10px; } .gfeel > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; } .gfeel .chip { padding-left: 4px; padding-right: 4px; justify-content: center; } .gfeel p { margin: 6px 0 0; }
 .gfl { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .gfl select { width: auto; min-width: 140px; }
-/* ---------- co kdy uvařit na papír ---------- */
-@media print {
-  #report .cp { columns: 4; column-gap: 16px; font-size: 9.6pt; line-height: 1.28; }
-  #report .cp section { break-inside: avoid; margin: 0 0 8px; }
-  #report .cp h2 { font-size: 10.5pt; margin: 0 0 2px; border-bottom: 1px solid #999; }
-  #report .cp p { margin: 2px 0; } #report .cp-s { color: #555; }
-  #report .cp-n { font-size: 9pt; background: #f3f3f3; padding: 4px 8px; margin: 0 0 8px; }
-}
+
+/* ---------- listy na papír: týden, nákup, co kdy uvařit ---------- */
+/* Nejsou jen pro tisk: appka je před tiskem změří a písmo roztáhne přes celou A4 (--z v printHTML). Proto jsou velikosti v em. */
+#report .sheet { font-size: calc(9pt * var(--z, 1)); line-height: 1.25; color: #000; }
+#report .sheet .rp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5em; margin: 0 0 .4em; }
+#report .sheet h1 { font-size: 1.6em; margin: 0; line-height: 1.15; }
+#report .sheet .rp-head span { text-align: right; }
+.wp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 1em; line-height: 1.22; }
+.wp > tbody > tr { break-inside: avoid; }
+.wp > tbody > tr > th, .wp > tbody > tr > td { border: 1px solid #999; padding: .25em .5em; vertical-align: top; text-align: left; }
+.wp > tbody > tr > th { background: #e8f3ea; font-size: 1.05em; }
+.wp > tbody > tr > th:first-child { width: 5.4em; font-size: 1em; }
+.wp-d { display: block; font-size: 1.1em; margin-bottom: .1em; }
+.wp-i { width: 100%; border-collapse: collapse; font-size: 1em; }
+.wp-i td { padding: 0; } .wp-i td + td { text-align: right; width: var(--nw, 3.6em); padding-left: .5em; white-space: nowrap; font-weight: 600; }
+.wp-i .wp-n td { border-bottom: 1px solid #bbb; font-weight: 700; color: #1d5c30; } .wp-i .wp-n td:first-child { font-weight: 400; color: #444; }
+.wp-sum td { font-weight: 700; }
+#report .sheet .sp { columns: 2; column-gap: 2em; }
+#report .sheet .sp h2 { font-size: 1.15em; margin: .7em 0 .15em; padding-bottom: .1em; border-bottom: 2px solid #2e7d46; break-after: avoid; } #report .sheet .sp section:first-child h2 { margin-top: 0; }
+#report .sheet .sp section { break-inside: auto; }
+.sp ul { list-style: none; margin: 0; padding: 0; }
+.sp li { display: flex; align-items: center; gap: .6em; padding: .22em 0; border-bottom: 1px solid #ddd; font-size: 1.05em; break-inside: avoid; }
+.sp li i { flex: none; width: 1em; height: 1em; border: 1.5px solid #333; border-radius: 3px; }
+.sp li span { flex: 1; } .sp li small { color: #555; font-size: .85em; white-space: nowrap; } .sp li b { text-align: right; }
+#report .sheet .cp { columns: 4; column-gap: 1.4em; line-height: 1.28; }
+#report .sheet .cp section { break-inside: avoid; margin: 0 0 .7em; }
+#report .sheet .cp h2 { font-size: 1.15em; margin: 0 0 .15em; padding: 0 0 .1em; border-bottom: 2px solid #2e7d46; }
+#report .sheet .cp p { margin: .2em 0; } #report .cp-s { color: #444; }
+#report .sheet .cp-n { background: #eef5f0; padding: .35em .7em; margin: 0 0 .6em; }

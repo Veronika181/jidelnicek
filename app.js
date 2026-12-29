@@ -1618,8 +1618,8 @@
     if (t.dataset.today != null) { goToday(); S.planView = "day"; save(true); return render(); }
     if (t.dataset.meat != null) { meatW = S.week; return showMeat(); }
     if (t.dataset.oneshop != null) { S.oneShop = !S.oneShop; save(); return render(); }
-    if (t.dataset.cookprint != null) return printHTML(cookPrintHTML(S.week), true);
-    if (t.dataset.print != null) return printHTML(weekPrintHTML(S.week), true);
+    if (t.dataset.cookprint != null) return printHTML(sheet(cookPrintHTML(S.week)), true);
+    if (t.dataset.print != null) return printHTML(sheet(weekPrintHTML(S.week)), true);
     if (t.dataset.printrec != null) return printHTML(recipesHTML(S.week));
     if (t.dataset.report != null) return printReport();
     if (t.dataset.gen != null) return showGen();
@@ -1739,7 +1739,7 @@
         if (was) { delete S.pantry[n]; tomb("p:" + n); } else { S.pantry[n] = true; delete S.del["p:" + n]; }
       });
     }
-    if (t.dataset.shopprint != null) return printHTML(shopPrintHTML());
+    if (t.dataset.shopprint != null) return printHTML(sheet(shopPrintHTML()));
     if (t.dataset.walkkind) { walkKind = t.dataset.walkkind; t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t)); return; }
     if (t.dataset.kdel != null) return withUndo("Chození smazané", () => { tomb("k:" + t.dataset.kdel); S.walks = S.walks.filter(w => w.id !== +t.dataset.kdel); });
     if (t.dataset.gymsel) { gymSel = t.dataset.gymsel; return render(); }
@@ -3286,7 +3286,7 @@ Prázdné = vrátit původní odhad.`, per);
         return `<section class="rp-rec"><h2>${days.map(d => D[d]).join(" + ")} · ${esc(m.meal)}: ${esc(m.dish)}</h2>
           <table class="rp-t"><tr><th>Surovina</th><th>${me()}</th>${isHus(m) ? `<th>${hus()}</th>` : ""}${pot ? `<th>celkem${days.length > 1 ? ` na ${days.length} dny` : ""}</th>` : ""}</tr>
           ${m.items.filter(i => i[0] && i[1]).map(([f, g]) => `<tr><td>${esc(f)}</td><td>${grams(g)}</td>${isHus(m) ? `<td>${grams(husG(g))}</td>` : ""}${pot ? `<td><b>${grams(g5(g * k * days.length))}</b></td>` : ""}</tr>`).join("")}</table>
-          <p>Moje porce: ${r0(n.kcal)} kcal, ${r0(n.b)} g bílkovin.${m.note ? ` ${esc(noteOf(m))}` : ""}</p>
+          <p>${S.profile.meName ? Cap(me()) : "Moje porce"}: ${r0(n.kcal)} kcal, ${r0(n.b)} g bílkovin.${m.note ? ` ${esc(noteOf(m))}` : ""}</p>
           ${steps && steps.length ? `<ol>${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : again ? "<p>Postup je výš.</p>" : ""}</section>`;
       }).join("")}`;
   }
@@ -3297,15 +3297,16 @@ Prázdné = vrátit původní odhad.`, per);
     wk.days.forEach((d, i) => { const g = out[out.length - 1]; if (g && sig(wk.days[g[0]]) === sig(d)) g.push(i); else out.push([i]); });
     return out;
   }
-  const shortFood = n => esc(n.replace(/ \(.*\)$/, "").replace(/ (nejvyšší jakosti|celozrnný|polotučné 1,5 %|100 %|ve vlastní šťávě)$/, ""));
+  const shortFood = n => esc(n.replace(/ \(.*\)$/, "").replace(/ bez kůže a kosti$/, "").replace(/ (nejvyšší jakosti|celozrnný|polotučné 1,5 %|100 %|ve vlastní šťávě)$/, ""));
   function weekPrintHTML(w) {
     const wk = week(w), a = dayDate(w, 0), T = targets(), G = dayGroups(wk), date = i => a != null ? ` ${fmtDM(dayDate(w, i))}` : "";
     const cell = m => { if (!m) return "<td></td>"; const h = isHus(m), n = nutr(m.items);
       return `<td><b class="wp-d">${esc(m.dish)}</b><table class="wp-i"><tr class="wp-n"><td>${r0(n.kcal)} kcal</td><td>${me()}</td>${h ? `<td>${hus()}</td>` : ""}</tr>${m.items.filter(i => i[0] && i[1]).map(([f, g]) => `<tr><td>${shortFood(f)}</td><td>${r0(g)}</td>${h ? `<td>${r0(husG(g))}</td>` : ""}</tr>`).join("")}</table></td>`; };
-    return `<div class="rp-head"><h1>${esc(wk.name)}</h1><span>${a != null ? `${fmtDM(a)}–${fmtDM(dayDate(w, 6))} · ` : ""}gramy na jeden den${T ? ` · ${Cap(me())}: ${r0(T.kcal)} kcal` : ""}${okHusKcal() && S.profile.husMeals === "all" ? ` · ${Cap(hus())}: ${r0(okHusKcal())} kcal` : ""}</span></div>
-      <table class="wp"><tr><th></th>${G.map(g => `<th>${g.map(i => `${DAY_SHORT[i]}${date(i)}`).join(" + ")}</th>`).join("")}</tr>
+    return `<div class="rp-head"><h1>${esc(wk.name)}</h1><span>${a != null ? `${fmtDM(a)}–${fmtDM(dayDate(w, 6))} · ` : ""}gramy na jeden den, syrové a suché${T ? ` · ${Cap(me())}: ${r0(T.kcal)} kcal` : ""}${okHusKcal() && S.profile.husMeals === "all" ? ` · ${Cap(hus())}: ${r0(okHusKcal())} kcal` : ""}</span></div>
+      <table class="wp" style="--nw:${Math.max(3.6, .7 * Math.max(nameOf("meName", "já").length, nameOf("husName", "manžel").length) + .6).toFixed(1)}em"><tr><th></th>${G.map(g => `<th>${g.map(i => `${DAY_SHORT[i]}${date(i)}`).join(" + ")}</th>`).join("")}</tr>
       ${wk.days[0].meals.map((x, mi) => `<tr><th>${esc(x.meal)}</th>${G.map(g => cell(wk.days[g[0]].meals[mi])).join("")}</tr>`).join("")}
-      <tr class="wp-sum"><th>Celkem</th>${G.map(g => { const n = nutr(wk.days[g[0]].meals.flatMap(m => m.items)); return `<td>${r0(n.kcal)} kcal, ${r0(n.b)} g bílkovin</td>`; }).join("")}</tr></table>`;
+      <tr class="wp-sum"><th>Celkem</th>${G.map(g => { const n = nutr(wk.days[g[0]].meals.flatMap(m => m.items)); const all = wk.days[g[0]].meals.every(isHus), h = all && nutr(wk.days[g[0]].meals.flatMap(m => m.items.map(([f, x]) => [f, husG(x)])));
+        return `<td>${all ? `${Cap(me())}: ` : ""}${r0(n.kcal)} kcal, ${r0(n.b)} g bílkovin${h ? `<br>${Cap(hus())}: ${r0(h.kcal)} kcal, ${r0(h.b)} g bílkovin` : ""}</td>`; }).join("")}</tr></table>`;
   }
   // Nákup na papír: jen to, co ještě není v košíku
   function shopPrintHTML() {
@@ -3342,13 +3343,23 @@ Prázdné = vrátit původní odhad.`, per);
       const body = [act.length ? p(esc(Cap(act.join(", "))) + ".") : "", d === 3 && L.length ? p(`<b>Dokup:</b> ${L.map(n => `${esc(short(n))} ${esc(qtyOf(n, 0, late[n].k))}`).join(", ")}.`) : "", ...x.cook.map(cookLine), ...x.prep.map(prepLine), th ? p(`<b>Z mrazáku do lednice:</b> ${list(x.thaw)}.`) : ""].join("");
       return `<section><h2>${d < 0 ? "Neděle předem" : DAY_NAMES[d]}${a != null ? ` ${fmtDM(a + d * DAY_MS)}` : ""}</h2>${body || p("Nevaříš, všechno máš hotové.")}${body && d >= 0 && !x.cook.length ? p("Dnes nic nevaříš.") : ""}</section>`; };
     const buy = [Object.keys(P.keep).length ? `V lednici nech: ${list(P.keep)}. Zkontroluj, že datum spotřeby vydrží do dne vaření.` : "", Object.keys(P.freeze).length ? `Do mrazáku: ${list(P.freeze)}.` : ""].filter(Boolean).join(" ");
-    return `<div class="rp-head"><h1>Co kdy uvařit: ${esc(wk.name)}</h1><span>${a != null ? `${fmtDM(a)}–${fmtDM(dayDate(w, 6))} · ` : ""}množství je celkem pro všechny porce</span></div>
+    return `<div class="rp-head"><h1>Co kdy uvařit: ${esc(wk.name)}</h1><span>${a != null ? `${fmtDM(a)}–${fmtDM(dayDate(w, 6))} · ` : ""}množství je celkem: ${me()} + ${hus()}</span></div>
       ${buy ? `<div class="cp-n"><b>Po nákupu:</b> ${buy}</div>` : ""}<div class="cp">${P.D.map(day).join("")}</div>
       <div class="cp-n">Hotové jídlo dej do lednice nejpozději do hodiny. Druhý den ho prohřej, až se z něj kouří. Časy v sous-vide platí pro rozmražené maso uvedené tloušťky, pro silnější kus se podívej k receptu.${P.bags ? " Sáčky z mrazáku se vaří až v den jídla." : ""}</div>`;
   }
+  const sheet = html => `<div class="sheet">${html.replace(/(\d|\d,\d) (g|kg|l|ks|min|h|kcal|°C|cm)(?![a-zá-ž])/g, "$1\u00a0$2")}</div>`; // číslo a jednotka zůstanou na jednom řádku
+  // Největší písmo, se kterým se list vejde na jednu A4 (podle okrajů v @page). Když se nevejde ani nejmenší čitelné, zůstane základní a pokračuje na další stranu.
+  function fitSheet(r, wide) {
+    const el = r.querySelector(".sheet"); if (!el) return;
+    const mm = 96 / 25.4, W = (wide ? 281 : 186) * mm, H = (wide ? 194 : 273) * mm * .97; // 3 % rezerva na jiné písmo v telefonu
+    r.style.cssText = `display:block;position:absolute;left:0;top:0;visibility:hidden;width:${W}px`;
+    const ok = z => { el.style.setProperty("--z", z); return el.offsetHeight <= H && el.scrollWidth <= W + 1; };
+    let lo = .85, hi = 1.8; if (!ok(lo)) lo = 1; else for (let i = 0; i < 9; i++) { const z = (lo + hi) / 2; if (ok(z)) lo = z; else hi = z; }
+    el.style.setProperty("--z", lo.toFixed(3)); r.style.cssText = "";
+  }
   function printHTML(html, wide) {
     let r = $("#report"); if (!r) { r = document.createElement("div"); r.id = "report"; document.body.appendChild(r); }
-    r.innerHTML = html; r.classList.toggle("wide", !!wide);
+    r.innerHTML = html; r.classList.toggle("wide", !!wide); fitSheet(r, wide);
     document.body.classList.add("printing-report");
     const done = () => { document.body.classList.remove("printing-report"); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);

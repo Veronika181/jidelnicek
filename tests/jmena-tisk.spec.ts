@@ -72,3 +72,27 @@ test('nákup na papír vynechá to, co už je v košíku', async ({ page }) => {
   await page.locator('[data-shopprint]').click();
   await expect(page.locator('#report .sp li')).toHaveCount(n - 1);
 });
+
+test('listy na papír se roztáhnou přes celou A4 a jména jsou vidět', async ({ page }) => {
+  await start(page, { meName: 'Alena', husName: 'Maxmilián', husKcal: '2300', husMeals: 'all' });
+  for (const [tab, sel, w, h] of [['plan', '[data-cookprint]', 281, 194], ['plan', '[data-print]', 281, 194], ['shop', '[data-shopprint]', 186, 273]] as const) {
+    await page.locator(`.tabs [data-tab="${tab}"]`).click();
+    if (sel === '[data-print]') await page.locator('[data-pv="week"]').click();
+    await page.evaluate(s => (document.querySelector(s) as HTMLElement).click(), sel);
+    const m = await page.evaluate(w => {
+      const r = document.querySelector('#report') as HTMLElement, el = r.querySelector('.sheet') as HTMLElement, mm = 96 / 25.4;
+      r.style.cssText = `display:block;position:absolute;visibility:hidden;width:${w * mm}px`;
+      const out = { h: el.offsetHeight / mm, over: el.scrollWidth - el.clientWidth, z: +el.style.getPropertyValue('--z') };
+      const names = [...r.querySelectorAll('.wp-n td + td')].filter(x => x.scrollWidth > x.clientWidth + 1).length;
+      r.style.cssText = ''; return { ...out, names };
+    }, w);
+    expect(m.h, sel).toBeLessThanOrEqual(h);
+    expect(m.h, sel).toBeGreaterThan(h * .85);
+    expect(m.over, sel).toBeLessThanOrEqual(1);
+    expect(m.names, sel).toBe(0);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('#report')).toBeHidden();
+    if (sel === '[data-print]') await expect(page.locator('#report .wp-sum td').first()).toContainText('Maxmilián:');
+    if (sel === '[data-cookprint]') await expect(page.locator('#report')).toContainText('Alena + Maxmilián');
+  }
+});
