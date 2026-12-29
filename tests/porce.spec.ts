@@ -58,3 +58,18 @@ test('nákup píše balení, která jdou koupit', async ({ page }) => {
   await expect(row('Jablko')).toContainText(/cca \d+ ks/);
   await expect(row('Brokolice')).toContainText('× 500 g');
 });
+
+test('nový týden nedá mléčné dvakrát denně, ani když ho úprava porcí zvětší', async ({ page }) => {
+  await openApp(page);
+  // Na výběr zůstane jen mléčná snídaně, svačina se 40 g tvarohu a svačina bez mléka
+  await page.evaluate(k => {
+    const w = window as any, keep = ['Ovesná kaše s lesním ovocem a skyrem', 'Vejce plněná tvarohem s ředkvičkami', 'Jablko s arašídovým máslem'], s = JSON.parse(localStorage.getItem(k)!);
+    s.fav = {}; for (const m of [...w.MORE_RECIPES, ...w.WEEKS.flatMap((x: any) => x.days.flatMap((d: any) => d.meals))]) if (/Snídaně|Svačina/.test(m.meal) && !keep.includes(m.dish)) s.fav[m.dish] = -1;
+    localStorage.setItem(k, JSON.stringify(s));
+  }, 'jidelnicek-v1');
+  await page.reload();
+  await page.locator('.moreacts summary').click(); await page.locator('[data-gen]').click();
+  await page.getByRole('button', { name: 'Sestavit týden' }).click();
+  const s = await stored(page), wk = s.customWeeks[s.customWeeks.length - 1];
+  for (const d of wk.days) expect([1, 3].map(i => d.meals[i].dish)).toEqual(['Jablko s arašídovým máslem', 'Jablko s arašídovým máslem']);
+});

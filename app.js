@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -55,6 +55,7 @@
     delete o.app; delete o.verze; delete o.ulozeno;
     if (!okDate(o.profile.planStart)) o.profile.planStart = "";
     o.pauses = (Array.isArray(o.pauses) ? o.pauses : []).filter(p => p && p.id && okDate(p.from) && (p.to === "" || (okDate(p.to) && p.to >= p.from)));
+    o.cycle = (Array.isArray(o.cycle) ? o.cycle : []).filter(c => c && okDate(c.date));
     o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";
     return o;
@@ -75,11 +76,11 @@
   // ---------- spojení dat ze dvou zařízení ----------
   // Nic se neztratí: vážení, míry, tréninky, snědená jídla, voda i vlastní recepty se sečtou.
   // Nastavení, jídelníčky a nákup se vezmou z novější verze. Smazané věci si pamatujeme v "del".
-  const wKey = w => "w:" + w.date, mKey = m => "m:" + m.date, gKey = g => "g:" + g.date + ":" + g.plan + (g.plan === "D" && g.note ? ":" + g.note : ""), rKey = r => "r:" + r.dish, kKey = k => "k:" + k.id, zKey = z => "z:" + z.id;
+  const wKey = w => "w:" + w.date, mKey = m => "m:" + m.date, gKey = g => "g:" + g.date + ":" + g.plan + (g.plan === "D" && g.note ? ":" + g.note : ""), rKey = r => "r:" + r.dish, kKey = k => "k:" + k.id, zKey = z => "z:" + z.id, yKey = c => "y:" + c.date;
   function tomb(k) { S.del[k] = Date.now(); }
   // Co je znovu zapsané, už smazané není: záporný čas = "vráceno". Při spojení platí novější z obou.
   function reviveTombs() {
-    for (const [f, key] of [["weights", wKey], ["measures", mKey], ["workouts", gKey], ["myRecipes", rKey]])
+    for (const [f, key] of [["weights", wKey], ["measures", mKey], ["workouts", gKey], ["myRecipes", rKey], ["cycle", yKey]])
       for (const x of S[f]) if (S.del[key(x)] > 0) S.del[key(x)] = -Date.now();
   }
   function mergeData(cur, inc) {
@@ -100,6 +101,7 @@
     out.walks = union("walks", kKey);
     out.myRecipes = union("myRecipes", rKey);
     out.pauses = union("pauses", zKey, (a, b) => (a.at || 0) > (b.at || 0) ? a : b);
+    out.cycle = union("cycle", yKey);
     out.eaten = {};
     for (const src of [older.eaten, newer.eaten]) for (const k in src) out.eaten[k] = Object.assign({}, out.eaten[k], src[k]);
     out.water = Object.assign({}, older.water);
@@ -272,12 +274,13 @@
     const clamp = (v, m) => Math.max(-m, Math.min(m, v)), old = +S.profile.tdeeAdj || 0;
     let adj = clamp(old + clamp(Math.round((real - T.tdee) / 2 / 10) * 10, CAL.step), CAL.max);
     if (Math.abs(adj - old) < CAL.ignore || (adj < old && pace > my * .01)) adj = old; // rychlé hubnutí se nezrychluje
+    if (adj < old && waterDay(last.date)) return { wait: "cycle" }; // kvůli vodě se cíl nesnižuje
     return { pace, eaten, real, adj, old, now: T, next: targets(adj) };
   }
   function calibCard() {
     const C = calibration(); if (!C) return "";
     const box = h => `<div class="card" id="calib"><h2>Cíl podle skutečného hubnutí</h2>${h}</div>`;
-    if (C.wait) return box(`<p class="small muted">${C.wait === "old" ? "Poslední vážení je starší než 14 dní. Zvaž se a pak ti cíl zkontroluju."
+    if (C.wait) return box(`<p class="small muted">${C.wait === "cycle" ? `${waterWhy(sortedWeights().pop().date)}, takže ve váze může být voda. Cíl zkontroluju po dalším vážení.` : C.wait === "old" ? "Poslední vážení je starší než 14 dní. Zvaž se a pak ti cíl zkontroluju."
       : C.wait === "food" ? `Celý den máš odškrtaný jen v ${C.n} z ${C.span} dní. Odškrtávej všechna jídla aspoň 5 dní v týdnu, jinak nepoznám, kolik doopravdy jíš.`
       : `Asi po 4 týdnech vážení a odškrtávání jídel porovnám odhad se skutečností. Ještě potřebuju aspoň ${C.need} vážení. První týden po startu, změně porcí nebo delší pauze se nepočítá.`}</p>`);
     const facts = `<p class="small">Za poslední týdny: jídlo v průměru <b>${r0(C.eaten)} kcal</b> denně, ${C.pace >= .05 ? `dolů <b>${r1(C.pace)} kg</b> za týden` : C.pace <= -.05 ? `nahoru <b>${r1(-C.pace)} kg</b> za týden` : "<b>váha stojí</b>"}. Plán počítá s ${r1(C.now.perWeek)} kg.</p>`;
@@ -576,7 +579,7 @@
   }
   const husG = g => g5(g * (+S.profile.husband || 0)); // porce manžela
   // Jogurt, skyr, tvaroh a cottage stačí jednou denně ke snídani nebo svačině.
-  const isMilk = items => (items || []).some(([n, g]) => g >= 50 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n));
+  const isMilk = items => (items || []).some(([n, g]) => g >= 40 && /skyr|jogurt|tvaroh|cottage|kefír/i.test(n)); // 40 g, protože úprava porcí může přidat čtvrtinu
   // Co se bez manžela chystá na dva dny. Toasty, vajíčka na pánvi a svačiny se dělají čerstvé.
   const PREP_AHEAD = /kaše|lívance|pomazánk|pohár|pudink|natvrdo/i;
   const isMain = m => /Oběd|Večeře/.test(m.meal);
@@ -1443,8 +1446,8 @@
     catalog().forEach(e => { if (!airHidden(e) && S.fav[e.dish] !== -1 && e.items.length && pools[e.meal]) pools[e.meal].push(e); });
     const used = new Set(), gm = monthOf(weekStart(S.week)); // jídla v sezóně mají přednost
     const pick = (cat, noMilk) => {
-      let pool = pools[cat].filter(e => !used.has(e.dish)); if (!pool.length) pool = pools[cat];
-      if (noMilk) { const p = pool.filter(e => !isMilk(e.items)); if (p.length) pool = p; }
+      let all = pools[cat]; if (noMilk) { const p = all.filter(e => !isMilk(e.items)); if (p.length) all = p; } // radši zopakovat jídlo než dvakrát mléčné
+      let pool = all.filter(e => !used.has(e.dish)); if (!pool.length) pool = all;
       const sl = saleList();
       const wts = pool.map(e => (S.fav[e.dish] === 1 ? 4 : e.isMine ? 3 : 1) * (sl.length && e.items.some(([n]) => sl.includes(n)) ? 3 : 1) * (inSeason(e.items, gm) ? 2 : outSeason(e.items, gm) ? .3 : 1));
       let r = Math.random() * wts.reduce((a, b) => a + b, 0);
@@ -1590,6 +1593,7 @@
     if (t.dataset.leftopen != null) return showLeft();
     if (t.dataset.newrec != null) return openEditor(null);
     if (t.dataset.wdel != null) { const dd = t.dataset.wdel; return withUndo(`Smazáno vážení z ${fmtDate(dd)}`, () => { tomb("w:" + dd); S.weights = S.weights.filter(w => w.date !== dd); }); }
+    if (t.dataset.cycdel != null) { const d = t.dataset.cycdel; cycOpen = true; return withUndo("Datum smazané", () => { tomb("y:" + d); S.cycle = S.cycle.filter(c => c.date !== d); }); }
     if (t.dataset.mdel != null) { const dd = t.dataset.mdel; return withUndo(`Smazány míry z ${fmtDate(dd)}`, () => { tomb("m:" + dd); S.measures = S.measures.filter(w => w.date !== dd); }); }
     if (t.dataset.shopreset != null) {
       const w = S.week, any = shopCounts().done > 0;
@@ -1669,6 +1673,7 @@
   $("#view").addEventListener("submit", e => {
     e.preventDefault();
     const f = e.target;
+    if (f.id === "cycForm") return addCycle();
     if (f.id === "wform") {
       const date = $("#wdate").value, kg = parseFloat($("#wkg").value.replace(",", "."));
       if (!okDate(date) || !kg) return;
@@ -1685,7 +1690,7 @@
       S.weights = S.weights.filter(w => w.date !== todayISO()).concat({ date: todayISO(), kg });
       save(); render();
       const d = prev ? kg - prev.kg : null;
-      say(d == null ? "Zapsáno, tohle je tvůj start 💪" : d < 0 ? `Zapsáno: −${r1(-d)} kg od minula 🎉` : d > 0 ? `Zapsáno: +${r1(d)} kg. Nevadí, váha kolísá, sleduj spíš trend.` : "Zapsáno, váha drží.");
+      say(d == null ? "Zapsáno, tohle je tvůj start 💪" : d < 0 ? `Zapsáno: −${r1(-d)} kg od minula 🎉` : d > 0 ? `Zapsáno: +${r1(d)} kg. ${waterDay(todayISO()) ? "Teď to může být jen voda kvůli cyklu, nic neměň." : "Nevadí, váha kolísá, sleduj spíš trend."}` : "Zapsáno, váha drží.");
     } else if (f.id === "mform") {
       const date = $("#mdate").value, v = id => { const x = parseFloat(($(id).value || "").replace(",", ".")); return isNaN(x) ? null : x; };
       const m = { date, pas: v("#mpas"), boky: v("#mboky"), stehno: v("#msteh") };
@@ -2298,7 +2303,7 @@ Prázdné = vrátit původní odhad.`, per);
       ? `<span>Tvůj soubor s daty je potřeba znovu připojit.</span> <button class="btn" data-file="grant">Připojit soubor</button>`
       : fileState === "unsupported" ? `<span>Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.</span>`
       : `<span>Tvoje data jsou zatím uložená jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš.</span> <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
-    let left = fileHint + form + portionBanner(), right = "";
+    let left = fileHint + form + waterNote() + cycleCard() + portionBanner(), right = "";
     if (!ws.length) {
       left += `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
     } else {
@@ -2345,7 +2350,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
       ws.slice().reverse().map((w, i, arr) => {
         const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
-        return `<tr><td>${fmtDate(w.date)}</td><td><b>${r1(w.kg)} kg</b></td>
+        return `<tr><td>${fmtDate(w.date)}${waterDay(w.date) ? ` <span role="img" aria-label="kolem menstruace" title="Kolem menstruace, váha může být výš">🌸</span>` : ""}</td><td><b>${r1(w.kg)} kg</b></td>
           <td class="${diff > 0 ? "pos" : diff < 0 ? "neg" : ""}">${diff == null ? "start" : (diff > 0 ? "+" : diff < 0 ? "−" : "±") + r1(Math.abs(diff))}</td>
           <td><button class="icon-btn" data-wdel="${w.date}" aria-label="Smazat">✕</button></td></tr>`;
       }).join("") + `</table></div>`;
@@ -2756,7 +2761,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (W.gyms >= 2) good.push("oba tréninky splněné");
     if (W.water >= 7) good.push("piješ dost vody");
     if (!W.wNow && !W.off) tips.push("Zvaž se jednou týdně, ideálně ve stejný den ráno.");
-    else if (dW != null && dW >= 0 && !W.off) tips.push("Váha tenhle týden nespadla. To se stává (voda, cyklus, sůl). Když to vydrží 2 týdny, zkontroluj jídla navíc a porce.");
+    else if (dW != null && dW >= 0 && !W.off) tips.push(waterWhy(W.wNow.date) ? `Váha tenhle týden nespadla. ${waterWhy(W.wNow.date)}, takže to může být jen voda. Nic neměň a počkej na další vážení.` : "Váha tenhle týden nespadla. To se stává (voda, cyklus, sůl). Když to vydrží 2 týdny, zkontroluj jídla navíc a porce.");
     if (W.done && W.planned && W.meals / W.planned < 0.7) tips.push("Odškrtávej si jídla, i když se nepovedou. Pak víš, kde to drhne.");
     if (W.over > 700) tips.push(`Jídla navíc a změny daly dohromady asi +${r0(W.over)} kcal. Zkus si připravit svačinu dopředu, ať nesáhneš po sladkém.`);
     if (W.done && W.gyms < 2 && !W.off) tips.push(`Fitko: ${W.gyms} z 2 tréninků. ${gymDayList().length || trainerDayList().length ? "Příští týden zase " + [...new Set(gymDayList().concat(trainerDayList()))].sort().map(i => DAY_SHORT[i]).join(" a ") + "." : "Naplánuj si pevné dny, třeba úterý a čtvrtek."}`);
@@ -2795,6 +2800,62 @@ Prázdné = vrátit původní odhad.`, per);
     return `<div class="card notice small"><span>📊 Shrnutí týdne ${fmtDM(mon)}–${fmtDM(mon + 6 * DAY_MS)} je hotové.</span><button class="btn" data-sumshow>Ukázat</button><button class="btn sec" data-sumhide>Skrýt</button></div>`;
   }
 
+  // ---------- cyklus u váhy ----------
+  // S.cycle = [{date}] = první dny menstruace. Slouží jen k vysvětlení váhy, plodné dny se nepočítají.
+  const CYC = { before: 5, after: 3, near: 3, min: 15, def: 28 };
+  const dayGap = (a, b) => Math.round((tOf(b) - tOf(a)) / DAY_MS);
+  // Dva zápisy těsně po sobě (třeba z mobilu a z počítače) jsou jeden začátek
+  const cycleStarts = () => S.cycle.map(c => c.date).sort().reduce((l, d) => (l.length && dayGap(l[l.length - 1], d) < CYC.min ? l : l.concat(d)), []);
+  function cycleLen(l = cycleStarts()) {
+    const g = l.slice(1).map((d, i) => dayGap(l[i], d)).filter(x => x >= 20 && x <= 45).slice(-6).sort((a, b) => a - b);
+    return g.length ? g[Math.floor(g.length / 2)] : CYC.def;
+  }
+  // Kdy tělo často drží vodu: pár dní před menstruací ("before") a na jejím začátku ("start")
+  function waterDay(date) {
+    const l = cycleStarts(); if (!l.length) return "";
+    const cur = l.filter(d => d <= date).pop(), next = l.find(d => d > date) || iso(addDays(tOf(l[l.length - 1]), cycleLen(l)));
+    if (cur && dayGap(cur, date) <= CYC.after) return "start";
+    const left = dayGap(date, next); // odhad platí ještě 3 dny po termínu, pak už se nehádá
+    return left <= CYC.before && left >= -3 ? "before" : "";
+  }
+  const waterWhy = date => ({ start: "Vážila ses na začátku menstruace", before: "Vážila ses krátce před menstruací" })[waterDay(date)] || "";
+  // Poslední vážení proti vážení ve stejné části minulého cyklu
+  function cycleCompare() {
+    const l = cycleStarts(), ws = sortedWeights(), w = ws[ws.length - 1]; if (!w) return null;
+    const i = l.filter(d => d <= w.date).length - 1; if (i < 1 || dayGap(l[i], w.date) > 45) return null;
+    const goal = iso(addDays(tOf(l[i - 1]), dayGap(l[i], w.date)));
+    const old = ws.filter(x => x.date < l[i] && Math.abs(dayGap(x.date, goal)) <= CYC.near).sort((a, b) => Math.abs(dayGap(a.date, goal)) - Math.abs(dayGap(b.date, goal)))[0];
+    return old ? { old, now: w, d: w.kg - old.kg } : null;
+  }
+  // Uklidnění u posledního vážení, když váha stoupla
+  function waterNote() {
+    const ws = sortedWeights(), w = ws[ws.length - 1], p = ws[ws.length - 2]; if (!w || !p || w.kg <= p.kg || !waterWhy(w.date)) return "";
+    return `<div class="card notice small" id="waterNote"><span>🌸 Váha je o ${r1(w.kg - p.kg)} kg výš. ${waterWhy(w.date)}, takže to může být jen voda. Nic neměň a počkej na další vážení.</span></div>`;
+  }
+  let cycOpen = false;
+  function cycleCard() {
+    const l = cycleStarts(), last = l[l.length - 1], today = todayISO(), ago = last ? dayGap(last, today) : 0, len = cycleLen(l), C = cycleCompare();
+    const exp = last ? addDays(tOf(last), len) : 0;
+    return `<details class="card" id="cycle"${cycOpen ? " open" : ""}><summary><b>🌸 Cyklus u váhy</b>${last && ago <= len + 3 ? `<span class="small muted"> · ${ago + 1}. den</span>` : ""}</summary>
+      <p class="small">Před menstruací a na jejím začátku tělo často drží vodu a váha na pár dní stoupne. Zapiš si první den a appka ti to u vážení připomene.</p>
+      <form id="cycForm" class="row" novalidate><input class="inp" type="date" id="cycDate" min="${DATE_MIN}" max="${today}" value="${today}" aria-label="První den menstruace" style="width:auto;text-align:left"><button class="btn">Zapsat první den</button></form>
+      <p class="small err" id="cycMsg" role="alert"></p>
+      ${C ? `<div class="advice small"><b>Stejná část minulého cyklu:</b> ${fmtDM(tOf(C.old.date))} ${r1(C.old.kg)} kg, ${fmtDM(tOf(C.now.date))} ${r1(C.now.kg)} kg. To je ${C.d < 0 ? `<b>o ${r1(-C.d)} kg míň</b> 🎉` : C.d > 0 ? `o ${r1(C.d)} kg víc` : "stejně"}. Tohle srovnání bývá férovější než týden po týdnu.</div>` : ""}
+      ${last ? ago > 90 ? `<p class="small"><b>Od posledního zápisu uplynuly víc než 3 měsíce.</b> Jestli jsi jen zapomněla, doplň datum. Jestli menstruace opravdu vynechala, zajdi ke gynekologovi.</p>`
+        : ago > len + 7 ? `<p class="small">Poslední zápis je z ${fmtDM(tOf(last))} Jestli už začal další cyklus, doplň datum.</p>`
+        : `<p class="small">Další čekej zhruba kolem <b>${fmtDM(exp)}</b> ${l.length > 1 ? `Počítám s ${len} dny.` : `Zatím počítám s ${CYC.def} dny, po dalším zápisu to upřesním.`} Váha může být výš asi od ${fmtDM(addDays(exp, -CYC.before))}</p>` : ""}
+      ${S.cycle.length ? `<ul class="pauses">${[...S.cycle].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map(c => `<li><span>${fmtDate(c.date)}</span><button class="icon-btn" type="button" data-cycdel="${c.date}" aria-label="Smazat ${fmtDate(c.date)}">✕</button></li>`).join("")}</ul>` : ""}
+      <p class="small muted">Je to jen odhad kvůli váze, ne kalendář plodných dnů ani ochrana před otěhotněním. Datum se ukládá k tvým ostatním údajům, na web se neposílá.</p></details>`;
+  }
+  document.addEventListener("toggle", e => { if (e.target.id === "cycle") cycOpen = e.target.open; }, true);
+  function addCycle() {
+    const date = $("#cycDate").value, err = m => { $("#cycMsg").textContent = m; };
+    if (!okDate(date) || date > todayISO()) return err("Zadej datum, které už bylo.");
+    const near = S.cycle.find(c => Math.abs(dayGap(c.date, date)) < CYC.min);
+    if (near) return err(`${fmtDate(near.date)} už máš zapsané. Jestli je datum špatně, nejdřív ho smaž.`);
+    cycOpen = true; withUndo("Zapsáno 🌸", () => { S.cycle = S.cycle.concat({ date }); });
+  }
+
   // ---------- měsíc v kostce ----------
   const monthStart = (t, n = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + n, 1, 12).getTime(); };
   let sumMonth = null;
@@ -2820,7 +2881,7 @@ Prázdné = vrátit původní odhad.`, per);
     }
     if (!plan.length) R.gymPlan = Math.round(R.days / 7 * 2);
     // Změna od posledního zápisu před měsícem, jinak od prvního zápisu v měsíci
-    const diff = (l, key) => { const v = l.filter(x => x[key] != null), i = v.filter(x => x.date >= a && x.date <= b), to = i[i.length - 1], from = v.filter(x => x.date < a).pop() || i[0]; return to && from !== to ? { d: to[key] - from[key], to: to[key], n: Math.round((tOf(to.date) - tOf(from.date)) / DAY_MS) } : to ? { d: null, to: to[key] } : null; };
+    const diff = (l, key) => { const v = l.filter(x => x[key] != null), i = v.filter(x => x.date >= a && x.date <= b), to = i[i.length - 1], from = v.filter(x => x.date < a).pop() || i[0]; return to && from !== to ? { d: to[key] - from[key], to: to[key], date: to.date, n: Math.round((tOf(to.date) - tOf(from.date)) / DAY_MS) } : to ? { d: null, to: to[key] } : null; };
     const ms = [...S.measures].sort((x, y) => x.date.localeCompare(y.date)), inM = S.workouts.filter(w => w.date >= a && w.date <= b);
     R.kg = diff(sortedWeights(), "kg"); R.meas = MEAS_SER.map(([k, l]) => [l, diff(ms, k)]).filter(x => x[1] && x[1].d != null);
     R.gyms = inM.filter(isGymW).length; R.home = inM.length - R.gyms; R.walked = walkMin(a, b);
@@ -2833,7 +2894,7 @@ Prázdné = vrátit původní odhad.`, per);
     if (pace > 1.2) return "Hubneš hodně rychle. Nevynechávej jídla, hlavně maso, skyr a tvaroh. Když jsi unavená, poraď se s lékařem.";
     if (!R.kg) return "Zvaž se aspoň jednou týdně, ať je vidět, jak to jde.";
     if (pct(R.meals, R.planned) < 70) return "Odškrtávej si jídla každý den, i ta nepovedená. Pak bude vidět, co změnit.";
-    if (pace != null && pace <= 0 && R.kg.n >= 21) return "Váha tenhle měsíc neklesla. Podívej se na jídla navíc a na to, jestli porce sedí na gramy.";
+    if (pace != null && pace <= 0 && R.kg.n >= 21) return waterWhy(R.kg.date) ? `Váha tenhle měsíc neklesla. ${waterWhy(R.kg.date)}, takže počkej ještě na další vážení.` : "Váha tenhle měsíc neklesla. Podívej se na jídla navíc a na to, jestli porce sedí na gramy.";
     if (R.gyms < R.gymPlan * .75) return `Naplánuj si tréninky dopředu. Tenhle měsíc jich bylo ${R.gyms} z ${R.gymPlan}.`;
     if (R.walked < wg * .75) return "Přidej chůzi. Stačí 15 minut v pracovní den.";
     if (R.water / R.days < 6) return "Pij víc vody. Měj láhev pořád na očích.";
