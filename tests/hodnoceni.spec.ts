@@ -35,7 +35,7 @@ test('po skončení týdne se tréninky i voda zhodnotí', async ({ page }) => {
 test('nákup ukazuje stejné balení jako odkaz na Rohlík', async ({ page }) => {
   await openApp(page);
   await openTab(page, 'shop');
-  const bad = await page.evaluate(() => [...document.querySelectorAll('.shop-item')].map(r => {
+  const bad = await page.evaluate(() => [...document.querySelectorAll('.shop-item')].filter(r => !r.closest('#spices')).map(r => {
     const n = (r.querySelector('[data-shop]') as HTMLElement).dataset.shop!, x = (window as any).ROHLIK[n], f = (window as any).FOODS.find((y: any) => y.n === n);
     const q = r.querySelector('.q b')!.textContent!.match(/(\d+)×/)?.[1], rk = r.querySelector('.rk b')?.textContent!.match(/(\d+)×/)?.[1];
     return x && x.g && !f.pc && q !== rk ? `${n}: ${q} / ${rk}` : '';

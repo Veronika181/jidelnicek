@@ -28,3 +28,17 @@ window.ROHLIK = {
   "Červené fazole (okapané)": { url: "https://www.rohlik.cz/1440197-kitchin-cervene-fazole-kidney-v-mirne-slanem-nalevu", name: "Kitchin červené fazole v nálevu", g: 0 },
   "Celozrnné těstoviny (suché)": { url: "https://www.rohlik.cz/1440355-kitchin-bio-fusilli-n-160-celozrnne", name: "Kitchin BIO celozrnné fusilli", g: 500 },
 };
+
+// Koření a dochucení: co je jen v postupu, a ne v surovinách. [název do nákupu, podle čeho se v postupu pozná]
+window.SPICES = [
+  ["Bazalka", /bazalk/i], ["Bobkový list", /bobkov/i], ["Citron", /citron/i], ["Česnek", /česnek/i], ["Hořčice", /hořčic/i], ["Chilli", /chilli/i],
+  ["Kari koření", /kari/i], ["Kmín", /kmín/i], ["Kopr", /kopr/i], ["Majoránka", /majoránk/i], ["Ocet", /(^|[^a-zá-ž])(ocet|oct[aeu])/i], ["Oregano", /oregan/i],
+  ["Pažitka", /pažitk/i], ["Petrželka", /petržel/i], ["Skořice", /skořic/i], ["Sójová omáčka", /sójov/i], ["Sušené bylinky", /bylin/i], ["Tymián", /tymián/i],
+  ["Uzená paprika", /uzen[a-zá-ž]+ paprik/i], ["Sladká paprika", /sladk[a-zá-ž]+ papri|(okořeň(?! a opeč)|osol|posyp|potři|solí|olejem|kmínem)[^.]*[ (]paprik/i], ["Zázvor", /zázvor/i],
+];
+// meals: jídla týdne, stepsOf: jídlo → kroky postupu. Vrátí [{ n, dishes }], bez toho, co už je v surovinách.
+window.spicesFor = (meals, stepsOf) => {
+  const has = new Set(meals.flatMap(m => m.items.filter(i => i[1]).map(i => i[0]))), dishes = [...new Set(meals.map(m => m.dish))];
+  return window.SPICES.filter(([n]) => !has.has(n)).map(([n, re]) => ({ n, dishes: dishes.filter(d => (stepsOf(d) || []).some(s => re.test(n === "Sladká paprika" ? s.replace(/uzen[a-zá-ž]+ paprik/gi, "") : s))) }))
+    .filter(x => x.dishes.length).sort((a, b) => a.n.localeCompare(b.n, "cs"));
+};
