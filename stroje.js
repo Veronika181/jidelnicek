@@ -399,3 +399,18 @@ window.GYM_HARDER = {
   "Plank s rukama na lavičce (sekundy)": ["Ustup nohama o kousek dál.", "Opři se o předloktí místo o dlaně.", "Zkus to na nižší lavičce nebo stepu."],
   "Farmářská chůze s jednoručkami (sekundy)": ["Choď pomaleji a ramena drž dole.", "Vezmi o kousek těžší činky a čas zkrať na 20–30 vteřin."]
 };
+// Drobnosti na cvičení domů: [co, na co, kdy]
+window.HOME_GEAR = {
+  buy: [
+    ["Pevná podložka, 1–1,5 cm", "šetří kolena, lokty a záda na zemi.", "Hned, jestli ji nemáš."],
+    ["Boty na chůzi a pevná sportovní podprsenka", "na pás, procházky i fitko, ulevíš kolenům i zádům.", "Hned, boty si vyzkoušej na noze."],
+    ["Krátké látkové gumy, sada 3 sil", "na zadek a nohy. Látkové se nerolují a neštípou.", "Až budou tvoje gumy lehké."],
+    ["Měkký míč (overball), 20–25 cm", "mezi kolena nebo pod záda na břicho a střed těla. Stojí málo a skoro nezabere místo.", "Kdykoliv, je to nejlevnější změna."],
+    ["Masážní míček", "na chodidla po chůzi, na zadek a mezi lopatky, kam válec nedosáhne.", "Když tě po cvičení něco táhne."],
+    ["Úchyt gumy do dveří", "na stahování gumy shora. Záda jinak doma procvičíš hůř.", "Po prvním měsíci."],
+    ["Dvě činky po 3–5 kg, nebo nastavitelné", "na větší svaly. Ty 1,5 kg si nech na ramena.", "Až uděláš 3× 20 s tím, co máš."]
+  ],
+  free: "tenisák místo masážního míčku, složený ručník pod kolena, pevná židle, kuchyňská linka a první schod se zábradlím.",
+  skip: "pásy na zpocení břicha, vibrační plošiny, kolečko na břicho a zatím i švihadlo a závaží na kotníky. Skoky a tahání za kotníky zbytečně zatíží klouby.",
+  safe: "Gumu před každým cvičením prohlédni, natržená může prasknout. Úchyt dej do dveří, které se zavírají směrem k tobě, zamkni je a nejdřív za něj zkusmo zatáhni."
+};

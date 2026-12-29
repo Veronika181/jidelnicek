@@ -57,3 +57,10 @@ test('množství doma jde opravit a vrátit', async ({ page }) => {
   await expect(page.locator('#stockCard')).toContainText(OIL);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('čerstvé z druhého nákupu se neukáže jako zbytek', async ({ page }) => {
+  await openApp(page, { stock: { [OIL]: { '2027-01-04': 5000 } } });
+  await openTab(page, 'shop');
+  await expect(page.locator('#late .shop-item').first()).toBeVisible();
+  await expect(page.locator('#stockCard .shop-item')).toHaveCount(1);
+});
