@@ -731,7 +731,7 @@
     </div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
-    h += pauseBanner() + start + weighBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
+    h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + start + weighBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner());
     if (S.planView === "week") { $("#view").innerHTML = h + weekTable(wk, T); return; }
 
     const day = wk.days[S.day];
@@ -1034,7 +1034,7 @@
   let wake = null;
   async function keepAwake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) { wake = null; } }
   function releaseWake() { if (wake) { wake.release().catch(() => {}); wake = null; } }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide, #runner, #stretch")) keepAwake(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("#modal").open && $("#modalBody .rcopts, #guide, #runner, #stretch, #cook")) keepAwake(); });
   $("#modal").addEventListener("click", e => {
     const b = e.target.closest("[data-sumnav]"); if (!b) return;
     sumMon = shownSumMonday() + (+b.dataset.sumnav) * 7 * DAY_MS;
@@ -1990,6 +1990,7 @@
       RC = { items: meal.items, two: isHus(meal), days: cookDays || 1, canDays: (cookDays || 1) > 1 || /Oběd|Večeře|večeře/.test(meal.meal || (entry && entry.meal) || "") };
       h += `<div id="rcBox">${rcTable()}</div>`;
     } else RC = null;
+    if (steps && steps.length > 1 && RC) h += `<button type="button" class="btn wide" data-ck="start" data-dish="${esc(dish)}" style="margin-top:12px">▶ Vařit krok za krokem</button>`;
     h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
     h += svHtml(dish, meal ? meal.items : entry && entry.items, meal && meal.meal) + airHtml(dish, meal ? meal.items : entry && entry.items);
     if (fromCatalog && entry) {
@@ -3726,6 +3727,91 @@ Prázdné = vrátit původní odhad.`, per);
     drawStretch(); $(a === "go" ? '#stretch [data-st="stop"]' : a === "stop" ? '#stretch [data-st="go"]' : "#stretch h2").focus({ preventScroll: true });
   });
   $("#modal").addEventListener("close", () => { clearInterval(stTick); ST = null; if ($("#stretch")) { $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); } });
+  // ---------- vaření krok za krokem ----------
+  // CK přežije zavření okna i appky (jen v tomhle telefonu), minutky se počítají podle hodin. Zvonit umí jen otevřená appka.
+  const CK_KEY = "jidelnicek-vareni", CK_OLD = 12 * 3600e3;
+  let CK = null, ckTick = null, ckRing = 0;
+  try { const c = JSON.parse(localStorage.getItem(CK_KEY)); if (c && Array.isArray(c.steps) && c.steps.length && Array.isArray(c.items) && Array.isArray(c.t) && c.i >= -1 && c.i < c.steps.length && Date.now() - c.at < CK_OLD) CK = c; } catch (e) { /* poškozené rozdělané vaření se zahodí */ }
+  const ckSave = () => { try { CK ? localStorage.setItem(CK_KEY, JSON.stringify(CK)) : localStorage.removeItem(CK_KEY); } catch (e) { /* plné úložiště: běží dál v paměti */ } };
+  // Časy z textu kroku: „3–4 minuty“, „2 až 3 minuty“, „20 min“. „Do 8 minut“ je lhůta, ne minutka. U rozmezí zvoní po kratším čase.
+  function ckTimes(step) {
+    const out = [], re = /(^|[^\d,])(\d+)(?:\s*(?:–|-|až)\s*(\d+))?\s*min/gi; let m;
+    while ((m = re.exec(step))) {
+      const pre = step.slice(0, m.index + m[1].length), n = +m[2], prev = out[0];
+      if (!n || /(^|\s)do\s*$/i.test(pre) || out.some(x => x.min === n)) continue;
+      // „Peč 30 minut, posledních 10 přidej brokolici“: zazvoní po 20 minutách
+      if (/posledn\S*\s*$/i.test(pre) && prev && prev.min > n) out.push({ min: prev.min - n, label: `${prev.min - n} min, pak přidat` });
+      else out.push({ min: n, label: `${m[2]}${m[3] ? `–${m[3]}` : ""} min` });
+    }
+    if (/(^|[^\d] )minutu /.test(step) && !out.length) out.push({ min: 1, label: "1 min" });
+    return out;
+  }
+  const ckLeft = t => { const s = secLeft(t.end), h = Math.floor(s / 3600); return h ? `${h}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}` : mmss(s); };
+  const ckTimers = () => CK.t.map((t, k) => t.end > Date.now()
+    ? `<div class="cktimer"><b class="gwclock" role="timer" data-ckt="${k}">${ckLeft(t)}</b><span>${esc(t.name)}</span><button type="button" class="icon-btn" data-ck="off" data-k="${k}" aria-label="Zrušit minutku ${esc(t.name)}">✕</button></div>`
+    : `<div class="cktimer due"><b>⏰ Hotovo</b><span>${esc(t.name)}</span><span class="ckbtns"><button type="button" class="btn sec" data-ck="more" data-k="${k}">+ 1 min</button><button type="button" class="btn" data-ck="off" data-k="${k}">OK</button></span></div>`).join("");
+  function drawCook() {
+    const n = CK.steps.length, step = CK.steps[CK.i], last = CK.i === n - 1, times = step ? ckTimes(step) : [];
+    const e = catEntry(CK.dish), sv = /sous-vide/i.test(CK.dish) && step && /sous-vide|tabulk|lázn/i.test(step) && svOf(CK.dish, CK.raw);
+    const table = `<table class="items rctable">${CK.items.map(([nm, g]) => `<tr><td>${esc(nm)}</td><td class="k"><b>${grams(g5(g))}</b>${pcs(nm, g)}</td></tr>`).join("")}</table>`;
+    $("#modalBody").innerHTML = `<div id="cook"><div class="row between small muted"><span>${esc(CK.dish)}</span><span>${step ? `krok ${CK.i + 1} z ${n}` : "příprava"}</span></div><div class="bar"><i style="width:${pct(CK.i + 1, n)}%"></i></div>
+      <h2 tabindex="-1">${step ? `Krok ${CK.i + 1}` : "Nachystej si suroviny"}</h2>
+      ${step ? `<p class="ckstep">${esc(step)}</p>` : `<p class="small muted">Množství je celkem${CK.two ? `: ${me()} + ${hus()}` : ""}${CK.days === 2 ? ", na 2 dny" : ""}.</p>${table}`}
+      ${sv ? `<p><b>${sv.t} °C</b>, podle tloušťky masa: ${sv.times.map(([a, b]) => `${a} ${b}`).join(", ")}.</p><div class="row">${sv.times.map(([a, b]) => `<button type="button" class="chip" data-ck="go" data-min="${svMin(b)}" data-name="Sous-vide, maso ${esc(a)}">⏱ ${esc(a)}: ${esc(b)}</button>`).join("")}</div>` : step && /tabulk/i.test(step) ? airHtml(CK.dish, CK.raw) : ""}
+      ${times.length ? `<div class="row">${times.map(x => `<button type="button" class="btn sec" data-ck="go" data-min="${x.min}" data-name="Krok ${CK.i + 1}, ${x.label}">⏱ Spustit ${x.label}</button>`).join("")}</div>` : ""}
+      <div id="ckTimers" aria-live="polite">${ckTimers()}</div>
+      <div class="row between gwnav"><button type="button" class="btn sec" data-ck="back"${step ? "" : " disabled"}>← Zpět</button><button type="button" class="btn" data-ck="${last ? "end" : "next"}">${last ? "✓ Hotovo" : "Další →"}</button></div>
+      ${step ? `<details class="howto small"${ckOpen ? " open" : ""}><summary>🧺 Kolik čeho</summary>${table}</details>` : ""}
+      <p class="small muted">Minutka zvoní, jen když máš appku otevřenou. ${sv ? "Na sous-vide si radši nastav budík v telefonu." : "Když telefon zamkneš, čas běží dál, ale nezazvoní."}</p>
+      <button type="button" class="chip" data-ck="drop">Ukončit vaření</button></div>`;
+    ckRun();
+  }
+  let ckOpen = false;
+  function ckRun() { clearInterval(ckTick); ckTick = CK && CK.t.length ? setInterval(ckTickFn, 250) : null; }
+  function ckTickFn() {
+    if (!CK || !CK.t.length) return clearInterval(ckTick);
+    const now = Date.now(); let fresh = false;
+    CK.t.forEach((t, k) => { const el = $(`[data-ckt="${k}"]`); if (el && t.end > now) el.textContent = ckLeft(t); if (t.end <= now && !t.rang) { t.rang = 1; fresh = true; t.stop = now + 30e3; } });
+    if (CK.t.some(t => t.rang && t.stop > now) && now - ckRing > 1500) { ckRing = now; gwBeep(); }
+    if (!fresh) return;
+    ckSave(); if ($("#ckTimers")) $("#ckTimers").innerHTML = ckTimers(); else { say("⏰ Minutka je hotová: " + CK.t.filter(t => t.rang).pop().name); ckBoxDraw(); }
+  }
+  function cookBanner() {
+    if (!CK) return "";
+    const due = CK.t.filter(t => t.end <= Date.now()).length;
+    return `<div class="card notice"><span><b>🍳 ${due ? "Minutka je hotová" : "Máš rozvařeno"}:</b> ${esc(CK.dish)}, ${CK.i < 0 ? "příprava" : `krok ${CK.i + 1} z ${CK.steps.length}`}</span> <button type="button" class="btn" data-ckopen>Pokračovat</button></div>`;
+  }
+  const ckBoxDraw = () => { const b = $("#ckBox"); if (b) b.innerHTML = cookBanner(); };
+  function openCook() { audioOn(); drawCook(); if (!$("#modal").open) $("#modal").showModal(); $("#modal").scrollTop = 0; $("#cook h2").focus({ preventScroll: true }); keepAwake(); }
+  $("#view").addEventListener("click", e => { if (e.target.closest("[data-ckopen]") && CK) openCook(); });
+  $("#modal").addEventListener("click", e => {
+    const b = e.target.closest("[data-ck]"); if (!b) return; const a = b.dataset.ck, k = +b.dataset.k; audioOn();
+    if (a === "start") {
+      const dish = b.dataset.dish, en = catEntry(dish), steps = ((en && en.steps) || window.RECIPES[dish]).slice(), mult = (1 + (RC.two ? husK() || 1.5 : 0)) * RC.days, items = RC.items.filter(i => i[0] && i[1]);
+      if (CK && CK.dish === dish && CK.days === RC.days && CK.two === RC.two) return openCook();
+      if (CK && CK.t.some(t => t.end > Date.now()) && !confirm(`Ještě běží minutka u jídla ${CK.dish}. Ukončit ho a začít tohle?`)) return;
+      if (RC.days === 2 && !/zít|druhý den|2 dny/i.test(steps.join(" "))) {
+        const sv = /sous-vide/i.test(dish) ? steps.findIndex(x => /sous-vide/i.test(x)) : -1;
+        if (sv >= 0) steps.splice(sv + 1, 0, "Sáčky s masem na zítra neotvírej. Dej je na 30 minut do vody s ledem a pak do lednice.");
+        steps.push(sv >= 0 ? "Přílohu na zítra dej do krabiček a nejpozději do hodiny do lednice." : "Porci na zítra dej do krabiček a nejpozději do hodiny do lednice.");
+      }
+      CK = { dish, steps, items: items.map(([n, g]) => [n, g * mult]), raw: items, two: RC.two, days: RC.days, i: -1, t: [], at: Date.now() }; ckOpen = false; ckSave(); return openCook();
+    }
+    if (!CK) return;
+    if (a === "drop" && !confirm("Ukončit vaření? Minutky se zruší.")) return;
+    if (a === "end" && CK.t.some(t => t.end > Date.now()) && !confirm("Ještě běží minutka. Opravdu hotovo?")) return;
+    if (a === "drop" || a === "end") { CK = null; ckSave(); clearInterval(ckTick); $("#modal").close(); return a === "end" ? say("Uvařeno, dobrou chuť! 🍽️") : undefined; }
+    if (a === "go") CK.t.push({ name: b.dataset.name, end: Date.now() + +b.dataset.min * 60e3 });
+    if (a === "off") CK.t.splice(k, 1);
+    if (a === "more") CK.t[k] = { name: CK.t[k].name, end: Date.now() + 60e3 };
+    if (a === "next") CK.i++; if (a === "back") CK.i--;
+    CK.at = Date.now(); ckSave();
+    if (a === "next" || a === "back") return openCook();
+    $("#ckTimers").innerHTML = ckTimers(); ckRun(); if (a !== "go") $("#cook h2").focus({ preventScroll: true });
+  });
+  $("#modal").addEventListener("toggle", e => { if (e.target.closest("#cook")) ckOpen = e.target.open; }, true);
+  $("#modal").addEventListener("close", () => { if ($("#cook")) $("#modalBody").innerHTML = ""; ckBoxDraw(); });
+  if (CK) ckRun();
   // Úprava cviků nesmí smazat rozepsané váhy
   function changeTrain(label, fn) {
     const tr = trains(), sel = trainSel(), date = $("#gdate").value, typed = {};

@@ -1120,3 +1120,12 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #report .sheet .cp h2 { font-size: 1.15em; margin: 0 0 .15em; padding: 0 0 .1em; border-bottom: 2px solid #2e7d46; }
 #report .sheet .cp p { margin: .2em 0; } #report .cp-s { color: #444; }
 #report .sheet .cp-n { background: #eef5f0; padding: .35em .7em; margin: 0 0 .6em; }
+
+/* ---------- vaření krok za krokem ---------- */
+#cook h2 { margin: 10px 0 6px; outline: 0; }
+#cook .ckstep { font-size: 1.3em; line-height: 1.45; margin: 6px 0 14px; }
+#cook .row .btn, #cook .row .chip { min-height: 48px; }
+.cktimer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; margin: 10px 0; border-radius: 14px; background: var(--accent-bg); }
+.cktimer > span:not(.ckbtns) { flex: 1 1 90px; }
+.cktimer.due { border: 2px solid var(--accent); }
+.ckbtns { display: flex; gap: 8px; }
