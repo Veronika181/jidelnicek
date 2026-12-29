@@ -1172,7 +1172,7 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #rmore[hidden] { display: none; }
 /* ---------- jsem v obchodě ---------- */
 .inshop .shop-item.done, .inshop .shop-card.alldone, .inshop #saleBox, .inshop .husmeals, .inshop .pricebox, .inshop .latewait, .inshop #stockCard, .inshop [data-share], .inshop [data-shopprint], .inshop #shopAll, .inshop .qlinks, .inshop .rohlik, .inshop .rk, .inshop .homebtn, .inshop [data-oneshop] { display: none; }
-.inshop .shop-item .n { font-size: 19px; }
+.inshop .shop-item .n { font-size: 19px; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .inshop .shop-item .q b { font-size: 17px; }
 .inshop .shop-item { padding-top: 14px; padding-bottom: 14px; }
 #notes > summary { cursor: pointer; min-height: 28px; }

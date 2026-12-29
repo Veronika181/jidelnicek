@@ -92,3 +92,8 @@ for (const theme of ['light', 'dark']) test(`cvičení na 320 px (${theme})`, as
   await page.locator('[data-sore]').click(); await page.locator('[data-soreis="big"]').click(); await check();
   await page.locator('#gwShort').click(); await check();
 });
+
+test('testy běží potichu: skutečný hlas v prohlížeči nic neřekne', async ({ page }) => {
+  await openApp(page); await openTab(page, 'gym'); await page.locator('#gwShort').click(); await page.locator('[data-gw="done"]').click();
+  expect(await page.evaluate(() => { const s = window.speechSynthesis, P = (window as any).SpeechSynthesis; return s ? { mluvi: s.speaking || s.pending, ztiseno: P.prototype.speak.toString().replace(/\s/g, '') } : { mluvi: false, ztiseno: '()=>{}' }; })).toEqual({ mluvi: false, ztiseno: '()=>{}' });
+});

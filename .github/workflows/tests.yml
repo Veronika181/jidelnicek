@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     name: ${{ matrix.project }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

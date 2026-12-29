@@ -108,4 +108,6 @@ for (const theme of ['light', 'dark']) test(`nové věci na 320 px (${theme})`, 
   expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0); await axe('#modal');
   await page.keyboard.press('Escape');
   await openTab(page, 'shop'); await page.locator('#shopModeBtn').click(); expect(await view(page)).toBeLessThanOrEqual(0); await axe('#view');
+  await page.addStyleTag({ content: '#view .shop-item * { letter-spacing: 1.5px !important; }' }); // širší písmo, jaké mají některé telefony
+  expect(await view(page)).toBeLessThanOrEqual(0);
 });

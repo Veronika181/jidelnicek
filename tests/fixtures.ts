@@ -26,9 +26,18 @@ export const allRecipes = async (page: Page) => { while (await page.locator('#rm
 /** Lekce jsou sbalené podle témat, tohle otevře to, kde lekce je. */
 export const lessonTopic = async (page: Page, id: string) => { const d = page.locator('.ltopic', { has: page.locator(`[data-lesson="${id}"]`) }); if (!(await d.evaluate((e: HTMLDetailsElement) => e.open))) await d.locator('summary').click(); };
 
+/** Testy běží potichu: skutečný hlas ani pípání se neozve. Test, který hlas kontroluje, si ho nahradí vlastní napodobeninou. */
+export const muted = () => {
+  const w = window as any;
+  if (w.SpeechSynthesis) w.SpeechSynthesis.prototype.speak = () => {};
+  for (const n of ['OscillatorNode', 'AudioScheduledSourceNode', 'AudioBufferSourceNode']) if (w[n]) w[n].prototype.start = () => {};
+  if (w.HTMLMediaElement) w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+};
+
 export const test = base.extend<{ jsErrors: string[] }>({
   // Každý test spadne, když appka vyhodí chybu v JavaScriptu.
   jsErrors: [async ({ page }, use) => {
+    await page.context().addInitScript(muted);
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.clock.setFixedTime(new Date(`${TODAY}T09:00:00+01:00`));

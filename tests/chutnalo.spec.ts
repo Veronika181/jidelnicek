@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const profil = { weight: '90', height: '170', age: '35', goal: '75', act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, planStart: '2027-01-04', meName: 'Alena', husName: 'Karel' };
 const data = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('jidelnicek-v1')!));
