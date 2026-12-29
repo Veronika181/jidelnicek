@@ -3235,17 +3235,29 @@ Prázdné = vrátit původní odhad.`, per);
   const byReps = n => !isTime(n) && (window.GYM_LOAD[n] || [])[2] === 0; // zlepšení se pozná podle opakování, ne podle váhy
   // Cílová opakování: na strojích, s gumou a s lehkými činkami 15, s jednoručkami a vlastní vahou 12. min = pod tím ubrat, next = kolik zkusit po přidání váhy.
   const goalReps = n => /stroji|kladk|leg press|gum|1,5 kg/i.test(n) ? { max: 15, min: 10, next: 12, after: "10–12×", down: "12–15×" } : { max: 12, min: 8, next: 10, after: "8–10×", down: "10–12×" };
+  // Jak těžké to bylo: 1 lehké, 2 akorát, 3 těžké (nepovinné, u cviku jako f)
+  const FEEL = [["1", "😌 Lehké"], ["2", "👌 Akorát"], ["3", "🥵 Těžké"]], feelName = f => f ? ["lehké", "akorát", "těžké"][f - 1] : "";
+  const mustDrop = (n, lo, kg, step) => lo < goalReps(n).min && kg > step && step;
+  // Co s tím příště, ukáže se hned po klepnutí
+  function feelNote(n, x) {
+    const lo = Math.min(...x.reps.filter(r => r > 0)), step = (window.GYM_LOAD[n] || [0, 0, 2.5])[2], t = isTime(n), R = goalReps(n);
+    if (x.f === 3) return !t && mustDrop(n, lo, x.kg, step) ? "Příště uberu váhu." : "Příště zůstaneš na stejném a nic nepřidám.";
+    if (x.f === 1) return t ? "Příště zkusíš o 10 sekund víc." : lo < R.min ? "Příště zkusíš víc opakování." : step ? "Příště přidáme váhu." : isBand(n) ? "Příště zkus silnější gumu." : "Příště zkusíš víc opakování.";
+    return "Tak to má být.";
+  }
   // Rada k váze: podle posledního záznamu. Cílový počet opakování ve všech sériích = přidat.
   function loadTip(n, L) {
     const I = window.GYM_LOAD[n], t = isTime(n), step = I ? I[2] : 2.5;
     if (!L) return t ? "Začni na 20 sekundách a přidávej postupně." : isBand(n) ? "Začni s nejlehčí gumou." : /1,5 kg/.test(n) ? "Cvič pomalu, cíl je 3× 15." : !I || !I[1] ? "Začni lehce a první sérii ber jako zkoušku." : I[1] === "bez závaží" ? "Začni bez závaží." : `Začni zhruba s ${I[1]}. První sérii zkus na lehko.`;
-    const reps = L.e.reps.filter(r => r > 0), lo = Math.min(...reps), kg = L.e.kg, days = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS;
+    const reps = L.e.reps.filter(r => r > 0), lo = Math.min(...reps), kg = L.e.kg, F = L.e.f, days = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS;
     if (!reps.length) return "";
     if (lightOn()) { const s = lightSug(n, L); return `🌿 Lehčí týden: stačí 2 série po ${s.reps}${t ? " s" : ""}${t || noKg(n) || !s.kg ? "" : ` s ${kgStr(s.kg)}`}.`; }
-    if (t) return days > 21 ? `Po pauze začni kratší dobou, třeba ${Math.max(10, r5(lo * .7))} s.` : lo >= 45 ? "Výborně! Zkus ruce o kousek níž." : `Dnes zkus ${lo + 5} s.`;
+    if (t) return days > 21 ? `Po pauze začni kratší dobou, třeba ${Math.max(10, r5(lo * .7))} s.` : F === 3 ? `Minule to bylo těžké. Zůstaň na ${lo} s.` : F === 1 && lo < 45 ? `Minule to bylo lehké. Dnes zkus ${Math.min(45, lo + 10)} s.` : lo >= 45 ? "Výborně! Zkus ruce o kousek níž." : `Dnes zkus ${lo + 5} s.`;
     if (days > 21 && step === 0) return "Po pauze začni v klidu, stačí 10 opakování.";
     if (days > 21 && kg > 0) return `Po pauze uber, zkus asi ${kgStr(Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)))}.`;
     const R = goalReps(n);
+    if (F === 3 && !mustDrop(n, lo, kg, step)) return `Minule to bylo těžké. Zůstaň ${isBand(n) ? "u stejné gumy" : kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a stačí ${lo} opakování. Přidáš, až to půjde líp.`;
+    if (F === 1 && lo >= R.min && lo < R.max && (step || isBand(n))) return `Minule to bylo lehké. ${isBand(n) ? "Zkus silnější gumu." : `Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.`}`;
     if (lo >= R.max) return isBand(n) ? "Výborně! Vezmi silnější gumu, nebo cvič pomaleji." : !step ? "Výborně! Cvič pomaleji nebo přidej 2 opakování." : kg > 0 ? `Přidej! Dnes zkus ${kgStr(kg + step)}, klidně jen ${R.after}.` : `Bez závaží ti to jde. Zkus přidat ${kgStr(step)}, klidně jen ${R.after}.`;
     if (lo < R.min && kg > step && step) return `Bylo to těžké. Uber na ${kgStr(kg - step)} a dej ${R.down}.`;
     return `Zůstaň ${isBand(n) ? "u stejné gumy" : kg > 0 ? `na ${kgStr(kg)}` : "bez závaží"} a zkus o 1–2 opakování víc, cíl je 3× ${R.max}.`;
@@ -3289,11 +3301,12 @@ Prázdné = vrátit původní odhad.`, per);
     const I = window.GYM_LOAD[n], t = isTime(n), step = I ? I[2] : 2.5, R = goalReps(n), reps = L ? L.e.reps.filter(r => r > 0) : [];
     if (!reps.length) { const m = /^\d+(,\d+)?/.exec(I ? I[1] : ""); return { kg: m ? +m[0].replace(",", ".") : 0, reps: t ? 20 : R.max }; }
     if (lightOn()) return lightSug(n, L);
-    const lo = Math.min(...reps), kg = L.e.kg, long = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS > 21;
-    if (t) return { kg: 0, reps: long ? Math.max(10, r5(lo * .7)) : lo >= 45 ? lo : lo + 5 };
+    const lo = Math.min(...reps), kg = L.e.kg, F = L.e.f, long = (tOf(todayISO()) - tOf(L.w.date)) / DAY_MS > 21;
+    if (t) return { kg: 0, reps: long ? Math.max(10, r5(lo * .7)) : lo >= 45 || F === 3 ? lo : F === 1 ? Math.min(45, lo + 10) : lo + 5 };
     if (long && step === 0) return { kg, reps: 10 };
     if (long && kg > 0) return { kg: Math.max(step || 1, Math.floor(kg * .8 / (step || 1)) * (step || 1)), reps: R.next };
-    if (lo >= R.max) return step ? { kg: kg + step, reps: R.next } : { kg, reps: lo + 2 };
+    if (F === 3 && !mustDrop(n, lo, kg, step)) return { kg, reps: lo };
+    if (lo >= R.max || F === 1 && lo >= R.min && step) return step ? { kg: kg + step, reps: R.next } : { kg, reps: lo + 2 };
     if (lo < R.min && kg > step && step) return { kg: kg - step, reps: R.next };
     return { kg, reps: Math.min(R.max, lo + 1) };
   }
@@ -3354,7 +3367,8 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="gwsets">${[...Array(Math.max(SETS, s))].map((_, k) => `<span class="${k < s ? "done" : k === s ? "cur" : ""}">${k < s ? `✓ ${x.reps[k]} ${unit}` : `${k + 1}. série`}</span>`).join("")}</div>
       ${gwHold ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(gwHold))}</b><span>Drž! Dýchej.</span><button type="button" class="chip" data-gw="unhold">Zastavit</button></div>`
         : GW.rest ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(GW.rest))}</b><span>${GW.warm ? "zahřátí" : "pauza"}</span><button type="button" class="chip" data-gw="more">+30 s</button><button type="button" class="chip" data-gw="skip">Přeskočit</button></div>` : ""}
-      ${gwHold ? "" : full ? `<p class="center"><b>Hotovo, výborně! 💪</b>${last ? "" : `<br><span class="small muted">Potom: ${esc(GW.ex[GW.i + 1].n)}</span>`}</p>` : `<div class="gwin">
+      ${gwHold ? "" : full ? `<p class="center"><b>Hotovo, výborně! 💪</b>${last ? "" : `<br><span class="small muted">Potom: ${esc(GW.ex[GW.i + 1].n)}</span>`}</p>
+        <div class="gfeel" role="group" aria-label="Jak těžké to bylo?"><b class="small">Jak těžké to bylo?</b><div>${FEEL.map(([v, l]) => `<button type="button" class="chip${x.f === +v ? " on" : ""}" data-gw="f${v}" aria-pressed="${x.f === +v}">${l}</button>`).join("")}</div><p class="small muted" aria-live="polite">${x.f ? feelNote(n, x) : "Podle toho ti příště navrhnu váhu."}</p></div>` : `<div class="gwin">
         ${t || noKg(n) ? "" : `<div class="gwf"><span>Váha</span><button type="button" class="step" data-gw="kg-" aria-label="Ubrat váhu">−</button><b id="gwKg">${kgStr(x.kg)}</b><button type="button" class="step" data-gw="kg+" aria-label="Přidat váhu">+</button></div>`}
         <div class="gwf"><span>${t ? "Čas" : "Opakování"}</span><button type="button" class="step" data-gw="r-" aria-label="Ubrat">−</button><b id="gwReps">${x.next}${t ? " s" : ""}</b><button type="button" class="step" data-gw="r+" aria-label="Přidat">+</button></div></div>
         ${t ? `<button type="button" class="btn wide" data-gw="hold">▶ Odpočítat ${x.next} s</button>` : ""}
@@ -3392,7 +3406,7 @@ Prázdné = vrátit původní odhad.`, per);
   }
   function gwSet() { gwBusy = false; GW.warm = 0; const x = GW.ex[GW.i]; x.reps.push(x.next); GW.rest = x.reps.length < setsOf(GW.plan) || GW.i < GW.ex.length - 1 ? Date.now() + restSec() * 1000 : 0; gwSave(); drawGuide(); }
   function gwFinish() {
-    const ex = GW.ex.filter(x => x.reps.length).map(x => ({ n: x.n, kg: isTime(x.n) ? 0 : x.kg, reps: x.reps })), { plan, date } = GW;
+    const ex = GW.ex.filter(x => x.reps.length).map(x => ({ n: x.n, kg: isTime(x.n) ? 0 : x.kg, reps: x.reps, ...(x.f ? { f: x.f } : {}) })), { plan, date } = GW;
     if (!ex.length) return say("Zatím nemáš hotovou žádnou sérii.");
     gwNote(); const keep = JSON.parse(JSON.stringify(GW)); GW = null; gwHold = null; gwSave(); gymSel = null; $("#modal").close();
     const rec = newRecords(ex); if (rec.length) confetti();
@@ -3413,7 +3427,8 @@ Prázdné = vrátit původní odhad.`, per);
     if (a === "busy") gwBusy = true; else if (/^(unbusy|later|swap|next|back)$/.test(a)) gwBusy = false;
     if (a === "later") GW.ex.push(GW.ex.splice(GW.i, 1)[0]);
     if (a === "swap") { const s = suggest(b.dataset.n, lastRec(b.dataset.n)); GW.ex[GW.i] = { n: b.dataset.n, kg: s.kg, next: s.reps, reps: [] }; }
-    if (a === "undo") { x.reps.pop(); GW.rest = 0; }
+    if (/^f[123]$/.test(a)) { const v = +a[1]; if (x.f === v) delete x.f; else x.f = v; }
+    if (a === "undo") { x.reps.pop(); delete x.f; GW.rest = 0; }
     if (a === "next" || a === "back") { gwNote(); gwHold = null; GW.i = Math.max(0, Math.min(GW.ex.length - 1, GW.i + (a === "next" ? 1 : -1))); }
     gwSave(); drawGuide(/^(next|back|later|swap)$/.test(a));
     const f = $(`#guide [data-gw="${{ busy: "unbusy", unbusy: "busy", warm: "skip", later: "done", swap: "done" }[a] || a}"]`); if (f && !f.disabled) f.focus({ preventScroll: true });
@@ -3467,7 +3482,7 @@ Prázdné = vrátit původní odhad.`, per);
     next[sel].forEach((n, i) => { if (typed[n]) document.querySelectorAll(`[data-gkg="${i}"], [data-grep^="${i}."]`).forEach((x, k) => { x.value = typed[n][k] || ""; }); });
   }
   function keepTyped(fn) {
-    const q = () => [...document.querySelectorAll("[data-gkg], [data-grep]")], v = q().map(x => x.value), date = $("#gdate").value;
+    const q = () => [...document.querySelectorAll("[data-gkg], [data-grep], [data-gfeel]")], v = q().map(x => x.value), date = $("#gdate").value;
     fn(); q().forEach((x, i) => { x.value = v[i]; }); $("#gdate").value = date;
   }
   let pickAt = null; // co se mění: číslo cviku, nebo null = přidat nový
@@ -3750,9 +3765,9 @@ Prázdné = vrátit původní odhad.`, per);
         ${isHome(key) && key !== "D" ? "" : bodyCheck(tr[key])}
         <div class="gymlist">${tr[key].map((n, i) => {
           const L = lastOf(n), t = isTime(n);
-          return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t || noKg(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
+          return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b><div class="small muted">${L ? `minule ${t || noKg(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""}${L.e.f ? `, ${feelName(L.e.f)}` : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
             <div class="gin gset">${t || noKg(n) ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(light ? lightSug(n, L).kg : L.e.kg) : /1,5 kg/.test(n) ? "1,5" : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
-            ${nSets.map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && light ? lightSug(n, L).reps : L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
+            ${nSets.map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && light ? lightSug(n, L).reps : L && L.e.reps[s] != null ? L.e.reps[s] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<label class="gfl small">Jak těžké to bylo? <select class="inp" data-gfeel="${i}"><option value="">nevyplněno</option>${FEEL.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label><div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
             <div class="gedit"><button type="button" class="chip" data-gswap="${i}">🔄 Vyměnit</button><button type="button" class="chip" data-gnote="${esc(n)}" aria-label="${isBand(n) ? "Která guma" : "Nastavení stroje"}: ${esc(n)}">⚙️ ${isBand(n) ? "Guma" : "Nastavení"}</button>${gymEdit ? `<button type="button" class="chip" data-gmove="${i}.-1" aria-label="Posunout nahoru: ${esc(n)}"${i ? "" : " disabled"}>↑</button><button type="button" class="chip" data-gmove="${i}.1" aria-label="Posunout dolů: ${esc(n)}"${i < tr[key].length - 1 ? "" : " disabled"}>↓</button><button type="button" class="chip" data-gout="${i}" aria-label="Odebrat: ${esc(n)}"${tr[sel].length > 1 ? "" : " disabled"}>✕ Odebrat</button>` : ""}</div></div>`;
         }).join("")}</div>
         <div class="row gymtools"><button type="button" class="chip" data-gadd>+ Přidat cvik</button><button type="button" class="chip${gymEdit ? " on" : ""}" data-gedit>${gymEdit ? "✓ Hotovo" : "✏️ Pořadí a odebrání"}</button>${gymEdit && S.train ? `<button type="button" class="chip" data-greset>↺ Původní cviky</button>` : ""}</div>
@@ -3763,6 +3778,7 @@ Prázdné = vrátit původní odhad.`, per);
           <li><b>Kolik:</b> 3 série. Na strojích 12–15 opakování, s jednoručkami a vlastní vahou 10–12. Mezi nimi 1–2 minuty pauza. Když někdy dáš jen dvě, do třetího políčka napiš 0.</li>
           <li><b>Zkouška:</b> první sérii cvič na lehko. Pak přidávej, až najdeš váhu, se kterou bys na konci zvládla ještě 2–3 opakování.</li>
           <li><b>Přidat:</b> když dáš ve všech sériích 15 opakování na stroji (12 s jednoručkami), příště přidej nejmenší možný kousek. Opakování pak může být míň.</li>
+          <li><b>Jak těžké to bylo:</b> po cviku klepni na lehké, akorát nebo těžké. Po lehkém přidáš dřív, po těžkém appka s přidáním počká. Akorát znamená, že bys zvládla ještě 2–3 opakování.</li>
           <li><b>Ubrat:</b> když nedáš ani 10 na stroji (8 s jednoručkami), houpeš se nebo zadržuješ dech, vezmi lehčí.</li>
           <li><b>Kolik cviků:</b> stačí 5–7 na trénink. Nad cviky vidíš, jestli procvičíš celé tělo. Co chybí, přidáš klepnutím.</li></ol>
           <p>U jednoruček se píše váha jedné činky. Radu 🎯 u cviku počítá appka z minulého tréninku. Když ti trenér řekne něco jiného, platí trenér.</p></details>
@@ -3793,15 +3809,15 @@ Prázdné = vrátit původní odhad.`, per);
     const light = lightOn(), lastOf = n => { const L = lastRec(n); if (!L || !light) return L && L.e; const s = lightSug(n, L); return { kg: s.kg, reps: [s.reps, s.reps, s.reps] }; };
     const ex = [];
     tr[sel].forEach((n, i) => {
-      const L = lastOf(n), kgIn = $(`[data-gkg="${i}"]`);
+      const L = lastOf(n), kgIn = $(`[data-gkg="${i}"]`), fv = +$(`[data-gfeel="${i}"]`).value, f = fv ? { f: fv } : {};
       const reps = [...Array(setsOf(sel)).keys()].map(s => { const v = $(`[data-grep="${i}.${s}"]`).value; return v !== "" ? +v : null; });
       const kgV = kgIn && kgIn.value !== "" ? +kgIn.value.replace(",", ".") : null;
       if (reps.every(r => r == null) && kgV == null) {
         if (!L) return; // bez záznamu a bez zadání = vynechat
-        ex.push({ n, kg: L.kg, reps: light ? L.reps.slice(0, setsOf(sel)) : L.reps.slice() }); return;
+        ex.push({ n, kg: L.kg, reps: light ? L.reps.slice(0, setsOf(sel)) : L.reps.slice(), ...f }); return;
       }
       const filled = reps.map((r, s) => r != null ? r : L && L.reps[s] != null ? L.reps[s] : isTime(n) ? 30 : goalReps(n).max);
-      ex.push({ n, kg: isTime(n) ? 0 : kgV != null ? kgV : L ? L.kg : /1,5 kg/.test(n) ? 1.5 : 0, reps: filled });
+      ex.push({ n, kg: isTime(n) ? 0 : kgV != null ? kgV : L ? L.kg : /1,5 kg/.test(n) ? 1.5 : 0, reps: filled, ...f });
     });
     if (!ex.length) return alert("Vyplň aspoň jeden cvik.");
     const rec = newRecords(ex); if (rec.length) confetti();
