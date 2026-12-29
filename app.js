@@ -1158,6 +1158,59 @@
         : x.a ? `<li><button type="button" data-${x.a}="${x.id}"${x.h ? ` data-fh="${esc(x.h)}"` : ""}><span><b>${esc(x.n)}</b><span class="fsnip">${snippet(x.t, re)}</span></span></button></li>`
         : `<li class="fterm"><b>${esc(x.n)}</b><span class="fsnip">${esc(x.t)}</span></li>`)]);
   }
+  // ---------- hledání v celé appce ----------
+  // [název, další slova, záložka, co otevřít]: "#id" nebo "h:nadpis" se ukáže, "c:výběr" se klepne. gym/part/week přepnou část záložky.
+  const APP_MAP = [
+    ["🍽️ Jídelníček na dnes", "plán den snědeno jídlo dneska", "plan", ""], ["📅 Celý týden", "přehled týden jídelníček", "plan", "c:[data-pv=\"week\"]"], ["🔎 Je týden vyvážený?", "kontrola bílkoviny vláknina ryba šunka", "plan", "#weekCheck", { week: 1 }],
+    ["🖨️ Vytisknout týden", "tisk papír lednice", "plan", "c:[data-pv=\"week\"]"], ["🧊 Maso na týden", "sous-vide zamrazit mrazák naložit rozmrazit", "plan", "c:[data-meat]"], ["🍳 Co kdy uvařit", "tisk vaření rozpis", "plan", "m:[data-cookprint]"], ["📖 Tisk s recepty", "papír postupy", "plan", "m:[data-printrec]"],
+    ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
+    ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
+    ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
+    ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
+    ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás sklon rychlost", "gym", "#belt"], ["🏃 Běhání", "běh běžet", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
+  ];
+  let appQ = "";
+  function appHits(q) {
+    const re = stems(q); if (!re.length) return "";
+    const hit = x => { const f = fold(x); return re.every(y => y.test(f)); }, out = [];
+    const best = l => l.map(x => ({ ...x, top: hit(x.n) })).sort((a, b) => b.top - a.top);
+    const place = best(APP_MAP.map((m, i) => ({ n: m[0], t: m[1], i })).filter(x => hit(`${x.n} ${x.t}`)));
+    if (place.length) out.push(["📍 V appce", place.map(x => `<li><button type="button" data-af="${x.i}"><span><b>${esc(x.n)}</b></span></button></li>`)]);
+    const rec = best(catalog().map(e => ({ n: e.dish, t: e.items.map(i => i[0]).join(" "), m: e.meal })).filter(x => hit(`${x.n} ${x.t}`)));
+    if (rec.length) out.push(["🍽️ Recepty", rec.map(x => `<li><button type="button" data-afrec="${esc(x.n)}"><span><b>${esc(x.n)}</b><span class="fsnip">${esc(x.m)}</span></span></button></li>`)]);
+    const ex = Object.keys(window.GYM_HOWTO).filter(hit);
+    if (ex.length) out.push(["🏋️ Cviky", ex.map(n => `<li><details class="case"><summary>${esc(n)}</summary>${gymVideo(n)}<ol>${window.GYM_HOWTO[n].slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ol><p>⚠️ ${esc(window.GYM_HOWTO[n][2])}</p></details></li>`)]);
+    out.push(...findLearn(q));
+    const n = out.reduce((a, g) => a + g[1].length, 0);
+    return `<p class="small muted" role="status">${n ? `Nalezeno: ${n}` : "Nic jsem nenašla. Zkus jiné nebo kratší slovo."}</p>${out.map(([h, l]) => `<h3 class="pickh">${h} <span class="small muted">${l.length}</span></h3><ul class="llist lfl">${l.slice(0, 6).join("")}</ul>${l.length > 6 ? `<details class="xdet"><summary>Dalších ${l.length - 6}</summary><ul class="llist lfl">${l.slice(6, 60).join("")}</ul></details>` : ""}`).join("")}`;
+  }
+  const appMapHTML = () => { const T = { plan: "Jídelníček", shop: "Nákup", weight: "Postup", recipes: "Recepty", gym: "Fitko", learn: "Vzdělávání", profile: "Profil" };
+    return `<p class="small muted">Tohle všechno appka umí. Klepnutím tam skočíš.</p>${Object.entries(T).map(([t, n]) => `<details class="xdet"><summary>${n}</summary><ul class="llist lfl">${APP_MAP.map((m, i) => m[2] === t ? `<li><button type="button" data-af="${i}"><span>${esc(m[0])}</span></button></li>` : "").join("")}</ul></details>`).join("")}`; };
+  function openFind() {
+    $("#modalBody").innerHTML = `<div id="appfind"><h2>🔎 Hledat v appce</h2><input class="inp search" id="aq" type="search" enterkeyhint="search" autocomplete="off" placeholder="třeba tuňák, záda nebo tisk" aria-label="Co hledáš" value="${esc(appQ)}"><div id="afound"></div></div>`;
+    drawApp(); if (!$("#modal").open) $("#modal").showModal(); $("#aq").focus(); $("#aq").select();
+  }
+  function drawApp() { $("#afound").innerHTML = fold(appQ).length > 1 ? appHits(appQ) : appMapHTML(); }
+  $("#modal").addEventListener("input", e => { if (e.target.id === "aq") { appQ = e.target.value; drawApp(); } });
+  $("#findBtn").addEventListener("click", openFind);
+  function goPlace([, , tab, act, o = {}]) {
+    $("#modal").close(); if (o.gym) gymSel = o.gym; else if (tab === "gym" && gymSel === "D") gymSel = null; if (o.part) learnPart = o.part; if (tab === "learn") learnQ = "";
+    setTab(tab); if (tab === "plan") { const v = $(`[data-pv="${o.week ? "week" : "day"}"]`); if (v) v.click(); const d = $("#view [data-today]"); if (d && !o.week && !act.includes("data-pv")) d.click(); } if (!act) return;
+    const kind = act.slice(0, 2);
+    if (kind === "c:") { const x = $(act.slice(2)); return x ? x.click() : say("Tohle se ukáže u oběda a večeře, dokud je nemáš snědené."); }
+    const el = kind === "m:" ? $(act.slice(2)) : kind === "h:" ? [...document.querySelectorAll("#view h2, #view summary")].find(x => x.textContent.includes(act.slice(2))) : $(act); if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    const box = kind === "m:" ? el : el.closest(".card") && !el.id ? el.closest(".card") : el;
+    window.scrollTo(0, box.getBoundingClientRect().top + scrollY - $(".top").offsetHeight - 12);
+    box.classList.remove("flashy"); void box.offsetWidth; box.classList.add("flashy");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-af], [data-afrec]"); if (!b) return;
+    if (b.dataset.afrec != null) return showRecipe(b.dataset.afrec);
+    goPlace(APP_MAP[+b.dataset.af]);
+  });
   function drawFind() {
     const on = fold(learnQ).length > 1, box = $("#lfound");
     [...$("#view").children].forEach(x => { if (!x.classList.contains("lfind") && x !== box) x.classList.toggle("fhide", on); });
@@ -4375,15 +4428,15 @@ Prázdné = vrátit původní odhad.`, per);
     const lastOf = lastRec, light = lightOn();
     const monday = iso(mondayOf(tOf(todayISO())));
     const thisWeek = ws.filter(w => isGymW(w) && w.date >= monday).length;
+    // v den cvičení je trénink hned nahoře, chození a pás až pod ním
+    const gymFirst = !curRun() && !S.workouts.some(w => w.date === todayISO()) && [...gymDayList(), ...trainer, ...dayList("homeDays")].includes(today);
+    const moves = moveWeekCard() + walkCard(monday) + beltCard() + runCard();
     let left = `<div class="card hero"><div class="hero-top"><div><div class="eyebrow">Tenhle týden</div>
         <div class="big">${thisWeek}<span> / 2 tréninky</span></div></div>${thisWeek >= 2 ? `<div class="pill ok">✓ Splněno</div>` : ""}</div>
         <div class="bar"><i style="width:${pct(thisWeek, 2)}%"></i></div></div>
       ${stretchCard()}
       ${lightCard()}
-      ${moveWeekCard()}
-      ${walkCard(monday)}
-      ${beltCard()}
-      ${runCard()}
+      ${gymFirst ? "" : moves}
       <div class="card" id="todayGym"><div class="row between"><h2 style="margin:0">Dnešní trénink</h2>
         <div class="seg"><button data-gymsel="A" class="${sel === "A" ? "on" : ""}">Trénink A</button><button data-gymsel="B" class="${sel === "B" ? "on" : ""}">Trénink B</button>${trainer.length ? `<button data-gymsel="T" class="${sel === "T" ? "on" : ""}">S trenérem</button>` : ""}<button data-gymsel="D" class="${sel === "D" ? "on" : ""}">Doma</button></div></div>
         <div class="row" style="margin:10px 0"><label class="small">Datum <input class="inp" type="date" id="gdate" min="${DATE_MIN}" value="${todayISO()}" max="${todayISO()}" style="width:auto"></label></div>
@@ -4419,6 +4472,7 @@ Prázdné = vrátit původní odhad.`, per);
           <p>U jednoruček se píše váha jedné činky. Radu 🎯 u cviku počítá appka z minulého tréninku. Když ti trenér řekne něco jiného, platí trenér.</p></details>
         <p class="small muted">Prázdné políčko = použije se ${light ? "lehčí váha a opakování, které v něm vidíš" : "hodnota z minula"}.</p>
         <p class="small muted">Při ostré bolesti, závrati nebo tlaku na hrudi přestaň.</p></div>`}`}`;
+    if (gymFirst) left += moves;
     const exNames = [...new Set(Object.values(tr).flat())];
     const prog = exNames.map(n => {
       const recs = ws.filter(w => !w.light && w.ex.some(x => x.n === n)).map(w => w.ex.find(x => x.n === n));
