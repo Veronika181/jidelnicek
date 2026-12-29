@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -154,6 +154,7 @@
     for (const k in newer.kond) if (!out.kond[k] || (newer.kond[k].at || 0) >= (out.kond[k].at || 0)) out.kond[k] = newer.kond[k];
     out.fitName = newer.fitName || older.fitName;
     out.voice = [newer.voice, older.voice].filter(x => x && typeof x === "object").sort((a, b) => (b.at || 0) - (a.at || 0))[0] || {};
+    out.fuel = [newer.fuel, older.fuel].filter(x => x && typeof x === "object").sort((a, b) => (b.at || 0) - (a.at || 0))[0] || {};
     out.belt = [newer.belt, older.belt].filter(x => x && typeof x === "object").sort((a, b) => (b.at || 0) - (a.at || 0))[0] || {};
     out.fitTry = Object.assign({}, older.fitTry);
     for (const k in newer.fitTry) if (!out.fitTry[k] || (newer.fitTry[k].at || 0) >= (out.fitTry[k].at || 0)) out.fitTry[k] = newer.fitTry[k];
@@ -843,6 +844,7 @@
       <details class="moreacts"><summary class="chip">⋯ Další</summary><div class="morerow">
         <button class="chip" data-meat>🧊 Maso na týden</button>
         <button class="chip" data-other>🥩 Jiné maso než kuřecí</button>
+        <button class="chip" data-fuel>🍽️ Jídlo kolem pohybu</button>
         <button class="chip" data-sup>💊 Vitamíny a doplňky</button>
         <button class="chip" data-cookprint>🍳 Tisk: co kdy uvařit</button>
         <button class="chip" data-printrec>📖 Tisk s recepty</button>
@@ -885,9 +887,10 @@
       <div class="small muted" style="margin-top:4px">Za celý den podle plánu. Vlákniny aspoň 25 g, víc nevadí.</div>
       ${altAdvice(day, key, T, tot)}
     </div>`;
-    const showWater = !P || isToday(S.week, S.day), gc = gymCard(day, key), cc = cookCard(wk), CI = cookInfo(wk, S.day);
+    const showWater = !P || isToday(S.week, S.day), gc = gymCard(day, key), fc = fuelCard(key), cc = cookCard(wk), CI = cookInfo(wk, S.day);
     const tiles = [];
     if (gc) tiles.push(["gym", "🏋️", "Fitko", S.gymAdd[key] ? "bílkoviny ✓" : "+ bílkoviny"]);
+    if (fc) tiles.push(["fuel", "🍽️", "Jídlo a pohyb", "co před a co potom"]);
     if (cc) tiles.push(["cook", "🍳", "V kuchyni", [CI.cook.length ? `uvařit ${CI.cook.length}` : "", CI.box.length ? `📦 ${CI.box.length}` : ""].filter(Boolean).join(" · ")]);
     const run = runTile(key), home = homeTile(key), walk = walkDayList().includes(S.day) && !pauseOn(key) && !run; // běh procházku nahrazuje
     if (tiles.length || showWater || walk || run || home) {
@@ -897,7 +900,7 @@
         ${walk ? `<button class="tile walk-tile" data-go="gym"><span class="ti">🚶</span><span><b>Procházka</b><small>${walkMin(key) ? `✓ ${walkMin(key)} minut` : "15–30 minut · zapsat"}</small></span></button>` : ""}
         ${run}${home}${beltTile(key)}${vitTile(key)}
         ${showWater ? `<div class="tile water-tile"><span class="ti">💧</span><span><b>Voda ${wn}/${WATER_GOAL}</b><small>${r1(wn * 0.25)} l</small></span><span class="wbtns"><button class="step" data-water="${Math.max(0, wn - 1)}" aria-label="Ubrat sklenici"${wn ? "" : " disabled"}>−</button><button class="step plus" data-water="${wn + 1}" aria-label="Přidat sklenici">+</button></span><i class="wbar" style="width:${pct(wn, WATER_GOAL)}%"></i></div>` : ""}</div>`;
-      if (openTile === "gym") h += gc; else if (openTile === "cook") h += cc;
+      if (openTile === "gym") h += gc; else if (openTile === "fuel") h += fc; else if (openTile === "cook") h += cc;
     }
     h += (pauseOn(key) ? "" : prepCard()) + `<div class="meals">`;
 
@@ -1354,7 +1357,7 @@
   const APP_MAP = [
     ["🍽️ Jídelníček na dnes", "plán den snědeno jídlo dneska", "plan", ""], ["📅 Celý týden", "přehled týden jídelníček", "plan", "c:[data-pv=\"week\"]"], ["🔎 Je týden vyvážený?", "kontrola bílkoviny vláknina ryba šunka", "plan", "#weekCheck", { week: 1 }],
     ["🖨️ Vytisknout týden", "tisk papír lednice", "plan", "c:[data-pv=\"week\"]"], ["🧊 Maso na týden", "sous-vide zamrazit mrazák naložit rozmrazit", "plan", "c:[data-meat]"], ["🍳 Co kdy uvařit", "tisk vaření rozpis", "plan", "m:[data-cookprint]"], ["📖 Tisk s recepty", "papír postupy", "plan", "m:[data-printrec]"],
-    ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["🥩 Jiné maso než kuřecí", "hovězí vepřové kachna krůta vyměnit kuře", "plan", "c:[data-other]"], ["💊 Vitamíny a doplňky", "vitamin protein prášek hořčík magnesium elektrolyty kreatin omega železo co brát", "plan", "c:[data-sup]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["😮 Mám hlad", "chuť mlsná svačina jídlo", "plan", "c:[data-hungry]"], ["📝 Poznámky k týdnu", "napsat poznámka chutnalo zbylo", "plan", "#notes"], ["🏆 Výzva týdne", "úkol motivace", "plan", "#chal"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
+    ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["🥩 Jiné maso než kuřecí", "hovězí vepřové kachna krůta vyměnit kuře", "plan", "c:[data-other]"], ["🍽️ Jídlo kolem pohybu", "co jíst před během po běhu před fitkem po tréninku nalačno načasování", "plan", "c:[data-fuel]"], ["💊 Vitamíny a doplňky", "vitamin protein prášek hořčík magnesium elektrolyty kreatin omega železo co brát", "plan", "c:[data-sup]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["😮 Mám hlad", "chuť mlsná svačina jídlo", "plan", "c:[data-hungry]"], ["📝 Poznámky k týdnu", "napsat poznámka chutnalo zbylo", "plan", "#notes"], ["🏆 Výzva týdne", "úkol motivace", "plan", "#chal"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🛒 Jsem v obchodě", "jen co chybí košík", "shop", "#shopModeBtn"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
@@ -3380,8 +3383,46 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="small muted">Po tréninku svaly potřebují bílkoviny. Pomůže to hubnout tuk, ne svaly.</div></div>
       ${done ? `<span class="pill ok">✓ Bílkoviny přidané</span>` : G ? `<button class="btn" data-gymadd>+ ${r0(G.g)} g ${esc(G.food.toLowerCase())} ke svačině</button>` : ""}</div>
       ${!done && G ? `<div class="small" style="margin-top:6px">Přidá to ${r0(G.b)} g bílkovin a ${r0(G.kcal)} kcal do jídla ${esc(G.m.meal.toLowerCase())} (${esc(G.m.dish)}). Trénink spálí víc, takže se to do dne v klidu vejde.</div>` : ""}
-      <details class="howto small"><summary>🕕 Co jíst, když cvičím brzy ráno</summary><ul><li><b>Večer předem:</b> normální večeře podle plánu. Nic navíc nepotřebuješ, energii máš z ní.</li><li><b>Hned po probuzení:</b> sklenice vody. Když ti je nalačno slabo, sněz asi 20–30 minut předem půl banánu nebo suchar (kolem 50 kcal, do dne se to vejde). Ráno stačí málo, s plným žaludkem se cvičí špatně.</li><li><b>Při cvičení:</b> voda po doušcích.</li><li><b>Po cvičení:</b> snídaně podle plánu, nejlíp do dvou hodin. Připrav si ji večer, ať ji jen vyndáš.</li><li><b>Kafe:</b> klidně, jen ne místo vody.</li></ul><p>Když se ti zamotá hlava, přestaň, sedni si a napij se. Příště si před cvičením něco malého dej.</p></details></div>`;
+      ${fuelBox("gym", S.week, S.day)}</div>`;
   }
+
+  // ---------- jídlo kolem pohybu: co sníst před fitkem, během a cvičením doma a co potom ----------
+  const FUEL_KINDS = { gym: ["🏋️", "Fitko", "fitkem", "fitku"], run: ["🏃", "Běh", "během", "běhu"], home: ["🏠", "Cvičení doma", "cvičením doma", "cvičení doma"] };
+  const FUEL_TIMES = { r: "Ráno", o: "Odpoledne", v: "Večer" };
+  const fuelTime = k => FUEL_TIMES[S.fuel[k]] ? S.fuel[k] : k === "gym" ? "r" : "o";
+  // [kdy, co, 1 = až potom]
+  function fuelSteps(k, w, d) {
+    const day = week(w).days[d], t = dayDate(w, d), prev = d ? week(w).days[d - 1] : t != null ? planDay(addDays(t, -1)) : null;
+    const dish = (x, re) => { const m = x && x.meals.filter(q => re.test(q.meal)).pop(); return m ? `<b>${esc(m.dish)}</b>` : "jídlo podle plánu"; }, run = k === "run", time = fuelTime(k);
+    const drink = run ? "Do půl hodiny běhu pít nemusíš. V horku si vezmi vodu s sebou." : "Voda po doušcích, mezi sériemi.";
+    if (time === "r") return [["Večer předem", `${dish(prev, /Večeře/)}, normální porce. Energii na ráno máš z ní.`], ["Po probuzení", `Sklenice vody. ${run ? "Krátký běh zvládneš i bez jídla." : "Jíst nemusíš, s plným žaludkem se cvičí špatně."} Když ti bývá slabo, dej si 20–30 minut předem půl banánu nebo suchar.`], ["Při tom", drink], ["Potom", `Snídaně: ${dish(day, /Snídaně/)}. Nejlíp do dvou hodin, nachystej si ji už večer.`, 1]];
+    if (time === "o") return [["2–3 hodiny předem", `Oběd: ${dish(day, /Oběd/)}.`], ["Asi hodinu předem", `Svačina: ${dish(day, /^Svačina/)}. ${run ? "Když ti při běhu těžkne žaludek, sněz jen půlku a zbytek po běhu." : "Když na ni nemáš chuť, nech si ji na potom."}`], ["Při tom", drink], ["Potom", `Večeře: ${dish(day, /Večeře/)}. Nejlíp do dvou hodin.`, 1]];
+    return [["Asi 2 hodiny předem", `Svačina: ${dish(day, /^Svačina/)}. Oběd i svačinu sněz normálně, ať nejdeš hladová.`], ["Při tom", drink], ["Potom", `Večeře: ${dish(day, /Večeře/)}. Sněz ji až po ${FUEL_KINDS[k][3]}, i když je později. Nevynechávej ji.`, 1]];
+  }
+  const fuelList = l => `<ul class="fuel">${l.map(([a, b, z]) => `<li${z ? ' class="after"' : ""}><b>${a}:</b> ${b}</li>`).join("")}</ul>`;
+  const fuelBox = (k, w, d) => `<details class="howto small fuelbox" open><summary>🍽️ Co jíst před ${FUEL_KINDS[k][2]} a potom</summary>${fuelList(fuelSteps(k, w, d))}<p>Počítám s tím, že to bude <b>${FUEL_TIMES[fuelTime(k)].toLowerCase()}</b>. Když se ti zamotá hlava, přestaň, sedni si a napij se.</p><button type="button" class="chip" data-fuel>Změnit čas a ukázat celý týden</button></details>`;
+  const fuelKinds = (w, d) => [isGymDay(w, d) && "gym", runsNow() && (runDays() || []).includes(d) && "run", dayList("homeDays").includes(d) && "home"].filter(Boolean);
+  // Karta v jídelníčku pro dny s během nebo cvičením doma, fitko má svoji
+  function fuelCard(key) { return pauseOn(key) ? "" : fuelKinds(S.week, S.day).filter(k => k !== "gym").map(k => `<div class="card gymtip"><b>${FUEL_KINDS[k][0]} ${isToday(S.week, S.day) ? "Dnes" : "Tenhle den"}: ${FUEL_KINDS[k][1].toLowerCase()}</b>${fuelBox(k, S.week, S.day)}</div>`).join(""); }
+  const FUEL_RULES = ["Kalorie za cvičení nedojídej. Hodinky a stroje je často přehánějí.", "Po tréninku stačí normální jídlo s bílkovinami, prášek ani speciální tyčinky nepotřebuješ.", "Těsně před během vynech smažené, luštěniny a velkou porci syrové zeleniny. Těžknou v žaludku.", "Před krátkou procházkou nebo chůzí na pásu nemusíš řešit nic. Po jídle je naopak chůze příjemná.", "Kafe klidně, jen ne místo vody.", "Bereš léky na cukrovku nebo na tlak? Zeptej se lékaře, jestli můžeš cvičit nalačno."];
+  function fuelWeek() {
+    const rows = week(S.week).days.map((x, d) => [d, fuelKinds(S.week, d)]).filter(([, l]) => l.length), ex = (runDays() || [])[0];
+    return `${rows.length ? rows.map(([d, l]) => l.map(k => `<div class="fuelday"><h3 class="pickh">${DAY_SHORT[d]} · ${FUEL_KINDS[k][0]} ${FUEL_KINDS[k][1]}, ${FUEL_TIMES[fuelTime(k)].toLowerCase()}</h3>${fuelList(fuelSteps(k, S.week, d))}</div>`).join("")).join("") : `<p>V Profilu zatím nemáš vybrané dny na cvičení.</p>`}
+      ${!runsNow() && ex != null ? `<div class="fuelday" id="fuelRun"><h3 class="pickh">🏃 Až začneš běhat, ${FUEL_TIMES[fuelTime("run")].toLowerCase()}</h3><p class="small">Ukázka na jídlech z tohohle týdne (${DAY_SHORT[ex]}).</p>${fuelList(fuelSteps("run", S.week, ex))}</div>` : ""}
+      <h3 class="pickh">Na co myslet</h3><ul class="small">${FUEL_RULES.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  }
+  function showFuel() {
+    $("#modalBody").innerHTML = `<div id="fuel"><h2 tabindex="-1">🍽️ Jídlo kolem pohybu</h2><p class="small">${esc(week(S.week).name)}. Nic nevař navíc, jen si jídla z plánu dobře načasuj.</p>
+      ${Object.entries(FUEL_KINDS).map(([k, v]) => `<div class="fueltime" role="group" aria-label="${v[1]}: kdy"><b class="small">${v[0]} ${v[1]}</b><div>${Object.entries(FUEL_TIMES).map(([t, n]) => `<button type="button" class="chip${fuelTime(k) === t ? " on" : ""}" data-fueltime="${k}.${t}" aria-pressed="${fuelTime(k) === t}">${n}</button>`).join("")}</div></div>`).join("")}
+      ${fuelWeek()}<button type="button" class="btn sec wide" data-fuelprint>🖨️ Vytisknout</button></div>`;
+    if (!$("#modal").open) $("#modal").showModal();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-fuel], [data-fueltime], [data-fuelprint]"); if (!b) return;
+    if (b.dataset.fuel != null) { showFuel(); $("#modal").scrollTop = 0; return $("#fuel h2").focus({ preventScroll: true }); }
+    if (b.dataset.fuelprint != null) return printHTML(sheet(`<h1>🍽️ Jídlo kolem pohybu</h1><div class="cp-n">${esc(week(S.week).name)}</div>${fuelWeek()}`));
+    const [k, t] = b.dataset.fueltime.split("."); S.fuel = Object.assign({}, S.fuel, { [k]: t, at: Date.now() }); save(); render(); showFuel(); $(`[data-fueltime="${k}.${t}"]`).focus({ preventScroll: true });
+  });
 
   // ---------- než začneš: příprava před Týdnem 1, zmizí po prvním dni nebo když je vše hotové ----------
   function startCard() {
@@ -3785,8 +3826,8 @@ Prázdné = vrátit původní odhad.`, per);
     ["g50", "🏆", "50 tréninků", "Odcvič 50 tréninků.", c => c.gyms >= 50],
     ["r1", "🏃", "První běh", "Zapiš první běh.", c => c.runs >= 1],
     ["r10", "👟", "10 běhů", "Zaběhni si desetkrát.", c => c.runs >= 10],
-    ["rhalf", "⛰️", "Půlka plánu běhu", "Dokonči prvních 6 kroků plánu.", c => c.runSteps >= 6],
-    ["rall", "🎽", "Celý plán běhu", "Dokonči všech 12 kroků plánu.", c => c.runSteps >= RUNS.length],
+    ["rhalf", "⛰️", "Půlka plánu běhu", `Dokonči prvních ${window.RUN_PLAN.length / 2} kroků plánu.`, c => c.runSteps >= RUNS.length / 2],
+    ["rall", "🎽", "Celý plán běhu", `Dokonči všech ${window.RUN_PLAN.length} kroků plánu.`, c => c.runSteps >= RUNS.length],
     ["km3", "🥉", "3 km na jeden běh", "Zapiš běh dlouhý aspoň 3 km.", c => c.runKm >= 3],
     ["km5", "🥇", "5 km na jeden běh", "Zapiš běh dlouhý aspoň 5 km.", c => c.runKm >= 5],
     ["m1", "📏", "První míry", "Zapiš míry.", c => c.meas >= 1],
@@ -4198,7 +4239,7 @@ Prázdné = vrátit původní odhad.`, per);
   function planRows(f, now) {
     const D = phaseDays(f), wk = now && planAt(tOf(todayISO())) ? planAt(tOf(todayISO())).wk : f.from - 1, B = beltWeek(wk, [...D.T, ...D.G, ...D.H, ...D.run], D.run.length > 0).days, walkMinTxt = f.from < 3 ? "20 min" : f.from < 5 ? "20–30 min" : f.from < 9 ? "30 min" : "30–40 min";
     return DAY_SHORT.map((d, i) => {
-      const main = D.T.includes(i) ? "🏋️ <b>Trenér</b>" : D.G.includes(i) ? "🏋️ <b>Posilovna</b>, Trénink A" : D.run.includes(i) ? "🏃 <b>Běh</b> podle kroku, asi 30 min" : D.H.includes(i) ? `🏠 <b>Doma</b>: ${esc(homePlan(f.home || "D5").name)}, ${homePlan(f.home || "D5").min} min` : D.W.includes(i) ? `🚶 <b>Procházka</b>, ${walkMinTxt}${B[i].extra ? `, nebo místo ní na pásu ${esc(B[i].extra.name)}` : ""}` : "";
+      const main = D.T.includes(i) ? "🏋️ <b>Trenér</b>" : D.G.includes(i) ? "🏋️ <b>Posilovna</b>, Trénink A" : D.run.includes(i) ? "🏃 <b>Běh</b> podle kroku, 20–30 min" : D.H.includes(i) ? `🏠 <b>Doma</b>: ${esc(homePlan(f.home || "D5").name)}, ${homePlan(f.home || "D5").min} min` : D.W.includes(i) ? `🚶 <b>Procházka</b>, ${walkMinTxt}${B[i].extra ? `, nebo místo ní na pásu ${esc(B[i].extra.name)}` : ""}` : "";
       const q = D.run.includes(i) ? { n: Math.min(1, B[i].n), min: B[i].min } : D.W.includes(i) ? Object.assign({}, B[i], { extra: null }) : B[i], b = q.n || q.extra ? `👟 Pás: ${beltDayTxt(q)}` : "";
       return { d, main: main || (b ? "😌 Bez tréninku" : "😌 <b>Volno</b>"), b, i };
     });
@@ -4209,7 +4250,7 @@ Prázdné = vrátit původní odhad.`, per);
       ["🚶", "Procházky", f.walk + " Tempo 4 až 5 km/h, svižně 5 až 6 km/h.", ".walks"],
       ["🏋️", "Posilovna", f.gym + " Před tím 5 minut chůze a rozcvička, mezi sériemi pauza 1 až 2 minuty.", "#todayGym"],
       ["🏠", "Doma", f.house, "#routines"],
-      ["🏃", "Běh", f.add.includes("run") ? "2× týdně, začni krokem 1: 8× 30 vteřin běhu a 2 minuty chůze. Běž 6 až 7 km/h, tak pomalu, abys řekla celou větu." : `Zatím ne, jen příprava. ${prep ? prep[2] : ""}`, "#run"]];
+      ["🏃", "Běh", f.add.includes("run") ? `2× týdně, začni krokem 1: ${RUNS[0][0]}× ${RUNS[0][1]} vteřin běhu, mezi tím 2 minuty chůze. Běž 6 až 7 km/h, tak pomalu, abys řekla celou větu.` : `Zatím ne, jen příprava. ${prep ? prep[2] : ""}`, "#run"]];
   }
   const phaseWhen = f => f.to ? `${f.from}.–${f.to}. týden` : `od ${f.from}. týdne`, phaseFrom = f => { const P = planInfo(); return P ? `od ${fmtDM(addDays(P.start, (f.from - 1) * 7))}` : ""; };
   function showMovePlan(k) {
@@ -4961,7 +5002,7 @@ Prázdné = vrátit původní odhad.`, per);
         <li>👉 Ujdu 40 minut svižně, bez bolesti kolen, kotníků a zad.</li></ul>`}
       ${lastR && lastR.f === 4 ? `<p class="note">🩹 <b>Minule tě něco bolelo.</b> Dej si aspoň 3 dny jen chůzi a znovu běž, až to při ní nebolí. Když to do týdne nepřejde, zajdi k lékaři.</p>` : lastR && lastR.f === 3 ? `<p class="note">🥵 <b>Minule to bylo moc.</b> Zopakuj stejný krok a běž pomaleji. Klidně se vrať i o krok zpátky.</p>` : ""}
       ${started ? "" : prepBox()}${finished ? `<p><b>Celý plán máš hotový! 🎉</b> Běhej dál dvakrát týdně a přidávej jen po pár minutách.</p>` : ""}
-      ${started ? "" : `<h3 class="pickh">Potom 12 kroků běhu</h3>`}<div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
+      ${started ? "" : `<h3 class="pickh">Potom ${RUNS.length} kroků běhu</h3><p class="small">Nevadí, že teď neuběhneš ani 300 metrů. Začínáš na ${RUNS[0][1]} vteřinách, to je asi 25 metrů, a pak jdeš. Běhá se na čas, ne na metry.</p>`}<div class="runsteps" role="group" aria-label="Kroky plánu">${RUNS.map((_, i) => `<button type="button" data-runstep="${i + 1}" class="${runCount(i + 1) >= 2 ? "done" : ""}${sel === i + 1 ? " on" : ""}" aria-label="Krok ${i + 1}, hotovo ${runCount(i + 1)}×"${RUN ? " disabled" : ""}>${runCount(i + 1) >= 2 ? "✓" : i + 1}</button>`).join("")}</div>
       <p style="margin:6px 0"><b>Krok ${sel} z ${RUNS.length}:</b> ${n}× běh ${minTxt(r)}, mezi tím chůze ${minTxt(w)}</p>
       <p class="small muted">Na začátku a na konci 5 minut chůze, celkem asi ${Math.round(runTotal(sel) / 60)} minut. Hotovo ${runCount(sel)}×, na další krok jdi po dvou.${rd ? ` Podle tvého týdne se na běh nejvíc hodí <b>${rd.map(i => DAY_SHORT[i]).join(" a ")}</b>.` : ""}</p>
       <div class="row"><button type="button" class="btn" data-runstart${beltOn() ? " disabled" : ""}>${RUN ? "▶ Pokračovat v běhu" : "▶ Spustit odpočítávání"}</button>${RUN ? "" : `<button type="button" class="btn sec" data-runlog>✓ Jen zapsat</button><button type="button" class="chip" data-rt="beh">🤸 Rozhýbat se</button>`}</div>
@@ -4972,6 +5013,7 @@ Prázdné = vrátit původní odhad.`, per);
         <li><b>Dýchání:</b> nosem i pusou, jak je ti to příjemné. Když nestíháš, zpomal.</li>
         <li><b>Jak často:</b> dvakrát týdně, mezi běhy aspoň jeden den volna. Ten den vynech procházku, ne fitko.</li>
         <li><b>Kdy dál:</b> když krok zvládneš dvakrát a druhý den nic nebolí. Jinak ho zopakuj, třeba třikrát.</li>
+        <li><b>Jídlo:</b> nic těžkého 2 hodiny předem. <button type="button" class="chip" data-fuel>🍽️ Co sníst před během a potom</button></li>
         <li><b>Boty:</b> běžecké, vyzkoušené v obchodě. Ze začátku raději park nebo lesní cesta než beton.</li>
         <li><b>Pás na chození</b> na běh nebývá stavěný. Neběhej na něm, pokud to nemá výrobce v návodu.</li></ol>
         <p>⚠️ Před začátkem se zeptej lékaře a trenéra, jestli je pro tebe běh už vhodný. Při bolesti kloubu přejdi do chůze. Při tlaku na hrudi, závrati nebo nezvyklé dušnosti přestaň a zavolej pomoc.</p></details></details></div>`;

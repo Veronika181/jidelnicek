@@ -17,14 +17,14 @@ test('před začátkem je plán sbalený a řekne, kdy začít', async ({ page }
   await page.locator('#run summary').first().click();
   await expect(page.locator('.ready')).toContainText('✅ Mám za sebou asi 12 týdnů');
   await expect(page.locator('.ready')).toContainText('✅ Za poslední 4 týdny');
-  await expect(page.locator('#run')).toContainText('8× běh 30 vteřin, mezi tím chůze 2 min');
+  await expect(page.locator('#run')).toContainText('6× běh 15 vteřin, mezi tím chůze 2 min');
 });
 
 test('po dvou splněních nabídne další krok', async ({ page }) => {
   await gym(page, { walks: [...runs(1), ...runs(2, 1)] });
-  await expect(page.locator('#run')).toContainText('Krok 2 z 12');
+  await expect(page.locator('#run')).toContainText('Krok 2 z 14');
   await page.locator('[data-runlog]').click();
-  await expect(page.locator('#run')).toContainText('Krok 3 z 12');
+  await expect(page.locator('#run')).toContainText('Krok 3 z 14');
   expect((await stored(page)).walks.at(-1)).toMatchObject({ kind: 'beh', run: 2, date: '2027-04-05' });
 });
 
@@ -33,17 +33,17 @@ test('odpočítávání střídá chůzi a běh, přežije zavření a uloží k
   await page.locator('[data-runstart]').click();
   await expect(page.locator('.phase')).toContainText('Rozehřátí');
   await act(page, 'skip').click();
-  await expect(page.locator('.phase.run')).toContainText('Běh 1 z 8');
+  await expect(page.locator('.phase.run')).toContainText('Běh 1 z 6');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-runstart]')).toHaveText('▶ Pokračovat v běhu');
   await page.locator('[data-runstart]').click();
-  for (let i = 0; i < 15; i++) await act(page, 'skip').click();
+  for (let i = 0; i < 11; i++) await act(page, 'skip').click();
   await expect(page.locator('.phase')).toContainText('Zklidnění');
   await act(page, 'skip').click();
   await expect(page.locator('.phase')).toContainText('Hotovo');
   await act(page, 'save').click();
-  expect((await stored(page)).walks.at(-1)).toMatchObject({ kind: 'beh', run: 1, min: 28 });
-  await expect(page.locator('#run')).toContainText('Krok 2 z 12');
+  expect((await stored(page)).walks.at(-1)).toMatchObject({ kind: 'beh', run: 1, min: 22 });
+  await expect(page.locator('#run')).toContainText('Krok 2 z 14');
 });
 
 test('pauza zastaví čas a nedokončený běh se nepočítá jako krok', async ({ page }) => {

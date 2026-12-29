@@ -21,7 +21,7 @@ test('před startem není zvýrazněný žádný týden a bez pevných dnů rada
 
 test('těžký nebo bolavý běh se nepočítá a appka poradí', async ({ page }) => {
   await gym(page, '2027-04-05', { walks: [run(1, 1), run(2, 1, 3)] });
-  await expect(page.locator('#run')).toContainText('Krok 1 z 12'); await expect(page.locator('#run')).toContainText('Minule to bylo moc');
+  await expect(page.locator('#run')).toContainText('Krok 1 z 14'); await expect(page.locator('#run')).toContainText('Minule to bylo moc');
   await expect(page.locator('#run')).toContainText('Hotovo 1×');
 });
 
@@ -34,7 +34,7 @@ test('hlas vede během, jde vypnout zvlášť a na konci se zapíše, jak to šl
   const last = () => page.evaluate(() => (window as any).said.at(-1)), skip = page.locator('[data-run="skip"]');
   await gym(page, '2027-04-05', { walks: [run(1, 1)] }); await page.locator('[data-runstart]').click();
   expect(await last()).toContain('Pět minut svižné chůze');
-  await skip.click(); expect(await last()).toBe('Běh 1 z 8. 30 vteřin. Krátké kroky, dopadej lehce pod tělo.');
+  await skip.click(); expect(await last()).toBe('Běh 1 z 6. 15 vteřin. Krátké kroky, dopadej lehce pod tělo.');
   await skip.click(); expect(await last()).toBe('Přejdi do chůze. 2 minuty.');
   await page.locator('[data-run="voice"]').click(); const n = await page.evaluate(() => (window as any).said.length);
   while (await skip.count()) await skip.click();

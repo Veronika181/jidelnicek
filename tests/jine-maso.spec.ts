@@ -64,7 +64,7 @@ test('dnešní běh je na dlaždici hotový', async ({ page }) => {
 });
 
 test('odznaky za běh', async ({ page }) => {
-  const walks = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, date: `2027-04-${String(i + 1).padStart(2, '0')}`, min: 30, km: 3.2, kind: 'beh', run: Math.floor(i / 2) + 1 }));
+  const walks = Array.from({ length: 14 }, (_, i) => ({ id: i + 1, date: `2027-04-${String(i + 1).padStart(2, '0')}`, min: 30, km: 3.2, kind: 'beh', run: Math.floor(i / 2) + 1 }));
   await at(page, '2027-04-14', { walks }); await expect(page.locator('.planbar')).toBeVisible(); const b = (await stored(page)).badges;
   expect(Object.keys(b)).toEqual(expect.arrayContaining(['r1', 'r10', 'rhalf', 'km3'])); expect(b.rall).toBeUndefined(); expect(b.km5).toBeUndefined();
 });
