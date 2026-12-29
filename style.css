@@ -774,6 +774,12 @@ dialog:has(#guide) { max-height: 95vh; max-height: 95dvh; padding: 14px 16px; }
 #stretch h2 { outline: 0; }
 
 /* ---------- celé tělo ---------- */
+.painbox { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
+.painbox > summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+.painbox p { margin: 8px 0; }
+.painchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.painsub { color: var(--accent); }
+.gskip b { font-weight: 500; text-decoration: line-through; }
 .gbody { margin: 12px 0; }
 .gbody p { margin: 6px 0 0; }
 .gparts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
