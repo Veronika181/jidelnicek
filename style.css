@@ -1236,3 +1236,12 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 #diary h3 { font-size: 15px; margin: 14px 0 0; } #diary figure button { border: 0; background: none; padding: 0; width: 100%; cursor: pointer; } #diary .thumbs img { aspect-ratio: 1; } #diary figcaption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fbig { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; display: block; }
 #watch .btn { text-decoration: none; } #watch .wlist { margin-top: 10px; } #watch .wlist th { text-align: left; padding: 6px 0; font-size: 13px; color: var(--muted); } #watch .wlist th:last-child { text-align: right; }
+
+/* ---------- hlavní stránka: krátké karty a sváteční jídlo ---------- */
+.showm { display: none; }
+@media (max-width: 600px) {
+  .meal.compact .showm { display: inline-flex; }
+  .meal.compact:not(.open) :is(.ingr, .note, .items, .husline, .moreb), .meal.compact [data-recipe] { display: none; }
+  .meal.compact .meal-f { margin-top: 8px; }
+}
+.treats { display: grid; gap: 8px; margin: 10px 0; } .treats .card { display: flex; gap: 12px; align-items: center; text-align: left; margin: 0; padding: 12px; font: inherit; color: inherit; cursor: pointer; width: 100%; } .treats .ti { font-size: 26px; }

@@ -51,6 +51,6 @@ npx playwright install chromium firefox webkit
 npm test
 ```
 
-Foods and weekly plans are in `data.js`, more recipes in `recepty.js` and `recepty2.js`, sous-vide recipes with temperatures and times in `sousvide.js`, air-fryer recipes and times in `friteza.js`, direct Rohlik.cz product links in `rohlik.js`, reading Apple Health text from an iPhone Shortcut and meal estimates in `hodinky.js`. Nutrition values are approximate averages per 100 g.
+Foods and weekly plans are in `data.js`, more recipes in `recepty.js` and `recepty2.js`, sous-vide recipes with temperatures and times in `sousvide.js`, air-fryer recipes and times in `friteza.js`, direct Rohlik.cz product links in `rohlik.js`, reading Apple Health text from an iPhone Shortcut and meal estimates in `hodinky.js`, weekend treat meals in `svatek.js`. Nutrition values are approximate averages per 100 g.
 
 Built with the help of an AI assistant (Claude).

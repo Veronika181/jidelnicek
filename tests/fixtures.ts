@@ -8,6 +8,7 @@ export const TODAY = '2027-01-06';
 export const profile = {
   weight: '90', height: '170', age: '35', goal: '75',
   act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, planStart: '2027-01-04',
+  fullMeals: true, // karty jídel se vším; krátké karty mají vlastní testy
 };
 
 /** Připraví data v localStorage (jen při prvním načtení, aby šel testovat i reload) a otevře appku. */
