@@ -25,11 +25,11 @@
 
   // ---------- stav ----------
   const defaults = {
-    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, husMeals: "all", husKcal: "", husKg: "", husCm: "", husAge: "", husAct: 1.4, husGoal: 0, fullMeals: false, meName: "", husName: "", airfryer: false, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "", vitD: true },
+    profile: { weight: "", height: "", age: "", goal: "", act: 1.3, deficit: 600, prot: 1.7, fatPct: 30, husband: 1.5, husMeals: "all", husKcal: "", husKg: "", husCm: "", husAge: "", husAct: 1.4, husGoal: 0, husAdj: 0, husAdjAt: "", fullMeals: false, meName: "", husName: "", airfryer: false, planStart: "", weighDay: "", gymDays: "", trainerDays: "", walkDays: "", homeDays: "", tdeeAdj: 0, walkGoal: "", vitD: true },
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, watch: {}, gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -71,6 +71,9 @@
     o.pauses = (Array.isArray(o.pauses) ? o.pauses : []).filter(p => p && p.id && okDate(p.from) && (p.to === "" || (okDate(p.to) && p.to >= p.from)));
     o.cycle = (Array.isArray(o.cycle) ? o.cycle : []).filter(c => c && okDate(c.date));
     o.notes = (Array.isArray(o.notes) ? o.notes : []).filter(x => x && x.id && okDate(x.date) && typeof x.t === "string" && x.t);
+    const okKg = x => +x >= 30 && +x <= 300, opt = (x, lo, hi) => x != null && x !== "" && +x >= lo && +x <= hi ? +x : null;
+    o.husW = (Array.isArray(o.husW) ? o.husW : []).filter(x => x && okDate(x.date) && okKg(x.kg)).map(x => ({ date: x.date, kg: +x.kg }));
+    o.body = (Array.isArray(o.body) ? o.body : []).filter(x => x && okDate(x.date) && ["me", "hus"].includes(x.w) && okKg(x.kg) && opt(x.f, 3, 75) != null).map(x => ({ w: x.w, date: x.date, kg: +x.kg, f: +x.f, m: opt(x.m, 10, 90), v: opt(x.v, 1, 40) }));
     o.watch = Object.fromEntries(Object.entries(o.watch && typeof o.watch === "object" ? o.watch : {}).filter(([k, x]) => okDate(k) && x && typeof x === "object").map(([k, x]) => [k, Object.fromEntries(["s", "m", "k", "at"].filter(f => +x[f] >= 0 && x[f] !== null && x[f] !== "").map(f => [f, +x[f]]))]));
     if (!o.chal || typeof o.chal !== "object" || Array.isArray(o.chal)) o.chal = {};
     o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
@@ -103,11 +106,11 @@
   // ---------- spojení dat ze dvou zařízení ----------
   // Nic se neztratí: vážení, míry, tréninky, snědená jídla, voda i vlastní recepty se sečtou.
   // Nastavení, jídelníčky a nákup se vezmou z novější verze. Smazané věci si pamatujeme v "del".
-  const wKey = w => "w:" + w.date, mKey = m => "m:" + m.date, gKey = g => "g:" + g.date + ":" + g.plan + (g.plan === "D" && g.note ? ":" + g.note : ""), rKey = r => "r:" + r.dish, kKey = k => "k:" + k.id, zKey = z => "z:" + z.id, yKey = c => "y:" + c.date, nKey = x => "n:" + x.id;
+  const wKey = w => "w:" + w.date, mKey = m => "m:" + m.date, gKey = g => "g:" + g.date + ":" + g.plan + (g.plan === "D" && g.note ? ":" + g.note : ""), rKey = r => "r:" + r.dish, kKey = k => "k:" + k.id, zKey = z => "z:" + z.id, yKey = c => "y:" + c.date, nKey = x => "n:" + x.id, bKey = x => "b:" + x.w + ":" + x.date, hKey = x => "h:" + x.date;
   function tomb(k) { S.del[k] = Date.now(); }
   // Co je znovu zapsané, už smazané není: záporný čas = "vráceno". Při spojení platí novější z obou.
   function reviveTombs() {
-    for (const [f, key] of [["weights", wKey], ["measures", mKey], ["workouts", gKey], ["myRecipes", rKey], ["cycle", yKey], ["notes", nKey]])
+    for (const [f, key] of [["weights", wKey], ["measures", mKey], ["workouts", gKey], ["myRecipes", rKey], ["cycle", yKey], ["notes", nKey], ["body", bKey], ["husW", hKey]])
       for (const x of S[f]) if (S.del[key(x)] > 0) S.del[key(x)] = -Date.now();
   }
   function mergeData(cur, inc) {
@@ -130,6 +133,7 @@
     out.pauses = union("pauses", zKey, (a, b) => (a.at || 0) > (b.at || 0) ? a : b);
     out.cycle = union("cycle", yKey);
     out.notes = union("notes", nKey);
+    out.body = union("body", bKey); out.husW = union("husW", hKey);
     out.chal = Object.assign({}, older.chal);
     for (const k in newer.chal) if (!out.chal[k] || (newer.chal[k].at || 0) >= (out.chal[k].at || 0)) out.chal[k] = newer.chal[k];
     out.eaten = {};
@@ -3175,7 +3179,97 @@ Prázdné = vrátit původní odhad.`, per);
       ${ms.length ? `<table class="wlist"><tr class="muted small"><td>Datum</td><td>Pas</td><td>Boky</td><td>Stehno</td><td></td></tr>${ms.slice().reverse().map(m => `<tr><td>${fmtDate(m.date)}</td>${cols.map(([k]) => `<td>${m[k] != null ? r1(m[k]) : "–"}</td>`).join("")}<td><button class="icon-btn" data-mdel="${m.date}" aria-label="Smazat">✕</button></td></tr>`).join("")}</table>` : ""}
     </div>`;
   }
+  // ---------- postup druhého a InBody (tuk, svaly, útrobní tuk) ----------
+  let progWho = "me", bodyMode = "fat";
+  const whoSeg = () => `<div class="card seg2 no-print"><div class="seg" role="group" aria-label="Čí postup">${[["me", S.profile.meName ? Cap(me()) : "Já"], ["hus", Cap(hus())]].map(([k, l]) => `<button type="button" data-who="${k}" class="${progWho === k ? "on" : ""}" aria-pressed="${progWho === k}">${l}</button>`).join("")}</div></div>`;
+  const bodyOf = w => S.body.filter(x => x.w === w).sort((a, b) => a.date.localeCompare(b.date)), fatKg = x => x.kg * x.f / 100;
+  const BODY_MODES = [["fat", "Tuk", fatKg, " kg"], ["mus", "Svaly", x => x.m, " kg"], ["vis", "Útrobní tuk", x => x.v, ""]];
+  const bdl = (v, good, unit = "") => `<span class="${Math.abs(v) < .05 ? "" : (v < 0) === (good < 0) ? "neg" : "pos"}">${sgn(v)}${unit}</span>`;
+  function bodyCard(w) {
+    const bs = bodyOf(w), L = bs[bs.length - 1], P = bs[bs.length - 2], modes = BODY_MODES.filter(m => bs.filter(x => m[2](x) != null).length >= 2);
+    if (modes.length && !modes.some(m => m[0] === bodyMode)) bodyMode = modes[0][0];
+    const inp = (id, l, a) => `<label class="small">${l}<input class="inp" id="${id}" type="number" inputmode="decimal" step="0.1" ${a}></label>`;
+    let say1 = "";
+    if (P) {
+      const df = fatKg(L) - fatKg(P), dm = L.m != null && P.m != null ? L.m - P.m : null;
+      say1 = df < -.5 ? (dm != null && dm < -1 ? "Tuk jde dolů, ale svaly taky. Hlídej bílkoviny a posilovnu, a kdyby ubývalo víc než kilo týdně, přidej jídlo." : "Tuk jde dolů a svaly drží. Přesně takhle to má být. 💪") : df > .5 ? "Tuku od minula přibylo. Důležité je, co ukáže příští měření." : "Od minula je to skoro stejné.";
+    }
+    return `<div class="card" id="body"><h2>🧬 InBody</h2>
+      ${L ? `<table class="wlist btab"><tr><th></th><th>${fmtDate(L.date)}</th><th>${P ? "od minula" : ""}</th></tr>
+        <tr><td>Tuk</td><td><b>${r1(fatKg(L))} kg</b> (${r1(L.f)} %)</td><td>${P ? bdl(fatKg(L) - fatKg(P), -1, " kg") : ""}</td></tr>
+        ${L.m != null ? `<tr><td>Svaly</td><td><b>${r1(L.m)} kg</b></td><td>${P && P.m != null ? bdl(L.m - P.m, 1, " kg") : ""}</td></tr>` : ""}
+        ${L.v != null ? `<tr><td>Útrobní tuk</td><td><b>${r0(L.v)}</b> <span class="small muted">norma 1–9</span></td><td>${P && P.v != null ? bdl(L.v - P.v, -1) : ""}</td></tr>` : ""}</table>
+        ${say1 ? `<p class="small">${say1}</p>` : ""}
+        ${modes.length ? `<div class="seg" style="margin-top:10px">${modes.map(m => `<button type="button" data-bm="${m[0]}" class="${bodyMode === m[0] ? "on" : ""}" aria-pressed="${bodyMode === m[0]}">${m[1]}</button>`).join("")}</div><div class="chart" id="bodyChart" style="margin-top:8px"></div>` : ""}` : `<p class="small muted">Přepiš čísla z papíru. Další měření má smysl za 8 až 12 týdnů, vždycky ráno nalačno.</p>`}
+      <details class="howto"${L ? "" : " open"}><summary>+ Přidat měření</summary><form id="bform" data-w="${w}" class="bform">
+        <label class="small">Datum<input class="inp" type="date" id="bdate" min="${DATE_MIN}" max="${todayISO()}" value="${todayISO()}" required></label>
+        ${inp("bkg", "Váha (kg)", 'min="30" max="300" required')}${inp("bf", "Tuk (%)", 'min="3" max="75" required')}${inp("bm", "Kosterní svaly (kg)", 'min="10" max="90"')}${inp("bv", "Útrobní tuk (úroveň)", 'min="1" max="40"')}
+        <button class="btn">Uložit</button></form></details>
+      ${bs.length ? `<details class="howto"><summary>Všechna měření (${bs.length})</summary><table class="wlist">${bs.slice().reverse().map(x => `<tr><td>${fmtDate(x.date)}</td><td>${r1(x.kg)} kg · tuk ${r1(x.f)} %</td><td><button class="icon-btn" data-bdel="${x.date}" data-w="${w}" aria-label="Smazat měření ${fmtDate(x.date)}">✕</button></td></tr>`).join("")}</table></details>` : ""}</div>`;
+  }
+  const drawBody = w => { const m = BODY_MODES.find(x => x[0] === bodyMode), box = $("#bodyChart"); if (box) drawLine(box, bodyOf(w).filter(x => m[2](x) != null).map(x => ({ t: tOf(x.date), v: m[2](x) })), m[1], m[3]); };
+  function drawLine(box, xs, name, unit) {
+    const W = Math.max(260, Math.round(box.clientWidth || 600)), H = 180, L = 40, R = 26, T = 26, B = 26, vs = xs.map(x => x.v), a = Math.min(...vs), b = Math.max(...vs), pad = Math.max(.5, (b - a) * .15), lo = a - pad, hi = b + pad, span = xs[xs.length - 1].t - xs[0].t || 1;
+    const X = t => L + (t - xs[0].t) / span * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B), step = [.5, 1, 2, 5, 10, 20].find(s => (hi - lo) / s <= 4) || 50; let g = "";
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${r1(v)}</text>`;
+    g += `<path d="M${xs.map(x => `${X(x.t).toFixed(1)},${Y(x.v).toFixed(1)}`).join("L")}" fill="none" stroke="var(--green-2)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const every = Math.ceil(xs.length / 6), few = xs.length <= 6;
+    xs.forEach((x, i) => { const end = i === xs.length - 1; g += `<circle cx="${X(x.t)}" cy="${Y(x.v)}" r="4" fill="var(--green-2)" stroke="var(--card)" stroke-width="2"/>${few || end || i === 0 ? `<text x="${X(x.t) + (i ? 0 : 3)}" y="${Y(x.v) - 10}" text-anchor="${i ? "middle" : "start"}" font-size="12" font-weight="700" fill="var(--text)">${r1(x.v)}</text>` : ""}`; });
+    g += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--muted)">${fmtDate(iso(xs[0].t))}</text><text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtDate(iso(xs[xs.length - 1].t))}</text>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}: ${xs.map(x => `${fmtDate(iso(x.t))} ${r1(x.v)}${unit}`).join(", ")}">${g}</svg>`;
+  }
+  const husWs = () => S.husW.slice().sort((a, b) => a.date.localeCompare(b.date));
+  // Po 3 týdnech vážení porovná tempo s cílem a navrhne ±150 kcal. První týden se nepočítá, když je dost dalších vážení (odchází voda).
+  function husAdvice() {
+    const p = S.profile, k = okHusKcal(); if (!k) return null;
+    let ws = husWs().filter(w => !p.husAdjAt || w.date >= p.husAdjAt); if (ws.length < 3) return null;
+    const last = ws[ws.length - 1], days = w => (tOf(last.date) - tOf(w.date)) / DAY_MS; if (days(ws[0]) < 20) return null;
+    const cut = ws.filter(w => days(w) <= 35 && tOf(w.date) - tOf(ws[0].date) >= 6 * DAY_MS); if (cut.length >= 3 && days(cut[0]) >= 13) ws = cut;
+    const xs = ws.map(w => tOf(w.date) / DAY_MS / 7), mx = xs.reduce((a, b) => a + b, 0) / xs.length, mk = ws.reduce((a, w) => a + w.kg, 0) / ws.length;
+    const rate = xs.reduce((a, x, i) => a + (x - mx) * (ws[i].kg - mk), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0), goal = +p.husGoal || 0;
+    let d = 0;
+    if (goal < 0) d = rate > -.2 ? -150 : rate < -.01 * last.kg ? 150 : 0; else if (goal > 0) d = rate < .1 ? 150 : rate > .5 ? -150 : 0; else d = rate > .25 ? -150 : rate < -.25 ? 150 : 0;
+    const to = Math.max(1500, Math.min(5000, k + d)); return { rate, d: to - k, to };
+  }
+  function renderHus() {
+    const ws = husWs(), F = ws[0], L = ws[ws.length - 1], A = husAdvice(), k = okHusKcal(), name = Cap(hus()), goal = +S.profile.husGoal || 0, first = F && goal < 0 ? Math.round(F.kg * .95) : null;
+    const stat = (v, l, cls) => `<div class="stat"><div class="v ${cls || ""}">${v}</div><div class="l">${l}</div></div>`;
+    let left = whoSeg() + `<div class="card"><h2>${name}: zapsat vážení</h2><form id="hform" class="row">
+        <input class="inp" type="date" id="hdate" min="${DATE_MIN}" max="${todayISO()}" value="${todayISO()}" required aria-label="Datum vážení" style="width:auto;text-align:left">
+        <input class="inp" type="number" id="hkg" step="0.1" min="30" max="300" placeholder="kg" required inputmode="decimal" aria-label="Váha v kg" style="width:96px"><button class="btn">Uložit</button></form>
+        <div class="small muted" style="margin-top:8px">Jednou týdně, ráno nalačno, na stejné váze.</div></div>`;
+    if (A) left += `<div class="card notice" id="husAdv"><h2 style="margin:0">${A.d ? `Upravit porci na ${r0(A.to)} kcal?` : "Porce sedí ✓"}</h2><p class="small">Váha se mění v průměru o <b>${sgn(A.rate)} kg za týden</b>. ${A.d ? `Pro cíl „${HUS_GOAL.find(x => x[0] === goal)?.[1] || "Držet váhu"}“ zkus o ${Math.abs(A.d)} kcal ${A.d < 0 ? "míň" : "víc"}. Přepočítají se jeho gramy i nákup.` : "Nic neměň, za 3 týdny se podíváme znovu."}</p>
+        <div class="row">${A.d ? `<button type="button" class="btn" data-husadj="1">Upravit porci</button><button type="button" class="btn sec" data-husadj="0">Nechat, jak je</button>` : `<button type="button" class="btn sec" data-husadj="0">Rozumím</button>`}</div></div>`;
+    if (L) {
+      const lost = F.kg - L.kg, sign = x => (x > 0 ? "−" : x < 0 ? "+" : "±") + r1(Math.abs(x));
+      left += `<div class="card stats">${stat(r1(L.kg), "kg teď")}${stat(sign(lost), "kg celkem", goal < 0 && lost > 0 ? "good" : "")}${first ? stat(L.kg > first ? r1(L.kg - first) : "✓", `kg do prvního cíle (${first})`) : ""}${stat(k ? r0(k) : "–", "kcal denně")}</div>`;
+      if (!A && k) left += `<p class="small muted" style="margin:0 4px 14px">Jestli porce sedí, appka poradí po 3 týdnech a aspoň 3 váženích.</p>`;
+    } else left += `<div class="card empty muted">Zatím žádné vážení. První zapiš v den, kdy začínáte.</div>`;
+    if (!k) left += `<div class="card small">Nejdřív mu v Profilu spočítej kalorie, ať má appka co upravovat. <button type="button" class="chip" data-go="profile">Otevřít Profil</button></div>`;
+    let right = ws.length >= 2 ? `<div class="card"><h2>Vývoj váhy</h2><div class="chart" id="husChart"></div></div>` : "";
+    right += bodyCard("hus");
+    if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">${ws.slice().reverse().map((w, i, l) => `<tr><td>${fmtDate(w.date)}</td><td><b>${r1(w.kg)} kg</b></td><td>${l[i + 1] ? sgn(w.kg - l[i + 1].kg) : "start"}</td><td><button class="icon-btn" data-hdel="${w.date}" aria-label="Smazat vážení ${fmtDate(w.date)}">✕</button></td></tr>`).join("")}</table></div>`;
+    $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
+    if ($("#husChart")) drawLine($("#husChart"), ws.map(w => ({ t: tOf(w.date), v: w.kg })), "Váha", " kg");
+    drawBody("hus");
+  }
+  $("#view").addEventListener("click", e => {
+    const b = e.target.closest("[data-who], [data-bm], [data-bdel], [data-hdel], [data-husadj]"); if (!b) return; const d = b.dataset;
+    if (d.who) { progWho = d.who; render(); const n = $(`[data-who="${d.who}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    if (d.bm) { bodyMode = d.bm; drawBody(progWho); document.querySelectorAll("[data-bm]").forEach(x => { const on = x.dataset.bm === bodyMode; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); return; }
+    if (d.bdel) return withUndo("Měření smazané", () => { tomb(bKey({ w: d.w, date: d.bdel })); S.body = S.body.filter(x => !(x.w === d.w && x.date === d.bdel)); });
+    if (d.hdel) return withUndo("Vážení smazané", () => { tomb(hKey({ date: d.hdel })); S.husW = S.husW.filter(x => x.date !== d.hdel); });
+    const A = husAdvice(); if (!A) return; const yes = d.husadj === "1" && A.d;
+    withUndo(yes ? `Nově ${r0(A.to)} kcal, porce i nákup jsou přepočítané` : "Porce zůstává, za 3 týdny znovu", () => { if (yes) { S.profile.husKcal = String(A.to); S.profile.husAdj = (+S.profile.husAdj || 0) + A.d; } S.profile.husAdjAt = todayISO(); });
+  });
+  $("#view").addEventListener("submit", e => {
+    const v = id => { const x = parseFloat(String($(id).value).replace(",", ".")); return x >= 0 ? x : null; };
+    if (e.target.id === "hform") { e.preventDefault(); const x = { date: $("#hdate").value, kg: v("#hkg") }; withUndo(`Zapsáno ${r1(x.kg)} kg`, () => { S.husW = S.husW.filter(w => w.date !== x.date).concat(x); }); }
+    if (e.target.id === "bform") { e.preventDefault(); const x = { w: e.target.dataset.w, date: $("#bdate").value, kg: v("#bkg"), f: v("#bf"), m: v("#bm"), v: v("#bv") }; withUndo("Měření uložené", () => { S.body = S.body.filter(y => bKey(y) !== bKey(x)).concat(x); }); }
+  });
+
   function renderWeight() {
+    if (progWho === "hus") return renderHus();
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
     const form = `<div class="card"><h2>Zapsat vážení</h2>
       <form id="wform" class="row">
@@ -3188,7 +3282,7 @@ Prázdné = vrátit původní odhad.`, per);
       ? `<span>Tvůj soubor s daty je potřeba znovu připojit.</span> <button class="btn" data-file="grant">Připojit soubor</button>`
       : fileState === "unsupported" ? `<span>Tenhle prohlížeč ukládá jen u sebe. Pro ukládání do souboru otevři appku v Chromu nebo Edge na počítači.</span>`
       : `<span>Tvoje data jsou zatím uložená jen v prohlížeči. Nastav si ukládání do souboru, ať o postup nepřijdeš.</span> <button class="btn" data-go="profile">Nastavit</button>`}</div>` : "";
-    let left = fileHint + form + waterNote() + cycleCard() + portionBanner(), right = "";
+    let left = whoSeg() + fileHint + form + waterNote() + cycleCard() + portionBanner(), right = "";
     if (!ws.length) {
       left += `<div class="card empty muted">Zatím žádné vážení. Zapiš první, to bude tvůj start.</div>`;
     } else {
@@ -3231,7 +3325,7 @@ Prázdné = vrátit původní odhad.`, per);
     right += habitCards();
     left += rewardCard() + calibCard() + summaryCard() + monthCard() + adherenceCard() + badgesCard();
     right = `<div class="card"><div class="row between"><div><h2 style="margin:0">Přehled do PDF</h2><div class="small muted">Váha, míry, dodržování a tréninky na jednom papíře.</div></div><button class="btn" data-report>📄 Vytvořit PDF</button></div></div>` + right;
-    right += measuresCard() + fitCard() + whyCard() + `<div class="card" id="photos"></div>`;
+    right += bodyCard("me") + measuresCard() + fitCard() + whyCard() + `<div class="card" id="photos"></div>`;
     if (ws.length) right += `<div class="card"><h2>Vážení</h2><table class="wlist">` +
       ws.slice().reverse().map((w, i, arr) => {
         const prev = arr[i + 1], diff = prev ? w.kg - prev.kg : null;
@@ -3241,6 +3335,7 @@ Prázdné = vrátit původní odhad.`, per);
       }).join("") + `</table></div>`;
     $("#view").innerHTML = `<div class="cols"><div>${left}</div><div>${right}</div></div>`;
     redrawChart();
+    drawBody("me");
     drawPhotos();
   }
   let chartMode = "w", foodMode = "d";
@@ -5452,7 +5547,7 @@ Prázdné = vrátit původní odhad.`, per);
   let husOpen = false;
   function husCalc() {
     const p = S.profile, kg = num(p.husKg), cm = num(p.husCm), age = num(p.husAge); if (!(kg >= 40 && kg <= 250 && cm >= 140 && cm <= 230 && age >= 18 && age <= 100)) return null;
-    const tdee = (10 * kg + 6.25 * cm - 5 * age + 5) * (+p.husAct || 1.4); return { tdee, kcal: Math.round(Math.max(1500, Math.min(5000, tdee + (+p.husGoal || 0))) / 10) * 10 };
+    const tdee = (10 * kg + 6.25 * cm - 5 * age + 5) * (+p.husAct || 1.4); return { tdee, kcal: Math.round(Math.max(1500, Math.min(5000, tdee + (+p.husGoal || 0) + (+p.husAdj || 0))) / 10) * 10 };
   }
   function husOut() {
     const c = husCalc(); if (!c) return `<p class="small muted">Vyplň váhu, výšku a věk. Údaje zůstanou jen v tvých datech.</p>`;
@@ -5470,12 +5565,12 @@ Prázdné = vrátit původní odhad.`, per);
   $("#view").addEventListener("click", e => { if (!e.target.closest("[data-hususe]")) return; const c = husCalc(); if (c) withUndo(`Porce spočítané na ${r0(c.kcal)} kcal, nákup je přepočítaný`, () => { S.profile.husKcal = String(c.kcal); }); });
 
   // ---------- nastavení zkopírované z chatu ----------
-  const SETUP = { weight: ["Váha", " kg"], height: ["Výška", " cm"], age: ["Věk", ""], goal: ["Cílová váha", " kg"], act: ["Pohyb", "×"], deficit: ["Deficit", " kcal"], planStart: ["Týden 1 začíná", ""], husName: ["Jméno manžela", ""], husKg: ["Jeho váha", " kg"], husCm: ["Jeho výška", " cm"], husAge: ["Jeho věk", ""], husAct: ["Jeho pohyb", "×"], husGoal: ["Jeho cíl", " kcal"], husKcal: ["Jeho kalorie", " kcal"] };
+  const SETUP = { weight: ["Váha", " kg"], height: ["Výška", " cm"], age: ["Věk", ""], goal: ["Cílová váha", " kg"], act: ["Pohyb", "×"], deficit: ["Deficit", " kcal"], planStart: ["Týden 1 začíná", ""], meName: ["Moje jméno", ""], husName: ["Jméno manžela", ""], husKg: ["Jeho váha", " kg"], husCm: ["Jeho výška", " cm"], husAge: ["Jeho věk", ""], husAct: ["Jeho pohyb", "×"], husGoal: ["Jeho cíl", " kcal"], husKcal: ["Jeho kalorie", " kcal"] };
   let setupNow = null;
   function showSetup(text) {
     setupNow = text ? window.parseSetup(text) : null;
     const show = (k, v) => v === "" || v == null ? "–" : k === "planStart" ? fmtDate(v) : k === "husGoal" ? (HUS_GOAL.find(x => x[0] === +v) || [0, v])[1] : esc(String(v).replace(".", ",")) + SETUP[k][1];
-    $("#modalBody").innerHTML = `<div id="setupBox"><h2 tabindex="-1">📋 Nastavení z chatu</h2>${setupNow ? `<table class="wlist"><tr><th>Co</th><th>Teď</th><th>Nově</th></tr>${Object.entries(setupNow.set).map(([k, v]) => `<tr><td>${SETUP[k][0]}</td><td>${show(k, k === "weight" ? currentWeight() : S.profile[k])}</td><td><b>${show(k, v)}</b></td></tr>`).join("")}</table>
+    $("#modalBody").innerHTML = `<div id="setupBox"><h2 tabindex="-1">📋 Nastavení z chatu</h2>${setupNow ? `<table class="wlist"><tr><th>Co</th><th>Teď</th><th>Nově</th></tr>${Object.entries(setupNow.set).map(([k, v]) => `<tr><td>${SETUP[k][0]}</td><td>${show(k, k === "weight" ? currentWeight() : S.profile[k])}</td><td><b>${show(k, v)}</b></td></tr>`).join("")}${setupNow.body.map(x => `<tr><td>InBody ${esc(x.w === "me" ? setupNow.set.meName || nameOf("meName", "já") : setupNow.set.husName || nameOf("husName", "manžel"))}</td><td>${fmtDate(x.date)}</td><td><b>${r1(x.kg)} kg, tuk ${r1(x.f)} %</b></td></tr>`).join("")}</table>
       ${setupNow.skip.length ? `<p class="small">Tomuhle nerozumím, vynechám to: ${esc(setupNow.skip.join("; "))}</p>` : ""}<button type="button" class="btn wide" data-setupok style="margin-top:12px">Použít</button><p class="small muted">Zápisy jídel, tréninků ani upravené týdny se nezmění.</p>`
       : `<p>${text ? "V tom, co jsi zkopírovala, nastavení není. Zkopíruj celý řádek od slova „Jídelníček:“." : "Podrž prst v poli a dej Vložit."}</p><textarea class="inp edin" id="setupTxt" rows="4" aria-label="Nastavení z chatu"></textarea><button type="button" class="btn sec wide" data-setupread style="margin-top:8px">Pokračovat</button>`}</div>`;
     if (!$("#modal").open) $("#modal").showModal(); $("#setupBox h2").focus({ preventScroll: true });
@@ -5488,7 +5583,9 @@ Prázdné = vrátit původní odhad.`, per);
     withUndo("Nastavení je uložené, porce i nákup jsou přepočítané", () => {
       const { weight, ...rest } = x; for (const k in rest) S.profile[k] = typeof rest[k] === "number" && !/^(act|deficit|husAct|husGoal)$/.test(k) ? String(rest[k]) : rest[k];
       if (weight != null) { if (S.weights.length) S.weights = S.weights.filter(w => w.date !== todayISO()).concat({ date: todayISO(), kg: weight }); else S.profile.weight = String(weight); }
+      if (["husKg", "husGoal", "husAct"].some(k => k in x)) S.profile.husAdj = 0;
       if (!x.husKcal && ["husKg", "husCm", "husAge", "husAct", "husGoal"].some(k => k in x)) { const c = husCalc(); if (c) S.profile.husKcal = String(c.kcal); }
+      const keys = new Set(setupNow.body.map(bKey)); S.body = S.body.filter(y => !keys.has(bKey(y))).concat(setupNow.body);
       if (x.planStart) goToday();
     });
   });

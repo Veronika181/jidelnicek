@@ -1245,3 +1245,8 @@ ul.fuel li.after { border-left-color: var(--green-2); }
   .meal.compact .meal-f { margin-top: 8px; }
 }
 .treats { display: grid; gap: 8px; margin: 10px 0; } .treats .card { display: flex; gap: 12px; align-items: center; text-align: left; margin: 0; padding: 12px; font: inherit; color: inherit; cursor: pointer; width: 100%; } .treats .ti { font-size: 26px; }
+
+/* ---------- postup druhého a InBody ---------- */
+.seg2 { padding: 10px; } .seg2 .seg { display: flex; } .seg2 .seg button { flex: 1; min-height: 44px; }
+.bform { display: grid; gap: 10px; margin-top: 8px; } .bform label { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 10px; } .bform .inp { width: 100%; min-width: 0; }
+.btab th { text-align: left; padding: 4px 0; font-size: 13px; color: var(--muted); }
