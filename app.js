@@ -39,6 +39,8 @@
   const HUS_MODES = [["all", "Celý den"], ["main", "Obědy a večeře"], ["lunch", "Jen obědy"]];
   // Kolikrát větší porci má manžel
   const HUS_SIZES = [1, 1.25, 1.5, 1.75, 2];
+  // musí být před load(), ten ho hned používá
+  const GONE = {"Koprová omáčka s vejci a bramborem": "Čočkové karbanátky s jogurtem a bramborem", "Tortilla s tuňákem a kukuřicí": "Těstoviny s tuňákem, kukuřicí a parmazánem", "Kuřecí quesadilla": "Kuřecí salát s toastovými krutony", "Kuřecí tortilla se sýrem a kečupem": "Špenátová omeleta se sýrem a chlebem", "Snídaňové burrito s vejci a sýrem": "Míchaná vejce s chlebem a rajčaty", "Mini wrap se šunkou a cottage": "Toast se sýrem a rajčaty", "Kuřecí wrap s kečupovým dresinkem": "Kuřecí salát s toastovými krutony", "Mexické fazole s mletým masem a tortillou": "Kuřecí salát s toastovými krutony", "Pizza z tortilly se šunkou a mozzarellou": "Kuřecí salát s toastovými krutony", "Kuřecí tortilla se zeleninou": "Kuřecí salát s toastovými krutony", "Tortilla s vejci, špenátem a balkánským sýrem": "Míchaná vejce s chlebem a rajčaty", "Rybí tacos s treskou a avokádem": "Těstoviny s tuňákem, kukuřicí a parmazánem", "Falafel z fritézy v tortille": "Kuřecí salát s toastovými krutony", "Vajíčková tortilla se špenátem a sýrem": "Míchaná vejce s chlebem a rajčaty", "Tortilla s trhaným sous-vide vepřovým": "Kuřecí salát s toastovými krutony", "Wrap se sous-vide kuřetem do krabičky": "Kuřecí salát s toastovými krutony", "Kuřecí kousky z fritézy v tortille": "Kuřecí salát s toastovými krutony"};
   let S = load();
   // Jména a kalorie druhého jsou jen v datech uživatelky, v kódu nejsou
   const nameOf = (k, def) => String(S.profile[k] || "").trim().slice(0, 14) || def;
@@ -82,9 +84,11 @@
       const x = d.treat; if (!x) return; if (!okDate(x.date) || !Array.isArray(x.meals)) { delete d.treat; return; }
       if (Date.now() - Date.parse(x.date) > 14 * 864e5) { d.meals = x.meals; if (x.prev && l[i - 1] && l[i - 1].meals[x.mi]) l[i - 1].meals[x.mi].note = x.prev; delete d.treat; }
     });
-    // koprová omáčka z appky zmizela, v ručně upravených týdnech ji nahradí jídlo, které je teď na jejím místě
-    for (const wk of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (wk && wk.days) || []) for (const m of d.meals || []) if (m.dish === "Koprová omáčka s vejci a bramborem") {
-      const r = window.MORE_RECIPES.find(x => x.dish === "Čočkové karbanátky s jogurtem a bramborem"); m.dish = r.dish; m.items = JSON.parse(JSON.stringify(r.items)); m.note = "";
+    // jídla, která z appky zmizela (kopr, tortilly): v ručně upravených týdnech je nahradí jiná. Těstoviny jsou nově klasické.
+    for (const wk of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (wk && wk.days) || []) for (const m of d.meals || []) {
+      const r = GONE[m.dish] && window.MORE_RECIPES.find(x => x.dish === GONE[m.dish]); if (r) { m.dish = r.dish; m.items = JSON.parse(JSON.stringify(r.items)); m.note = ""; }
+      if (m.dish === "Celozrnné špagety s boloňskou omáčkou") m.dish = "Špagety s boloňskou omáčkou";
+      for (const x of m.items || []) if (x[0] === "Celozrnné těstoviny (suché)") x[0] = "Těstoviny klasické (suché)";
     }
     if (!o.stock || typeof o.stock !== "object" || Array.isArray(o.stock)) o.stock = {};
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";

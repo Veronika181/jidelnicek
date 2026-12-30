@@ -3,11 +3,11 @@
 window.SAUCES = [
   ["Rychlá rajčatová", "těstoviny, kuřecí, vejce", [["Rajčatové pasírované (passata)", 100], ["Olivový olej", 2]], "Na oleji krátce ohřej česnek, přidej passatu, sůl a bazalku a 5 minut povař."],
   ["Jogurtová s česnekem", "brambory, kuřecí, pečená zelenina", [["Řecký jogurt 2 %", 50], ["Česnek", 2]], "Prolisuj česnek, smíchej s jogurtem, solí a pepřem. Nech chvíli odležet."],
-  ["Okurková na způsob tzatziki", "krůtí, ryba, tortilla", [["Řecký jogurt 2 %", 45], ["Okurka salátová", 40]], "Okurku nastrouhej, osol a vymačkej. Smíchej s jogurtem, česnekem a pár kapkami citronu."],
+  ["Okurková na způsob tzatziki", "krůtí, ryba, brambory", [["Řecký jogurt 2 %", 45], ["Okurka salátová", 40]], "Okurku nastrouhej, osol a vymačkej. Smíchej s jogurtem, česnekem a pár kapkami citronu."],
   ["Hořčičná zálivka", "listový salát, fazolky", [["Hořčice", 10], ["Olivový olej", 3], ["Med", 2]], "Všechno protřepej ve sklenici s lžící vody a lžičkou octa."],
   ["Citronová zálivka", "rajčata, okurka, tuňák", [["Olivový olej", 5]], "Smíchej olej se šťávou z půlky citronu, solí a pepřem. Lžičku oleje opravdu odměř."],
   ["Kečupová s paprikou", "domácí hranolky, karbanátky", [["Kečup", 20], ["Řecký jogurt 2 %", 20]], "Smíchej kečup s jogurtem a mletou sladkou paprikou. Chutná trochu jako burgerová."],
-  ["Rajčatová salsa", "krůtí, tortilla, vejce", [["Rajčata", 100], ["Cibule", 15]], "Nakrájej nadrobno, přidej citron, sůl a špetku chilli. Nech 10 minut stát."],
+  ["Rajčatová salsa", "krůtí, ryba, vejce", [["Rajčata", 100], ["Cibule", 15]], "Nakrájej nadrobno, přidej citron, sůl a špetku chilli. Nech 10 minut stát."],
   ["Sójová s česnekem", "rýže, nudličky, zelenina na pánev", [["Sójová omáčka", 15], ["Med", 5], ["Česnek", 3]], "Smíchej a přidej na poslední minutu na pánev. Jídlo už nesol, omáčka je slaná dost."],
   ["Špenátová", "těstoviny, losos", [["Špenát listový (mražený)", 80], ["Smetana na vaření 12 %", 15]], "Špenát podus s česnekem, přidej smetanu, sůl a muškátový oříšek."],
   ["Hořčicová se skyrem", "studené maso, vejce, sendvič", [["Skyr bílý", 40], ["Hořčice", 10]], "Smíchej s pepřem a nasekanou pažitkou nebo cibulkou. Je skoro bez tuku."]

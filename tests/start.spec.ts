@@ -60,7 +60,7 @@ test('před startem ukazuje první den a v neděli radí, co připravit na pond�
   await expect(prep).toHaveAttribute('open', '');
   await expect(prep).toContainText('Dnes připrav na první den');
   await expect(prep).toContainText('Zalij vločky mlékem');
-  await expect(prep).toContainText('Celozrnné špagety s boloňskou omáčkou');
+  await expect(prep).toContainText('Špagety s boloňskou omáčkou');
   await expect(prep).toContainText('hovězí mleté');
   await page.locator('[data-day="1"]').first().click();
   await expect(prep).toContainText('Večer připrav na zítra');

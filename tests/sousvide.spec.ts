@@ -35,7 +35,7 @@ test.describe('Sous-vide', () => {
     await page.locator('[data-rf="🌡️ Sous-vide"]').click();
     await allRecipes(page);
     const names = await page.locator('[data-openrec]').evaluateAll(b => b.map(x => (x as HTMLElement).dataset.openrec!));
-    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(24);
+    expect(names.filter(n => /sous-vide/i.test(n))).toHaveLength(22);
     expect(names).toContain('Pečená kuřecí stehna s batáty a brokolicí');
     expect(names).toContain('Pečený losos s batáty a fazolkami');
     expect(names.filter(n => /boloň|karbanát|burger|řízek|chilli/i.test(n))).toEqual([]);
@@ -70,7 +70,7 @@ test.describe('Sous-vide', () => {
 
   test('boloňská sous-vide nenabízí', async ({ page }) => {
     await openApp(page);
-    await show(page, 'Celozrnné špagety s boloňskou omáčkou');
+    await show(page, 'Špagety s boloňskou omáčkou');
     await expect(page.locator('#modal .steps').first()).toBeVisible();
     await expect(page.locator('#modal .sv')).toHaveCount(0);
   });

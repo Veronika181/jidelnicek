@@ -7,7 +7,7 @@ test('recepty do fritézy mají platné suroviny, kalorie, bílkoviny a bezpečn
   await openApp(page);
   const bad = await page.evaluate(() => {
     const w = window as any, F = Object.fromEntries(w.FOODS.map((f: any) => [f.n, f])), out: string[] = [], air = w.MORE_RECIPES.filter((r: any) => r.air);
-    if (air.length !== 16) out.push(`receptů ${air.length}`);
+    if (air.length !== 14) out.push(`receptů ${air.length}`);
     for (const r of air) {
       const s = (k: string) => r.items.reduce((a: number, [n, g]: any) => a + F[n][k] * g / 100, 0);
       if (r.meal !== 'Svačina' && (s('kcal') < 380 || s('kcal') > 560 || s('b') < 27)) out.push(`${r.dish}: ${s('kcal')} kcal, ${s('b')} g`);
@@ -31,7 +31,7 @@ test('dokud fritézu nemám, recepty jsou jen ve svém filtru a do nového týdn
   await openTab(page, 'recipes');
   expect((await names(page)).filter((n: string) => /fritéz/.test(n))).toEqual([]);
   await filter(page);
-  expect(await names(page)).toHaveLength(16);
+  expect(await names(page)).toHaveLength(14);
   await allRecipes(page);
   await page.locator('[data-openrec="Losos z fritézy s bramborem a brokolicí"]').click();
   await expect(page.locator('#modal .air')).toHaveAttribute('open', '');
@@ -60,5 +60,5 @@ test('po zapnutí se objeví všude, i jako druhý postup u jídel z plánu', as
   expect(await page.locator('#modal').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   await page.keyboard.press('Escape');
   await page.locator('#rsearch').fill('fritéz');
-  expect(await names(page)).toHaveLength(16);
+  expect(await names(page)).toHaveLength(14);
 });
