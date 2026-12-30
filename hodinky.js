@@ -36,5 +36,18 @@
     const name = line.split("|")[0].replace(/^[\s*_>-]*odhad\s*:?\s*/i, "").replace(/[*_`]/g, "").trim().slice(0, 80), kcal = mid(val(k[1]), val(k[2]));
     return kcal > 0 && kcal < 6000 ? { name: /kcal/i.test(name) ? "" : name, kcal, b: b ? Math.min(400, mid(val(b[1]), val(b[2]))) : 0 } : null;
   };
+  // „Jídelníček: výška 170; věk 35; cílová váha 75; …“ → pole pro profil. Nesmysly a neznámé věci vynechá do skip.
+  const FIELDS = [["vaha muze", "husKg", 40, 250], ["vyska muze", "husCm", 140, 230], ["vek muze", "husAge", 18, 100], ["pohyb muze", "husAct", 1.2, 1.9], ["cil muze", "husGoal", -500, 250], ["kalorie muze", "husKcal", 1200, 5000], ["jmeno muze", "husName"],
+    ["vaha", "weight", 30, 300], ["vyska", "height", 120, 230], ["vek", "age", 15, 100], ["cilova vaha", "goal", 35, 250], ["pohyb", "act", 1.2, 1.9], ["deficit", "deficit", 0, 1000], ["zacatek", "planStart"]];
+  window.parseSetup = text => {
+    const m = /j[ií]deln[ií][cč]ek\s*:([^\n]*)/i.exec(String(text || "")); if (!m) return null;
+    const set = {}, skip = [];
+    for (const part of m[1].split(";").map(x => x.replace(/[*_`]/g, "").trim()).filter(Boolean)) {
+      const t = fold(part), f = FIELDS.find(([n]) => t.startsWith(n + " ") || t.startsWith(n + "=")), v = f && part.slice(f[0].length).replace(/^[\s=]+/, "").trim();
+      const x = !v ? "" : f[1] === "husName" ? v.slice(0, 14) : f[1] === "planStart" ? readDate(fold(v)) : /^-?\d+(?:[.,]\d+)?(?:\s*[a-z%]+)?$/i.test(v) ? parseFloat(v.replace(",", ".")) : "";
+      if (x === "" || (f[2] != null && !(x >= f[2] && x <= f[3]))) skip.push(part); else set[f[1]] = x;
+    }
+    return Object.keys(set).length ? { set, skip } : null;
+  };
   window.GUESS_PROMPT = "Odhadni jídlo na fotce, jednu porci. Počítej i s olejem a omáčkou. Odpověz jen jedním řádkem přesně takhle: Odhad: název jídla | 650 kcal | 35 g bílkovin";
 })();

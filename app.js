@@ -5469,6 +5469,30 @@ Prázdné = vrátit původní odhad.`, per);
   });
   $("#view").addEventListener("click", e => { if (!e.target.closest("[data-hususe]")) return; const c = husCalc(); if (c) withUndo(`Porce spočítané na ${r0(c.kcal)} kcal, nákup je přepočítaný`, () => { S.profile.husKcal = String(c.kcal); }); });
 
+  // ---------- nastavení zkopírované z chatu ----------
+  const SETUP = { weight: ["Váha", " kg"], height: ["Výška", " cm"], age: ["Věk", ""], goal: ["Cílová váha", " kg"], act: ["Pohyb", "×"], deficit: ["Deficit", " kcal"], planStart: ["Týden 1 začíná", ""], husName: ["Jméno manžela", ""], husKg: ["Jeho váha", " kg"], husCm: ["Jeho výška", " cm"], husAge: ["Jeho věk", ""], husAct: ["Jeho pohyb", "×"], husGoal: ["Jeho cíl", " kcal"], husKcal: ["Jeho kalorie", " kcal"] };
+  let setupNow = null;
+  function showSetup(text) {
+    setupNow = text ? window.parseSetup(text) : null;
+    const show = (k, v) => v === "" || v == null ? "–" : k === "planStart" ? fmtDate(v) : k === "husGoal" ? (HUS_GOAL.find(x => x[0] === +v) || [0, v])[1] : esc(String(v).replace(".", ",")) + SETUP[k][1];
+    $("#modalBody").innerHTML = `<div id="setupBox"><h2 tabindex="-1">📋 Nastavení z chatu</h2>${setupNow ? `<table class="wlist"><tr><th>Co</th><th>Teď</th><th>Nově</th></tr>${Object.entries(setupNow.set).map(([k, v]) => `<tr><td>${SETUP[k][0]}</td><td>${show(k, k === "weight" ? currentWeight() : S.profile[k])}</td><td><b>${show(k, v)}</b></td></tr>`).join("")}</table>
+      ${setupNow.skip.length ? `<p class="small">Tomuhle nerozumím, vynechám to: ${esc(setupNow.skip.join("; "))}</p>` : ""}<button type="button" class="btn wide" data-setupok style="margin-top:12px">Použít</button><p class="small muted">Zápisy jídel, tréninků ani upravené týdny se nezmění.</p>`
+      : `<p>${text ? "V tom, co jsi zkopírovala, nastavení není. Zkopíruj celý řádek od slova „Jídelníček:“." : "Podrž prst v poli a dej Vložit."}</p><textarea class="inp edin" id="setupTxt" rows="4" aria-label="Nastavení z chatu"></textarea><button type="button" class="btn sec wide" data-setupread style="margin-top:8px">Pokračovat</button>`}</div>`;
+    if (!$("#modal").open) $("#modal").showModal(); $("#setupBox h2").focus({ preventScroll: true });
+  }
+  $("#view").addEventListener("click", async e => { if (!e.target.closest("[data-setup]")) return; let t = ""; try { t = await navigator.clipboard.readText(); } catch (x) { /* nepovolené vložení */ } showSetup(t); });
+  $("#modal").addEventListener("click", e => {
+    if (e.target.closest("[data-setupread]")) return showSetup($("#setupTxt").value || " ");
+    if (!e.target.closest("[data-setupok]") || !setupNow) return;
+    const x = setupNow.set; $("#modal").close();
+    withUndo("Nastavení je uložené, porce i nákup jsou přepočítané", () => {
+      const { weight, ...rest } = x; for (const k in rest) S.profile[k] = typeof rest[k] === "number" && !/^(act|deficit|husAct|husGoal)$/.test(k) ? String(rest[k]) : rest[k];
+      if (weight != null) { if (S.weights.length) S.weights = S.weights.filter(w => w.date !== todayISO()).concat({ date: todayISO(), kg: weight }); else S.profile.weight = String(weight); }
+      if (!x.husKcal && ["husKg", "husCm", "husAge", "husAct", "husGoal"].some(k => k in x)) { const c = husCalc(); if (c) S.profile.husKcal = String(c.kcal); }
+      if (x.planStart) goToday();
+    });
+  });
+
   // ---------- profil ----------
   function renderProfile() {
     const p = S.profile;
@@ -5478,6 +5502,7 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
       <div class="card" id="appcard"></div>
       </div><div>
+      <div class="card" id="setup"><button type="button" class="btn sec wide" data-setup>📋 Vložit nastavení z chatu</button><p class="small muted" style="margin:8px 0 0">Zkopíruj řádek, který začíná „Jídelníček:“. Před uložením uvidíš, co se změní.</p></div>
       <div class="card" id="names"><h2>Jména a porce</h2><div class="form">
         <label for="p_meName">Moje jméno</label><input id="p_meName" data-p="meName" type="text" maxlength="14" autocomplete="off" placeholder="já" value="${esc(p.meName || "")}">
         <label for="p_husName">Jméno manžela</label><input id="p_husName" data-p="husName" type="text" maxlength="14" autocomplete="off" placeholder="manžel" value="${esc(p.husName || "")}">
