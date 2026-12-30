@@ -33,7 +33,7 @@ test('tortilly a celozrnné těstoviny zmizí i z upraveného týdne a ostatní 
     s.plans = { '0@zima': wk }; s.weights = [{ date: '2027-01-04', kg: 90 }]; localStorage.setItem(k, JSON.stringify(s));
   });
   await page.reload();
-  await expect(page.locator('#view')).toContainText('Kuřecí salát s toastovými krutony');
+  await expect(page.locator('#view')).toContainText('Kuřecí noky s brokolicí');
   await expect(page.locator('#view')).toContainText('Těstoviny klasické (suché)');
   await expect(page.locator('.hero')).toContainText('1 510');
   await page.locator('.tabs [data-tab="weight"]').click();
