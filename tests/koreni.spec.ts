@@ -2,18 +2,18 @@ import { test, expect, openApp, openTab } from './fixtures';
 
 const at = (page: any, t: string) => page.clock.setFixedTime(new Date(`${t}+01:00`));
 
-test('nákup ukáže kopr a koření z postupů, dá se odškrtnout i označit jako doma', async ({ page }) => {
+test('nákup ukáže koření z postupů, dá se odškrtnout i označit jako doma', async ({ page }) => {
   await openApp(page);
   await openTab(page, 'shop');
   const names = await page.locator('#spices [data-shop]').evaluateAll(a => a.map(x => (x as HTMLElement).dataset.shop));
-  expect(names).toEqual(expect.arrayContaining(['Kopr', 'Kari koření', 'Citron', 'Ocet', 'Oregano', 'Pažitka', 'Sladká paprika']));
+  expect(names).toEqual(expect.arrayContaining(['Majoránka', 'Kari koření', 'Citron', 'Ocet', 'Oregano', 'Sladká paprika']));
   for (const n of names) await expect(page.locator(`[data-shop="${n}"]`)).toHaveCount(1); // nic není v nákupu dvakrát
-  await expect(page.locator('#spices .shop-item', { hasText: 'Kopr' }).first()).toContainText('Koprová omáčka');
+  await expect(page.locator('#spices .shop-item', { hasText: 'Majoránka' }).first()).toContainText('Čočkové karbanátky');
   await page.locator('#spices summary').click();
-  await page.locator('[data-shop="Kopr"]').check();
+  await page.locator('[data-shop="Majoránka"]').check();
   await expect(page.locator('#shopCount')).toContainText('1 /');
   await page.reload();
-  await expect(page.locator('[data-shop="Kopr"]')).toBeChecked();
+  await expect(page.locator('[data-shop="Majoránka"]')).toBeChecked();
   await page.locator('#spices summary').click();
   await page.locator('[data-home="Kari koření"]').click();
   await expect(page.locator('#spices [data-shop="Kari koření"]')).toHaveCount(0);

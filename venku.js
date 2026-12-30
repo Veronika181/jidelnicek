@@ -17,7 +17,6 @@ window.EATOUT = [
     ["Zapečená brokolice se sýrem", 500, 24, 2, "Zeptej se, jestli je v tom smetana."],
     ["Rizoto s kuřecím masem", 650, 32, 1, "Sýr navrch jen trochu."],
     ["Těstoviny se smetanovou omáčkou", 850, 28, 1, "Nech třetinu na talíři nebo si ji zabal."],
-    ["Koprová omáčka s vejci a knedlíkem", 750, 25, 1, "Knedlíky na půl."],
     ["Buchty nebo palačinky jako hlavní jídlo", 800, 20, 0, "Málo bílkovin, brzy dostaneš hlad."]] },
   { id: "italska", icon: "🍕", name: "Italská", tip: "Půl pizzy plus velký salát bez dresinku je skvělá volba. Druhou půlku máš na zítřejší oběd.",
     good: ["Pizza s tenkým těstem a šunkou, zeleninou nebo tuňákem, sněz půlku a zbytek si vezmi s sebou", "Těstoviny s rajčatovou omáčkou (pomodoro, arrabbiata)", "Grilované kuře nebo ryba se salátem", "Minestrone polévka"],

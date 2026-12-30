@@ -74,6 +74,10 @@
     o.watch = Object.fromEntries(Object.entries(o.watch && typeof o.watch === "object" ? o.watch : {}).filter(([k, x]) => okDate(k) && x && typeof x === "object").map(([k, x]) => [k, Object.fromEntries(["s", "m", "k", "at"].filter(f => +x[f] >= 0 && x[f] !== null && x[f] !== "").map(f => [f, +x[f]]))]));
     if (!o.chal || typeof o.chal !== "object" || Array.isArray(o.chal)) o.chal = {};
     o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
+    // koprová omáčka z appky zmizela, v ručně upravených týdnech ji nahradí jídlo, které je teď na jejím místě
+    for (const wk of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (wk && wk.days) || []) for (const m of d.meals || []) if (m.dish === "Koprová omáčka s vejci a bramborem") {
+      const r = window.MORE_RECIPES.find(x => x.dish === "Čočkové karbanátky s jogurtem a bramborem"); m.dish = r.dish; m.items = JSON.parse(JSON.stringify(r.items)); m.note = "";
+    }
     if (!o.stock || typeof o.stock !== "object" || Array.isArray(o.stock)) o.stock = {};
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";
     return o;
@@ -2461,7 +2465,7 @@
   // ---------- maso na celý týden: naložit, zavakuovat, zamrazit ----------
   const MARINADES = [
     [/kari/i, "kari koření a trocha sušeného zázvoru"], [/paprice/i, "sladká paprika a mletý kmín"], [/sladkokysel/i, "sušený zázvor a sušený česnek"],
-    [/tortill|wrap|quesadill/i, "uzená paprika, římský kmín a sušený česnek"], [/losos|tresk/i, "kopr, pepř a citronová kůra"], [/panenk/i, "lžička hořčice a tymián"],
+    [/tortill|wrap|quesadill/i, "uzená paprika, římský kmín a sušený česnek"], [/losos|tresk/i, "pažitka, pepř a citronová kůra"], [/panenk/i, "lžička hořčice a tymián"],
     [/těstovin|rizot|špaget/i, "oregano, bazalka a sušený česnek"], [/pohank|čočk/i, "majoránka a sušený česnek"], [/kuskus/i, "mletý koriandr, kurkuma a sušený česnek"],
     [/steak|hovězí/i, "hrubý pepř, tymián a sušený česnek"], [/vepřov/i, "kmín, sladká paprika a sušený česnek"], [/kachn/i, "majoránka a mletý kmín"],
     [/pečená/i, "sladká paprika, tymián a sušený česnek"], [/./, "pepř, sušený česnek a tymián"]];

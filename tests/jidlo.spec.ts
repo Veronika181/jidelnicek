@@ -18,7 +18,7 @@ test('v žádném období není víc než 200 g šunky týdně a ryba je aspoň 
 test('vláknina: známé potraviny, součet dne a cíl 25 g', async ({ page }) => {
   await openApp(page);
   expect(await page.evaluate(() => { const w = window as any, k = new Set(w.FOODS.map((f: any) => f.n)); return Object.entries<any>(w.FIBER).filter(([n, v]) => !k.has(n) || !(v > 0 && v < 40)).map(x => x[0]); })).toEqual([]);
-  const want = await page.evaluate(() => { const w = window as any, F = Object.fromEntries(w.FOODS.map((f: any) => [f.n, f])); return Math.round(w.WEEKS[0].days[2].meals.flatMap((m: any) => m.items).reduce((a: number, [n, g]: any) => a + F[n].v * g / 100, 0)); });
+  const want = await page.evaluate(() => { const w = window as any, F = Object.fromEntries(w.FOODS.map((f: any) => [f.n, f])); return Math.round(w.WEEKS[0].days[2].meals.flatMap((m: any) => { const to = w.SEASONS.zima.swap[0][m.dish]; return to ? w.MORE_RECIPES.find((r: any) => r.dish === to).items : m.items; }).reduce((a: number, [n, g]: any) => a + F[n].v * g / 100, 0)); });
   expect(want).toBeGreaterThanOrEqual(20);
   await expect(page.locator('.macro', { hasText: 'Vláknina' })).toContainText(`${want} / 25 g`);
 });

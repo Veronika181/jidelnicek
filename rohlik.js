@@ -32,7 +32,7 @@ window.ROHLIK = {
 // Koření a dochucení: co je jen v postupu, a ne v surovinách. [název do nákupu, podle čeho se v postupu pozná]
 window.SPICES = [
   ["Bazalka", /bazalk/i], ["Bobkový list", /bobkov/i], ["Citron", /citron/i], ["Česnek", /česnek/i], ["Hořčice", /hořčic/i], ["Chilli", /chilli/i],
-  ["Kari koření", /kari/i], ["Kmín", /kmín/i], ["Kopr", /kopr/i], ["Majoránka", /majoránk/i], ["Ocet", /(^|[^a-zá-ž])(ocet|oct[aeu])/i], ["Oregano", /oregan/i],
+  ["Kari koření", /kari/i], ["Kmín", /kmín/i], ["Majoránka", /majoránk/i], ["Ocet", /(^|[^a-zá-ž])(ocet|oct[aeu])/i], ["Oregano", /oregan/i],
   ["Pažitka", /pažitk/i], ["Petrželka", /petržel/i], ["Skořice", /skořic/i], ["Sójová omáčka", /sójov/i], ["Sušené bylinky", /bylin/i], ["Tymián", /tymián/i],
   ["Uzená paprika", /uzen[a-zá-ž]+ paprik/i], ["Sladká paprika", /sladk[a-zá-ž]+ papri|(okořeň(?! a opeč)|osol|posyp|potři|solí|olejem|kmínem)[^.]*[ (]paprik/i], ["Zázvor", /zázvor/i],
 ];
