@@ -15,12 +15,12 @@ test('co zbylo z odškrtnutého nákupu, se příští týden nekupuje', async (
   const s = await stored(page);
   const left = s.stock[OIL]['2027-01-11'];
   expect(left).toBeGreaterThan(200); expect(left).toBeLessThan(500);
-  expect(s.stock['Kuřecí prsa (syrová)']).toBeUndefined(); // čerstvé se nepřenáší
+  expect(s.stock['Kuřecí prsa (syrová)']['2027-01-11']).toBeGreaterThan(0); // zbytek balení masa jde do mrazáku
   await expect(row(page, OIL)).toBeVisible(); // v aktuálním týdnu zůstává v seznamu
   await week(page, 1);
   await expect(row(page, OIL)).toHaveCount(0);
   await expect(page.locator('#stockCard')).toContainText(OIL);
-  await expect(row(page, 'Kuřecí prsa (syrová)')).toBeVisible();
+  await expect(row(page, 'Vejce')).not.toContainText('doma asi'); // jiné čerstvé se nepřenáší
 });
 
 test('zrušené zaškrtnutí zbytek zase smaže', async ({ page }) => {
@@ -63,4 +63,22 @@ test('čerstvé z druhého nákupu se neukáže jako zbytek', async ({ page }) =
   await openTab(page, 'shop');
   await expect(page.locator('#late .shop-item').first()).toBeVisible();
   await expect(page.locator('#stockCard .shop-item')).toHaveCount(1);
+});
+
+test('maso z mrazáku se odečte, po třech měsících už ne', async ({ page }) => {
+  const M = 'Kuřecí stehna bez kůže a kosti (syrová)';
+  await openApp(page, { stock: { [M]: { '2027-01-04': 200 } } });
+  await openTab(page, 'shop');
+  await expect(row(page, M)).toContainText('v mrazáku asi 200 g');
+  await page.evaluate(m => { const k = 'jidelnicek-v1', s = JSON.parse(localStorage.getItem(k)!); s.stock = { [m]: { '2026-09-28': 5000 } }; localStorage.setItem(k, JSON.stringify(s)); }, M);
+  await page.reload();
+  await expect(row(page, M)).toBeVisible();
+  await expect(row(page, M)).not.toContainText('v mrazáku');
+});
+
+test('nákup řekne, kolik masa zamrazit na příště', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-03T09:00:00+01:00'));
+  await openApp(page);
+  await openTab(page, 'shop');
+  await expect(page.locator('#freezeTip')).toContainText(/Navíc na příště zamraz:.*\d+ g/);
 });

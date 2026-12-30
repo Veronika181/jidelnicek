@@ -1250,3 +1250,4 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .seg2 { padding: 10px; } .seg2 .seg { display: flex; } .seg2 .seg button { flex: 1; min-height: 44px; }
 .bform { display: grid; gap: 10px; margin-top: 8px; } .bform label { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 10px; } .bform .inp { width: 100%; min-width: 0; }
 .btab th { text-align: left; padding: 4px 0; font-size: 13px; color: var(--muted); }
+.meal .meal-f .chip { min-height: 44px; }
