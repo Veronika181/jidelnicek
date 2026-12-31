@@ -1605,20 +1605,62 @@
     const fresh = l => shuffle(l.filter(id => S.study[id] == null));
     return [...new Set([...due.slice(0, 10), ...fresh(now), ...fresh(all)])].slice(0, 10);
   }
+  // ---------- dnešní učení: opakování, kousek jednoho tématu a jedna ústní otázka ----------
+  // S.study.day = { d: den, w: bod testu, o: ústní otázka, r / t / s: 1 = hotový krok }. Téma i otázka zůstanou celý den stejné.
+  let dayOral = "";
+  function dayPlan() {
+    const d = S.study.day, today = todayISO();
+    if (d && d.d === today && examW(d.w) && oralOf(d.o)) return d;
+    const w = planWeek(), P = w < 0 ? { w: [], o: [] } : window.EXAM_PLAN[w];
+    const seed = l => l[Math.round(tOf(today) / DAY_MS) % l.length].id; // stejná volba při každém překreslení
+    const topic = P.w.find(id => !wDone(examW(id))) || (weakList()[0] || {}).id || seed(window.EXAM), todo = window.ORAL.filter(o => !isOk(o.id));
+    return { d: today, w: topic, o: P.o.find(id => !isOk(id)) || seed(todo.length ? todo : window.ORAL) };
+  }
+  const DAY_STEPS = ["r", "t", "s"], dayNext = () => { const d = dayPlan(); return DAY_STEPS.find(k => !d[k] && (k !== "r" || dailyIds().length)); };
+  const dayMark = k => { S.study.day = Object.assign({}, dayPlan(), { [k]: 1 }); save(); };
+  // Z tématu 8 otázek: nejdřív ty, které nevěděla, potom nové, nakonec už zvládnuté
+  const topicIds = id => shuffle(poolOf(examW(id))).sort((a, b) => rank(a) - rank(b)).slice(0, 8), rank = id => S.study[id] === 0 ? 0 : S.study[id] == null ? 1 : 2;
+  const DAY_GO = { r: "opakování", t: "dnešní téma", s: "ústní otázka" };
+  const dayBtn = () => { const n = dayNext(); return n ? `<button type="button" class="btn wide" data-dgo="${n}">Dál: ${DAY_GO[n]} →</button>` : `<p class="note">🎉 <b>Dnešní učení máš hotové.</b> Zítra na tebe čeká další kousek.</p>`; };
+  function dayGo(k) {
+    const d = S.study.day = dayPlan(); save();
+    if (k === "r") return startQuiz("Dnešní opakování", shuffle(dailyIds()), false, "r");
+    if (k === "s") { showOral(d.o); dayOral = d.o; return; }
+    const e = examW(d.w);
+    openLearn(`<div id="learn"><p class="small muted">Dnešní téma · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><p class="small">Přečti si to jednou v klidu. Potom přijde 8 otázek.</p><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${moreHTML(e)}
+      ${playBtn("w:" + d.w)}<button type="button" class="btn wide" data-dgo="q">Vyzkoušet se (8 otázek)</button></div>`);
+  }
+  function dayHTML() {
+    const d = dayPlan(), n = dayNext(), daily = dailyIds().length, any = DAY_STEPS.some(k => d[k]);
+    const row = (attr, ok, name, t) => `<li><button type="button" ${attr}><span aria-hidden="true">${ok ? "✅" : "⬜"}</span><span>${esc(name)}</span><span class="small muted">${ok ? "hotovo" : t}</span></button></li>`;
+    return `<div class="card" id="todayLearn"><h2>☀️ Dnešní učení</h2>
+      <ul class="llist">${daily ? row("data-daily", d.r, "Opakování", `${daily} otázek`) : ""}${row('data-dgo="t"', d.t, examW(d.w).name, "nové téma")}${row('data-dgo="s"', d.s, oralOf(d.o).q, "nahlas")}</ul>
+      ${n ? `<button type="button" class="btn wide" data-dgo="${n}">▶ ${any ? "Pokračovat" : "Začít (asi 20 minut)"}</button>` : `<p class="note">🎉 <b>Dnes máš hotovo.</b></p>`}</div>`;
+  }
+  // Tempo podle data zkoušky: kolik týdnů plánu zbývá a kolik je do zkoušky skutečných týdnů
+  function paceText() {
+    const left = window.EXAM_PLAN.filter(p => weekParts(p).some(x => !x.ok)).length, start = Math.max(tOf(todayISO()), planStartT() || 0), date = S.study.date;
+    if (!left) return "Plán máš hotový.";
+    if (!okDate(date || "") || date < todayISO()) return `Když uděláš jeden týden plánu za týden, budeš hotová kolem ${fmtDate(iso(start + left * 7 * DAY_MS))}. Nic se nestane, když se to protáhne.`;
+    const days = Math.round((tOf(date) - tOf(todayISO())) / DAY_MS), wk = Math.max(0, Math.floor(Math.round((tOf(date) - start) / DAY_MS) / 7)), head = `Do zkoušky zbývá ${days} ${plural(days, "den", "dny", "dní")}. `;
+    const T = n => `${n} ${plural(n, "týden", "týdny", "týdnů")}`;
+    if (wk >= left) return head + (wk > left ? `Stíháš to, na opakování ti zbude ${T(wk - left)}.` : "Vychází to přesně, jeden týden plánu za týden.");
+    return head + `Zbývá ti ${T(left)} plánu, takže to jedním týdnem plánu za týden nestihneš. ${wk && left / wk <= 2 ? `Dělej ${T(Math.ceil(left / wk))} plánu za týden.` : "Zvaž pozdější termín."}`;
+  }
   const xli = x => `<li><button type="button" data-${x.a}="${x.id}"><span aria-hidden="true">${x.ok ? "✅" : "⬜"}</span><span>${esc(x.n)}</span><span class="small muted">${x.ok ? "hotovo" : x.t}</span></button></li>`;
   function examHTML() {
-    const E = window.EXAM, O = window.ORAL, M = window.MODELS, P = window.EXAM_PLAN, w = planWeek(), left = P.filter(p => weekParts(p).some(x => !x.ok)).length;
-    const nw = E.filter(wDone).length, no = O.filter(o => isOk(o.id)).length, nm = M.filter(m => isOk(m.id)).length, start = Math.max(tOf(todayISO()), planStartT() || 0), daily = dailyIds().length;
+    const E = window.EXAM, O = window.ORAL, M = window.MODELS, P = window.EXAM_PLAN, w = planWeek();
+    const nw = E.filter(wDone).length, no = O.filter(o => isOk(o.id)).length, nm = M.filter(m => isOk(m.id)).length;
     const oral = p => O.filter(o => o.part === +p);
-    return `<div class="card" id="examPlan"><h2>🎓 Plán na zkoušku</h2>
+    return `${dayHTML()}<div class="card" id="examPlan"><h2>🎓 Plán na zkoušku</h2>
       <p class="small muted">Přesně podle oficiálních požadavků na výživovou poradkyni (69-042-N).</p>
       <div class="lbar"><i style="width:${r0((nw + no + nm) / (E.length + O.length + M.length) * 100)}%"></i></div>
       <p class="xstat small"><span>Test: <b>${nw} / ${E.length}</b> bodů</span><span>Ústní: <b>${no} / ${O.length}</b></span><span>Klienti: <b>${nm} / ${M.length}</b></span></p>
       ${w < 0 ? `<p class="note">🎉 <b>Celý plán máš hotový.</b> Do zkoušky opakuj každý den a jednou týdně si dej celý test.</p>`
         : `<div class="xbox"><h3>Teď: ${w + 1}. týden, ${esc(P[w].name.toLowerCase())}</h3><ul class="llist">${weekParts(P[w]).map(xli).join("")}</ul><p class="small">👉 <b>Do praxe:</b> ${esc(P[w].task)}</p></div>
-        <p class="small muted">Stačí 3× týdně půl hodiny. Když uděláš jeden týden plánu za týden, budeš hotová kolem ${fmtDate(iso(start + left * 7 * DAY_MS))}. Nic se nestane, když se to protáhne.</p>`}
-      ${speech ? `<button type="button" class="btn sec wide" data-play="week">🎧 Poslouchat ${w < 0 ? "ústní otázky" : "učivo týdne"}</button><button type="button" class="btn sec wide" data-hq="start">🗣️ Zkoušení do sluchátek</button>` : ""}
-      ${daily ? `<button type="button" class="btn wide" data-daily>🔁 Dnešní opakování (${daily} otázek)</button>` : `<p class="small">✓ Dnes nemáš co opakovat.</p>`}</div>
+        <p class="small muted" id="pace">${paceText()}</p>
+        <label class="small">Datum zkoušky, pokud ho znáš<input class="inp" type="date" id="examDate" min="${todayISO()}" max="${DATE_MAX}" value="${okDate(S.study.date || "") ? S.study.date : ""}"></label>`}
+      ${speech ? `<button type="button" class="btn sec wide" data-play="week">🎧 Poslouchat ${w < 0 ? "ústní otázky" : "učivo týdne"}</button><button type="button" class="btn sec wide" data-hq="start">🗣️ Zkoušení do sluchátek</button>` : ""}</div>
       ${weakCard()}
       <div class="card"><h2>📝 Test jako u zkoušky</h2><p class="small muted">75 otázek, 75 minut. Potřebuješ 80 % celkem a v každém bodu aspoň polovinu. Odpovědi uvidíš až na konci.</p>
         <button type="button" class="btn wide" data-sim>${S.sim ? `▶ Pokračovat (${S.sim.ans.filter(x => x != null).length} z ${S.sim.ids.length})` : "Začít test"}</button>
@@ -1629,7 +1671,8 @@
         <button type="button" class="btn sec wide" data-odraw>🎲 Vylosovat jednu otázku</button>
         ${Object.entries(window.EXAM_PARTS).filter(([k]) => oral(k).length).map(([k, n]) => `<details class="xdet"><summary>${esc(n)} <span class="small muted">${oral(k).filter(o => isOk(o.id)).length} / ${oral(k).length}</span></summary><ul class="llist">${oral(k).map(o => xli({ a: "eo", id: o.id, n: o.q, t: o.how, ok: isOk(o.id) })).join("")}</ul></details>`).join("")}</div>
       <div class="card"><h2>👤 Modeloví klienti</h2><p class="small muted">Přečti si zadání, spočítej ho na papír, sestav den a pak porovnej s řešením.</p>
-        <ul class="llist">${M.map(m => xli({ a: "em", id: m.id, n: m.name, t: "", ok: isOk(m.id) })).join("")}</ul></div>
+        ${(m => m ? `<button type="button" class="btn wide" data-em="${m.id}">▶ ${esc(m.name)}</button>` : "")(M.find(m => !isOk(m.id)))}
+        <details class="xdet" id="allModels"><summary>Všichni klienti <span class="small muted">${nm} / ${M.length}</span></summary><ul class="llist">${M.map(m => xli({ a: "em", id: m.id, n: m.name, t: "", ok: isOk(m.id) })).join("")}</ul></details></div>
       <details class="card howto"><summary>Celý plán na 16 týdnů</summary>${P.map((p, i) => `<details class="xdet"><summary>${weekParts(p).every(x => x.ok) ? "✅" : `${i + 1}.`} ${esc(p.name)}</summary><ul class="llist">${weekParts(p).map(xli).join("")}</ul><p class="small">👉 ${esc(p.task)}</p></details>`).join("")}</details>
       <details class="card howto"><summary>Všech 18 bodů testu</summary><ul class="llist">${E.map(e => xli({ a: "ew", id: e.id, n: e.name, t: `${okIn(e)} / ${poolOf(e).length}`, ok: wDone(e) })).join("")}</ul></details>
       <details class="card howto"><summary>Jak získat osvědčení</summary><ul class="small">
@@ -1662,6 +1705,7 @@
   }
   // Losují se hlavně body, které ještě neumí
   function drawOral(not) {
+    dayOral = "";
     const l = window.ORAL.filter(o => o.id !== not), todo = l.filter(o => !isOk(o.id));
     showOral(shuffle(todo.length ? todo : l)[0].id);
   }
@@ -1808,8 +1852,9 @@
     ${window.MODELS.map(m => { const c = modelCalc(m); return `<section><h2>Klient: ${esc(m.name)}</h2><p>${m.w ? "Žena" : "Muž"}, ${m.age} let, ${m.cm} cm, ${m.kg} kg. ${esc(m.say)}</p><p>BMI ${r1(c.bmi)}, bazální výdej ${r0(c.bmr)} kcal, celkový ${r0(c.tdee)} kcal, příjem ${r0(c.goal)} kcal, bílkoviny ${r0(c.b)} g, tuky ${r0(c.t)} g, sacharidy ${r0(c.s)} g.</p>${modelDef(m, c).map(x => `<p>${esc(x)}</p>`).join("")}</section>`; }).join("")}`;
   const cardPrint = () => `<h1>Karta klienta</h1><p>Cvičný vzor. Skutečnou kartu ukládej bezpečně a měj k ní souhlas klienta.</p>${[["Základní údaje", ["Jméno a kontakt", "Datum, věk, pohlaví", "Cíl klienta jeho slovy", "Souhlas se zpracováním údajů (datum, podpis)"]], ["Anamnéza", ["Nemoci a operace", "Léky a doplňky", "Alergie a intolerance", "Nemoci v rodině", "Práce, směny, stres, spánek", "Pohyb", "Dřívější diety", "Co jí rád / nerad", "Kardiostimulátor, těhotenství"]], ["Měření", ["Výška, váha, BMI", "Pas, boky, poměr", "Tuk, svaly, voda (přístroj, hodina, podmínky)"]], ["Výpočet", ["Bazální výdej a použitý vzorec", "Aktivita a celkový výdej", "Denní příjem podle cíle", "Bílkoviny, tuky, sacharidy"]], ["Závěr", ["Zhodnocení stavu", "Doporučení k odborníkovi", "První krok a datum kontroly"]]].map(([h, l]) => `<section><h2>${h}</h2>${l.map(x => `<div class="xline">${x}:</div>`).join("")}</section>`).join("")}`;
   function examClick(e) {
-    const b = e.target.closest("[data-ew], [data-eo], [data-em], [data-equiz], [data-daily], [data-sim], [data-odraw], [data-oshow], [data-ograde], [data-mdone], [data-spick], [data-sgo], [data-simend], [data-eprint], [data-play], [data-pl], [data-mock]"); if (!b) return;
+    const b = e.target.closest("[data-ew], [data-eo], [data-em], [data-equiz], [data-daily], [data-sim], [data-odraw], [data-oshow], [data-ograde], [data-mdone], [data-spick], [data-sgo], [data-simend], [data-eprint], [data-play], [data-pl], [data-mock], [data-dgo]"); if (!b) return;
     const d = b.dataset;
+    if (d.dgo) return d.dgo === "q" ? startQuiz(examW(dayPlan().w).name, topicIds(dayPlan().w), false, "t") : dayGo(d.dgo);
     if (d.play) return openPlayer(d.play);
     if (d.pl) return PL && playerClick(d);
     if (d.mock != null) return !d.mock ? startMock() : !OM ? null : d.mock === "done" ? mockCheck() : mockNext();
@@ -1817,11 +1862,13 @@
     if (d.eo) return showOral(d.eo);
     if (d.em) return showModel(d.em);
     if (d.equiz) { const x = examW(d.equiz); return startQuiz(x.name, shuffle(poolOf(x))); }
-    if (d.daily != null) { const ids = dailyIds(); return ids.length ? startQuiz("Dnešní opakování", shuffle(ids)) : openLearn(`<div id="learn"><h2 tabindex="-1">✓ Dnes máš hotovo</h2><p>Všechno, co umíš, se ti vrátí za pár dní.</p></div>`); }
+    if (d.daily != null) { const ids = dailyIds(); return ids.length ? startQuiz("Dnešní opakování", shuffle(ids), false, "r") : openLearn(`<div id="learn"><h2 tabindex="-1">✓ Dnes máš hotovo</h2><p>Všechno, co umíš, se ti vrátí za pár dní.</p></div>`); }
     if (d.sim != null) return startSim();
     if (d.odraw != null) return drawOral();
     if (d.oshow != null) { b.hidden = true; $("#oans").hidden = false; return; }
-    if (d.ograde) { S.study[d.oid] = +d.ograde; save(); return drawOral(d.oid); }
+    if (d.ograde) { S.study[d.oid] = +d.ograde; save();
+      if (dayOral !== d.oid) return drawOral(d.oid);
+      dayOral = ""; dayMark("s"); openLearn(`<div id="learn"><h2 tabindex="-1">${+d.ograde ? "✓ Skvěle" : "Nevadí, otázka se ti vrátí"}</h2>${dayBtn()}</div>`); return renderLearn(); }
     if (d.mdone) { S.study[d.mdone] = 1; save(); return $("#modal").close(); }
     if (d.spick) { S.sim.ans[S.sim.i] = +d.spick; if (S.sim.i < S.sim.ids.length - 1) S.sim.i++; save(); return showSim(); }
     if (d.sgo) { S.sim.i += +d.sgo; save(); return showSim(); }
@@ -1834,7 +1881,12 @@
   }
   $("#view").addEventListener("click", examClick);
   $("#modal").addEventListener("click", examClick);
-  $("#modal").addEventListener("close", () => { clearInterval(simTick); if (S.sim) save(); });
+  $("#view").addEventListener("change", e => {
+    if (e.target.id !== "examDate") return;
+    const v = e.target.value; if (v && !okDate(v)) return;
+    S.study.date = v; save(); $("#pace").textContent = paceText();
+  });
+  $("#modal").addEventListener("close", () => { dayOral = ""; clearInterval(simTick); if (S.sim) save(); });
   // ---------- svalové partie ----------
   // Postava zepředu a zezadu. Klepnutí na sval otevře jeho kartu, seznam pod obrázkem dělá totéž.
   const BODY = "M60 5a10 10 0 1 0 .1 0M53 26h14l1 5 14 4 6 8-2 40 3 22-6 1-5-24-3-26-1 28 2 14-2 34-3 40h-9l-1-40-2-24-2 24-1 40h-9l-3-40-2-34 2-14-1-28-3 26-5 24-6-1 3-22-2-40 6-8 14-4z";
@@ -2093,13 +2145,14 @@
     if (!ok) CD.l.splice(Math.min(3, CD.l.length), 0, t); // za chvíli znovu
     drawCard();
   });
-  function startQuiz(title, ids, exam) { QZ = { title, ids, exam, i: 0, ok: 0, wrong: [] }; showQ(); }
+  function startQuiz(title, ids, exam, step) { QZ = { title, ids, exam, step, i: 0, ok: 0, wrong: [] }; showQ(); }
   function showQ() {
     if (QZ.i >= QZ.ids.length) {
       const pct = r0(QZ.ok / QZ.ids.length * 100);
+      if (QZ.step) dayMark(QZ.step);
       if (QZ.exam) { S.study.exam = Math.max(S.study.exam || 0, pct); save(); }
       openLearn(`<div id="learn"><h2 tabindex="-1">${QZ.exam ? pct >= 80 ? "🎉 Zkouška nanečisto by vyšla" : "📝 Ještě kousek" : "Hotovo"}</h2><p><b>${QZ.ok} z ${QZ.ids.length} správně (${pct} %)</b>${QZ.exam ? ". Na skutečném testu potřebuješ 80 %." : ""}</p>
-        ${QZ.wrong.length ? `<h3 class="pickh">Tohle si zopakuj</h3><ul class="snotes">${QZ.wrong.map(id => { const q = qOf(id); return `<li><b>${esc(q[0])}</b><br>${esc(q[1][0])}. ${esc(q[2])}</li>`; }).join("")}</ul>` : ""}</div>`);
+        ${QZ.wrong.length ? `<h3 class="pickh">Tohle si zopakuj</h3><ul class="snotes">${QZ.wrong.map(id => { const q = qOf(id); return `<li><b>${esc(q[0])}</b><br>${esc(q[1][0])}. ${esc(q[2])}</li>`; }).join("")}</ul>` : ""}${QZ.step ? dayBtn() : ""}</div>`);
       return renderLearn();
     }
     const q = qOf(QZ.ids[QZ.i]);

@@ -85,7 +85,8 @@ test('opakování vrací otázky v rostoucích odstupech a chybu hned zítra', a
   let s = await stored(page);
   expect(s.rep['z1a.0']).toEqual([3, '2027-01-22']);
   expect(s.rep['z1a.1']).toEqual([1, '2027-01-20']); // ještě není na řadě
-  expect(Object.keys(s.study)).toHaveLength(11);
+  expect(Object.keys(s.study).filter(k => k.includes('.'))).toHaveLength(11);
+  expect(s.study.day.r).toBe(1); // opakování se počítá do dnešního učení
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await page.locator('[data-daily]').click();
   await page.locator('[data-sans="1"]').click();
@@ -143,12 +144,13 @@ test('po 75 minutách se test sám vyhodnotí', async ({ page }) => {
 
 test('modelový klient ukáže výpočet a jídelníček až po klepnutí', async ({ page }) => {
   await open(page);
-  await page.locator('#view .card > .llist [data-em="m1"]').click();
+  await page.locator('#allModels').evaluate((d: HTMLDetailsElement) => { d.open = true; });
+  await page.locator('#allModels [data-em="m1"]').click();
   await expect(page.locator('.xtab').first()).toBeHidden();
   await page.getByText('Ukázat výpočet').click();
   await expect(page.locator('#learn')).toContainText(/1\s499 kcal/); // 820 + 1050 − 210 − 161
   await page.locator('[data-mdone]').click();
-  await expect(page.locator('#view .card > .llist [data-em="m1"]')).toContainText('hotovo');
+  await expect(page.locator('#allModels [data-em="m1"]')).toContainText('hotovo');
 });
 
 test('tisk učiva obsahuje plán, písemné i ústní body', async ({ page }) => {
@@ -170,7 +172,8 @@ for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a j
     expect(violations.map(v => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
   };
   await axe('#view');
-  for (const sel of ['.xbox [data-ew="z1a"]', '.xbox [data-eo="u5a"]', '.card > .llist [data-em="m7"]', '.card > .llist [data-em="m17"]', '.btn[data-sim]']) {
+  for (const sel of ['.xbox [data-ew="z1a"]', '.xbox [data-eo="u5a"]', '#allModels [data-em="m7"]', '#allModels [data-em="m17"]', '.btn[data-sim]']) {
+    await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => { (d as HTMLDetailsElement).open = true; })); // seznam se po zavření testu sbalí
     await page.locator(`#view ${sel}`).first().click();
     await page.evaluate(() => { document.querySelectorAll('#learn details').forEach(d => { (d as HTMLDetailsElement).open = true; }); (document.querySelector('[data-oshow]') as HTMLElement)?.click(); (document.querySelector('[data-spick]') as HTMLElement)?.click(); (document.querySelector('[data-sgo="-1"]') as HTMLElement)?.click(); });
     expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth), sel).toBeLessThanOrEqual(0);
@@ -213,7 +216,8 @@ test('každá ústní otázka má celou odpověď a doplňující otázky, každ
   await expect(page.locator('#oans details p').first()).toBeVisible();
   await page.getByRole('button', { name: 'Zavřít' }).click();
   for (const id of ['m1', 'm10', 'm20']) {
-    await page.locator(`#view .card > .llist [data-em="${id}"]`).click();
+    await page.locator('#allModels').evaluate((d: HTMLDetailsElement) => { d.open = true; });
+    await page.locator(`#allModels [data-em="${id}"]`).click();
     await page.locator('#learn summary', { hasText: 'obhájit' }).click();
     await expect(page.locator('#learn .speech')).toBeVisible();
     await expect(page.locator('#learn .speech')).not.toContainText(/[{}]|NaN|undefined/);
@@ -229,4 +233,60 @@ test('zdroje učiva jsou vypsané a vedou na zabezpečené adresy', async ({ pag
   for (const h of await links.evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))) expect(h).toMatch(/^https:\/\//);
   await expect(links.first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+const dayPlanOf = async (page: Page) => (await stored(page)).study.day;
+test('dnešní učení vede opakováním, tématem a ústní otázkou až do konce', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#todayLearn li')).toHaveCount(3);
+  await page.locator('#todayLearn .btn').click();
+  for (let i = 0; i < 10; i++) { await page.locator('[data-sans="0"]').click(); await page.locator('[data-snext]').click(); }
+  await page.locator('#learn [data-dgo="t"]').click();
+  await expect(page.locator('#learn h2')).toHaveText(await page.evaluate(() => (window as any).EXAM[0].name));
+  await page.locator('[data-dgo="q"]').click();
+  await expect(page.locator('#learn')).toContainText('otázka 1 z 8');
+  for (let i = 0; i < 8; i++) { await page.locator('[data-sans="0"]').click(); await page.locator('[data-snext]').click(); }
+  // zavřít uprostřed nevadí, pokračuje se tam, kde skončila
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await page.reload(); await openTab(page, 'learn'); await page.locator('.seg [data-lpart="exam"]').click();
+  await expect(page.locator('#todayLearn .btn')).toContainText('Pokračovat');
+  await page.locator('#todayLearn .btn').click();
+  await page.locator('[data-oshow]').click();
+  await page.locator('[data-ograde="0"]').click();
+  await expect(page.locator('#learn')).toContainText('Dnešní učení máš hotové');
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await expect(page.locator('#todayLearn')).toContainText('Dnes máš hotovo');
+  expect(await dayPlanOf(page)).toMatchObject({ d: TODAY, r: 1, t: 1, s: 1 });
+});
+
+test('včerejší učení se nepočítá do dneška', async ({ page }) => {
+  await open(page, { study: { day: { d: '2027-01-05', w: 'z1a', o: 'u5a', r: 1, t: 1, s: 1 } } });
+  await expect(page.locator('#todayLearn .btn')).toContainText('Začít');
+});
+
+test('datum zkoušky přepočítá tempo a zůstane uložené', async ({ page }) => {
+  await open(page);
+  const d = page.locator('#examDate'), pace = page.locator('#pace');
+  await d.fill('2027-06-30'); await d.blur();
+  await expect(pace).toContainText('Do zkoušky zbývá 175 dní');
+  await expect(pace).toContainText('na opakování ti zbude 9 týdnů');
+  await d.fill('2027-03-10'); await d.blur();
+  await expect(pace).toContainText('2 týdny plánu za týden');
+  await d.fill('2027-01-20'); await d.blur();
+  await expect(pace).toContainText('pozdější termín');
+  await page.reload(); await openTab(page, 'learn'); await page.locator('.seg [data-lpart="exam"]').click();
+  await expect(d).toHaveValue('2027-01-20');
+  await d.fill(''); await d.blur();
+  await expect(pace).toContainText('kolem 28. 4. 2027');
+});
+
+test('správná odpověď v testu nejde poznat podle délky a nejtěžší body mají dost otázek', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    const E = (window as any).EXAM, q = E.flatMap((e: any) => e.q);
+    const long = q.filter((x: any) => x[1][0].length > 1.35 * Math.max(x[1][1].length, x[1][2].length));
+    return { podil: long.length / q.length, malo: E.filter((e: any) => e.test >= 6 && e.q.length + e.old.length < 28).map((e: any) => e.id), dvakrat: E.filter((e: any) => new Set(e.q.map((x: any) => x[0])).size !== e.q.length).map((e: any) => e.id) };
+  });
+  expect(r.podil).toBeLessThan(0.08);
+  expect(r.malo).toEqual([]); expect(r.dvakrat).toEqual([]);
 });
