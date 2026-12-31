@@ -39,10 +39,17 @@
   // „Jídelníček: výška 170; věk 35; cílová váha 75; …“ → pole pro profil. Nesmysly a neznámé věci vynechá do skip.
   const FIELDS = [["vaha muze", "husKg", 40, 250], ["vyska muze", "husCm", 140, 230], ["vek muze", "husAge", 18, 100], ["pohyb muze", "husAct", 1.2, 1.9], ["cil muze", "husGoal", -500, 250], ["kalorie muze", "husKcal", 1200, 5000], ["jmeno muze", "husName"], ["moje jmeno", "meName"],
     ["vaha", "weight", 30, 300], ["vyska", "height", 120, 230], ["vek", "age", 15, 100], ["cilova vaha", "goal", 35, 250], ["pohyb", "act", 1.2, 1.9], ["deficit", "deficit", 0, 1000], ["zacatek", "planStart"]];
+  window.foldCz = fold;
   window.parseSetup = text => {
-    const m = /j[ií]deln[ií][cč]ek\s*:([^\n]*)/i.exec(String(text || "")), set = {}, skip = [], body = [];
+    const m = /j[ií]deln[ií][cč]ek\s*:([^\n]*)/i.exec(String(text || "")), set = {}, skip = [], body = [], plan = [], home = [];
     // „InBody moje 1. 7. 2026: váha 90,4; tuk 41,3; svaly 27,1; útrobní 12“, u druhého „InBody muž …“
+    // „Týden 1 St Čt oběd: název jídla | poznámka“ a „Doma týden 1: Květák; Kečup“ (na ten týden toho je dost)
+    const DAYS = ["po", "ut", "st", "ct", "pa", "so", "ne"], MEALS = ["snidane", "dopoledni svacina", "obed", "odpoledni svacina", "vecere"];
     for (const l of String(text || "").split("\n")) {
+      const c = l.indexOf(":"), k = c < 0 ? "" : fold(l.slice(0, c)).replace(/[*_`>]/g, "").trim(), v = l.slice(c + 1).replace(/[*_`]/g, "").trim();
+      const pl = /^tyden ([1-4]) ((?:(?:po|ut|st|ct|pa|so|ne)[ ,a]*)+) (snidane|dopoledni svacina|obed|odpoledni svacina|vecere)$/.exec(k), hm = /^doma tyden ([1-4])$/.exec(k);
+      if (pl && v) plan.push({ w: pl[1] - 1, days: DAYS.map((d, i) => pl[2].split(/[ ,]+/).includes(d) ? i : -1).filter(i => i >= 0), mi: MEALS.indexOf(pl[3]), dish: v.split("|")[0].trim(), note: (v.split("|")[1] || "").trim().slice(0, 200) });
+      if (hm) for (const n of v.split(";").map(x => x.trim()).filter(Boolean)) home.push({ w: hm[1] - 1, name: n, key: fold(n) });
       const b = /^\W*inbody\s+(moje|muz)\s+([^:]+):(.*)$/.exec(fold(l)); if (!b) continue;
       const x = { w: b[1] === "moje" ? "me" : "hus", date: readDate(b[2]) }, g = (n, lo, hi) => { const q = new RegExp(n + "\\s*=?\\s*(\\d+(?:[.,]\\d+)?)").exec(b[3]), v = q ? parseFloat(q[1].replace(",", ".")) : NaN; return v >= lo && v <= hi ? v : null; };
       x.kg = g("vaha", 30, 300); x.f = g("tuk", 3, 75); x.m = g("svaly", 10, 90); x.v = g("utrobni", 1, 40);
@@ -53,7 +60,7 @@
       const x = !v ? "" : /Name$/.test(f[1]) ? v.slice(0, 14) : f[1] === "planStart" ? readDate(fold(v)) : /^-?\d+(?:[.,]\d+)?(?:\s*[a-z%]+)?$/i.test(v) ? parseFloat(v.replace(",", ".")) : "";
       if (x === "" || (f[2] != null && !(x >= f[2] && x <= f[3]))) skip.push(part); else set[f[1]] = x;
     }
-    return Object.keys(set).length || body.length ? { set, skip, body } : null;
+    return Object.keys(set).length || body.length || plan.length || home.length ? { set, skip, body, plan, home } : null;
   };
   window.GUESS_PROMPT = "Odhadni jídlo na fotce, jednu porci. Počítej i s olejem a omáčkou. Odpověz jen jedním řádkem přesně takhle: Odhad: název jídla | 650 kcal | 35 g bílkovin";
 })();

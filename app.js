@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -90,6 +90,7 @@
       if (m.dish === "Celozrnné špagety s boloňskou omáčkou") m.dish = "Špagety s boloňskou omáčkou";
       for (const x of m.items || []) if (x[0] === "Celozrnné těstoviny (suché)") x[0] = "Těstoviny klasické (suché)";
     }
+    o.fridge = Object.fromEntries(Object.entries(o.fridge && typeof o.fridge === "object" && !Array.isArray(o.fridge) ? o.fridge : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 60 * 864e5));
     if (!o.stock || typeof o.stock !== "object" || Array.isArray(o.stock)) o.stock = {};
     if (!HUS_MODES.some(([v]) => v === o.profile.husMeals)) o.profile.husMeals = "all";
     return o;
@@ -2791,10 +2792,12 @@
     return agg;
   }
   // Co je potřeba koupit: bez věcí, které mám doma
+  // S.fridge[pondělí][potravina] = na tenhle týden je toho doma dost, gramy nikdo nevážil
+  const enough = (n, mon) => mon != null && !!(S.fridge[iso(mon)] || {})[n];
   function buyList(wi) {
     const a = shoppingList(wi), needs = {};
     for (const n in a) {
-      if (S.pantry[n]) { delete a[n]; continue; }
+      if (S.pantry[n] || enough(n, dayDate(wi, 0, true))) { delete a[n]; continue; }
       const need = a[n].me + a[n].hus, home = stockAt(n, dayDate(wi, 0, true), needs); if (!home) continue;
       const buy = need - home;
       if (buy <= need * 0.05) { delete a[n]; continue; } // pár gramů chybí, kvůli tomu se nové balení nekupuje
@@ -2834,7 +2837,8 @@
     const v = prompt(`Kolik gramů máš doma: ${searchName(n)}?\nU tekutin počítej ml jako gramy, u konzerv bez nálevu. Nula = nic nezbylo.`, cur); if (v === null) return;
     const x = parseFloat(String(v).replace(",", ".")); if (!(x >= 0 && x < 100000)) return;
     withUndo(`${searchName(n)}: doma ${grams(x)}`, () => {
-      S.stock = { ...S.stock, [n]: { ...S.stock[n], [iso(mon)]: Math.round(x) } };
+      const k = iso(mon); if (S.fridge[k]) { const { [n]: _, ...rest } = S.fridge[k]; S.fridge = { ...S.fridge, [k]: rest }; }
+      if (keeps(n)) S.stock = { ...S.stock, [n]: { ...S.stock[n], [k]: Math.round(x) } };
       if ((S.shop[S.week] || {})[n]) noteStock(n, S.week, true);
     });
   }
@@ -3034,7 +3038,7 @@
     const all = shoppingList(S.week), home = [...new Set(Object.keys(all).concat(S.pantry[BAGS] ? BAGS : [], window.SPICES.map(x => x[0])))].filter(n => S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
     const mon = dayDate(S.week, 0, true), cover = Object.keys(all).filter(n => !all0[n] && !S.pantry[n]).sort((a, b) => a.localeCompare(b, "cs"));
     if (cover.length) h += `<div class="card shop-card no-print" id="stockCard"><div class="shop-dep">🥫 Zbylo z minula, nekupuj</div>
-      <p class="small muted" style="margin:4px 0 6px">Spočítané z toho, co jsi minule odškrtla. Kdyby to nesedělo, oprav číslo.</p>${cover.map(n => `<div class="shop-item home"><span class="n">${esc(n)}<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}, ${isMeat(n) ? "v mrazáku" : "doma"} asi ${grams(stockAt(n, mon))}</span></span><button type="button" class="chip" data-stock="${esc(n)}">Opravit</button></div>`).join("")}</div>`;
+      <p class="small muted" style="margin:4px 0 6px">Spočítané z toho, co jsi minule odškrtla. Kdyby to nesedělo, oprav číslo.</p>${cover.map(n => `<div class="shop-item home"><span class="n">${esc(n)}<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}, ${enough(n, mon) ? "máš doma dost" : `${isMeat(n) ? "v mrazáku" : "doma"} asi ${grams(stockAt(n, mon))}`}</span></span><button type="button" class="chip" data-stock="${esc(n)}">Opravit</button></div>`).join("")}</div>`;
     h += `<div class="card shop-card no-print"><div class="shop-dep">🏠 Mám doma</div>` + (home.length
       ? `<p class="small muted" style="margin:4px 0 6px">Tohle se nepočítá do nákupu ani do ceny. Platí pro všechny týdny.</p>` + home.map(n => `<div class="shop-item home"><span class="n">${esc(n)}${all[n] ? `<br><span class="small muted">na týden ${grams(all[n].me + all[n].hus)}</span>` : ""}</span><button type="button" class="chip" data-home="${esc(n)}">Došlo, koupit</button></div>`).join("")
       : `<p class="small muted" style="margin:4px 0 0">Olej, med, rýži nebo vločky máš možná doma. Klikni u nich na 🏠 a nebudou se počítat do nákupu ani do ceny.</p>`) + `</div>`;
@@ -5578,12 +5582,31 @@ Prázdné = vrátit původní odhad.`, per);
   // ---------- nastavení zkopírované z chatu ----------
   const SETUP = { weight: ["Váha", " kg"], height: ["Výška", " cm"], age: ["Věk", ""], goal: ["Cílová váha", " kg"], act: ["Pohyb", "×"], deficit: ["Deficit", " kcal"], planStart: ["Týden 1 začíná", ""], meName: ["Moje jméno", ""], husName: ["Jméno manžela", ""], husKg: ["Jeho váha", " kg"], husCm: ["Jeho výška", " cm"], husAge: ["Jeho věk", ""], husAct: ["Jeho pohyb", "×"], husGoal: ["Jeho cíl", " kcal"], husKcal: ["Jeho kalorie", " kcal"] };
   let setupNow = null;
+  const D2 = ["po", "út", "st", "čt", "pá", "so", "ne"], M5 = ["snídaně", "dopolední svačina", "oběd", "odpolední svačina", "večeře"];
+  // jídla a potraviny z textu najde v appce, neznámé vrátí do skip
+  function setupFind(x) {
+    const f = window.foldCz, foods = Object.keys(FOOD);
+    x.plan = x.plan.filter(p => (p.e = catEntry(p.dish) || catalog().find(e => f(e.dish) === f(p.dish))) && p.days.length || (x.skip.push(p.dish), false));
+    x.home = x.home.filter(h => (h.n = foods.find(n => f(n) === h.key) || foods.find(n => f(n).startsWith(h.key))) || (x.skip.push(h.name), false));
+    return x;
+  }
+  function setupPlan(x) {
+    x.plan.forEach(p => {
+      const days = editableWeek(p.w).days;
+      p.days.forEach((d, j) => {
+        const m = days[d].meals[p.mi]; if ((S.eaten[dayKey(p.w, d)] || {})[p.mi]) return;
+        if (m.dish !== p.e.dish) { const K = nutr(m.items).kcal; m.dish = p.e.dish; m.items = JSON.parse(JSON.stringify(p.e.items)); m.note = !isMain(m) ? "" : j ? "Ze včerejška, stačí ohřát." : p.days.length > 1 ? "Vař dvojnásobek (pro 2 dny), půlku dej do krabiček." : ""; fitDays([{ meals: [m] }], K); }
+        if (p.note && !j) m.note = p.note;
+      });
+    });
+    x.home.forEach(h => { const mon = dayDate(h.w, 0, true); if (mon != null) S.fridge = { ...S.fridge, [iso(mon)]: { ...S.fridge[iso(mon)], [h.n]: 1 } }; });
+  }
   function showSetup(text) {
-    setupNow = text ? window.parseSetup(text) : null;
+    setupNow = text ? window.parseSetup(text) : null; if (setupNow) setupFind(setupNow);
     const show = (k, v) => v === "" || v == null ? "–" : k === "planStart" ? fmtDate(v) : k === "husGoal" ? (HUS_GOAL.find(x => x[0] === +v) || [0, v])[1] : esc(String(v).replace(".", ",")) + SETUP[k][1];
-    $("#modalBody").innerHTML = `<div id="setupBox"><h2 tabindex="-1">📋 Nastavení z chatu</h2>${setupNow ? `<table class="wlist"><tr><th>Co</th><th>Teď</th><th>Nově</th></tr>${Object.entries(setupNow.set).map(([k, v]) => `<tr><td>${SETUP[k][0]}</td><td>${show(k, k === "weight" ? currentWeight() : S.profile[k])}</td><td><b>${show(k, v)}</b></td></tr>`).join("")}${setupNow.body.map(x => `<tr><td>InBody ${esc(x.w === "me" ? setupNow.set.meName || nameOf("meName", "já") : setupNow.set.husName || nameOf("husName", "manžel"))}</td><td>${fmtDate(x.date)}</td><td><b>${r1(x.kg)} kg, tuk ${r1(x.f)} %</b></td></tr>`).join("")}</table>
-      ${setupNow.skip.length ? `<p class="small">Tomuhle nerozumím, vynechám to: ${esc(setupNow.skip.join("; "))}</p>` : ""}<button type="button" class="btn wide" data-setupok style="margin-top:12px">Použít</button><p class="small muted">Zápisy jídel, tréninků ani upravené týdny se nezmění.</p>`
-      : `<p>${text ? "V tom, co jsi zkopírovala, nastavení není. Zkopíruj celý řádek od slova „Jídelníček:“." : "Podrž prst v poli a dej Vložit."}</p><textarea class="inp edin" id="setupTxt" rows="4" aria-label="Nastavení z chatu"></textarea><button type="button" class="btn sec wide" data-setupread style="margin-top:8px">Pokračovat</button>`}</div>`;
+    $("#modalBody").innerHTML = `<div id="setupBox"><h2 tabindex="-1">📋 Nastavení z chatu</h2>${setupNow ? `<table class="wlist"><tr><th>Co</th><th>Teď</th><th>Nově</th></tr>${Object.entries(setupNow.set).map(([k, v]) => `<tr><td>${SETUP[k][0]}</td><td>${show(k, k === "weight" ? currentWeight() : S.profile[k])}</td><td><b>${show(k, v)}</b></td></tr>`).join("")}${setupNow.body.map(x => `<tr><td>InBody ${esc(x.w === "me" ? setupNow.set.meName || nameOf("meName", "já") : setupNow.set.husName || nameOf("husName", "manžel"))}</td><td>${fmtDate(x.date)}</td><td><b>${r1(x.kg)} kg, tuk ${r1(x.f)} %</b></td></tr>`).join("")}${setupNow.plan.map(p => `<tr><td>${p.w + 1}. týden, ${p.days.map(d => D2[d]).join(" a ")} ${M5[p.mi]}</td><td>${esc(week(p.w).days[p.days[0]].meals[p.mi].dish)}</td><td><b>${esc(p.e.dish)}</b></td></tr>`).join("")}</table>${setupNow.home.length ? `<p class="small"><b>Máš doma, nekoupí se:</b> ${esc(setupNow.home.map(h => searchName(h.n)).join(", "))}</p>` : ""}
+      ${setupNow.skip.length ? `<p class="small">Tomuhle nerozumím, vynechám to: ${esc(setupNow.skip.join("; "))}</p>` : ""}<button type="button" class="btn wide" data-setupok style="margin-top:12px">Použít</button><p class="small muted">Co jsi už snědla a zapsala, se nezmění.</p>`
+      : `<p>${text ? "V tom, co jsi zkopírovala, nastavení není. Zkopíruj celý text z rámečku." : "Podrž prst v poli a dej Vložit."}</p><textarea class="inp edin" id="setupTxt" rows="4" aria-label="Nastavení z chatu"></textarea><button type="button" class="btn sec wide" data-setupread style="margin-top:8px">Pokračovat</button>`}</div>`;
     if (!$("#modal").open) $("#modal").showModal(); $("#setupBox h2").focus({ preventScroll: true });
   }
   $("#view").addEventListener("click", async e => { if (!e.target.closest("[data-setup]")) return; let t = ""; try { t = await navigator.clipboard.readText(); } catch (x) { /* nepovolené vložení */ } showSetup(t); });
@@ -5597,6 +5620,7 @@ Prázdné = vrátit původní odhad.`, per);
       if (["husKg", "husGoal", "husAct"].some(k => k in x)) S.profile.husAdj = 0;
       if (!x.husKcal && ["husKg", "husCm", "husAge", "husAct", "husGoal"].some(k => k in x)) { const c = husCalc(); if (c) S.profile.husKcal = String(c.kcal); }
       const keys = new Set(setupNow.body.map(bKey)); S.body = S.body.filter(y => !keys.has(bKey(y))).concat(setupNow.body);
+      setupPlan(setupNow);
       if (x.planStart) goToday();
     });
   });
@@ -5610,7 +5634,7 @@ Prázdné = vrátit původní odhad.`, per);
       <div class="card"><h2>Moje denní cíle</h2><div id="tg"></div></div>
       <div class="card" id="appcard"></div>
       </div><div>
-      <div class="card" id="setup"><button type="button" class="btn sec wide" data-setup>📋 Vložit nastavení z chatu</button><p class="small muted" style="margin:8px 0 0">Zkopíruj řádek, který začíná „Jídelníček:“. Před uložením uvidíš, co se změní.</p></div>
+      <div class="card" id="setup"><button type="button" class="btn sec wide" data-setup>📋 Vložit nastavení z chatu</button><p class="small muted" style="margin:8px 0 0">Zkopíruj celý text z rámečku. Před uložením uvidíš, co se změní.</p></div>
       <div class="card" id="names"><h2>Jména a porce</h2><div class="form">
         <label for="p_meName">Moje jméno</label><input id="p_meName" data-p="meName" type="text" maxlength="14" autocomplete="off" placeholder="já" value="${esc(p.meName || "")}">
         <label for="p_husName">Jméno manžela</label><input id="p_husName" data-p="husName" type="text" maxlength="14" autocomplete="off" placeholder="manžel" value="${esc(p.husName || "")}">
