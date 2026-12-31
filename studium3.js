@@ -24,7 +24,7 @@ window.STUDY.push(
   ["Kdo nemá brát vysoké dávky betakarotenu v tabletách?", ["Kuřáci", "Běžci", "Vegetariáni"], "U kuřáků ve studiích přibylo rakoviny plic."],
   ["Proč se v těhotenství nedoporučují játra?", ["Mají moc retinolu", "Mají moc vlákniny", "Mají málo železa"], "Velká dávka hotového vitaminu A může poškodit plod."],
   ["Co má dělat člověk na warfarinu se zeleninou?", ["Jíst jí pořád podobně", "Úplně ji vynechat", "Jíst ji jen syrovou"], "Vadí hlavně velké změny příjmu vitaminu K."],
-  ["Co způsobí dlouhodobý nadbytek vitaminu B6?", ["Poškození nervů", "Kurděje", "Křivici"], "Projeví se třeba brněním rukou a nohou. Horní hranice je 12 mg denně."],
+  ["Co způsobí dlouhodobý nadbytek vitaminu B6?", ["Poškození nervů", "Krvácení dásní", "Měknutí kostí"], "Projeví se třeba brněním rukou a nohou. Horní hranice je 12 mg denně."],
   ["Kdo má vyšší riziko nedostatku B12?", ["Člověk na metforminu", "Člověk, který jí ryby", "Člověk, který pije mléko"], "Metformin při dlouhém užívání zhoršuje vstřebávání."],
   ["Co může vysoká dávka biotinu udělat s krevními testy?", ["Zkreslit výsledek", "Zrychlit je", "Nic, nikdy nevadí"], "Týká se to třeba testů štítné žlázy. Lékař o biotinu musí vědět."],
   ["Kolik kyseliny listové bere žena před otěhotněním?", ["400 µg denně", "4 µg denně", "40 mg denně"], "Aspoň měsíc předem a první tři měsíce těhotenství."],
@@ -54,7 +54,7 @@ window.STUDY.push(
   ["Proč běžný test vápníku v krvi neukáže řídké kosti?", ["Tělo ho doplní z kostí", "Vápník v krvi není", "Test měří jen hořčík"], "Hodnotu v krvi tělo drží stálou, i když kosti ztrácejí."],
   ["Který mléčný výrobek má vápníku nejméně?", ["Tvaroh", "Eidam", "Jogurt"], "Při výrobě tvarohu odteče velká část vápníku se syrovátkou."],
   ["Ze které zeleniny se vápník vstřebá špatně?", ["Ze špenátu", "Z kapusty", "Z brokolice"], "Ve špenátu ho vážou šťavelany."],
-  ["Komu nedoporučíš náhradní sůl s draslíkem?", ["Klientovi s nemocnými ledvinami", "Zdravému studentovi", "Zdravé běžkyni"], "Draslík v krvi by mohl nebezpečně stoupnout."],
+  ["Komu nedoporučíš náhradní sůl s draslíkem?", ["Klientovi s nemocnými ledvinami", "Zdravému studentovi před zkouškou", "Zdravé běžkyni po závodě"], "Draslík v krvi by mohl nebezpečně stoupnout."],
   ["Kdy si dát kávu, když má klientka málo železa?", ["Aspoň hodinu od jídla", "Přímo k obědu", "Jen s mlékem k masu"], "Látky v kávě a čaji zhoršují vstřebávání železa."],
   ["Proč může být ferritin vysoký, i když železo chybí?", ["Zvedá ho zánět", "Zvedá ho pití vody", "Zvedá ho spánek"], "Ukazuje zásobu železa, ale při zánětu stoupá. Proto ho hodnotí lékař."],
   ["Co znamená nedostatek železa u muže?", ["Hledat příčinu u lékaře", "Jíst víc špenátu a čekat", "Je to normální"], "U mužů a žen po menopauze může jít o skryté krvácení."],
@@ -62,8 +62,8 @@ window.STUDY.push(
   ["Proč nejíst hrst para ořechů denně?", ["Mají moc selenu", "Mají moc jódu", "Nemají žádný tuk"], "Obsah hodně kolísá, stačí jeden až dva kusy."],
   ["Co způsobí dlouhodobě vysoká dávka zinku?", ["Nedostatek mědi", "Nadbytek železa", "Křivici"], "Zinek a měď si při vstřebávání konkurují."],
   ["Kolik hořčíku z doplňků denně je horní hranice?", ["250 mg", "25 mg", "2 500 mg"], "Hořčík z běžného jídla se do ní nepočítá."],
-  ["Co sníží fytáty v luštěninách?", ["Máčení a klíčení", "Osolení", "Zmrazení"], "Pomáhá i kvásek u celozrnného chleba."],
-  ["Kterou větu smí poradkyně říct?", ["V záznamu vidím málo zdrojů vápníku.", "Máte nedostatek vápníku.", "Máte osteoporózu."], "Druhé dvě věty jsou diagnóza a ta patří lékaři."]
+  ["Co sníží fytáty v luštěninách?", ["Máčení a klíčení", "Osolení a okořenění", "Zmrazení v sáčku"], "Pomáhá i kvásek u celozrnného chleba."],
+  ["Kterou větu smí poradkyně říct?", ["V záznamu vidím málo vápníku.", "Máte prokázaný nedostatek vápníku.", "Podle jídla máte osteoporózu."], "Druhé dvě věty jsou diagnóza a ta patří lékaři."]
 ] },
 { id: "streva", deep: 1, icon: "🌱", name: "Střeva a mikrobiom", notes: [
   "<b>Mikrobiom:</b> bakterie a další mikrobi ve střevě, nejvíc jich je v tlustém střevě.",
@@ -91,11 +91,11 @@ window.STUDY.push(
   ["Který příznak patří hned k lékaři?", ["Krev ve stolici", "Plyny po fazolích", "Kručení v břiše"], "Stejně tak hubnutí bez snahy nebo noční průjmy."],
   ["Které jídlo má hodně prebiotické vlákniny?", ["Cibule", "Máslo", "Vejce"], "Podobně česnek, pór, chřest a luštěniny."],
   ["Které sladidlo často nadýmá?", ["Sorbitol", "Stévie", "Sacharin"], "Sorbitol se vstřebá jen zčásti a zbytek zkvasí ve střevě."],
-  ["Kdo nesmí brát probiotika bez lékaře?", ["Člověk s oslabenou imunitou", "Zdravý sportovec", "Vegetarián"], "Vzácně mohou způsobit infekci."],
-  ["Co je při průjmu nejdůležitější?", ["Doplnit tekutiny a soli", "Nejíst dva dny", "Pít kolu"], "Nejlépe poslouží rehydratační roztok z lékárny."],
+  ["Kdo nesmí brát probiotika bez lékaře?", ["Člověk s oslabenou imunitou", "Zdravý sportovec po závodě", "Vegetarián, který jí jogurty"], "Vzácně mohou způsobit infekci."],
+  ["Co je při průjmu nejdůležitější?", ["Doplnit tekutiny a soli", "Dva dny vůbec nejíst", "Pít kolu a džus"], "Nejlépe poslouží rehydratační roztok z lékárny."],
   ["Co s dietou FODMAP po úvodní části?", ["Potraviny postupně vracet", "Držet ji celý život", "Přidat půst"], "Dlouhé omezení ochudí stravu i mikrobiom."],
   ["Který doplněk často způsobuje zácpu?", ["Železo", "Hořčík", "Vitamin C"], "Hořčík a vysoké dávky vitaminu C naopak způsobují průjem."],
-  ["Co ti řekne domácí test mikrobiomu?", ["Zatím ne spolehlivý jídelníček", "Přesnou diagnózu", "Kolik máš jíst kalorií"], "Věda zatím neumí z výsledku určit stravu na míru."]
+  ["Co ti řekne domácí test mikrobiomu?", ["Zatím nic spolehlivého", "Přesnou diagnózu", "Kolik máš jíst kalorií"], "Věda zatím neumí z výsledku určit stravu na míru."]
 ] },
 { id: "obezita", deep: 1, icon: "⚖️", name: "Obezita a hubnutí do hloubky", notes: [
   "<b>Obezita</b> je dlouhodobá nemoc s mnoha příčinami, není to slabá vůle.",
@@ -117,11 +117,11 @@ window.STUDY.push(
   ["Jaké BMI má obezita II. stupně?", ["35 až 39,9", "25 až 29,9", "30 až 34,9"], "Do 34,9 jde o I. stupeň, od 40 o III. stupeň."],
   ["Jaký úbytek už obvykle zlepší zdraví?", ["5 až 10 % váhy", "Až 40 % váhy", "Nejméně 30 kg"], "U člověka se 100 kg je to 5 až 10 kg."],
   ["Co se stane s leptinem při hubnutí?", ["Klesne", "Prudce stoupne", "Zmizí z mozku"], "Leptin dává zprávu o zásobách tuku. Když klesne, hlad roste."],
-  ["Klient tři dny stojí na váze. Co uděláš?", ["Počkám na delší průměr", "Uberu 500 kcal", "Zakážu sacharidy"], "Pár dní dělá voda. Rozhoduj po dvou až třech týdnech."],
+  ["Klient tři dny stojí na váze. Co uděláš?", ["Počkám na delší průměr", "Hned uberu 500 kcal", "Zakážu mu sacharidy"], "Pár dní dělá voda. Rozhoduj po dvou až třech týdnech."],
   ["Které léky mohou zvyšovat váhu?", ["Kortikoidy", "Antacida", "Kapky do očí"], "Klient je ale nikdy nesmí sám vysadit."],
   ["Kdo vede dietu pod 800 kcal?", ["Lékař", "Výživová poradkyně", "Trenér ve fitku"], "Hrozí ztráta svalů, chybějící živiny a žlučové kameny."],
-  ["Jaký deficit naplánuješ zdravému klientovi?", ["300 až 600 kcal", "1 500 kcal", "50 kcal"], "Je znát, a přitom se dá vydržet."],
-  ["Co dělat, když udržovaná váha překročí pásmo?", ["Dva týdny zapisovat jídlo", "Tři dny nejíst", "Nic, je to konec"], "Malá oprava včas je lehčí než nová dieta."],
+  ["Jaký deficit naplánuješ zdravému klientovi?", ["300 až 600 kcal", "1 500 až 2 000 kcal", "20 až 50 kcal"], "Je znát, a přitom se dá vydržet."],
+  ["Co dělat, když udržovaná váha překročí pásmo?", ["Dva týdny zapisovat jídlo", "Tři dny vůbec nejíst", "Vzdát to a jíst jako dřív"], "Malá oprava včas je lehčí než nová dieta."],
   ["Jak působí léky podobné GLP-1?", ["Snižují hlad", "Rozpouštějí tuk v krvi", "Brání trávení bílkovin"], "Zároveň zpomalí vyprazdňování žaludku."],
   ["Co se často stane po vysazení těchto léků?", ["Část váhy se vrátí", "Váha dál klesá sama", "Vyroste svalstvo"], "Proto jsou důležité i návyky a dlouhodobý plán s lékařem."],
   ["Kterou větu je vhodné použít?", ["Člověk s obezitou", "Obézní případ", "Tlouštík"], "Člověk má nemoc, není nemoc."],
@@ -156,7 +156,7 @@ window.STUDY.push(
   ["Kterou rybu těhotná vynechá?", ["Mečouna", "Lososa po upečení", "Tresku"], "Velké dravé ryby mají víc rtuti."],
   ["Kolik energie navíc stojí plné kojení?", ["Asi 500 kcal denně", "Asi 50 kcal denně", "Asi 2 000 kcal denně"], "Část může pokrýt tuk uložený v těhotenství."],
   ["Má kojící žena preventivně vynechat mléčné výrobky?", ["Ne, bez důvodu ne", "Ano, vždycky", "Ano, první rok"], "Vyřazuje se jen při potížích dítěte a po poradě s lékařem."],
-  ["Kdy je potvrzená menopauza?", ["Po 12 měsících bez menstruace", "Po prvním návalu", "Přesně v 50 letech"], "Věk se u žen liší."],
+  ["Kdy je potvrzená menopauza?", ["Po 12 měsících bez menstruace", "Po prvním návalu horka", "Přesně v den 50. narozenin"], "Věk se u žen liší."],
   ["Co nejvíc pomůže svalům v menopauze?", ["Posilování a bílkoviny", "Samotné protahování", "Ovocné šťávy"], "Prospěje i kostem."],
   ["Jak je to se železem po menopauze?", ["Potřeba klesne", "Potřeba se zdvojnásobí", "Je nutný doplněk"], "Ztráty menstruací skončily. Nedostatek je důvod hledat příčinu."],
   ["Žena po porodu je týdny smutná a bez zájmu. Co teď?", ["Doporučit odbornou pomoc", "Dát jí redukční dietu", "Počkat rok"], "Může jít o poporodní depresi, která se dá léčit."]
@@ -179,17 +179,17 @@ window.STUDY.push(
   ["Málo energie u sportovce", "RED-S znamená, že po odečtení tréninku zbyde tělu málo energie na život. Orientační hranice je pod 30 kcal na kilo beztukové hmoty denně. Příklad: žena má 48 kilo beztukové hmoty, sní 1 900 kcal a tréninkem vydá 600. Zbývá 1 300, tedy 27 kcal na kilo, a to je málo. Příznaky jsou vynechaná menstruace, u mužů nízká chuť na sex, časté nemoci, zlomeniny z únavy, zima, podrážděnost a horší výkon. Váha přitom může být normální. Nejčastěji hrozí v běhu, cyklistice, gymnastice, tanci a sportech s váhovými kategoriemi. Pomoc znamená víc jíst a méně trénovat, vždy s lékařem. Poradkyně má příznaky poznat a nepokračovat v hubnutí."]
 ], q: [
   ["Klient cvičí třikrát týdně hodinu. Potřebuje gely?", ["Ne, stačí běžné jídlo", "Ano, každých 20 minut", "Ano, ale jen večer"], "Doplňovat sacharidy má smysl hlavně u zátěže delší než hodina."],
-  ["Kolik sacharidů za hodinu při dvouhodinovém běhu?", ["30 až 60 g", "5 g", "200 g"], "Vyšší dávky až 90 g jsou pro velmi dlouhé výkony."],
+  ["Kolik sacharidů za hodinu při dvouhodinovém běhu?", ["30 až 60 g", "5 až 10 g", "150 až 200 g"], "Vyšší dávky až 90 g jsou pro velmi dlouhé výkony."],
   ["Proč nejíst těsně před během tučné jídlo?", ["Tráví se dlouho", "Nemá žádnou energii", "Ničí svaly"], "Může způsobit tíhu a křeče v břiše."],
-  ["Klient ztratil při tréninku 1 kg. Kolik má postupně vypít?", ["1,25 až 1,5 l", "0,2 l", "4 l"], "Trochu víc než ztratil, protože část vymočí."],
+  ["Klient ztratil při tréninku 1 kg. Kolik má postupně vypít?", ["1,25 až 1,5 l", "0,2 až 0,3 l", "4 až 5 litrů"], "Trochu víc než ztratil, protože část vymočí."],
   ["Co hrozí, když na závodě vypije příliš vody?", ["Nízký sodík v krvi", "Vysoký cukr v krvi", "Kurděje"], "Příznaky jsou bolest hlavy, zmatenost a křeče."],
   ["Kolik kreatinu denně stačí?", ["3 až 5 g", "30 až 50 g", "0,3 g"], "Bere se každý den, na hodině nezáleží."],
-  ["Proč po kreatinu stoupne váha?", ["Voda ve svalech", "Nový tuk", "Těžší kosti"], "Bývá to jedno až dvě kila."],
-  ["Kdy jsou BCAA zbytečné?", ["Při dostatku bílkovin", "Vždy jen v zimě", "Při pití vody"], "Bílkovina z jídla už tyto aminokyseliny obsahuje."],
-  ["Co je RED-S?", ["Dlouhodobě málo energie u sportovce", "Druh tréninku", "Sportovní nápoj"], "Postihne hormony, kosti, imunitu i výkon."],
+  ["Proč po kreatinu stoupne váha?", ["Voda ve svalech", "Nový tuk v břiše", "Těžší kosti"], "Bývá to jedno až dvě kila."],
+  ["Kdy jsou BCAA zbytečné?", ["Při dostatku bílkovin", "Jen v zimním období", "Při dostatku vody"], "Bílkovina z jídla už tyto aminokyseliny obsahuje."],
+  ["Co je RED-S?", ["Dlouhodobě málo energie u sportovce", "Červený sportovní nápoj s kofeinem", "Plán tréninku na silové sporty"], "Postihne hormony, kosti, imunitu i výkon."],
   ["Sní 1 900 kcal, cvičením vydá 600, má 50 kg beztukové hmoty. Kolik zbývá na kilo?", ["26 kcal", "38 kcal", "12 kcal"], "(1 900 − 600) ÷ 50 = 26. Pod 30 je to málo."],
   ["Kolik sacharidů na kilo při lehkém dni?", ["3 až 5 g", "10 až 12 g", "0 g"], "Nejvyšší hodnoty jsou pro náročnou vytrvalost."],
-  ["Kdy je důležité jíst hned po výkonu?", ["Když je brzy další trénink", "Vždy do 5 minut", "Nikdy"], "Jinak stačí normální jídlo během několika hodin."],
+  ["Kdy je důležité jíst hned po výkonu?", ["Když je brzy další trénink", "Vždycky do pěti minut", "Nikdy, jídlo počká do rána"], "Jinak stačí normální jídlo během několika hodin."],
   ["Kdy zkusit nový gel?", ["Na tréninku", "V den závodu", "Těsně před startem"], "Žaludek může zareagovat nečekaně."],
   ["Spaluje víc tuku při cvičení automaticky víc hubne?", ["Ne, rozhoduje celý den", "Ano, vždycky", "Ano, když je nalačno"], "Důležitá je celková energetická bilance."]
 ] }
