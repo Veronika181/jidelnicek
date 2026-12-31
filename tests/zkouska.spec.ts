@@ -144,13 +144,14 @@ test('po 75 minutách se test sám vyhodnotí', async ({ page }) => {
 
 test('modelový klient ukáže výpočet a jídelníček až po klepnutí', async ({ page }) => {
   await open(page);
-  await page.locator('#allModels').evaluate((d: HTMLDetailsElement) => { d.open = true; });
+  await page.evaluate(() => { (document.querySelector('#allModels') as HTMLDetailsElement).open = true; });
   await page.locator('#allModels [data-em="m1"]').click();
   await expect(page.locator('.xtab').first()).toBeHidden();
   await page.getByText('Ukázat výpočet').click();
   await expect(page.locator('#learn')).toContainText(/1\s499 kcal/); // 820 + 1050 − 210 − 161
   await page.locator('[data-mdone]').click();
   await expect(page.locator('#allModels [data-em="m1"]')).toContainText('hotovo');
+  await expect(page.locator('#allModels [data-em="m1"]')).toBeVisible(); // seznam se nesbalí
 });
 
 test('tisk učiva obsahuje plán, písemné i ústní body', async ({ page }) => {
@@ -173,7 +174,6 @@ for (const theme of ['light', 'dark']) test(`zkouška nepřetéká na 320 px a j
   };
   await axe('#view');
   for (const sel of ['.xbox [data-ew="z1a"]', '.xbox [data-eo="u5a"]', '#allModels [data-em="m7"]', '#allModels [data-em="m17"]', '.btn[data-sim]']) {
-    await page.evaluate(() => document.querySelectorAll('#view details').forEach(d => { (d as HTMLDetailsElement).open = true; })); // seznam se po zavření testu sbalí
     await page.locator(`#view ${sel}`).first().click();
     await page.evaluate(() => { document.querySelectorAll('#learn details').forEach(d => { (d as HTMLDetailsElement).open = true; }); (document.querySelector('[data-oshow]') as HTMLElement)?.click(); (document.querySelector('[data-spick]') as HTMLElement)?.click(); (document.querySelector('[data-sgo="-1"]') as HTMLElement)?.click(); });
     expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth), sel).toBeLessThanOrEqual(0);
@@ -215,8 +215,8 @@ test('každá ústní otázka má celou odpověď a doplňující otázky, každ
   await page.locator('#oans details').first().locator('summary').click();
   await expect(page.locator('#oans details p').first()).toBeVisible();
   await page.getByRole('button', { name: 'Zavřít' }).click();
+  await page.evaluate(() => { (document.querySelector('#allModels') as HTMLDetailsElement).open = true; });
   for (const id of ['m1', 'm10', 'm20']) {
-    await page.locator('#allModels').evaluate((d: HTMLDetailsElement) => { d.open = true; });
     await page.locator(`#allModels [data-em="${id}"]`).click();
     await page.locator('#learn summary', { hasText: 'obhájit' }).click();
     await expect(page.locator('#learn .speech')).toBeVisible();

@@ -1534,7 +1534,12 @@
   function learnView() {
     const L = window.LESSONS, T = window.LESSON_TOPICS, M = window.STUDY, done = L.filter(l => S.learned[l.id]).length, nx = nextLesson();
     const head = `<div class="viewbar"><div class="seg lseg" role="group" aria-label="Co se učit"><button type="button" data-lpart="lessons" class="${learnPart === "lessons" ? "on" : ""}">Lekce</button><button type="button" data-lpart="study" class="${learnPart === "study" ? "on" : ""}">Výživa</button><button type="button" data-lpart="muscles" class="${learnPart === "muscles" ? "on" : ""}">Svaly</button><button type="button" data-lpart="exam" class="${learnPart === "exam" ? "on" : ""}">Zkouška</button></div></div>`;
-    if (learnPart === "exam") { $("#view").innerHTML = head + examHTML(); return; }
+    if (learnPart === "exam") { // rozbalené seznamy zůstanou otevřené i po zavření testu nebo klienta
+      const V = $("#view"), was = V.querySelector("#examPlan") ? [...V.querySelectorAll("details")].map(d => d.open) : [];
+      V.innerHTML = head + examHTML();
+      V.querySelectorAll("details").forEach((d, i) => { if (was[i]) d.open = true; });
+      return;
+    }
     if (learnPart === "muscles") { $("#view").innerHTML = head + musclesHTML(); return; }
     if (learnPart === "lessons") {
       $("#view").innerHTML = head + `<div class="card"><h2>📚 Nauč se něco za minutu</h2>
