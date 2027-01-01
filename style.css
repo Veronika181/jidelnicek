@@ -1307,3 +1307,11 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-top: 12px; }
 .pgrid button { border: 1px solid var(--line); border-radius: 12px; background: none; color: inherit; padding: 8px 4px; font-size: 13px; cursor: pointer; }
 .pgrid .pfig { height: 110px; width: 55px; display: block; margin: 0 auto 4px; }
+.gform { display: flex; gap: 10px; margin: 8px 0; }
+.gform figure { margin: 0; flex: 1 1 0; min-width: 0; }
+.gform .gpic { display: block; width: 100%; }
+.gform figcaption { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.gform .ok { color: var(--green); }
+.gform .no { color: var(--warn); }
+.gform.one .gpic { flex: none; width: min(100%, 260px); margin: 0 auto; }
+.gpic .gmk { fill: none; stroke: var(--warn); stroke-width: 3; }

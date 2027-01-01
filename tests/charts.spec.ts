@@ -52,7 +52,7 @@ test.describe('Obrázky strojů a videa', () => {
     for (const plan of ['A', 'B']) {
       await page.locator(`[data-gymsel="${plan}"]`).click();
       await expect(page.locator('.gx')).toHaveCount(7);
-      await expect(page.locator('.gx .gpic')).toHaveCount(7);
+      await expect(page.locator('.gx .gpic:not(.gform .gpic)')).toHaveCount(7);
       await expect(page.locator('.gx .gfind')).toHaveCount(7);
       const links = await page.locator('.gx .gvid').evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href));
       expect(links).toHaveLength(7);

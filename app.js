@@ -158,7 +158,7 @@
     out.study = Object.assign({}, older.study, newer.study);
     out.rep = Object.assign({}, older.rep, newer.rep);
     if (older.study.exam > (out.study.exam || 0)) out.study.exam = older.study.exam; if (older.study.myth > (out.study.myth || 0)) out.study.myth = older.study.myth;
-    for (const k of ["tip", "label"]) if (older.study[k] > (out.study[k] || 0)) out.study[k] = older.study[k];
+    for (const k of ["tip", "label", "form"]) if (older.study[k] > (out.study[k] || 0)) out.study[k] = older.study[k];
     out.meat = Object.assign({}, older.meat, newer.meat);
     out.light = Object.assign({}, older.light, newer.light);
     out.prices = Object.assign({}, older.prices, newer.prices);
@@ -1472,7 +1472,7 @@
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🌀 Válec s časovačem", "roller masáž uvolnění lýtka záda", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek ramena ruce činky", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
-    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
@@ -2034,8 +2034,33 @@
       <button type="button" class="btn wide" data-mg="all">🎯 Poznej sval (${mgKnown()} / ${M.length})</button>
       <button type="button" class="btn sec wide" data-squiz="svaly">Kvíz: svaly a cvičení (${ok} / ${all})</button>
       <ul class="llist">${M.map(m => `<li><button type="button" data-muscle="${m.id}"><span aria-hidden="true">${m.side === "p" ? "⬆️" : "⬇️"}</span><span>${esc(m.name)}</span><span class="small muted">${n[m.id] ? `✓ ${n[m.id]}× za týden` : ""}</span></button></li>`).join("")}</ul>
-      <p class="small muted">⬆️ přední strana těla, ⬇️ zadní strana</p></div>${postureCard()}`;
+      <p class="small muted">⬆️ přední strana těla, ⬇️ zadní strana</p></div>${postureCard()}${formCard()}`;
   }
+  // ---------- správně a špatně u cviků: karta, obrázky a hra ----------
+  const formName = n => n.replace(" (sekundy)", "").replace(" (zvedání pánve)", "");
+  function formCard() {
+    return `<div class="card" id="forms"><h2>👀 Správně a špatně</h2><p class="small muted">Typická chyba u ${Object.keys(window.GYM_FORM).length} cviků vedle správného provedení.</p>
+      <button type="button" class="btn wide" data-formgame>🎯 Najdi chybu${S.study.form ? ` (nejlíp ${S.study.form} z 10)` : ""}</button>
+      <details class="howto" data-ltopic="forms"${openTopics.has("forms") ? " open" : ""}><summary>Ukázat cviky</summary><ul class="llist">${Object.entries(window.GYM_FORM).map(([n, F]) => `<li><button type="button" data-form="${esc(n)}"><span aria-hidden="true">🏋️</span><span>${esc(formName(n))}</span><span class="small muted">${esc(F.err)}</span></button></li>`).join("")}</ul></details></div>`;
+  }
+  function showForm(n) {
+    const F = window.GYM_FORM[n], h = window.GYM_HOWTO[n];
+    openLearn(`<div id="learn"><h2 tabindex="-1">${esc(formName(n))}</h2><p class="small muted">Pohled ${F.view || "z boku"}</p>${formBox(n)}<p><b>Chyba:</b> ${esc(F.err)}.</p><p class="note">${esc(F.good)}</p><h3 class="pickh">Jak na to</h3><ol class="small"><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol><p class="small">${gymVideo(n)}</p>
+      <button type="button" class="btn sec wide" data-formgame>🎯 Najdi chybu</button></div>`);
+  }
+  // Ukáže se správná, nebo chybná poloha. Tři kola z deseti jsou správně, aby nestačilo vždycky hledat chybu.
+  function formQs() {
+    const G = window.GYM_FORM, N = shuffle(Object.keys(G)).slice(0, 10), FINE = "Je to správně";
+    return shuffle(N.map((n, i) => {
+      const F = G[n], bad = i > 2, other = shuffle(F.alt)[0];
+      return { q: "Co vidíš na obrázku?", sub: formName(n), o: bad ? [F.err, FINE, other] : [FINE, F.err, other], why: bad ? F.good : `Chyba by byla: ${F.err.toLowerCase()}. ${F.good}`, html: `<p><b>${esc(formName(n))}</b> <span class="small muted">pohled ${F.view || "z boku"}</span></p><div class="gform one">${formSvg(n, bad, 0, "Obrázek cviku k posouzení")}</div>` };
+    }));
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-form], [data-formgame]"); if (!b) return;
+    if (b.dataset.form) return showForm(b.dataset.form);
+    GM = { title: "Najdi chybu", icon: "👀", key: "form", again: "formgame", l: formQs(), i: 0, ok: 0, wrong: [] }; drawGame();
+  });
   function showMuscle(id) {
     const m = window.MUSCLES.find(x => x.id === id), home = m.ex.filter(n => window.GYM_HOME.includes(n)), gym = m.ex.filter(n => !home.includes(n));
     const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n, 1)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
@@ -2090,7 +2115,7 @@
     const G = GM, x = G.l[G.i];
     if (!x) {
       if (G.ok > (S.study[G.key] || 0)) { S.study[G.key] = G.ok; save(); }
-      openLearn(`<div id="learn"><h2 tabindex="-1">${G.ok >= 8 ? "🎉" : G.icon} ${G.ok} z ${G.l.length} správně</h2>${G.wrong.length ? `<h3 class="pickh">Tohle si zapamatuj</h3><ul class="snotes">${G.wrong.map(w => `<li><b>${esc(w.q)}</b><br>${nbUnits(esc(w.o[0]))}. ${nbUnits(esc(w.why))}</li>`).join("")}</ul>` : "<p>Bez jediné chyby!</p>"}<button type="button" class="btn wide" data-${G.again}>Dalších 10</button></div>`);
+      openLearn(`<div id="learn"><h2 tabindex="-1">${G.ok >= 8 ? "🎉" : G.icon} ${G.ok} z ${G.l.length} správně</h2>${G.wrong.length ? `<h3 class="pickh">Tohle si zapamatuj</h3><ul class="snotes">${G.wrong.map(w => `<li><b>${esc(w.sub || w.q)}</b><br>${nbUnits(esc(w.o[0]))}. ${nbUnits(esc(w.why))}</li>`).join("")}</ul>` : "<p>Bez jediné chyby!</p>"}<button type="button" class="btn wide" data-${G.again}>Dalších 10</button></div>`);
       return renderLearn();
     }
     if (ans == null) x.ord = shuffle([0, 1, 2]);
@@ -5647,12 +5672,20 @@ Prázdné = vrátit původní odhad.`, per);
   const exMus = l => window.MUSCLES.filter(m => l.some(n => m.ex.includes(n)));
   const figs = (M, both) => ["p", "z"].filter(s => both || M.some(m => m.side === s)).map(s => bodySvg(s, m => M.includes(m))).join("");
   const gymMus = n => { const M = exMus([n]); return M.length ? `<div class="gmus small"><span class="gfigs">${figs(M)}</span><span>Pracuje: <b>${M.map(m => m.name.toLowerCase()).join(", ")}</b></span></div>` : ""; };
+  // Správně a špatně: vzor a stejná poloha s typickou chybou (chyby.js)
+  const formPics = n => {
+    const F = window.GYM_FORM[n], { pic: P, q = {} } = picOf(n), at = (k, d) => { const v = q[k]; return F.ok === 0 || !v ? Array.isArray(v) ? v[0] : d : Array.isArray(v) ? v[1] : v; };
+    const ok = typeof F.ok === "object" ? F.ok : { m: P.m, w: at("w", P.w), b: at("b", P.p[0]), r: at("r", P.p[1]), h: F.ok && q.h || P.h };
+    return [ok, Object.assign({}, ok, F.bad)];
+  };
+  const formSvg = (n, bad, mark, label) => { const x = formPics(n)[bad ? 1 : 0], M = window.GYM_FORM[n].mark; return `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="${esc(label)}"><path class="gm" d="${x.m}"/><path class="gw" d="${x.w}"/><circle class="gh" cx="${x.h[0]}" cy="${x.h[1]}" r="8"/><path class="gb" d="${x.b}"/><path class="gb arm" d="${x.r}"/>${mark ? `<circle class="gmk" cx="${M[0]}" cy="${M[1]}" r="${M[2]}"/>` : ""}</svg>`; };
+  const formBox = n => { const F = window.GYM_FORM[n], t = n.replace(" (sekundy)", ""); return F ? `<div class="gform"><figure>${formSvg(n, 0, 0, `${t}, správně`)}<figcaption class="ok">✓ Správně</figcaption></figure><figure>${formSvg(n, 1, 1, `${t}, chyba: ${F.err.toLowerCase()}`)}<figcaption class="no">✗ ${esc(F.err)}</figcaption></figure></div>` : ""; };
   const gymVideo = n => {
     const { video: v, q } = window.GYM_INFO[n] || {};
     return `<a class="gvid" target="_blank" rel="noopener" href="${v ? `https://www.youtube.com/watch?v=${v[0]}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(q || n + " technika cviku")}`}">▶ ${v ? "Video" : "Najít video"}<span class="muted">${v ? ` (${v[1]})` : ""}</span></a>`;
   };
   const harderBox = n => { const h = window.GYM_HARDER[n]; return h ? `<details class="harder small"><summary>⬆️ Když je to lehké</summary><ol>${h.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p>Zkoušej vždycky jen jednu změnu a zůstaň u ní, dokud nezvládneš zase celý cíl. Když se zhorší provedení nebo něco zabolí, vrať se zpátky.</p></details>` : ""; };
-  const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol><p>⚠️ ${esc(h[2])}</p></details>${harderBox(n)}` : harderBox(n); };
+  const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol>${formBox(n)}<p>⚠️ ${esc(h[2])}</p></details>${harderBox(n)}` : harderBox(n); };
   const isTime = n => /sekund/i.test(n);
   function renderGym() {
     const tr = trains();
