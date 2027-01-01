@@ -229,7 +229,7 @@ test('zdroje učiva jsou vypsané a vedou na zabezpečené adresy', async ({ pag
   await open(page);
   await page.locator('#view summary', { hasText: 'Podle čeho je učivo zkontrolované' }).click();
   const links = page.locator('#view .srcs a');
-  await expect(links).toHaveCount(33);
+  await expect(links).toHaveCount(41);
   for (const h of await links.evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))) expect(h).toMatch(/^https:\/\//);
   await expect(links.first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

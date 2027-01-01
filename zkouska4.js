@@ -360,5 +360,13 @@ window.EXAM_SRC = [
   ["Kreatin: ISSN 2017", "https://pubmed.ncbi.nlm.nih.gov/28615996/"],
   ["Kofein a výkon: ISSN 2021", "https://pubmed.ncbi.nlm.nih.gov/33388079/"],
   ["Jídlo kolem tréninku: ISSN 2017", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/"],
+  ["Pohyb a posilování: WHO 2020", "https://www.ncbi.nlm.nih.gov/books/NBK566048/"],
+  ["Podíl svalů u mužů a žen: studie 2000", "https://pubmed.ncbi.nlm.nih.gov/10904038/"],
+  ["Úbytek svalů s věkem: přehled 2012", "https://pubmed.ncbi.nlm.nih.gov/22934016/"],
+  ["Opožděná svalovice: přehled 2018", "https://pubmed.ncbi.nlm.nih.gov/30537791/"],
+  ["Bioimpedance a kardiostimulátor: studie 2019", "https://pubmed.ncbi.nlm.nih.gov/29525512/"],
+  ["Váha a menstruace: studie 2023", "https://pubmed.ncbi.nlm.nih.gov/37395124/"],
+  ["Přídatné látky: nařízení EU 1333/2008", "https://eur-lex.europa.eu/eli/reg/2008/1333"],
+  ["Bezpečná teplota drůbeže: Health Canada", "https://www.canada.ca/en/health-canada/services/meat-poultry-fish-seafood-safety/poultry-safety.html"],
   ["Standard zkoušky 69-042-N", "https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard"]
 ];
