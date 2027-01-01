@@ -6,7 +6,7 @@ const open = async (page: Page, data = {}) => { await openApp(page, data); await
 test('studium má u každého tématu poznámky a otázky se třemi různými možnostmi', async ({ page }) => {
   await openApp(page);
   const bad = await page.evaluate(() => (window as any).STUDY.flatMap((m: any) => [
-    ...(m.notes.length < 5 || m.q.length < 11 ? [m.id] : []),
+    ...(m.notes.length < 5 || m.q.length < 17 ? [m.id] : []),
     ...m.q.filter((q: any) => q.length !== 3 || new Set(q[1]).size !== 3 || !q[2]).map((q: any) => q[0])]));
   expect(bad).toEqual([]);
 });
@@ -16,15 +16,15 @@ test('kvíz tématu uloží výsledky a chyby jdou zopakovat', async ({ page }) 
   await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
   await page.locator('.llist [data-study="ziviny"]').click();
   await page.locator('[data-squiz]').click();
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 17; i++) {
     await page.locator(`[data-sans="${i ? 0 : 1}"]`).click(); // první schválně špatně
     if (!i) await expect(page.locator('#lres')).toContainText('Správně je:');
     await page.locator('[data-snext]').click();
   }
-  await expect(page.locator('#learn')).toContainText('10 z 11 správně (91 %)');
+  await expect(page.locator('#learn')).toContainText('16 z 17 správně (94 %)');
   await expect(page.locator('#learn .snotes li')).toHaveCount(1);
   await page.getByRole('button', { name: 'Zavřít' }).click();
-  await expect(page.locator('.llist [data-study="ziviny"]')).toContainText('10 / 11');
+  await expect(page.locator('.llist [data-study="ziviny"]')).toContainText('16 / 17');
   await page.locator('[data-badq]').click();
   await page.locator('[data-sans="0"]').click();
   await page.locator('[data-snext]').click();
@@ -32,7 +32,7 @@ test('kvíz tématu uloží výsledky a chyby jdou zopakovat', async ({ page }) 
   await expect(page.locator('.llist [data-study="ziviny"]')).toContainText('umím');
   await expect(page.locator('[data-badq]')).toHaveCount(0);
   await page.reload();
-  expect(Object.values((await stored(page)).study)).toEqual(Array(11).fill(1));
+  expect(Object.values((await stored(page)).study)).toEqual(Array(17).fill(1));
 });
 
 test('zkouška nanečisto má 24 otázek ze všech témat a pamatuje si nejlepší výsledek', async ({ page }) => {
@@ -70,14 +70,14 @@ test('témata do hloubky mají výklad, kvíz a nikde se neopakuje otázka', asy
   const r = await page.evaluate(() => {
     const S = (window as any).STUDY, D = S.filter((m: any) => m.deep), q = S.flatMap((m: any) => m.q.map((x: any) => x[0]));
     return { n: D.length, ids: new Set(S.map((m: any) => m.id)).size, dup: q.filter((x: string, i: number) => q.indexOf(x) !== i),
-      short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 14 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
+      short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 20 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
   });
   expect(r).toEqual({ n: 16, ids: 28, dup: [], short: [] });
   await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
   await page.locator('.llist [data-study="streva"]').click();
   await expect(page.locator('#learn .smore h4')).toHaveCount(6);
   await page.locator('#learn [data-squiz]').click();
-  await expect(page.locator('#learn')).toContainText('otázka 1 z 14');
+  await expect(page.locator('#learn')).toContainText('otázka 1 z 20');
 });
 
 test('slovníček je podle abecedy a vejde se na mobil', async ({ page }) => {
@@ -102,4 +102,10 @@ test('stránka Výživa je krátká, skupiny zůstanou otevřené a tlačítko v
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await expect(page.locator('[data-ltopic="s-hloubka"] [data-study="streva"]')).toBeVisible();
   await expect(page.locator('[data-ltopic="s-zaklad"]')).not.toHaveAttribute('open', '');
+});
+
+test('nové otázky jsou až za staršími, uložené výsledky tak dál sedí', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => { const at = (id: string, i: number) => (window as any).STUDY.find((m: any) => m.id === id).q[i][0]; return [at('ziviny', 10), at('ziviny', 11), at('senior', 13), at('senior', 14)]; });
+  expect(r).toEqual(['Kterým tukům se vyhnout co nejvíc?', 'Kolik kcal je 1 000 kJ?', 'Proč je riziková sůl s draslíkem?', 'Co je sarkopenická obezita?']);
 });
