@@ -1315,3 +1315,19 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .gform .no { color: var(--warn); }
 .gform.one .gpic { flex: none; width: min(100%, 260px); margin: 0 auto; }
 .gpic .gmk { fill: none; stroke: var(--warn); stroke-width: 3; }
+.dfig { height: 310px; max-width: 100%; }
+.dfig path { stroke-linecap: round; stroke-linejoin: round; }
+.dfig .db { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.dfig .ds { fill: var(--green-line); stroke: var(--bg); stroke-width: 1.5; }
+.dfig .dc { fill: none; stroke: var(--bg); }
+.dfig .dt { fill: none; stroke: var(--green-line); }
+.dfig .ds.on { fill: var(--green); }
+.dfig .dt.on { stroke: var(--green); }
+.dfig .ds.no { fill: var(--accent); }
+.dfig .dt.no { stroke: var(--accent); }
+.dfig [data-digest], .dfig [data-dgpick] { cursor: pointer; }
+.dfig .ds:focus-visible { outline: 0; stroke: var(--text); stroke-width: 2.5; }
+.dfig .dt:focus-visible { outline: 0; stroke: var(--text); }
+.mhead .dfig { height: 230px; flex: 0 0 120px; }
+.mgame .dfig { height: 340px; }
+@media (max-height: 760px) { .mgame .dfig { height: 270px; } }

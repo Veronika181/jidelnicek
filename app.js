@@ -1472,7 +1472,7 @@
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🌀 Válec s časovačem", "roller masáž uvolnění lýtka záda", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek ramena ruce činky", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
-    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🍽️ Trávicí soustava", "orgány žaludek střevo játra žlučník slinivka dvanáctník vstřebávání trávení", "learn", "#digest", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
@@ -1566,7 +1566,7 @@
       ${S.study.exam ? `<p class="small">Nejlepší zkouška nanečisto: <b>${S.study.exam} %</b>${S.study.exam >= 80 ? " ✓" : ", potřebuješ 80 %"}</p>` : ""}
       ${next ? `<button type="button" class="btn sec wide" data-study="${next.id}">▶ ${studyDone(next) ? "Pokračovat" : "Další téma"}: ${esc(next.name)}</button>` : ""}
       ${grp("zaklad", "Základ ke zkoušce", M.filter(m => !m.deep))}${grp("hloubka", "Do hloubky", M.filter(m => m.deep))}</div>
-      <div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
+      ${digestCard()}<div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
         <button type="button" class="btn sec wide" data-math style="margin-top:8px">⚡ Rychlé počty</button>
         <button type="button" class="btn sec wide" data-labels style="margin-top:8px">🏷️ Přečti etiketu${S.study.label ? ` (nejlíp ${S.study.label} z 10)` : ""}</button>
@@ -1702,7 +1702,7 @@
   const nbUnits = s => s.replace(/(\d) (?=(?:%|g|kg|mg|µg|kcal|ml|l|cm|°C|\d{3})(?![\wá-ž]))/g, "$1\u00a0"); // číslo a jednotka zůstanou na jednom řádku
   function showCriterion(id) {
     const e = examW(id), n = poolOf(e).length;
-    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${id === "z3a" ? `<button type="button" class="btn sec wide" data-pg="all">🧍 Poznej držení těla na obrázku</button>` : ""}${moreHTML(e)}
+    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${id === "z3a" ? `<button type="button" class="btn sec wide" data-pg="all">🧍 Poznej držení těla na obrázku</button>` : ""}${id === "z2b" ? `<button type="button" class="btn sec wide" data-dg="all">🍽️ Poznej orgán na obrázku</button>` : ""}${moreHTML(e)}
       ${playBtn("w:" + id)}<button type="button" class="btn wide" data-equiz="${id}">Vyzkoušet se (${n} otázek)</button><p class="small muted">Umíš ${okIn(e)} z ${n}. Hotovo je od ${Math.ceil(n * .8)}.</p></div>`);
   }
   function showOral(id) {
@@ -2026,6 +2026,61 @@
     PG.a = q.opt[+d.pgpick]; const ok = PG.a === q.good; if (ok) PG.ok++; else PG.bad.push(q);
     S.study[q.k] = ok ? 1 : 0; save(); drawPg(); const n = $('[data-pg="next"]'); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
   });
+  // ---------- trávicí soustava: obrázek, karty orgánů a hra ----------
+  // on = zelený orgán, no = špatný tip, tap = jde na orgány ťukat
+  const DBODY = "M98 8C112 8 118 19 117 32C116 46 110 56 110 62Q110 72 128 78Q164 84 170 112L172 300H24L26 112Q32 84 68 78Q86 72 86 62C86 56 80 46 79 32C78 19 84 8 98 8Z", DORD = ["jicen", "tluste", "konecnik", "kycelnik", "lacnik", "slinivka", "dvanactnik", "zaludek", "zlucnik", "jatra", "usta"];
+  const digOf = id => window.DIGEST.find(x => x.id === id), digKeys = () => [...window.DIGEST.map(x => "trav." + x.id), ...window.DIGEST_Q.map((_, i) => "trav.q" + i)], digKnown = () => digKeys().filter(k => S.study[k]).length;
+  const digSvg = ({ on, no, tap, pick }) => `<svg class="dfig" viewBox="20 4 156 296" ${pick ? `role="group" aria-label="Trávicí soustava"` : `aria-hidden="true"`}><path class="db" d="${DBODY}"/>${DORD.map(id => { const x = digOf(id), c = id === on ? " on" : id === no ? " no" : ""; return `${x.w ? `<path class="dc" d="${x.d}" stroke-width="${x.w + 3}"/>` : ""}<path class="${x.w ? "dt" : "ds"}${c}" d="${x.d}"${x.w ? ` stroke-width="${x.w}"` : ""}${tap ? ` data-digest="${id}"` : pick ? ` role="button" tabindex="0" aria-label="${esc(x.where)}" data-dgpick="${id}"` : ""}/>`; }).join("")}</svg>`;
+  function digestCard() {
+    return `<div class="card" id="digest"><h2>🍽️ Trávicí soustava</h2><p class="small muted">Klepni na orgán a uvidíš, co se v něm tráví a co se vstřebává.</p><div class="mfig"><figure>${digSvg({ tap: 1 })}<figcaption class="small muted">pohled zepředu, pravá strana těla je vlevo</figcaption></figure></div>
+      <button type="button" class="btn wide" data-dg="all">🎯 Poznej orgán (${digKnown()} / ${digKeys().length})</button>
+      <button type="button" class="btn sec wide" data-digest="usta">▶ Projít cestu jídla</button>
+      <details class="howto" data-ltopic="organy"${openTopics.has("organy") ? " open" : ""}><summary>Seznam orgánů</summary><ul class="llist">${window.DIGEST.map(x => `<li><button type="button" data-digest="${x.id}"><span aria-hidden="true">${x.aid ? "➕" : "⬇️"}</span><span>${esc(x.name)}</span><span class="small muted" lang="la">${esc(x.la)}</span></button></li>`).join("")}</ul><p class="small muted">⬇️ jídlo tudy prochází, ➕ pomocná žláza</p></details></div>`;
+  }
+  function showDigest(id) {
+    const D = window.DIGEST, i = D.findIndex(x => x.id === id), x = D[i], p = D[i - 1], n = D[i + 1];
+    openLearn(`<div id="learn"><p class="small muted">${i + 1} z ${D.length} · ${x.aid ? "pomocná žláza, jídlo jí neprochází" : "jídlo tudy prochází"}</p><div class="mhead">${digSvg({ on: id })}<div><h2 tabindex="-1">${esc(x.name)}</h2><p class="small muted">${x.lat === x.name.toLowerCase() ? "" : `${esc(x.lat)}<br>`}<i lang="la">${esc(x.la)}</i></p><p class="small">${esc(x.where)}</p></div></div>
+      <p>${nbUnits(esc(x.does))}</p><p><b>Co se tráví:</b> ${nbUnits(esc(x.dig))}</p><p><b>Co se vstřebává:</b> ${nbUnits(esc(x.abs))}</p><p class="note">${nbUnits(esc(x.tip))}</p>
+      <div class="row between">${p ? `<button type="button" class="btn sec" data-digest="${p.id}">← ${esc(p.name)}</button>` : "<span></span>"}${n ? `<button type="button" class="btn" data-digest="${n.id}">${esc(n.name)} →</button>` : `<button type="button" class="btn" data-dg="all">🎯 Poznej orgán</button>`}</div></div>`);
+  }
+  // V kole je 6 orgánů k pojmenování a 6 otázek, na které se odpovídá ťuknutím do obrázku. Nejdřív to, co neumí.
+  let DG = null;
+  function dgStart(keys) {
+    const un = (a, b) => (S.study[a] ? 1 : 0) - (S.study[b] ? 1 : 0), all = digKeys(), six = q => shuffle(all.filter(k => /q\d+$/.test(k) === q)).sort(un).slice(0, 6), names = six(false), qs = six(true);
+    DG = { i: 0, ok: 0, bad: [], l: (keys ? shuffle(keys) : names.flatMap((k, i) => [k, qs[i]])).map(k => {
+      const v = k.slice(5), Q = /^q\d+$/.test(v) && window.DIGEST_Q[+v.slice(1)]; if (Q) return { k, id: Q[0], ask: Q[1], why: Q[2] };
+      return { k, id: v, ask: "Který orgán je zelený?", opt: shuffle([v, ...shuffle(window.DIGEST.map(x => x.id).filter(x => x !== v)).slice(0, 3)]) };
+    }) };
+    drawDg();
+  }
+  function drawDg() {
+    const q = DG.l[DG.i], a = DG.a;
+    if (!q) {
+      openLearn(`<div id="learn" class="mgame"><h2 tabindex="-1">${DG.bad.length ? `${DG.ok} z ${DG.l.length} správně` : "🎉 Všechno správně"}</h2><p>Z trávicí soustavy umíš ${digKnown()} z ${digKeys().length}.</p>
+        ${DG.bad.length ? `<h3 class="pickh">Tohle si ještě projdi</h3><ul class="llist">${[...new Set(DG.bad.map(b => b.id))].map(id => `<li><button type="button" data-digest="${id}"><span aria-hidden="true">🔁</span><span>${esc(digOf(id).name)}</span><span class="small muted" lang="la">${esc(digOf(id).la)}</span></button></li>`).join("")}</ul><button type="button" class="btn wide" data-dg="bad">Zopakovat chyby (${DG.bad.length})</button>` : ""}
+        <button type="button" class="btn sec wide" data-dg="all">Nové kolo</button></div>`);
+      return renderLearn();
+    }
+    const x = digOf(q.id), good = a === q.id;
+    openLearn(`<div id="learn" class="mgame"><p class="small muted">Trávicí soustava · ${DG.i + 1} z ${DG.l.length}</p><div class="lbar"><i style="width:${pct(DG.i, DG.l.length)}%"></i></div><h2 tabindex="-1">${esc(q.ask)}</h2>${q.opt || a ? "" : `<p class="small muted">Ťukni na orgán v obrázku.</p>`}
+      <div class="mfig"><figure>${digSvg(a ? { on: q.id, no: a } : q.opt ? { on: q.id } : { pick: 1 })}</figure></div>
+      ${q.opt ? `<div class="mgopt">${q.opt.map(id => `<button type="button" class="btn sec${a ? id === q.id ? " ok" : id === a ? " no" : "" : ""}" data-dgpick="${id}"${a ? " disabled" : ""}>${a && id === q.id ? "✓ " : a && id === a ? "✗ " : ""}${esc(digOf(id).name)}</button>`).join("")}</div>` : ""}
+      ${a ? `<div class="note" role="status"><b>${good ? `✓ Správně, ${esc(x.name.toLowerCase())}.` : `✗ Správně je ${esc(x.name.toLowerCase())}${q.opt ? "" : `, tohle byl orgán: ${esc(digOf(a).name.toLowerCase())}`}.`}</b> <span class="small">${esc(q.why || `${x.where} ${x.does}`)}</span></div><button type="button" class="btn wide" data-dg="next">${DG.i < DG.l.length - 1 ? "Další →" : "Výsledek"}</button>` : ""}</div>`);
+  }
+  function dgPick(id) {
+    const q = DG && DG.l[DG.i]; if (!q || DG.a || !id) return;
+    DG.a = id; const ok = id === q.id; if (ok) DG.ok++; else DG.bad.push(q);
+    S.study[q.k] = ok ? 1 : 0; save(); drawDg(); const n = $('[data-dg="next"]'); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-dg], [data-dgpick], [data-digest]"), d = b && b.dataset;
+    if (d && d.dg) { if (d.dg !== "next") return dgStart(d.dg === "bad" ? DG.bad.map(x => x.k) : null); DG.i++; DG.a = ""; return drawDg(); }
+    if (d) return d.digest ? showDigest(d.digest) : dgPick(d.dgpick);
+    // ťuknutí kousek vedle platí pro nejbližší orgán
+    const f = e.target.closest && e.target.closest("svg.dfig"); if (!f || !f.querySelector("[data-dgpick], [data-digest]")) return;
+    for (let r = 3; r <= 15; r += 3) for (let k = 0; k < 8; k++) { const t = document.elementFromPoint(e.clientX + r * Math.cos(k * Math.PI / 4), e.clientY + r * Math.sin(k * Math.PI / 4)), h = t && f.contains(t) && t.dataset; if (h && h.dgpick) return dgPick(h.dgpick); if (h && h.digest) return showDigest(h.digest); }
+  });
+  document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("path[data-dgpick]")) { e.preventDefault(); dgPick(e.target.dataset.dgpick); } });
   function musclesHTML() {
     const n = muscleWeek(), M = window.MUSCLES, miss = M.filter(m => !n[m.id]), any = miss.length < M.length, ok = studyDone(window.MUSCLE_QUIZ), all = window.MUSCLE_QUIZ.q.length;
     return `<div class="card"><h2>💪 Svalové partie</h2><p class="small muted">Klepni na sval. Zelené jsi procvičila za posledních 7 dní.</p>

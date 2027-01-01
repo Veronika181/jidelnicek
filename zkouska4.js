@@ -368,5 +368,7 @@ window.EXAM_SRC = [
   ["Váha a menstruace: studie 2023", "https://pubmed.ncbi.nlm.nih.gov/37395124/"],
   ["Přídatné látky: nařízení EU 1333/2008", "https://eur-lex.europa.eu/eli/reg/2008/1333"],
   ["Bezpečná teplota drůbeže: Health Canada", "https://www.canada.ca/en/health-canada/services/meat-poultry-fish-seafood-safety/poultry-safety.html"],
+  ["Trávicí orgány: Masarykova univerzita", "https://is.muni.cz/el/fsps/jaro2023/bk4442/136429705/2._Funkce_organu_traviciho_traktu_bp4442-bk4442.pdf"],
+  ["Jak funguje trávení: NIDDK", "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"],
   ["Standard zkoušky 69-042-N", "https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard"]
 ];
