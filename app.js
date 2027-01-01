@@ -1917,8 +1917,8 @@
   let MG = null;
   const mgOf = id => window.MUSCLES.find(m => m.id === id), mgKnown = () => window.MUSCLES.filter(m => S.study["poznej." + m.id]).length;
   function mgStart(ids) {
-    // cvik jen na jeden sval, který se v názvu neprozradí
-    const exOf = id => mgOf(id).ex.filter(n => window.MUSCLES.filter(m => m.ex.includes(n)).length === 1 && picOf(n) && !mgOf(id).name.toLowerCase().split(" ").some(w => w.length > 3 && n.toLowerCase().includes(w.slice(0, 4))));
+    // cvik jen na jeden sval a bez názvu svalu, ať otázka odpověď neprozradí ani neplete
+    const exOf = id => mgOf(id).ex.filter(n => window.MUSCLES.filter(m => m.ex.includes(n)).length === 1 && picOf(n) && !/hrud|ramen|bicep|tricep|břich|steh|zadek|lýtk/i.test(n));
     const kinds = shuffle(["find", "name", "lat"]), l = shuffle(ids || window.MUSCLES.map(m => m.id)).sort((a, b) => (S.study["poznej." + a] ? 1 : 0) - (S.study["poznej." + b] ? 1 : 0));
     const exs = shuffle(l.filter(id => exOf(id).length)).slice(0, 3);
     MG = { i: 0, ok: 0, bad: [], l: l.map((id, i) => {
@@ -1939,7 +1939,7 @@
     const m = mgOf(q.id), good = a === q.id, lat = q.k === "lat";
     const fig = s => { const t = bodySvg(s, x => a ? x.id === q.id : q.k !== "find" && x.id === q.id); return q.k === "find" && !a ? t.replace(' aria-hidden="true"', "").replace(/<path class="mu" d="([^"]+)"\/>/g, (_, d) => { const x = window.MUSCLES.find(y => MUSCLE_SHAPES[y.id] === d); return `<path class="mu" role="button" tabindex="0" aria-label="${esc(x.where)}" data-mgpick="${x.id}" d="${d}"/>`; }) : a && !good ? t.replace(`class="mu" d="${MUSCLE_SHAPES[a]}"`, `class="mu no" d="${MUSCLE_SHAPES[a]}"`) : t; };
     const figs2 = `<div class="mfig">${(q.k === "find" ? ["p", "z"] : [m.side]).map(s => `<figure>${fig(s)}<figcaption class="small muted">${s === "p" ? "zepředu" : "zezadu"}</figcaption></figure>`).join("")}</div>`;
-    const ask = { find: `Ťukni na: ${m.name}`, name: "Který sval je zelený?", lat: "Jak se zelený sval jmenuje odborně?", ex: `Co hlavně procvičí ${q.n}?` }[q.k];
+    const ask = { find: `Ťukni na: ${m.name}`, name: "Který sval je zelený?", lat: "Jak se zelený sval jmenuje odborně?", ex: `Co hlavně procvičí ${q.n.replace(" (sekundy)", "")}?` }[q.k];
     openLearn(`<div id="learn" class="mgame"><p class="small muted">Poznej sval · ${MG.i + 1} z ${MG.l.length}</p><div class="lbar"><i style="width:${pct(MG.i, MG.l.length)}%"></i></div><h2 tabindex="-1">${esc(ask)}</h2>
       ${q.k === "ex" && !a ? `<div class="gtop">${gymPic(q.n, "auto")}</div>` : figs2}
       ${q.opt.length ? `<div class="mgopt">${q.opt.map(id => `<button type="button" class="btn sec${a ? id === q.id ? " ok" : id === a ? " no" : "" : ""}" data-mgpick="${id}"${a ? " disabled" : ""}>${a && id === q.id ? "✓ " : a && id === a ? "✗ " : ""}${esc(lat ? Cap(mgOf(id).lat) : mgOf(id).name)}</button>`).join("")}</div>` : ""}

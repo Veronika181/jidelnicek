@@ -7,7 +7,7 @@ const open = async (page: Page, data = {}) => { await openApp(page, data); await
 const answer = (page: Page) => page.evaluate(() => {
   const w = window as any, h = document.querySelector('.mgame h2')!.textContent!, M = w.MUSCLES;
   if (h.startsWith('Ťukni na: ')) return M.find((m: any) => m.name === h.slice(10)).id;
-  if (h.startsWith('Co hlavně procvičí ')) return M.find((m: any) => m.ex.includes(h.slice(19, -1))).id;
+  if (h.startsWith('Co hlavně procvičí ')) return M.find((m: any) => m.ex.some((n: string) => n.replace(' (sekundy)', '') === h.slice(19, -1))).id;
   const d = document.querySelector('.mgame .mu.on')!.getAttribute('d'), svg = document.createElement('div');
   const all = [...document.querySelectorAll('.mgame .mu')].map(x => x.getAttribute('d')), side = document.querySelector('.mgame figcaption')!.textContent === 'zepředu' ? 'p' : 'z';
   return M.filter((m: any) => m.side === side)[all.indexOf(d)].id;
@@ -51,7 +51,8 @@ test('chybu opraví, sval nabídne k procvičení a pustí jen chyby', async ({ 
 
 test('ťuknutí těsně vedle úzkého svalu se počítá', async ({ page }) => {
   await open(page);
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 60; i++) {
+    if (await page.locator('[data-mg="all"]:visible').count() && !await page.locator('.mgame h2', { hasText: '?' }).count() && !await page.locator('path[data-mgpick]').count()) await page.locator('.mgame [data-mg="all"]').click();
     const id = await answer(page), p = page.locator(`path[data-mgpick="${id}"]`);
     if (!await p.count()) { await pick(page, id); await page.locator('[data-mg="next"]').click(); continue; }
     const at = await p.evaluate(el => { // bod kousek za krajem svalu, kde je holé tělo nebo pozadí obrázku
