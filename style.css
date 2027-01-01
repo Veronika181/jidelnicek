@@ -1262,3 +1262,24 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .sunlist .btn { margin: 8px 0 0 36px; }
 .sunlist .done b { color: var(--muted); text-decoration: line-through; }
 .sunlist .done .small { display: none; }
+
+/* pohyb na obrázku cviku a svaly, které pracují */
+.gplay { position: relative; flex: 0 0 132px; width: 132px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.gplay .gpic { display: block; width: 100%; }
+.gpl { position: absolute; left: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--green); }
+.gpl::after { content: ""; position: absolute; left: 8px; top: 6px; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: var(--card); }
+.gplay[aria-pressed="true"] .gpl { opacity: .45; }
+.gplay[aria-pressed="true"] .gpl::after { left: 7px; top: 7px; width: 2px; height: 8px; border: solid var(--card); border-width: 0 3px; }
+.gplay[aria-pressed="true"] .ga { display: none; }
+.mex .gplay { flex: 0 0 110px; width: 110px; align-self: flex-start; }
+.gmus { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; }
+.gfigs { display: inline-flex; gap: 2px; flex: none; }
+.gfigs .mbody { height: 64px; width: 27px; }
+.gfig2 { display: flex; justify-content: center; gap: 24px; margin-top: 10px; }
+.gfig2 .mbody { height: 170px; width: 72px; }
+.gtop { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 8px; }
+.gtop .gplay, #guide .gtop > .gpic { flex: 0 1 190px; width: 190px; margin: 0; }
+#guide .gtop .gplay .gpic { width: 100%; margin: 0; }
+.gtop .gmus { flex: 0 1 120px; flex-direction: column; text-align: center; gap: 4px; }
+.gtop .gfigs .mbody { height: 84px; width: 36px; }
+.gtop.mini .gplay, #guide .gtop.mini > .gpic { flex-basis: 125px; width: 125px; }

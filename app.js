@@ -1923,7 +1923,7 @@
   }
   function showMuscle(id) {
     const m = window.MUSCLES.find(x => x.id === id), home = m.ex.filter(n => window.GYM_HOME.includes(n)), gym = m.ex.filter(n => !home.includes(n));
-    const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
+    const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n, 1)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
     openLearn(`<div id="learn"><svg width="0" height="0" class="mdefs" aria-hidden="true"><defs><marker id="garr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg>
       <div class="mhead">${bodySvg(m.side, x => x.id === id)}<div><h2 tabindex="-1">${esc(m.name)}</h2><p class="small muted">${esc(m.lat)}</p><p class="small"><b>Kde:</b> ${esc(m.where)}</p><p class="small"><b>Co dělá:</b> ${esc(m.does)}</p></div></div>
       <p class="note">⚠️ <b>Častá chyba:</b> ${esc(m.err)}</p><p class="small">🧘 <b>Protažení po tréninku:</b> ${esc(m.stretch)}</p>
@@ -4816,7 +4816,7 @@ Prázdné = vrátit původní odhad.`, per);
     const nav = `<button type="button" class="btn${full ? "" : " sec"}" data-gw="${last ? "save" : "next"}">${last ? "✓ Uložit trénink" : "Další cvik →"}</button>`;
     $("#modalBody").innerHTML = `<div id="guide"><div class="row between small muted"><span>${esc(planName(GW.plan))}${GW.short ? ", zkrácený" : ""}</span><span>Cvik ${GW.i + 1} z ${GW.ex.length}</span></div>
       <div class="bar"><i style="width:${pct(GW.i + s / SETS, GW.ex.length)}%"></i></div>
-      <h2>${esc(n)}</h2>${gymPic(n)}
+      <h2>${esc(n)}</h2><div class="gtop${GW.rest || gwHold ? " mini" : ""}">${gymPic(n, "auto")}${GW.rest || gwHold ? "" : gymMus(n)}</div>
       <div class="gtip small">🎯 ${esc(loadTip(n, lastRec(n)))}</div>
       <div class="gwsets">${[...Array(Math.max(SETS, s))].map((_, k) => `<span class="${k < s ? "done" : k === s ? "cur" : ""}">${k < s ? `✓ ${x.reps[k]} ${unit}` : `${k + 1}. série`}</span>`).join("")}</div>
       ${gwHold ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(gwHold))}</b><span>Drž! Dýchej.</span><button type="button" class="chip" data-gw="unhold">Zastavit</button></div>`
@@ -5101,6 +5101,7 @@ Prázdné = vrátit původní odhad.`, per);
   function bodyCheck(list) {
     const on = new Set(list.flatMap(n => window.GYM_BODY[n] || [])), all = Object.keys(window.GYM_PARTS), miss = all.filter(p => !on.has(p)), own = list.some(n => !window.GYM_BODY[n]);
     return `<div class="gbody"><b class="small">${miss.length ? "Tenhle trénink procvičí" : "💪 Procvičíš celé tělo"}</b><div class="gparts">${all.map(p => on.has(p) ? `<span class="gpart">✓ ${p}</span>` : `<button type="button" class="gpart miss" data-gadd="${window.GYM_PARTS[p]}">+ ${p}</button>`).join("")}</div>
+      ${(M => M.length ? `<div class="gfig2" role="img" aria-label="Svaly v tréninku: ${M.map(m => m.name.toLowerCase()).join(", ")}">${figs(M, true)}</div>` : "")(exMus(list))}
       ${miss.length ? `<p class="small muted">Chybí: ${miss.join(", ").toLowerCase()}. Klepni a vyber cvik.${own ? " Vlastní cviky se tu nepočítají." : ""}</p>` : ""}</div>`;
   }
   function openPicker(at, first) {
@@ -5504,11 +5505,27 @@ Prázdné = vrátit původní odhad.`, per);
     if (a === "skip" || a === "resume") beltSay();
   });
   $("#modal").addEventListener("close", () => { clearInterval(runTick); if ($("#runner")) { beltHush(); $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); else if (S.tab === "plan") { render(); const b = $(".belt-tile"); if (b) b.focus({ preventScroll: true }); } } });
-  const gymPic = n => {
+  // Obrázek cviku. play: 1 = pohyb se spustí klepnutím, "auto" = hýbe se sám (trénink krok za krokem). Druhé polohy jsou v pohyb.js.
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gymPic = (n, play) => {
     const g = window.GYM_INFO[n]; if (!g) return "";
-    const { m, w, p, h, a } = g.pic;
-    return `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="Obrázek: ${esc(n)}"><path class="gm" d="${m}"/><path class="gw" d="${w}"/><circle class="gh" cx="${h[0]}" cy="${h[1]}" r="8"/><path class="gb" d="${p[0]}"/><path class="gb arm" d="${p[1]}"/>${a ? `<path class="ga" d="${a}" marker-end="url(#garr)"/>` : ""}</svg>`;
+    const { m, w, p, h, a } = g.pic, q = window.GYM_MOVE[n], move = play && q, auto = play === "auto" && !gwStill && !calm();
+    const first = (k, d) => q && Array.isArray(q[k]) ? q[k][0] : d;
+    const an = (at, x, y) => `<animate attributeName="${at}" values="${x};${x};${y};${y};${x}" keyTimes="0;.12;.45;.6;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .4 1;0 0 1 1;.4 0 .4 1" dur="3.2s" begin="${auto ? "0s" : "indefinite"}" repeatCount="indefinite"/>`;
+    const path = (cls, k, d) => { const x = first(k, d), y = q && q[k] && (Array.isArray(q[k]) ? q[k][1] : q[k]); return `<path class="${cls}" d="${x}"${move && y ? `>${an("d", x, y)}</path>` : "/>"}`; };
+    const pic = `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="Obrázek: ${esc(n)}">${path("gm", "m", m)}${path("gw", "w", w)}<circle class="gh" cx="${h[0]}" cy="${h[1]}" r="8"${move && q.h ? `>${an("cx", h[0], q.h[0])}${an("cy", h[1], q.h[1])}</circle>` : "/>"}${path("gb", "b", p[0])}${path("gb arm", "r", p[1])}${a ? `<path class="ga" d="${a}" marker-end="url(#garr)"/>` : ""}</svg>`;
+    return move ? `<button type="button" class="gplay" data-gplay${play === "auto" ? "=\"auto\"" : ""} aria-pressed="${auto}" aria-label="Pohyb: ${esc(n)}">${pic}<span class="gpl" aria-hidden="true"></span></button>` : pic;
   };
+  let gwStill = false; // v tréninku krok za krokem si pohyb vypnula
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-gplay]"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); if (b.dataset.gplay === "auto") gwStill = !on;
+    b.querySelectorAll("animate").forEach(x => { try { x[on ? "beginElement" : "endElement"](); } catch (err) { /* starý prohlížeč: zůstane obrázek */ } });
+  });
+  // Malá postava se svaly, které cvik používá
+  const exMus = l => window.MUSCLES.filter(m => l.some(n => m.ex.includes(n)));
+  const figs = (M, both) => ["p", "z"].filter(s => both || M.some(m => m.side === s)).map(s => bodySvg(s, m => M.includes(m))).join("");
+  const gymMus = n => { const M = exMus([n]); return M.length ? `<div class="gmus small"><span class="gfigs">${figs(M)}</span><span>Pracuje: <b>${M.map(m => m.name.toLowerCase()).join(", ")}</b></span></div>` : ""; };
   const gymVideo = n => {
     const { video: v, q } = window.GYM_INFO[n] || {};
     return `<a class="gvid" target="_blank" rel="noopener" href="${v ? `https://www.youtube.com/watch?v=${v[0]}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(q || n + " technika cviku")}`}">▶ ${v ? "Video" : "Najít video"}<span class="muted">${v ? ` (${v[1]})` : ""}</span></a>`;
@@ -5558,7 +5575,7 @@ Prázdné = vrátit původní odhad.`, per);
         <div class="gymlist">${todayEx(key).map(({ n, was }, i) => {
           if (!n) return `<div class="gx gskip"><div class="gn"><b>${esc(was)}</b><div class="small">🩹 Dnes vynech, zatěžuje bolavé místo.</div></div></div>`;
           const L = lastOf(n), t = isTime(n);
-          return `<div class="gx">${gymPic(n)}<div class="gn"><b>${esc(n)}</b>${n === was ? "" : `<div class="small painsub">🩹 Dnes místo: ${esc(was)}</div>`}<div class="small muted">${L ? `minule ${t || noKg(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""}${L.e.f ? `, ${feelName(L.e.f)}` : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
+          return `<div class="gx">${gymPic(n, 1)}<div class="gn"><b>${esc(n)}</b>${n === was ? "" : `<div class="small painsub">🩹 Dnes místo: ${esc(was)}</div>`}<div class="small muted">${L ? `minule ${t || noKg(n) ? "" : r1(L.e.kg) + " kg · "}${L.e.reps.join(" / ")}${t ? " s" : ""}${L.e.f ? `, ${feelName(L.e.f)}` : ""} (${fmtDM(tOf(L.w.date))})` : "zatím bez záznamu"}</div>${gymVideo(n)}</div>${gymMus(n)}${window.GYM_INFO[n] ? `<div class="gfind small">🔎 ${esc(window.GYM_INFO[n].find)}</div>` : ""}
             <div class="gin gset">${t || noKg(n) ? "" : `<input type="number" step="0.5" min="0" inputmode="decimal" data-gkg="${i}" placeholder="${L ? r1(light ? lightSug(n, L).kg : L.e.kg) : /1,5 kg/.test(n) ? "1,5" : "kg"}" aria-label="Váha kg"><span class="small muted">kg</span>`}
             ${nSets.map(s => `<input type="number" min="0" inputmode="numeric" data-grep="${i}.${s}" placeholder="${L && light ? lightSug(n, L).reps : L && L.e.reps.length ? L.e.reps[Math.min(s, L.e.reps.length - 1)] : t ? "30" : goalReps(n).max}" aria-label="${s + 1}. série">`).join("")}<span class="small muted">${t ? "s" : "opak."}</span></div>${S.gymNotes[n] ? `<div class="gfind small gnote">⚙️ ${esc(S.gymNotes[n])}</div>` : ""}<label class="gfl small">Jak těžké to bylo? <select class="inp" data-gfeel="${i}"><option value="">nevyplněno</option>${FEEL.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label><div class="gtip small">🎯 ${esc(loadTip(n, L))}</div>${howTo(n)}
             <div class="gedit">${n === was ? `<button type="button" class="chip" data-gswap="${i}">🔄 Vyměnit</button>` : ""}<button type="button" class="chip" data-gnote="${esc(n)}" aria-label="${isBand(n) ? "Která guma" : "Nastavení stroje"}: ${esc(n)}">⚙️ ${isBand(n) ? "Guma" : "Nastavení"}</button>${gymEdit ? `<button type="button" class="chip" data-gmove="${i}.-1" aria-label="Posunout nahoru: ${esc(n)}"${i ? "" : " disabled"}>↑</button><button type="button" class="chip" data-gmove="${i}.1" aria-label="Posunout dolů: ${esc(n)}"${i < tr[key].length - 1 ? "" : " disabled"}>↓</button><button type="button" class="chip" data-gout="${i}" aria-label="Odebrat: ${esc(n)}"${tr[sel].length > 1 ? "" : " disabled"}>✕ Odebrat</button>` : ""}</div></div>`;
