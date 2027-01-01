@@ -284,10 +284,10 @@ test('datum zkoušky přepočítá tempo a zůstane uložené', async ({ page })
 test('správná odpověď v testu nejde poznat podle délky a nejtěžší body mají dost otázek', async ({ page }) => {
   await openApp(page);
   const r = await page.evaluate(() => {
-    const E = (window as any).EXAM, q = E.flatMap((e: any) => e.q);
+    const E = (window as any).EXAM, q = [...E, ...(window as any).STUDY, (window as any).MUSCLE_QUIZ].flatMap((e: any) => e.q);
     const long = q.filter((x: any) => x[1][0].length > 1.35 * Math.max(x[1][1].length, x[1][2].length));
     return { podil: long.length / q.length, malo: E.filter((e: any) => e.test >= 6 && e.q.length + e.old.length < 28).map((e: any) => e.id), dvakrat: E.filter((e: any) => new Set(e.q.map((x: any) => x[0])).size !== e.q.length).map((e: any) => e.id) };
   });
-  expect(r.podil).toBeLessThan(0.08);
+  expect(r.podil).toBeLessThan(0.05);
   expect(r.malo).toEqual([]); expect(r.dvakrat).toEqual([]);
 });

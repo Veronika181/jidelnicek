@@ -94,3 +94,31 @@
     if (MORE_Q[e.id]) e.q.push(...MORE_Q[e.id]);
   }
 }
+// Zbytek témat Výživy a kvízu o svalech: špatné možnosti podobně dlouhé jako správná.
+{
+  const WRONG = {
+    vitaminy: { 0: ["B1, B6, C", "C, B12, K"], 2: ["B2", "K1"], 3: ["Lámavost nehtů a vlasů", "Šeroslepost a suché oči"], 10: ["C (askorbová)", "B1 (thiamin)"] },
+    vypocty: { 6: ["Trávení jídla", "Plánované cvičení"], 16: ["Výška postavy", "Věk klienta"] },
+    smery: { 8: ["Tvaroh, vejce, tvrdé sýry", "Rýži, olivový olej a ovoce"] },
+    nemoci: { 11: ["45 až 50 g", "1 až 2 g"] },
+    vitkarty: { 6: ["Krvácení dásní", "Měknutí kostí"] },
+    minkarty: { 4: ["Studentovi, který málo solí", "Běžkyni, která se hodně potí"], 12: ["Osolení po uvaření", "Zmrazení za syrova"], 13: ["Podle nehtů máte nedostatek vápníku.", "Podle bolesti zad máte osteoporózu."] },
+    streva: { 9: ["Člověk, který nejí žádné maso", "Sportovec před závodem"], 10: ["Dva dny vůbec nejíst", "Pít neředěnou colu"], 13: ["Přesnou diagnózu nemoci střev", "Kolik kalorií máš denně sníst"] },
+    obezita: { 3: ["Hned uberu dalších 500 kcal", "Zakážu na týden přílohy"], 6: ["1 300 až 1 500 kcal", "30 až 50 kcal"], 7: ["Tři dny vůbec nejíst", "Smířit se s tím, je to konec"] },
+    zena: { 10: ["Po prvním návalu horka v noci", "Přesně v den 50. narozenin"] },
+    sportvyziva: { 1: ["3 až 6 g", "200 až 250 g"], 3: ["0,2 až 0,3 l", "4 až 4,5 l"], 6: ["Nový tuk v břiše", "Těžší kosti"], 7: ["Při silovém tréninku", "Při pití dost vody"], 8: ["Krátký a prudký druh tréninku", "Nápoj s cukrem a solí pro běžce"], 11: ["Vždycky, jinak je trénink zbytečný", "Jen když cvičíš do 20 minut"] },
+    deti: { 1: ["Mateřské mléko nemá vodu", "Potřebuje víc vlákniny"], 9: ["Spočítám jí 1 200 kcal denně", "Vyřadím jí přílohy a večeře"], 10: ["Velký hlad v době růstu", "Druhá porce oběda po sportu"] },
+    alergie: { 1: ["Je pro něj vhodný", "Stačí ho prohřát"], 7: ["Že má celiakii", "Že má alergii"], 11: ["Bílkovina v kravském mléce", "Tuk z pražených ořechů"] },
+    hlavaspanek: { 2: ["Prohloubí spánek na celou noc", "Spánek nijak neovlivní"], 3: ["Alergií na sladká jídla", "Tím, že je vždy nízká váha"], 8: ["Bolest zubů po sladkém", "Nechuť k masu a rybám"] },
+    veda: { 0: ["Příběh člověka, kterému to pomohlo", "Anketa mezi zákazníky"], 1: ["Důkaz, že snídaně hubne", "Důkaz, že snídaně škodí"], 3: ["Lék s dvojnásobnou dávkou", "Vitamin v malé dávce"], 6: ["Lidé uvádějí víc, než snědli", "Lékaři je dodatečně mění"], 8: ["Hned ji celou vyhodím", "Věřím jí víc než ostatním"], 10: ["Chyba v názvu celé studie", "Tableta bez účinné látky"], 11: ["Jistý návod, jak zhubnout", "Přesnou dávku na kilo váhy"], 13: ["Říct mu, že je to hloupost", "Ukončit s ním schůzku"] },
+    praxe: { 4: ["Asi 100 až 120 g", "Asi 600 až 700 g"], 5: ["Stoupne asi o polovinu", "Zůstane úplně stejná"], 7: ["Za 60 g vlašských ořechů", "Za 60 g olivového oleje"], 8: ["Nejpozději do druhého dne", "Stačí kdykoli do večera"], 13: ["Slib, kolik klient přesně zhubne", "Nabídka doplňků a jejich cena"] },
+    poradna: { 0: ["Ano, platí samo po celé republice", "Ano, ale jen pro první rok"], 3: ["Nejpozději rok", "Nejpozději dva roky"], 5: ["Vyléčím vám cukrovku jídelníčkem.", "Zaručuji 10 kg dolů za měsíc."], 6: ["Zveřejnit, stačí zakrýt jméno", "Zveřejnit, když je výsledek pěkný"], 7: ["Napsat, že doplněk léčí", "Nic, je to moje věc"], 9: ["Cena a storno poplatek", "Rozsah a délka služby"], 10: ["Alergii", "Užívané léky"] },
+    rostlinna: { 3: ["Ano, stačí jedna lžička denně", "Ano, když je v kvalitě bio"], 4: ["Velké dávky vitaminu C", "Velké dávky hořčíku"], 5: ["Nemá v sobě žádný vápník", "Bílkoviny brání jeho využití"], 10: ["V jablkách, hruškách a mrkvi", "V olivovém a řepkovém oleji"], 13: ["Napíšu jí přísnější plán, ať má jistotu", "Pochválím ji za vůli a budu pokračovat"] },
+    napoje: { 3: ["Potřebují méně vody", "Voda jim zvedá cukr"], 7: ["Dobrý pitný režim, stačí pokračovat", "Nedostatek kofeinu, přidá si kávu"] },
+    kuchyne: { 3: ["Má víc vody, a proto se hůř propeče", "Ztratí mletím všechno železo"], 7: ["Na smažení řízků", "Na grilování"], 10: ["Zmizí jí zhruba polovina", "Zvýší se na dvojnásobek"], 13: ["Sportovci a lidé po tréninku", "Lidé, kteří chtějí zhubnout"] },
+    senior: { 0: ["Asi 0,3–0,4 g na kilo", "Asi 3–4 g na kilo"], 1: ["Energie i živin je potřeba dvakrát víc", "Energie stoupá, živiny už nejsou potřeba"], 3: ["Přísná dieta s málo tuky", "Odpočinek a co nejmíň chůze"], 5: ["Mandarinka", "Borůvky"], 7: ["Vodou nebo ledem", "Sladidlem nebo octem"], 9: ["Asi 16–18", "Asi 38–42"], 13: ["Obsahuje lepek a mléčnou bílkovinu", "Má v sobě příliš mnoho cukru"] }
+  };
+  const SV = { 3: ["Dvojhlavý pažní", "Deltový"], 5: ["Záda, biceps a lýtka", "Zadek a stehna vzadu"], 8: ["Kliky a tlaky na hrudník na stroji", "Sklapovačky a zkracovačky"], 10: ["Zapojí jen jeden malý sval", "Dělá se jen na stroji a vsedě"], 11: ["Tlaky nohama", "Dřep s činkou"], 13: ["Zhruba dvě hodiny", "Zhruba dva týdny"], 15: ["Dvojhlavé pažní", "Lýtkové a bércové"] };
+  for (const m of window.STUDY) for (const [i, w] of Object.entries(WRONG[m.id] || {})) m.q[i][1] = [m.q[i][1][0], ...w];
+  for (const [i, w] of Object.entries(SV)) window.MUSCLE_QUIZ.q[i][1] = [window.MUSCLE_QUIZ.q[i][1][0], ...w];
+}
