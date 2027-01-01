@@ -191,10 +191,11 @@ test('podrobný výklad mají všechny body testu, otázky se neopakují a výkl
   });
   expect(r).toEqual({ nezname: [], bez: [], kratke: [], dvakrat: [] });
   await page.locator('.seg [data-lpart="study"]').click();
-  await page.locator('[data-study="vypocty"]').click();
+  await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
+  await page.locator('.llist [data-study="vypocty"]').click();
   await expect(page.locator('#learn .smore h4')).toHaveCount(5);
   await page.getByRole('button', { name: 'Zavřít' }).click();
-  await page.locator('[data-study="ziviny"]').click();
+  await page.locator('.llist [data-study="ziviny"]').click();
   await page.locator('#learn [data-ew="z1b"]').click();
   await expect(page.locator('#learn .smore')).toContainText('Omega 3 a omega 6');
   await expect(page.locator('#learn [data-equiz="z1b"]')).toBeVisible();

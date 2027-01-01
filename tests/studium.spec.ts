@@ -13,7 +13,8 @@ test('studium má u každého tématu poznámky a otázky se třemi různými mo
 
 test('kvíz tématu uloží výsledky a chyby jdou zopakovat', async ({ page }) => {
   await open(page);
-  await page.locator('[data-study="ziviny"]').click();
+  await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
+  await page.locator('.llist [data-study="ziviny"]').click();
   await page.locator('[data-squiz]').click();
   for (let i = 0; i < 11; i++) {
     await page.locator(`[data-sans="${i ? 0 : 1}"]`).click(); // první schválně špatně
@@ -23,12 +24,12 @@ test('kvíz tématu uloží výsledky a chyby jdou zopakovat', async ({ page }) 
   await expect(page.locator('#learn')).toContainText('10 z 11 správně (91 %)');
   await expect(page.locator('#learn .snotes li')).toHaveCount(1);
   await page.getByRole('button', { name: 'Zavřít' }).click();
-  await expect(page.locator('[data-study="ziviny"]')).toContainText('10 / 11');
+  await expect(page.locator('.llist [data-study="ziviny"]')).toContainText('10 / 11');
   await page.locator('[data-badq]').click();
   await page.locator('[data-sans="0"]').click();
   await page.locator('[data-snext]').click();
   await page.getByRole('button', { name: 'Zavřít' }).click();
-  await expect(page.locator('[data-study="ziviny"]')).toContainText('umím');
+  await expect(page.locator('.llist [data-study="ziviny"]')).toContainText('umím');
   await expect(page.locator('[data-badq]')).toHaveCount(0);
   await page.reload();
   expect(Object.values((await stored(page)).study)).toEqual(Array(11).fill(1));
@@ -72,7 +73,8 @@ test('témata do hloubky mají výklad, kvíz a nikde se neopakuje otázka', asy
       short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 14 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
   });
   expect(r).toEqual({ n: 16, ids: 28, dup: [], short: [] });
-  await page.locator('[data-study="streva"]').click();
+  await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
+  await page.locator('.llist [data-study="streva"]').click();
   await expect(page.locator('#learn .smore h4')).toHaveCount(6);
   await page.locator('#learn [data-squiz]').click();
   await expect(page.locator('#learn')).toContainText('otázka 1 z 14');
@@ -88,4 +90,16 @@ test('slovníček je podle abecedy a vejde se na mobil', async ({ page }) => {
   expect(t.length).toBe(await page.evaluate(() => (window as any).TERMS.length));
   expect(new Set(t).size).toBe(t.length);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('stránka Výživa je krátká, skupiny zůstanou otevřené a tlačítko vede na rozdělané téma', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, { study: { 'traveni.0': 1 } });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1900);
+  await expect(page.locator('#view .btn[data-study]')).toContainText('Pokračovat: Trávicí soustava');
+  await page.locator('[data-ltopic="s-hloubka"] > summary').click();
+  await page.locator('[data-ltopic="s-hloubka"] [data-study="streva"]').click();
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await expect(page.locator('[data-ltopic="s-hloubka"] [data-study="streva"]')).toBeVisible();
+  await expect(page.locator('[data-ltopic="s-zaklad"]')).not.toHaveAttribute('open', '');
 });

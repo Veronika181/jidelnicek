@@ -1555,19 +1555,23 @@
       return;
     }
     const mods = l => `<ul class="llist">${l.map(m => { const d = studyDone(m); return `<li><button type="button" data-study="${m.id}"><span aria-hidden="true">${m.icon}</span><span>${esc(m.name)}</span><span class="small muted">${d === m.q.length ? "✓ umím" : `${d} / ${m.q.length}`}</span></button></li>`; }).join("")}</ul>`;
+    // skupiny jsou sbalené, otevřené zůstanou otevřené i po návratu z tématu
+    const fold = (k, name, n, html) => `<details class="xdet ltopic" data-ltopic="s-${k}"${openTopics.has("s-" + k) ? " open" : ""}><summary>${name} <span class="small muted">${n}</span></summary>${html}</details>`;
+    const grp = (k, name, l) => fold(k, name, `${l.filter(m => studyDone(m) === m.q.length).length} z ${l.length}`, mods(l)), next = M.find(m => studyDone(m) && studyDone(m) < m.q.length) || M.find(m => !studyDone(m));
     const all = M.reduce((x, m) => x + m.q.length, 0), ok = M.reduce((x, m) => x + studyDone(m), 0), bad = badQ().length;
     $("#view").innerHTML = head + `<div class="card"><h2>🎓 Příprava na výživovou poradkyni</h2>
       <p class="small muted">${M.length} témat ke zkoušce i nad její rámec. Umíš ${ok} z ${all} otázek.</p>
       <div class="lbar"><i style="width:${r0(ok / all * 100)}%"></i></div>
       <div class="row lchips"><button type="button" class="btn" data-exam>📝 Rychlá zkouška (24 otázek)</button>${bad ? `<button type="button" class="btn sec" data-badq>🔁 Moje chyby (${bad})</button>` : ""}</div>
       ${S.study.exam ? `<p class="small">Nejlepší zkouška nanečisto: <b>${S.study.exam} %</b>${S.study.exam >= 80 ? " ✓" : ", potřebuješ 80 %"}</p>` : ""}
-      <h3 class="pickh">Základ ke zkoušce</h3>${mods(M.filter(m => !m.deep))}<h3 class="pickh">Do hloubky</h3>${mods(M.filter(m => m.deep))}</div>
+      ${next ? `<button type="button" class="btn sec wide" data-study="${next.id}">▶ ${studyDone(next) ? "Pokračovat" : "Další téma"}: ${esc(next.name)}</button>` : ""}
+      ${grp("zaklad", "Základ ke zkoušce", M.filter(m => !m.deep))}${grp("hloubka", "Do hloubky", M.filter(m => m.deep))}</div>
       <div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
         <button type="button" class="btn sec wide" data-math style="margin-top:8px">⚡ Rychlé počty</button>
         <button type="button" class="btn sec wide" data-labels style="margin-top:8px">🏷️ Přečti etiketu${S.study.label ? ` (nejlíp ${S.study.label} z 10)` : ""}</button>
-        <h3 class="pickh">Co bys řekla?</h3>${window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-      <div class="card"><h2>📖 Slovníček pojmů</h2><p class="small muted">${window.TERMS.length} slov, která se ti u zkoušky hodí. Ťukni na písmeno.</p>${(d => `<button type="button" class="btn wide" data-cards>🃏 ${d ? `Kartičky: ${d} na dnešek` : "Kartičky: dnes hotovo, projet navíc"}</button><p class="small muted">Umíš ${cardsKnown()} z ${window.TERMS.length}. Co nevíš, přijde znovu brzy, co víš, až za pár dní.</p>`)(cardsDue().length)}${terms()}</div>`;
+        ${fold("situace", "Co bys řekla?", `${window.CASES.length} situací`, window.CASES.map(([q, a]) => `<details class="case"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(""))}</div>
+      <div class="card"><h2>📖 Slovníček pojmů</h2><p class="small muted">${window.TERMS.length} slov, která se ti u zkoušky hodí.</p>${(d => `<button type="button" class="btn wide" data-cards>🃏 ${d ? `Kartičky: ${d} na dnešek` : "Kartičky: dnes hotovo, projet navíc"}</button><p class="small muted">Umíš ${cardsKnown()} z ${window.TERMS.length}. Co nevíš, přijde znovu brzy, co víš, až za pár dní.</p>`)(cardsDue().length)}${fold("slova", "Všechna slova podle písmen", window.TERMS.length, terms())}</div>`;
   }
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bank = id => [...window.STUDY, ...window.EXAM, window.MUSCLE_QUIZ].find(x => x.id === id);
