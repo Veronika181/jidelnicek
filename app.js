@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", habits: [], habitLog: {}, learnDays: {}, pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -77,6 +77,10 @@
     o.husW = (Array.isArray(o.husW) ? o.husW : []).filter(x => x && okDate(x.date) && okKg(x.kg)).map(x => ({ date: x.date, kg: +x.kg }));
     o.body = (Array.isArray(o.body) ? o.body : []).filter(x => x && okDate(x.date) && ["me", "hus"].includes(x.w) && okKg(x.kg) && opt(x.f, 3, 75) != null).map(x => ({ w: x.w, date: x.date, kg: +x.kg, f: +x.f, m: opt(x.m, 10, 90), v: opt(x.v, 1, 40) }));
     o.watch = Object.fromEntries(Object.entries(o.watch && typeof o.watch === "object" ? o.watch : {}).filter(([k, x]) => okDate(k) && x && typeof x === "object").map(([k, x]) => [k, Object.fromEntries(["s", "m", "k", "at"].filter(f => +x[f] >= 0 && x[f] !== null && x[f] !== "").map(f => [f, +x[f]]))]));
+    const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+    o.habits = (Array.isArray(o.habits) ? o.habits : []).filter(x => x && x.id && typeof x.n === "string" && x.n.trim()).map(x => ({ id: String(x.id), n: x.n.trim().slice(0, 40), i: String(x.i || "⭐").slice(0, 8), at: +x.at || 0, ...(x.off ? { off: 1 } : {}) }));
+    o.habitLog = Object.fromEntries(Object.entries(obj(o.habitLog)).filter(([d, x]) => okDate(d) && x && typeof x === "object").map(([d, x]) => [d, Object.fromEntries(Object.entries(x).filter(([, v]) => Number.isFinite(v) && v))]));
+    o.learnDays = Object.fromEntries(Object.entries(obj(o.learnDays)).filter(([d, v]) => okDate(d) && v));
     if (!o.chal || typeof o.chal !== "object" || Array.isArray(o.chal)) o.chal = {};
     o.profile.husband = HUS_SIZES.includes(+o.profile.husband) ? +o.profile.husband : defaults.profile.husband; // mění se v Nákupu
     // sváteční jídlo platí jen pro jedno datum, týden se za měsíc opakuje bez něj
@@ -101,9 +105,14 @@
     return normalize({});
   }
   const dataOf = () => { const o = {}; for (const k in S) if (!UI_KEYS.includes(k)) o[k] = S[k]; return JSON.parse(JSON.stringify(o)); };
+  // Den, kdy se učila: uložila se změna ve výsledcích a je otevřené okno s učivem. Pořadí kroků dne (study.day) se nepočítá.
+  const learnSig = () => JSON.stringify([Object.assign({}, S.study, { day: 0 }), S.learned, S.cards]);
+  let learnWas = null;
+  function markLearn() { const n = learnSig(); if (learnWas !== null && n !== learnWas && $("#modal").open && $("#learn")) S.learnDays[todayISO()] = 1; learnWas = n; }
   // uiOnly = přepnutí záložky/dne; to se do souboru neukládá
   function save(uiOnly) {
     reviveTombs();
+    if (!uiOnly) markLearn();
     if (!uiOnly) S.savedAt = Date.now();
     localStorage.setItem(KEY, JSON.stringify(S));
     if (!uiOnly) scheduleWrite();
@@ -147,6 +156,11 @@
     out.sup = Object.assign({}, older.sup, newer.sup);
     out.watch = Object.assign({}, older.watch);
     for (const k in newer.watch) if (!out.watch[k] || (newer.watch[k].at || 0) >= (out.watch[k].at || 0)) out.watch[k] = newer.watch[k];
+    // návyk platí ten později upravený, odkliknutí taky (záporný čas = odškrtnuto)
+    out.habits = union("habits", x => "q:" + x.id, (a, b) => a.at > b.at ? a : b);
+    out.habitLog = {};
+    for (const src of [older.habitLog, newer.habitLog]) for (const d in src) { const t = out.habitLog[d] = Object.assign({}, out.habitLog[d]); for (const id in src[d]) if (Math.abs(src[d][id]) >= Math.abs(t[id] || 0)) t[id] = src[d][id]; }
+    out.learnDays = Object.assign({}, older.learnDays, newer.learnDays);
     out.water = Object.assign({}, older.water);
     for (const k in newer.water) out.water[k] = Math.max(out.water[k] || 0, newer.water[k]);
     out.fav = Object.assign({}, older.fav, newer.fav);
@@ -559,12 +573,14 @@
   // ---------- vzhled a instalace ----------
   const ACCENTS = { green: ["Broskvová", "#f9b8a2"], forest: ["Zelená", "#2f7a45"], pink: ["Růžová", "#c2185b"], blue: ["Modrá", "#1f6fb2"], purple: ["Fialová", "#6a3fb5"] };
   function applyTheme() {
-    if (S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
+    const moon = S.theme === "moon"; // Fialová noc = tmavý vzhled s jinými barvami
+    if (moon) document.documentElement.dataset.mood = "moon"; else delete document.documentElement.dataset.mood;
+    if (S.theme === "light" || S.theme === "dark" || moon) document.documentElement.dataset.theme = moon ? "dark" : S.theme;
     else delete document.documentElement.dataset.theme;
     if (S.accent && S.accent !== "green") document.documentElement.dataset.accent = S.accent; else delete document.documentElement.dataset.accent;
     const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = getComputedStyle(document.documentElement).getPropertyValue("--top-a").trim() || "#ffd6c2";
     const b = document.getElementById("themeBtn");
-    if (b) b.innerHTML = { auto: "🌗 Vzhled: podle systému", light: "☀️ Vzhled: světlý", dark: "🌙 Vzhled: tmavý" }[S.theme] || "";
+    if (b) b.innerHTML = { auto: "🌗 Vzhled: podle systému", light: "☀️ Vzhled: světlý", dark: "🌙 Vzhled: tmavý", moon: "💜 Vzhled: fialová noc" }[S.theme] || "";
   }
   let installEvt = null;
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -928,6 +944,7 @@
         ${P ? `<button class="chip" data-pause>⏸️ Pauza</button>` : ""}
       </div></details>
     </div>`;
+    h += `<div id="helloBox">${helloCard(P)}</div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
     h += `<div id="ckBox">${cookBanner()}</div>` + pauseBanner() + sundayBanner() + start + weighBanner() + `<div id="rwBox">${rewardBanner()}</div>` + lateBanner() + summaryBanner() + backupBanner() + (start ? "" : portionBanner() + whyBanner());
@@ -1467,13 +1484,13 @@
   const APP_MAP = [
     ["🍽️ Jídelníček na dnes", "plán den snědeno jídlo dneska", "plan", ""], ["📅 Celý týden", "přehled týden jídelníček", "plan", "c:[data-pv=\"week\"]"], ["🔎 Je týden vyvážený?", "kontrola bílkoviny vláknina ryba šunka", "plan", "#weekCheck", { week: 1 }],
     ["🖨️ Vytisknout týden", "tisk papír lednice", "plan", "c:[data-pv=\"week\"]"], ["🗓️ Neděle krok za krokem", "příprava rozmrazit objednat uvařit dopředu krabičky víkend", "plan", "c:[data-sunday]"], ["🧊 Maso na týden", "sous-vide zamrazit mrazák naložit rozmrazit", "plan", "c:[data-meat]"], ["🍳 Co kdy uvařit", "tisk vaření rozpis", "plan", "m:[data-cookprint]"], ["📖 Tisk s recepty", "papír postupy", "plan", "m:[data-printrec]"],
-    ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["🥩 Jiné maso než kuřecí", "hovězí vepřové kachna krůta vyměnit kuře", "plan", "c:[data-other]"], ["🍽️ Jídlo kolem pohybu", "co jíst před během po běhu před fitkem po tréninku nalačno načasování", "plan", "c:[data-fuel]"], ["💊 Vitamíny a doplňky", "vitamin protein prášek hořčík magnesium elektrolyty kreatin omega železo co brát", "plan", "c:[data-sup]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["😮 Mám hlad", "chuť mlsná svačina jídlo", "plan", "c:[data-hungry]"], ["📝 Poznámky k týdnu", "napsat poznámka chutnalo zbylo", "plan", "#notes"], ["🏆 Výzva týdne", "úkol motivace", "plan", "#chal"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
+    ["🌱 Můj strom a návyky", "návyk rytmus body úroveň odkliknout denně spánek", "plan", "c:[data-grow]"], ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["🥩 Jiné maso než kuřecí", "hovězí vepřové kachna krůta vyměnit kuře", "plan", "c:[data-other]"], ["🍽️ Jídlo kolem pohybu", "co jíst před během po běhu před fitkem po tréninku nalačno načasování", "plan", "c:[data-fuel]"], ["💊 Vitamíny a doplňky", "vitamin protein prášek hořčík magnesium elektrolyty kreatin omega železo co brát", "plan", "c:[data-sup]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["😮 Mám hlad", "chuť mlsná svačina jídlo", "plan", "c:[data-hungry]"], ["📝 Poznámky k týdnu", "napsat poznámka chutnalo zbylo", "plan", "#notes"], ["🏆 Výzva týdne", "úkol motivace", "plan", "#chal"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🛒 Jsem v obchodě", "jen co chybí košík", "shop", "#shopModeBtn"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🌀 Válec s časovačem", "roller masáž uvolnění lýtka záda", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek ramena ruce činky", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
     ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🍽️ Trávicí soustava", "orgány žaludek střevo játra žlučník slinivka dvanáctník vstřebávání trávení", "learn", "#digest", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
-    ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
+    ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim fialová noc větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
   function appHits(q) {
@@ -4272,6 +4289,91 @@ Prázdné = vrátit původní odhad.`, per);
     say("Užij si to, zasloužíš si to! 🎉", () => { S.rewards[k] = { n: o.n, got: "", at: Date.now() }; redo(); });
   });
 
+  // ---------- úvodní karta, strom, návyky a rytmus ----------
+  // Body se neukládají, počítají se ze zápisů. Nic se neodečítá: za vynechaný den strom neuvadne.
+  const HABIT_TIPS = [["😴", "Spánek aspoň 7 hodin"], ["🧘", "Protažení"], ["🗨️", "10 minut angličtiny"], ["🧴", "Péče o pleť"], ["📖", "Čtení"], ["🌿", "Chvilka klidu"]], HABIT_MAX = 8, GROW_WEEKS = 12;
+  const habits = () => S.habits.filter(x => !x.off), habitOn = (k, id) => ((S.habitLog[k] || {})[id] || 0) > 0;
+  const dayName = k => new Date(tOf(k)).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
+  function growSets() {
+    const set = l => new Set(l.map(x => x.date)), lessons = new Set(Object.values(S.learned).map(x => x && x.d));
+    return { gym: set(S.workouts), walk: set(S.walks), learn: k => !!S.learnDays[k] || lessons.has(k) };
+  }
+  // [ikona, za co, body]
+  function dayPts(k, G = growSets()) {
+    const meals = Math.min(6, eatenCount(k)), w = S.water[k] || 0, hab = Math.min(HABIT_MAX, Object.values(S.habitLog[k] || {}).filter(v => v > 0).length);
+    return [["🍽️", `Jídlo podle plánu (${meals}×)`, meals], ["💧", w >= WATER_GOAL ? "Voda splněná" : "Půlka vody", w >= WATER_GOAL ? 2 : w >= WATER_GOAL / 2 ? 1 : 0], ["🏋️", "Cvičení", G.gym.has(k) ? 4 : 0], ["🚶", "Procházka nebo běh", G.walk.has(k) ? 3 : 0], ["🎓", "Učení", G.learn(k) ? 3 : 0], ["✅", `Návyky (${hab}×)`, hab]].filter(x => x[2]);
+  }
+  const sumPts = l => l.reduce((a, x) => a + x[2], 0), shade = p => p >= 12 ? 4 : p >= 8 ? 3 : p >= 4 ? 2 : p ? 1 : 0;
+  // Na úroveň n je potřeba 5 · n · (n − 1) bodů: 10, 30, 60, 100…
+  const needPts = n => 5 * n * (n - 1);
+  function growth() {
+    const G = growSets(), t = todayISO(), days = new Set([S.eaten, S.water, S.habitLog, S.learnDays].flatMap(Object.keys).concat([...G.gym, ...G.walk], Object.values(S.learned).map(x => x && x.d)).filter(k => okDate(k) && k <= t));
+    let pts = 0, flowers = 0; for (const k of days) { const p = sumPts(dayPts(k, G)); pts += p; if (p >= 8) flowers++; }
+    let lv = 1; while (pts >= needPts(lv + 1)) lv++;
+    return { pts, flowers, lv, left: needPts(lv + 1) - pts, part: pct(pts - needPts(lv), needPts(lv + 1) - needPts(lv)) };
+  }
+  // Strom roste s úrovní a kvete za dny aspoň s 8 body. Tvar je pořád stejný, jen přibývají větve.
+  function treeSvg({ lv, flowers }, big) {
+    const depth = Math.min(7, 1 + Math.floor(lv / 2)), grow = Math.min(1, .45 + lv * .045), wood = [], tips = []; let seed = 7;
+    const rnd1 = () => (seed = seed * 16807 % 2147483647) / 2147483647, f = x => x.toFixed(1);
+    const arm = (x, y, a, len, d) => {
+      const X = x + Math.sin(a) * len, Y = y - Math.cos(a) * len, bend = (rnd1() - .5) * len * .35;
+      wood.push(`<path d="M${f(x)} ${f(y)}Q${f((x + X) / 2 + bend)} ${f((y + Y) / 2)} ${f(X)} ${f(Y)}" stroke-width="${f(1.2 + d * 1.15 * grow)}"/>`);
+      if (d <= 3) tips.push([X, Y]); if (d <= 1) return;
+      const s = .36 + rnd1() * .22, k = .7 + rnd1() * .08; arm(X, Y, a - s, len * k, d - 1); arm(X, Y, a + s * (.8 + rnd1() * .4), len * (k + .03), d - 1);
+      if (d === depth - 1 && d > 2) arm(X, Y, a + (rnd1() - .5) * .3, len * .72, d - 1);
+    };
+    arm(80, 138, 0, (lv < 2 ? 24 : 40) * grow, depth);
+    const leaf = lv < 2 ? `<path class="tl" d="M80 ${f(138 - 24 * grow)}q-15 -2 -17 -13q14 -1 17 13q3 -14 17 -13q-2 11 -17 13z"/>` : tips.map(([x, y], i) => `<circle class="tl${i % 3 ? "" : " b"}" cx="${f(x)}" cy="${f(y)}" r="${f(depth < 4 ? 7 : 5.5)}"/>`).join("");
+    const n = lv < 2 ? 0 : Math.min(flowers, Math.floor(tips.length * .7), 45), step = tips.length > 1 ? [37, 23, 11, 7, 1].find(q => tips.length % q || q === 1) : 1;
+    const bloom = Array.from({ length: n }, (_, i) => tips[i * step % tips.length]).map(([x, y]) => `<g transform="translate(${f(x)} ${f(y)})"><circle class="tf" cx="-2.1" r="2.3"/><circle class="tf" cx="2.1" r="2.3"/><circle class="tf" cy="-2.1" r="2.3"/><circle class="tf" cy="2.1" r="2.3"/><circle class="tc" r="1.3"/></g>`).join("");
+    const top = big ? Math.max(0, Math.floor(Math.min(112, ...tips.map(t => t[1])) - 14)) : 0; // v okně bez prázdného místa nad malým stromem
+    return `<svg class="tree" viewBox="0 ${top} 160 ${150 - top}"${big ? ` style="height:${Math.round((150 - top) * 1.6)}px"` : ""} aria-hidden="true"><ellipse class="tg" cx="80" cy="140" rx="48" ry="6"/><g class="tw">${wood.join("")}</g>${leaf}${bloom}</svg>`;
+  }
+  const habitChips = k => habits().map(x => `<button type="button" class="chip hab${habitOn(k, x.id) ? " on" : ""}" data-habit="${esc(x.id)}" data-hday="${k}" aria-pressed="${habitOn(k, x.id)}">${habitOn(k, x.id) ? "✓" : esc(x.i)} ${esc(x.n)}</button>`).join("");
+  // Jméno v 5. pádu: jen u jmen na -a, ostatní nechá být
+  const callMe = () => { const n = nameOf("meName", ""); return n ? ", " + esc(n.replace(/a$/, "o")) : ""; };
+  let grewFrom = 0;
+  function helloCard(P) {
+    if (!P || S.planView === "week" || P.since >= 0 && !isToday(S.week, S.day)) return "";
+    const k = todayISO(), h = new Date().getHours(), [ico, hi] = h < 4 || h >= 22 ? ["🌙", "Dobrou noc"] : h < 10 ? ["🌅", "Dobré ráno"] : h < 18 ? ["☀️", "Dobrý den"] : ["🌇", "Dobrý večer"], g = growth(), d = P.since >= 0 && planDay(tOf(k)), H = habits(), grew = grewFrom && g.lv > grewFrom; grewFrom = grewFrom || g.lv;
+    const facts = [d && !pauseOn(k) ? `🍽️ ${eatenCount(k)} z ${d.meals.length} jídel` : "", `💧 ${S.water[k] || 0} z ${WATER_GOAL}`, H.length ? `✅ ${H.filter(x => habitOn(k, x.id)).length} z ${H.length} návyků` : ""].filter(Boolean);
+    return `<div class="card hello no-print"><button type="button" class="treeb" data-grow aria-label="Můj strom, úroveň ${g.lv}">${treeSvg(g)}<span>úroveň ${g.lv}</span></button><div><b class="hi">${ico} ${hi}${callMe()}!</b><div class="small muted">${Cap(dayName(k))}</div><div class="small hfacts">${facts.map(x => `<span>${x}</span>`).join("")}</div>${grew ? `<div class="small okt">🎉 Strom povyrostl!</div>` : ""}<div class="habs">${H.length ? habitChips(k) : `<button type="button" class="chip" data-grow="add">＋ Přidat návyk</button>`}</div></div></div>`;
+  }
+  let growDay = "";
+  function showGrow(focus) {
+    const t = todayISO(), g = growth(), G = growSets(), H = habits(), from = addDays(mondayOf(tOf(t)), -7 * (GROW_WEEKS - 1)), left = HABIT_TIPS.filter(x => !H.some(y => y.n === x[1]));
+    if (!okDate(growDay) || growDay > t || tOf(growDay) < from) growDay = t;
+    const P = dayPts(growDay, G), cells = []; let act = 0;
+    for (let d = 0; d < 7; d++) { cells.push(`<span class="small muted" aria-hidden="true">${d % 2 ? "" : DAY_SHORT[d]}</span>`); for (let w = 0; w < GROW_WEEKS; w++) { const k = iso(addDays(from, w * 7 + d)), p = k > t ? 0 : sumPts(dayPts(k, G)); if (p) act++; cells.push(k > t ? "<i></i>" : `<button type="button" class="rc s${shade(p)}${k === growDay ? " sel" : ""}" data-gday="${k}" aria-pressed="${k === growDay}" aria-label="${esc(dayName(k))}: ${p} ${plural(p, "bod", "body", "bodů")}"></button>`); } }
+    const add = H.length < HABIT_MAX ? `<form id="habForm" class="row"><input class="inp" id="habNew" maxlength="40" placeholder="Nový návyk" aria-label="Nový návyk" autocomplete="off"><button class="btn sec">Přidat</button></form>${left.length ? `<div class="habs" role="group" aria-label="Návrhy">${left.map(x => `<button type="button" class="chip" data-habtip="${esc(x[1])}">＋ ${x[0]} ${esc(x[1])}</button>`).join("")}</div>` : ""}` : `<p class="small muted">Víc než ${HABIT_MAX} návyků najednou se těžko drží.</p>`;
+    openLearn(`<div id="learn" class="grow"><h2 tabindex="-1">🌱 Můj strom</h2><div class="center">${treeSvg(g, 1)}</div><p class="center"><b>Úroveň ${g.lv}</b> · ${g.pts} ${plural(g.pts, "bod", "body", "bodů")}<br><span class="small muted">Do další úrovně chybí ${g.left}. Rozkvetlé dny: ${g.flowers}.</span></p><div class="lbar"><i style="width:${r0(g.part)}%"></i></div>
+      <details class="howto"><summary>Za co strom roste</summary><ul class="small"><li>🍽️ jídlo podle plánu: 1 bod za každé</li><li>💧 voda: 2 body, za půlku 1</li><li>🏋️ cvičení: 4 body</li><li>🚶 procházka nebo běh: 3 body</li><li>🎓 učení: 3 body</li><li>✅ každý návyk: 1 bod</li></ul><p class="small">Za den s 8 a více body strom vykvete. Body se nikdy neodečítají za vynechaný den, a za vynechané jídlo žádné nejsou.</p></details>
+      <h3 class="pickh" id="habH">✅ Moje návyky</h3><p class="small muted">${growDay === t ? "Dnes" : Cap(dayName(growDay))}${H.length ? ", klepni na to, co máš hotové." : ""}</p><div class="habs">${habitChips(growDay) || `<span class="small">Zatím žádný nemáš. Začni jedním nebo dvěma.</span>`}</div>
+      ${H.length ? `<details class="howto" data-ltopic="habedit"${openTopics.has("habedit") ? " open" : ""}><summary>Přidat nebo odebrat návyk</summary>${add}<ul class="llist">${H.map(x => `<li><button type="button" data-habdel="${esc(x.id)}"><span aria-hidden="true">✕</span><span>${esc(x.n)}</span><span class="small muted">odebrat</span></button></li>`).join("")}</ul></details>` : add}
+      <h3 class="pickh">📅 Můj rytmus</h3><p class="small muted">Posledních ${GROW_WEEKS} týdnů, aktivních dnů: ${act}. Klepni na den.</p><div class="rhythm" role="group" aria-label="Dny za posledních ${GROW_WEEKS} týdnů">${cells.join("")}</div>
+      <p class="small rleg muted">méně <i class="rc s0"></i><i class="rc s1"></i><i class="rc s2"></i><i class="rc s3"></i><i class="rc s4"></i> více</p>
+      <div class="note" id="growInfo" role="status"><b>${Cap(dayName(growDay))}: ${sumPts(P)} ${plural(sumPts(P), "bod", "body", "bodů")}</b>${P.length ? `<ul class="small">${P.map(x => `<li>${x[0]} ${esc(x[1])}: ${x[2]}</li>`).join("")}</ul>` : `<div class="small">Nic zapsaného. To nevadí, strom zůstává, jaký je.</div>`}</div></div>`);
+    const f = focus && $(focus); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: "center" }); }
+  }
+  const redrawGrow = f => { save(); if (S.tab === "plan") render(); if ($("#modal").open && $(".grow")) showGrow(f); };
+  function addHabit(n, i) {
+    n = n.trim().slice(0, 40); if (!n) return; if (habits().some(x => fold(x.n) === fold(n))) return say("Tenhle návyk už máš.");
+    if (habits().length >= HABIT_MAX) return; const old = S.habits.find(x => x.off && fold(x.n) === fold(n)); // vrácený návyk má i svou historii
+    if (old) { delete old.off; old.at = Date.now(); } else S.habits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n, i: i || "⭐", at: Date.now() });
+    openTopics.add("habedit"); redrawGrow("#habNew");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-grow], [data-habit], [data-gday], [data-habtip], [data-habdel]"); if (!b) return; const d = b.dataset;
+    if (d.grow != null) { growDay = ""; return showGrow(d.grow ? "#habNew" : ""); }
+    if (d.gday) { growDay = d.gday; return showGrow(`[data-gday="${d.gday}"]`); }
+    if (d.habtip) return addHabit(d.habtip, HABIT_TIPS.find(x => x[1] === d.habtip)[0]);
+    if (d.habdel) { const x = S.habits.find(y => y.id === d.habdel); x.off = 1; x.at = Date.now(); redrawGrow("#habH"); return say("Návyk odebraný, historie zůstala", () => { delete x.off; x.at = Date.now(); const y = S.habits.find(z => z.id === x.id); if (y && y !== x) { delete y.off; y.at = x.at; } redrawGrow(); }); }
+    const on = !habitOn(d.hday, d.habit), inModal = !!b.closest("#modal"), sel = `${inModal ? "#modal" : "#helloBox"} [data-habit="${d.habit}"]`;
+    S.habitLog[d.hday] = Object.assign({}, S.habitLog[d.hday], { [d.habit]: on ? Date.now() : -Date.now() }); redrawGrow(sel);
+    if (!inModal) { const f = $(sel); if (f) f.focus({ preventScroll: true }); }
+  });
+  $("#modal").addEventListener("submit", e => { if (e.target.id !== "habForm") return; e.preventDefault(); addHabit($("#habNew").value); });
   // ---------- odznaky ----------
   const BADGES = [
     ["w1", "⚖️", "První vážení", "Zapiš první vážení.", c => c.weighs >= 1],
@@ -6015,7 +6117,7 @@ Prázdné = vrátit původní odhad.`, per);
   }
   function renderApp() {
     const el = $("#appcard"); if (!el) return;
-    const th = [["auto", "🌗 Podle systému"], ["light", "☀️ Světlý"], ["dark", "🌙 Tmavý"]];
+    const th = [["auto", "🌗 Podle systému"], ["light", "☀️ Světlý"], ["dark", "🌙 Tmavý"], ["moon", "💜 Fialová noc"]];
     el.innerHTML = `<h2>Vzhled a aplikace</h2>
       <div class="row">${th.map(([k, l]) => `<button class="chip${S.theme === k ? " on" : ""}" data-theme="${k}">${l}</button>`).join("")}</div>
       <div class="small muted" style="margin:12px 0 6px">Barva appky</div>
@@ -6120,7 +6222,7 @@ Prázdné = vrátit původní odhad.`, per);
 
   // ---------- start ----------
   document.querySelectorAll(".tabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === S.tab));
-  applyTheme();
+  applyTheme(); learnWas = learnSig();
   if (goToday()) save(true);
   updateChip();
   render();
@@ -6144,7 +6246,7 @@ Prázdné = vrátit původní odhad.`, per);
   $("#view").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
   $("#modal").addEventListener("focusin", e => { if (e.target.matches("input.food, .gin input")) e.target.select(); });
   const tb = document.getElementById("themeBtn");
-  if (tb) tb.addEventListener("click", () => { S.theme = { auto: "light", light: "dark", dark: "auto" }[S.theme] || "auto"; save(true); applyTheme(); renderApp(); });
+  if (tb) tb.addEventListener("click", () => { S.theme = { auto: "light", light: "dark", dark: "moon", moon: "auto" }[S.theme] || "auto"; save(true); applyTheme(); renderApp(); });
   const ib = document.getElementById("installBtn"); if (ib) ib.addEventListener("click", doInstall);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(redrawChart, 200); }); // jen graf, ať nezmizí rozepsaná váha
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
