@@ -1284,3 +1284,15 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .gtop .gfigs .mbody { height: 84px; width: 36px; }
 .gtop.mini .gplay, #guide .gtop.mini > .gpic { flex-basis: 125px; width: 125px; }
 .gtop > .gpic { flex: 0 1 190px; width: 190px; }
+
+/* poznej sval */
+.mu.no { fill: var(--accent); opacity: 1; }
+.mgame .mfig { margin: 8px 0; }
+.mgame .mu[data-mgpick] { cursor: pointer; }
+.mgame .mu:focus-visible { outline: 0; stroke: var(--text); stroke-width: 3; }
+.mgopt { display: grid; gap: 8px; margin: 10px 0; }
+.mgopt .btn { margin: 0; white-space: normal; }
+.mgopt .btn:disabled { opacity: 1; }
+.mgopt .ok { border-color: var(--green); color: var(--green); }
+.mgopt .no { border-color: var(--accent); color: var(--accent); }
+@media (max-height: 760px) { .mgame .mbody { height: 250px; } }
