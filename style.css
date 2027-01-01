@@ -1251,3 +1251,14 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .bform { display: grid; gap: 10px; margin-top: 8px; } .bform label { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 10px; } .bform .inp { width: 100%; min-width: 0; }
 .btab th { text-align: left; padding: 4px 0; font-size: 13px; color: var(--muted); }
 .meal .meal-f .chip { min-height: 44px; }
+
+/* neděle krok za krokem */
+.sunlist { list-style: none; margin: 10px 0 0; padding: 0; }
+.sunlist li { border-top: 1px solid var(--line); padding: 12px 0; }
+.sunlist label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; min-height: 44px; }
+.sunlist input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--green); }
+.sunlist label > span { min-width: 0; overflow-wrap: anywhere; }
+.sunlist .small { display: block; margin-top: 4px; }
+.sunlist .btn { margin: 8px 0 0 36px; }
+.sunlist .done b { color: var(--muted); text-decoration: line-through; }
+.sunlist .done .small { display: none; }
