@@ -1296,3 +1296,14 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .mgopt .ok { border-color: var(--green); color: var(--green); }
 .mgopt .no { border-color: var(--accent); color: var(--accent); }
 @media (max-height: 760px) { .mgame .mbody { height: 250px; } }
+
+/* držení těla */
+.pfig { height: 230px; width: 115px; }
+.pfig .pl { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.pfig .pb { fill: none; stroke: var(--green-line); stroke-linecap: round; stroke-linejoin: round; }
+.pfig .ph { fill: var(--green-line); }
+.pfig .ps { fill: none; stroke: var(--green); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.pfig .pm { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-top: 12px; }
+.pgrid button { border: 1px solid var(--line); border-radius: 12px; background: none; color: inherit; padding: 8px 4px; font-size: 13px; cursor: pointer; }
+.pgrid .pfig { height: 110px; width: 55px; display: block; margin: 0 auto 4px; }

@@ -1472,7 +1472,7 @@
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🌀 Válec s časovačem", "roller masáž uvolnění lýtka záda", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek ramena ruce činky", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
-    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
@@ -1702,7 +1702,7 @@
   const nbUnits = s => s.replace(/(\d) (?=(?:%|g|kg|mg|µg|kcal|ml|l|cm|°C|\d{3})(?![\wá-ž]))/g, "$1\u00a0"); // číslo a jednotka zůstanou na jednom řádku
   function showCriterion(id) {
     const e = examW(id), n = poolOf(e).length;
-    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${moreHTML(e)}
+    openLearn(`<div id="learn"><p class="small muted">${esc(window.EXAM_PARTS[e.part])} · v testu ${e.test} otázek</p><h2 tabindex="-1">${esc(e.name)}</h2><ul class="snotes">${e.notes.map(x => `<li>${nbUnits(x)}</li>`).join("")}</ul>${id === "z3a" ? `<button type="button" class="btn sec wide" data-pg="all">🧍 Poznej držení těla na obrázku</button>` : ""}${moreHTML(e)}
       ${playBtn("w:" + id)}<button type="button" class="btn wide" data-equiz="${id}">Vyzkoušet se (${n} otázek)</button><p class="small muted">Umíš ${okIn(e)} z ${n}. Hotovo je od ${Math.ceil(n * .8)}.</p></div>`);
   }
   function showOral(id) {
@@ -1965,6 +1965,67 @@
     if (e.target.closest(".mgame .mbody")) mgPick(e.target.dataset.mgpick || mgNear(e));
   });
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("path[data-mgpick]")) { e.preventDefault(); mgPick(e.target.dataset.mgpick); } });
+  // ---------- držení těla: karty postav a hra ----------
+  // Kresba: světlé tělo, zelená páteř, čárkovaná svislá osa. mark = kroužek kolem odchylky.
+  const posSvg = (P, mark) => {
+    const curve = l => l.map((c, i) => { if (!i) return `M${c[0]} ${c[1]}`; const a = l[i - 2] || l[i - 1], b = l[i - 1], d = l[i + 1] || c, k = (x, y, s) => (x + (y - s) / 6).toFixed(1); return `C${k(b[0], c[0], a[0])} ${k(b[1], c[1], a[1])} ${k(c[0], b[0], d[0])} ${k(c[1], b[1], d[1])} ${c[0]} ${c[1]}`; }).join("");
+    const path = (d, w) => `<path class="pb" d="${d}" stroke-width="${w}"/>`, M = mark && P.mark ? `<circle class="pm" cx="${P.mark[0]}" cy="${P.mark[1]}" r="${P.mark[2]}"/>` : "";
+    if (P.z === "b") {
+      const [h, c7, th, lu, sa, kn, an] = P.p, off = ([x, y], n) => [x + n, y], trunk = [off(c7, 7), off(th, 10), off(lu, 7), off(sa, 8)], hip = trunk[3];
+      return `<svg class="pfig" viewBox="0 0 100 200" aria-hidden="true">${path(curve([[h[0] - 4, h[1] + 4], off(c7, 4)]), 11)}<circle class="ph" cx="${h[0]}" cy="${h[1]}" r="12"/>${path(curve(trunk), 25)}${path(`M${hip[0]} ${hip[1]}L${kn[0]} ${kn[1]}L${an[0]} ${an[1]}`, 16)}${path(`M${an[0]} ${an[1] + 5}H${an[0] + 17}`, 8)}<path class="pl" d="M52 4V196"/><path class="ps" d="${curve([[h[0] - 9, h[1] + 6], c7, th, lu, sa])}"/>${M}</svg>`;
+    }
+    const [l, r] = P.sh, [pl, pr] = P.hip, leg = s => `M${50 + s * 9} ${(s < 0 ? pl : pr) + 2}L${50 + s * (P.knee + 2)} 147L${50 + s * P.ankle} 188`;
+    return `<svg class="pfig" viewBox="0 0 100 200" aria-hidden="true"><circle class="ph" cx="50" cy="20" r="12"/>${path("M50 30V44", 11)}${path(`M31 ${l + 4}L69 ${r + 4}L62 ${pr}L38 ${pl}Z`, 12)}<path class="ph" d="M31 ${l + 4}L69 ${r + 4}L62 ${pr}L38 ${pl}Z"/>${path(`M27 ${l + 4}L20 ${l + 62}`, 9)}${path(`M73 ${r + 4}L80 ${r + 62}`, 9)}${path(leg(-1), 13)}${path(leg(1), 13)}<path class="pl" d="M50 4V196"/><path class="ps" d="${curve(P.spine)}"/><path class="ps" d="M25 ${l}L75 ${r}"/><path class="ps" d="M38 ${pl}L62 ${pr}"/>${M}</svg>`;
+  };
+  const posOf = id => window.POSTURES.find(x => x.id === id), posView = P => P.z === "b" ? "z boku" : "zezadu";
+  const posKeys = () => [...window.POSTURES.map(x => "drzeni." + x.id), ...window.POSTURE_Q.map((_, i) => "drzeni.q" + i)], posKnown = () => posKeys().filter(k => S.study[k]).length;
+  function postureCard() {
+    return `<div class="card" id="postures"><h2>🧍 Držení těla</h2><p class="small muted">V testu patří k bodu, ze kterého je ${examW("z3a").test} otázek ze 75. Zelená čára je páteř, čárkovaná svislá osa.</p>
+      <button type="button" class="btn wide" data-pg="all">🎯 Poznej držení (${posKnown()} / ${posKeys().length})</button>
+      <div class="pgrid">${window.POSTURES.map(x => `<button type="button" data-posture="${x.id}">${posSvg(x)}<span>${esc(x.name)}</span></button>`).join("")}</div></div>`;
+  }
+  function showPosture(id) {
+    const x = posOf(id), ex = (t, l) => l ? `<h3 class="pickh">${t}</h3>${l.map(n => { const name = n.startsWith("s:") ? `Protažení: ${window.MUSCLES.find(m => "s:" + m.id === n).name.toLowerCase()}` : n.replace(" (sekundy)", ""); return `<div class="mex">${gymPic(n, 1, name)}<div><b>${esc(name)}</b></div></div>`; }).join("")}` : "";
+    openLearn(`<div id="learn" class="pcard"><p class="small muted">Pohled ${posView(x)}</p><h2 tabindex="-1">${esc(x.name)}</h2><p class="small muted">${esc(x.tech)}</p>
+      <div class="mfig">${id === "ok" ? "" : `<figure>${posSvg(x, true)}<figcaption class="small muted">odchylka</figcaption></figure>`}<figure>${posSvg(x.z === "b" ? posOf("ok") : POS_BACK)}<figcaption class="small muted">správně</figcaption></figure></div>
+      <p><b>Co vidíš:</b> ${esc(x.see)}</p>${x.short ? `<p><b>Zkrácené bývají:</b> ${esc(x.short)}.</p>` : ""}${x.weak ? `<p><b>Oslabené bývají:</b> ${esc(x.weak)}.</p>` : ""}<p class="note">${esc(x.note)}</p>${ex("🧘 Protáhnout", x.str)}${ex("💪 Posílit", x.sil)}
+      ${id === "ok" ? "" : `<p class="small muted">Popisuj, co vidíš. Diagnózu určuje lékař nebo fyzioterapeut.</p>`}</div>`);
+  }
+  const POS_BACK = { z: "z", spine: [[50, 38], [50, 60], [50, 86], [50, 106]], sh: [47, 47], hip: [106, 106], knee: 9, ankle: 8 };
+  // V kole jsou všechny postavy a čtyři otázky ke svalům a postupu, nejdřív ty, které neumí
+  let PG = null;
+  function pgStart(keys) {
+    const A = window.POSTURES, un = (a, b) => (S.study[a] ? 1 : 0) - (S.study[b] ? 1 : 0), q = shuffle(window.POSTURE_Q.map((_, i) => "drzeni.q" + i)).sort(un).slice(0, 4);
+    const l = keys ? shuffle(keys) : [...shuffle(A.map(x => "drzeni." + x.id)), ...q].sort(un);
+    PG = { i: 0, ok: 0, bad: [], l: l.map(k => {
+      const id = k.slice(7), x = posOf(id), Q = x ? null : window.POSTURE_Q[+id.slice(1)];
+      if (Q) return { k, x: posOf(Q[0]), ask: Q[1], good: Q[2][0], opt: shuffle(Q[2]), why: Q[3] };
+      const tech = id !== "ok" && Math.random() < .4, n = y => tech ? Cap(y.tech) : y.name, same = A.filter(y => y.z === x.z && y.id !== id), rest = [...shuffle(same)].slice(0, 3);
+      return { k, x, ask: tech ? "Jak se to jmenuje odborně?" : "Co vidíš na postavě?", good: n(x), opt: shuffle([x, ...rest].map(n)), why: `${x.name}, odborně ${x.tech}. ${x.see}` };
+    }) };
+    drawPg();
+  }
+  function drawPg() {
+    const q = PG.l[PG.i], a = PG.a;
+    if (!q) {
+      openLearn(`<div id="learn" class="mgame"><h2 tabindex="-1">${PG.bad.length ? `${PG.ok} z ${PG.l.length} správně` : "🎉 Všechno správně"}</h2><p>Z držení těla umíš ${posKnown()} z ${posKeys().length}.</p>
+        ${PG.bad.length ? `<h3 class="pickh">Tohle si ještě projdi</h3><ul class="llist">${[...new Set(PG.bad.map(b => b.x.id))].map(id => `<li><button type="button" data-posture="${id}"><span aria-hidden="true">🔁</span><span>${esc(posOf(id).name)}</span><span class="small muted">${esc(posOf(id).tech)}</span></button></li>`).join("")}</ul><button type="button" class="btn wide" data-pg="bad">Zopakovat chyby (${PG.bad.length})</button>` : ""}
+        <button type="button" class="btn sec wide" data-pg="all">Nové kolo</button></div>`);
+      return renderLearn();
+    }
+    openLearn(`<div id="learn" class="mgame"><p class="small muted">Držení těla · ${PG.i + 1} z ${PG.l.length}</p><div class="lbar"><i style="width:${pct(PG.i, PG.l.length)}%"></i></div><h2 tabindex="-1">${esc(q.ask)}</h2>
+      <div class="mfig"><figure>${posSvg(q.x, !!a)}<figcaption class="small muted">pohled ${posView(q.x)}</figcaption></figure></div>
+      <div class="mgopt">${q.opt.map((o, i) => `<button type="button" class="btn sec${a ? o === q.good ? " ok" : o === a ? " no" : "" : ""}" data-pgpick="${i}"${a ? " disabled" : ""}>${a && o === q.good ? "✓ " : a && o === a ? "✗ " : ""}${esc(o)}</button>`).join("")}</div>
+      ${a ? `<div class="note" role="status"><b>${a === q.good ? "✓ Správně." : "✗ Vedle."}</b> <span class="small">${esc(q.why)}</span></div><button type="button" class="btn wide" data-pg="next">${PG.i < PG.l.length - 1 ? "Další →" : "Výsledek"}</button>` : ""}</div>`);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-pg], [data-pgpick], [data-posture]"); if (!b) return; const d = b.dataset;
+    if (d.posture) return showPosture(d.posture);
+    if (d.pg) { if (d.pg !== "next") return pgStart(d.pg === "bad" ? PG.bad.map(x => x.k) : null); PG.i++; PG.a = ""; return drawPg(); }
+    const q = PG && PG.l[PG.i]; if (!q || PG.a) return;
+    PG.a = q.opt[+d.pgpick]; const ok = PG.a === q.good; if (ok) PG.ok++; else PG.bad.push(q);
+    S.study[q.k] = ok ? 1 : 0; save(); drawPg(); const n = $('[data-pg="next"]'); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
+  });
   function musclesHTML() {
     const n = muscleWeek(), M = window.MUSCLES, miss = M.filter(m => !n[m.id]), any = miss.length < M.length, ok = studyDone(window.MUSCLE_QUIZ), all = window.MUSCLE_QUIZ.q.length;
     return `<div class="card"><h2>💪 Svalové partie</h2><p class="small muted">Klepni na sval. Zelené jsi procvičila za posledních 7 dní.</p>
@@ -1973,7 +2034,7 @@
       <button type="button" class="btn wide" data-mg="all">🎯 Poznej sval (${mgKnown()} / ${M.length})</button>
       <button type="button" class="btn sec wide" data-squiz="svaly">Kvíz: svaly a cvičení (${ok} / ${all})</button>
       <ul class="llist">${M.map(m => `<li><button type="button" data-muscle="${m.id}"><span aria-hidden="true">${m.side === "p" ? "⬆️" : "⬇️"}</span><span>${esc(m.name)}</span><span class="small muted">${n[m.id] ? `✓ ${n[m.id]}× za týden` : ""}</span></button></li>`).join("")}</ul>
-      <p class="small muted">⬆️ přední strana těla, ⬇️ zadní strana</p></div>`;
+      <p class="small muted">⬆️ přední strana těla, ⬇️ zadní strana</p></div>${postureCard()}`;
   }
   function showMuscle(id) {
     const m = window.MUSCLES.find(x => x.id === id), home = m.ex.filter(n => window.GYM_HOME.includes(n)), gym = m.ex.filter(n => !home.includes(n));
