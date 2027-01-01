@@ -1283,3 +1283,4 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .gtop .gmus { flex: 0 1 120px; flex-direction: column; text-align: center; gap: 4px; }
 .gtop .gfigs .mbody { height: 84px; width: 36px; }
 .gtop.mini .gplay, #guide .gtop.mini > .gpic { flex-basis: 125px; width: 125px; }
+.gtop > .gpic { flex: 0 1 190px; width: 190px; }

@@ -77,3 +77,39 @@ for (const theme of ['light', 'dark']) test(`obrázky cviků na 320 px (${theme}
   expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
   await axe('#guide');
 });
+
+test('každý cvik v sestavách, kruháčích i protažení má obrázek a polohy na sebe navazují', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    const w = window as any, P = w.POSES, c = (x = '') => x.replace(/[^A-Za-z]/g, ''), has = (n: string): boolean => typeof P[n] === 'string' ? has(P[n]) : !!(P[n] || w.GYM_INFO[n]);
+    const names = [...w.ROUTINES, ...w.CIRCUITS].flatMap((x: any) => x.moves.map((m: any) => m[0])).concat(w.MUSCLES.map((m: any) => 's:' + m.id));
+    return { chybi: names.filter((n: string) => !has(n)), navic: Object.keys(P).filter(n => !names.includes(n)),
+      stavba: Object.keys(P).filter(n => Array.isArray(P[n]) && P[n][1] && ['m', 'w', 'b', 'r'].some(k => P[n][1][k] && c(P[n][1][k]) !== c(P[n][0][k]))) };
+  });
+  expect(r).toEqual({ chybi: [], navic: [], stavba: [] });
+});
+
+test('sestava ukazuje pohyb u každého cviku a protažení polohu', async ({ page }) => {
+  await gym(page, { workouts: [{ date: '2027-01-06', plan: 'A', ex: [{ n: 'Leg press', kg: 20, reps: [12] }] }] });
+  await page.locator('#routines [data-rt="fitko"]').click();
+  await expect(page.locator('#rout .gplay')).toHaveAttribute('aria-label', 'Pohyb: Kroužení rameny');
+  expect(await moves(page, '#rout .arm')).toBeGreaterThan(3);
+  await page.locator('[data-rta="next"]').click();
+  await expect(page.locator('#rout .gplay')).toHaveAttribute('aria-label', 'Pohyb: Otevírání hrudníku');
+  await page.getByRole('button', { name: 'Zavřít' }).click();
+  await page.locator('[data-ststart]').click();
+  await expect(page.locator('#stretch .gpic')).toBeVisible();
+});
+
+for (const theme of ['light', 'dark']) test(`sestava s obrázkem na 320 px (${theme})`, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await gym(page, { theme });
+  for (const id of ['fitko', 'kycle', 'valec-zada', 'k-ruce']) {
+    await page.locator(`#routines [data-rt="${id}"]`).click(); await page.locator('[data-rta="go"]').click();
+    await expect(page.locator('#rout .gwclock')).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('#modal').evaluate(m => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).include('#rout').withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(violations.map(v => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+    await page.getByRole('button', { name: 'Zavřít' }).click();
+  }
+});

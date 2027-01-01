@@ -1926,7 +1926,7 @@
     const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n, 1)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
     openLearn(`<div id="learn"><svg width="0" height="0" class="mdefs" aria-hidden="true"><defs><marker id="garr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg>
       <div class="mhead">${bodySvg(m.side, x => x.id === id)}<div><h2 tabindex="-1">${esc(m.name)}</h2><p class="small muted">${esc(m.lat)}</p><p class="small"><b>Kde:</b> ${esc(m.where)}</p><p class="small"><b>Co dělá:</b> ${esc(m.does)}</p></div></div>
-      <p class="note">⚠️ <b>Častá chyba:</b> ${esc(m.err)}</p><p class="small">🧘 <b>Protažení po tréninku:</b> ${esc(m.stretch)}</p>
+      <p class="note">⚠️ <b>Častá chyba:</b> ${esc(m.err)}</p><p class="small">🧘 <b>Protažení po tréninku:</b> ${esc(m.stretch)}</p><div class="gtop">${gymPic("s:" + m.id, 1, `protažení, ${m.name.toLowerCase()}`)}</div>
       ${list("🏋️ Ve fitku", gym)}${list("🏠 Doma", home)}</div>`);
   }
   // ---------- cvičný klient ----------
@@ -4929,7 +4929,7 @@ Prázdné = vrátit původní odhad.`, per);
   function drawStretch() {
     const m = ST.l[ST.i], last = ST.i === ST.l.length - 1;
     $("#modalBody").innerHTML = `<div id="stretch"><div class="row between small muted"><span>Protažení</span><span>${ST.i + 1} z ${ST.l.length}</span></div><div class="bar"><i style="width:${pct(ST.i, ST.l.length)}%"></i></div>
-      <h2 tabindex="-1">🧘 ${esc(m.name)}</h2><p>${esc(m.stretch)}</p>
+      <h2 tabindex="-1">🧘 ${esc(m.name)}</h2><div class="gtop">${gymPic("s:" + m.id, "auto", m.name)}</div><p>${esc(m.stretch)}</p>
       ${ST.end ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(ST.end))}</b><span>Drž a dýchej.</span></div>` : ST.n ? `<p class="center"><b>✓ Hotovo${ST.n > 1 ? ` ${ST.n}×` : ""}.</b> <span class="small muted">Když to je na každou stranu, spusť to ještě jednou.</span></p>` : ""}
       <button type="button" class="btn wide${ST.n && !ST.end ? " sec" : ""}" data-st="${ST.end ? "stop" : "go"}">${ST.end ? "Zastavit" : `▶ Spustit ${ST_SEC} vteřin`}</button>
       <div class="row between gwnav"><button type="button" class="btn sec" data-st="back"${ST.i ? "" : " disabled"}>← Zpět</button><button type="button" class="btn${ST.n && !ST.end ? "" : " sec"}" data-st="${last ? "end" : "next"}">${last ? "✓ Hotovo" : "Další →"}</button></div>
@@ -4960,7 +4960,7 @@ Prázdné = vrátit původní odhad.`, per);
   function drawRoutine() {
     const { R, l, i } = RT, m = l[i], next = l[i + 1], ready = RT.ready;
     $("#modalBody").innerHTML = `<div id="rout"><div class="row between small muted"><span>${esc(R.name)}</span><span>${R.rounds ? `Kolo ${Math.floor(i / RT.per) + 1} z ${R.rounds} · cvik ${i % RT.per + 1} z ${RT.per}` : `${i + 1} z ${l.length}`}</span></div><div class="bar"><i style="width:${pct(i, l.length)}%"></i></div>
-      <h2 tabindex="-1">${R.icon} ${esc(m[0])}</h2><p class="ckstep">${esc(m[1])}</p>
+      <h2 tabindex="-1">${R.icon} ${esc(m[0])}</h2><div class="gtop">${gymPic(m[0], "auto")}</div><p class="ckstep">${esc(m[1])}</p>
       ${RT.end ? `<div class="gwrest"><b class="gwclock" role="timer">${mmss(secLeft(RT.end))}</b><span>${ready ? i && R.rest ? "Odpočiň si a připrav se." : "Připrav se." : "Cvič a dýchej."}</span></div>` : `<p class="small muted">${i ? "Pozastaveno." : esc(R.when)}</p>`}
       <button type="button" class="btn wide${RT.end ? " sec" : ""}" data-rta="${RT.end ? "stop" : "go"}">${RT.end ? "Pozastavit" : i ? "▶ Pokračovat" : `▶ Spustit, ${rtMin({ moves: l, sec: R.sec, rest: R.rest })} min`}</button>
       <div class="row between gwnav"><button type="button" class="btn sec" data-rta="back"${i ? "" : " disabled"}>← Zpět</button><button type="button" class="btn sec" data-rta="next">${next ? "Další →" : "✓ Hotovo"}</button></div>
@@ -5507,14 +5507,20 @@ Prázdné = vrátit původní odhad.`, per);
   $("#modal").addEventListener("close", () => { clearInterval(runTick); if ($("#runner")) { beltHush(); $("#modalBody").innerHTML = ""; if (S.tab === "gym") keepTypedGym(); else if (S.tab === "plan") { render(); const b = $(".belt-tile"); if (b) b.focus({ preventScroll: true }); } } });
   // Obrázek cviku. play: 1 = pohyb se spustí klepnutím, "auto" = hýbe se sám (trénink krok za krokem). Druhé polohy jsou v pohyb.js.
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const gymPic = (n, play) => {
-    const g = window.GYM_INFO[n]; if (!g) return "";
-    const { m, w, p, h, a } = g.pic, q = window.GYM_MOVE[n], move = play && q, auto = play === "auto" && !gwStill && !calm();
+  // Sestavy a protažení mají polohy v pozice.js, cviky s činkami a na strojích ve stroje.js
+  const picOf = n => {
+    const P = window.POSES[n]; if (typeof P === "string") return picOf(P);
+    if (P) return { pic: { m: P[0].m, w: P[0].w, p: [P[0].b, P[0].r], h: P[0].h }, q: P[1] };
+    const g = window.GYM_INFO[n]; return g && { pic: g.pic, q: window.GYM_MOVE[n] };
+  };
+  const gymPic = (n, play, name = n) => {
+    const g = picOf(n); if (!g) return "";
+    const { m, w, p, h, a } = g.pic, q = g.q, move = play && q, auto = play === "auto" && !gwStill && !calm();
     const first = (k, d) => q && Array.isArray(q[k]) ? q[k][0] : d;
     const an = (at, x, y) => `<animate attributeName="${at}" values="${x};${x};${y};${y};${x}" keyTimes="0;.12;.45;.6;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .4 1;0 0 1 1;.4 0 .4 1" dur="3.2s" begin="${auto ? "0s" : "indefinite"}" repeatCount="indefinite"/>`;
-    const path = (cls, k, d) => { const x = first(k, d), y = q && q[k] && (Array.isArray(q[k]) ? q[k][1] : q[k]); return `<path class="${cls}" d="${x}"${move && y ? `>${an("d", x, y)}</path>` : "/>"}`; };
-    const pic = `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="Obrázek: ${esc(n)}">${path("gm", "m", m)}${path("gw", "w", w)}<circle class="gh" cx="${h[0]}" cy="${h[1]}" r="8"${move && q.h ? `>${an("cx", h[0], q.h[0])}${an("cy", h[1], q.h[1])}</circle>` : "/>"}${path("gb", "b", p[0])}${path("gb arm", "r", p[1])}${a ? `<path class="ga" d="${a}" marker-end="url(#garr)"/>` : ""}</svg>`;
-    return move ? `<button type="button" class="gplay" data-gplay${play === "auto" ? "=\"auto\"" : ""} aria-pressed="${auto}" aria-label="Pohyb: ${esc(n)}">${pic}<span class="gpl" aria-hidden="true"></span></button>` : pic;
+    const path = (cls, k, d) => { if (!d) return ""; const x = first(k, d), y = q && q[k] && (Array.isArray(q[k]) ? q[k][1] : q[k]); return `<path class="${cls}" d="${x}"${move && y ? `>${an("d", x, y)}</path>` : "/>"}`; };
+    const pic = `<svg class="gpic" viewBox="0 0 156 106" role="img" aria-label="Obrázek: ${esc(name)}">${path("gm", "m", m)}${path("gw", "w", w)}<circle class="gh" cx="${h[0]}" cy="${h[1]}" r="8"${move && q.h ? `>${an("cx", h[0], q.h[0])}${an("cy", h[1], q.h[1])}</circle>` : "/>"}${path("gb", "b", p[0])}${path("gb arm", "r", p[1])}${a ? `<path class="ga" d="${a}" marker-end="url(#garr)"/>` : ""}</svg>`;
+    return move ? `<button type="button" class="gplay" data-gplay${play === "auto" ? "=\"auto\"" : ""} aria-pressed="${auto}" aria-label="Pohyb: ${esc(name)}">${pic}<span class="gpl" aria-hidden="true"></span></button>` : pic;
   };
   let gwStill = false; // v tréninku krok za krokem si pohyb vypnula
   document.addEventListener("click", e => {

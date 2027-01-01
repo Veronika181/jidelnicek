@@ -1,0 +1,71 @@
+// Obrázky ke krátkým sestavám, kruháčům a protažení. Název cviku: [první poloha, druhá poloha] nebo [poloha], když se jen drží.
+// m = podlaha a nábytek, w = podložka, válec nebo činka, b = tělo, r = ruce, h = hlava. Ve druhé poloze je jen to, co se změní.
+// Text místo polohy znamená stejný obrázek jako u jiného cviku. Protažení se hledá podle svalu (s:lytka).
+{
+  const floor = "M16 100H140", wall = floor + "M118 8V100", mat = "M10 97H146", top = "M10 12H146V96H10Z";
+  const front = "M78 32V60L68 98M78 60L88 98", side = "M74 32V62L72 98", H = [78, 16], HS = [74, 16], down = "M60 68L64 50L78 36L92 50L96 68", hold = "M74 36L96 46L116 42";
+  const roll = x => `M${x} 84a8 8 0 1 0 .1 0`, kneeA = "M74 36L66 54L80 60M74 36L84 52L96 42", kneeB = "M74 36L84 52L96 42M74 36L66 54L80 60";
+  const swing = [{ m: wall, b: side + "M74 62L98 88", r: hold, h: HS }, { b: side + "M74 62L46 86" }], calf = [{ m: wall, b: "M76 32V58L76 92L88 96", r: "M76 36L96 48L116 44", h: [78, 16] }, { b: "M76 25V51L77 85L88 96", r: "M76 29L96 42L116 40", h: [78, 9] }];
+  const knees = [{ m: floor, b: side + "M74 62L98 62L96 86", r: kneeA, h: HS }, { b: side + "M74 62L78 80L74 98", r: kneeB }], kick = [{ m: floor, b: side + "M74 62L78 82L52 78", r: kneeA, h: HS }, { b: side + "M74 62L76 80L74 98", r: kneeB }];
+  window.POSES = {
+    "Kroužení rameny": [{ m: floor, b: front, r: down, h: H }, { r: "M62 60L60 42L78 32L96 42L94 60" }],
+    "Otevírání hrudníku": [{ m: floor, b: front, r: "M38 40L58 38L78 36L98 38L118 40", h: H }, { r: "M72 52L62 45L78 36L94 45L84 52" }],
+    "Otáčení trupu": [{ m: floor, b: front, r: "M92 42L70 48L79 36L104 46L82 44", h: [80, 16] }, { r: "M62 44L52 46L77 36L86 48L64 42", h: [76, 16] }],
+    "Kroužení kyčlemi": [{ m: floor, b: "M78 32L69 60L68 98M69 60L88 98", r: "M62 57L54 46L78 36L94 48L76 57", h: H }, { b: "M78 32L87 60L68 98M87 60L88 98", r: "M80 57L62 48L78 36L102 46L94 57" }],
+    "Houpání nohou": swing, "Houpání nohou u zdi": swing,
+    "Předklon s rovnými zády": [{ m: floor, b: "M92 40L54 54L70 76L72 98", r: "M90 42L92 68", h: [106, 32] }, { b: "M72 32L72 62L72 80L72 98", r: "M72 36L76 66", h: [75, 16] }],
+    "Dřepy do půlky": [{ m: floor, b: "M80 36L62 60L86 74L80 98", r: "M80 40L96 48L112 44", h: [86, 20] }, { b: "M78 30L78 60L80 80L80 98", r: "M78 34L80 50L84 66", h: [80, 14] }],
+    "Výpony na špičky": calf, "Výpony na špičky u zdi": calf,
+    "Kroužení kotníky": [{ m: wall, b: side + "M74 62L92 74L94 88L104 84", r: hold, h: HS }, { b: side + "M74 62L92 74L94 88L103 94" }],
+    "Zvedání kolen na místě": knees, "Pochod na místě": knees, "Zakopávání na místě": kick, "Zakopávání ve stoje": kick,
+    "Protažení do výšky": [{ m: floor, b: front, r: "M64 8L60 24L78 36L96 24L92 8", h: H }, { r: "M54 62L60 48L78 36L96 48L102 62" }],
+    "Úklony do stran": [{ m: floor, b: "M71 34L78 60L68 98M78 60L88 98", r: "M40 22L70 7L72 36L56 48L72 57", h: [63, 21] }, { b: "M85 34L78 60L68 98M78 60L88 98", r: "M84 57L100 48L84 36L86 7L116 22", h: [93, 21] }],
+    "Kolébání hlavou": [{ m: floor, b: front, r: down, h: [67, 21] }, { h: [89, 21] }], "Ucho k rameni": [{ m: floor, b: front, r: down, h: [68, 19] }, { h: [88, 19] }],
+    "Kočičí hřbet ve stoje": [{ m: floor, b: "M92 46Q74 50 56 58L70 76L66 98", r: "M90 48L84 62L72 72", h: [105, 38] }, { b: "M92 50Q70 28 56 58L70 76L66 98", r: "M90 52L84 64L72 72", h: [101, 62] }],
+    "Kočka a kráva": [{ m: floor, w: mat, b: "M96 56Q78 74 60 58L58 93L40 93", r: "M96 56L94 92", h: [111, 44] }, { b: "M96 60Q78 32 60 58L58 93L40 93", r: "M96 60L94 92", h: [107, 72] }],
+    "Pomalé dřepy k židli": "Vstávání ze židle",
+    "Vstaň a protřepej se": [{ m: floor, b: front, r: "M48 58L60 48L78 36L96 48L108 58", h: H }, { b: "M78 32V60L64 96M78 60L92 96", r: "M60 72L62 52L78 36L94 52L96 72" }],
+    "Zasunutí brady": [{ m: floor, b: side, r: "M74 38L76 54L78 70", h: [84, 17] }, { h: [75, 16] }],
+    "Lopatky k sobě": [{ m: floor, b: side, r: "M74 38L58 54L78 56", h: HS }, { r: "M74 38L80 56L98 54" }],
+    "Hrudník ve dveřích": [{ m: floor + "M78 8V100", b: "M90 38L86 64L66 98M86 64L106 78L106 98", r: "M90 42L78 44L78 20", h: [96, 23] }],
+    "Protažení zápěstí": [{ m: floor, b: side, r: "M74 38L94 44L112 44L114 32M74 38L92 54L114 34", h: HS }, { r: "M74 38L94 44L112 44L122 38M74 38L92 54L121 41" }],
+    "Protažení boků ve výkroku": [{ m: floor, b: "M76 34V64L98 74L98 98M76 64L56 80L32 97", r: "M76 38L64 50L74 61", h: [78, 18] }, { b: "M70 30V60L92 76L98 98M70 60L52 79L32 97", r: "M70 34L58 46L68 57", h: [72, 14] }],
+    "Kolena k hrudníku": [{ m: floor, w: mat, b: "M42 88H82L64 62L90 58", r: "M46 86L56 76L68 66", h: [28, 86] }, { b: "M42 88H82L80 56L106 58", r: "M46 86L62 74L80 60" }],
+    "Kolena ze strany na stranu": [{ w: top, b: "M44 54H84L104 34L126 40", r: "M54 24L48 54L54 84", h: [28, 54] }, { b: "M44 54H84L104 74L126 68" }],
+    "Protažení zadku": [{ m: floor, w: mat, b: "M42 88H82L78 56L104 56M82 88L104 72L80 56", r: "M46 86L62 76L80 68", h: [28, 86] }],
+    "Protažení zadní strany stehna": [{ m: floor, w: mat, b: "M42 88H82L80 56L78 26M82 88L106 66L112 93", r: "M46 86L62 68L80 54", h: [28, 86] }, { b: "M42 88H82L94 58L106 30M82 88L106 66L112 93", r: "M46 86L68 72L92 60" }],
+    "Poloha dítěte": [{ m: floor, w: mat, b: "M92 80Q68 62 48 78L80 91L42 92", r: "M92 80L116 90L138 92", h: [106, 85] }],
+    "Klidné dýchání": [{ m: floor, w: mat, b: "M42 88H82L98 64L108 93", r: "M46 86L58 78L70 82", h: [28, 86] }, { b: "M42 85H82L98 64L108 93", r: "M46 82L58 70L70 75" }],
+    "Klidný dech": [{ m: floor, w: mat, b: "M42 88H82L98 64L108 93", r: "M46 88L58 92L74 92", h: [28, 86] }, { b: "M42 84H82L98 64L108 93", r: "M46 84L58 91L74 92" }],
+    "Protažení kyčle v kleku": [{ m: floor, w: mat, b: "M78 36V66L104 68L102 92M78 66L58 91L32 92", r: "M78 40L66 52L76 63", h: [80, 20] }, { b: "M68 36V66L96 64L102 92M68 66L58 91L32 92", r: "M68 40L56 52L66 63", h: [70, 20] }],
+    "Otevírání knihy": [{ w: top, b: "M44 50H84L98 74L120 70", r: "M48 50L50 82M48 50L54 82", h: [28, 50] }, { r: "M48 50L50 82M48 50L42 20" }],
+    "Žabka vsedě": [{ m: floor, w: mat, b: "M78 34V74L38 86L74 92M78 74L118 86L82 92", r: "M78 40L62 62L72 88M78 40L94 62L84 88", h: [78, 18] }, { b: "M78 34V74L46 70L74 92M78 74L110 70L82 92" }],
+    "Lýtka": [{ m: floor, w: roll(114), b: "M48 46L58 84L94 76L130 80", r: "M48 50L38 72L32 96", h: [50, 30] }, { b: "M40 46L50 84L86 76L122 80", r: "M40 50L36 72L32 96", h: [42, 30], w: roll(110) }],
+    "Zadní strana stehen": [{ m: floor, w: roll(82), b: "M46 42L58 78L96 78L130 94", r: "M46 46L38 70L32 96", h: [48, 26] }, { b: "M38 42L50 78L88 78L124 94", r: "M38 46L35 70L32 96", h: [40, 26], w: roll(78) }],
+    "Zadek na válci": [{ m: floor, w: roll(66), b: "M52 42L64 78L96 64L106 96", r: "M52 46L40 70L34 96", h: [54, 26] }, { b: "M60 42L72 78L100 62L106 96", r: "M60 46L44 70L34 96", h: [62, 26], w: roll(70) }],
+    "Přední strana stehen": [{ m: floor, w: roll(56), b: "M104 64L72 76L24 82", r: "M104 66L104 94L122 95", h: [118, 56] }, { b: "M94 64L62 76L14 82", r: "M94 66L104 94L122 95", h: [108, 56], w: roll(52) }],
+    "Vnější strana zadku": [{ m: floor, w: roll(66), b: "M98 52L68 78L26 92M68 78L88 74L84 96", r: "M98 56L102 94L120 95", h: [110, 40] }, { b: "M90 52L60 78L18 92M60 78L84 72L84 96", r: "M90 56L102 94L120 95", h: [102, 40], w: roll(62) }],
+    "Chodidla": [{ m: wall, w: roll(92), b: side + "M74 62L90 70L88 82L98 80", r: hold, h: HS }, { b: side + "M74 62L94 72L96 82L106 80", w: roll(97) }],
+    "Horní záda na válci": [{ m: floor, w: roll(56), b: "M46 76L82 90L102 64L114 95", r: "M48 74L34 54L28 68", h: [31, 68] }, { b: "M56 76L90 88L108 62L114 95", r: "M58 74L44 54L38 68", h: [41, 68], w: roll(61) }],
+    "Otevření hrudníku": [{ m: floor, w: roll(56), b: "M46 76L82 90L102 64L112 95", r: "M48 74L36 50L30 64", h: [33, 64] }, { r: "M48 74L30 60L20 76", h: [29, 79] }],
+    "Bok pod podpažím": [{ m: floor, w: roll(60), b: "M50 74L90 88L132 93", r: "M50 74L34 82L18 94", h: [36, 64] }, { b: "M58 74L98 88L138 93", r: "M58 74L40 82L18 94", h: [44, 64], w: roll(64) }],
+    "Zanožování ve stoje": [{ m: floor + "M108 58V100M108 78H132V100", b: "M76 34L74 62L74 98M74 62L42 82", r: "M76 38L92 50L108 58", h: [80, 18] }, { b: "M76 34L74 62L74 98M74 62L68 97" }],
+    "Biceps s činkami": "Biceps s činkami 1,5 kg", "Biceps pomalu": "Biceps s činkami 1,5 kg", "Tlaky nad hlavu s činkami": "Tlaky nad hlavu s činkami 1,5 kg", "Tlaky nad hlavu vsedě": "Tlaky nad hlavu s činkami 1,5 kg",
+    "Triceps dozadu": "Triceps s činkou 1,5 kg", "Plank o linku": "Plank o kuchyňskou linku (sekundy)",
+    "Triceps s činkou za hlavou": [{ m: "M54 44V82H84M68 82V100M36 100H124", w: "M40 34H56M40 28V40M56 28V40", b: "M64 54V78L92 80V98", r: "M64 56L78 30L50 34", h: [61, 40] }, { r: "M64 56L78 30L74 10", w: "M66 10H82M66 4V16M82 4V16" }],
+    "Úkroky s předpažením": [{ m: floor, b: "M78 32V60L54 98M78 60L102 98", r: "M70 48L60 45L78 36L96 45L86 48", h: H }, { b: "M78 32V60L72 98M78 60L84 98", r: "M66 32L58 52L78 36L98 52L90 32" }],
+    "Boxování do vzduchu": [{ m: floor, b: "M74 32V62L58 98M74 62L90 80L92 98", r: "M74 38L96 38L116 38M74 38L72 56L88 46", h: [76, 16] }, { r: "M74 38L76 56L90 44M74 38L96 38L116 38" }],
+    "Předpažování střídavě": [{ m: floor, w: "M112 32V48M78 66V82", b: side, r: "M74 38L92 39L110 40M74 38L74 56L78 74", h: HS }, { w: "M78 66V82M112 32V48", r: "M74 38L74 56L78 74M74 38L92 39L110 40" }],
+    "Křídla v předklonu": [{ m: floor + "M44 78H74M50 78V100M68 78V100", w: "M58 30H74M58 24V36M74 24V36", b: "M90 50L58 72L86 74L84 98", r: "M90 52L80 40L66 30", h: [104, 42] }, { w: "M86 84H102M86 78V90M102 78V90", r: "M90 52L92 68L94 84" }],
+    "s:hrudnik": "Hrudník ve dveřích", "s:vnitrni": "Žabka vsedě", "s:bedra": "Poloha dítěte", "s:zadek": "Protažení zadku",
+    "s:ramena": [{ m: floor, b: front, r: "M78 38L58 42L38 42M78 38L92 52L62 46", h: H }],
+    "s:biceps": [{ m: floor + "M24 8V100", b: side, r: "M74 38L50 42L28 44", h: [76, 16] }],
+    "s:bricho": [{ m: floor, w: mat, b: "M92 62L60 86L16 91", r: "M92 64L92 91L112 92", h: [102, 48] }],
+    "s:stehna": [{ m: wall, b: side + "M74 62L76 88L54 70", r: "M74 38L60 52L55 66M74 38L96 46L116 42", h: HS }],
+    "s:hornizada": [{ m: floor, b: "M78 38Q54 46 72 66L72 98", r: "M76 42L96 48L116 48", h: [90, 29] }],
+    "s:zada": [{ m: "M14 100H148M114 52H146V100M114 52V100", b: "M84 56L44 60L52 80L52 98", r: "M84 56L100 54L116 50", h: [94, 66] }],
+    "s:triceps": [{ m: floor, b: front, r: "M78 36L98 12L84 27M78 36L58 20L96 8", h: [76, 18] }],
+    "s:hamstringy": [{ m: floor + "M100 78H130M104 78V100M126 78V100", b: "M84 38L62 62L58 98M62 62L116 73", r: "M84 42L92 56L84 64", h: [96, 30] }],
+    "s:lytka": [{ m: wall, b: "M84 38L66 64L32 98M66 64L88 76L82 98", r: "M84 42L100 50L117 42", h: [92, 24] }]
+  };
+}
