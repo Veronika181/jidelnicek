@@ -1453,7 +1453,7 @@
     const groups = [["📖 Pojmy", window.TERMS.map(([n, t]) => ({ n, t }))],
       ["📘 Výklad", [...S3.flatMap(m => text("study", m)), ...E.flatMap(m => text("ew", m))]],
       ["📚 Lekce", window.LESSONS.map(l => go("lesson", l.id, l.name, [...l.p, l.tip].join(" ")))],
-      ["💪 Svaly", window.MUSCLES.map(m => go("muscle", m.id, m.name, `${m.lat}. ${m.where} ${m.does} ${m.err} ${m.stretch}`))],
+      ["💪 Svaly", window.MUSCLES.map(m => go("muscle", m.id, m.name, `${m.lat}. ${m.la}. ${m.where} ${m.does} ${m.err} ${m.stretch}`))],
       ["🗣️ Ústní otázky", window.ORAL.map(o => go("eo", o.id, o.q, o.a.join(" ")))],
       ["❓ Otázky z testů", [...S3, ...E, window.MUSCLE_QUIZ].flatMap(m => m.q.map(x => ({ n: x[0], t: `${x[1][0]}. ${x[2]}`, ask: 1 })))]];
     const hit = s => { const f = fold(s); return re.every(r => r.test(f)); };
@@ -1919,10 +1919,10 @@
   function mgStart(ids) {
     // cvik jen na jeden sval a bez názvu svalu, ať otázka odpověď neprozradí ani neplete
     const exOf = id => mgOf(id).ex.filter(n => window.MUSCLES.filter(m => m.ex.includes(n)).length === 1 && picOf(n) && !/hrud|ramen|bicep|tricep|břich|steh|zadek|lýtk/i.test(n));
-    const kinds = shuffle(["find", "name", "lat"]), l = shuffle(ids || window.MUSCLES.map(m => m.id)).sort((a, b) => (S.study["poznej." + a] ? 1 : 0) - (S.study["poznej." + b] ? 1 : 0));
-    const exs = shuffle(l.filter(id => exOf(id).length)).slice(0, 3);
-    MG = { i: 0, ok: 0, bad: [], l: l.map((id, i) => {
-      const k = exs.includes(id) ? "ex" : kinds[i % 3], n = k === "ex" ? shuffle(exOf(id))[0] : "";
+    const kinds = shuffle(["find", "name", "lat", "la"]), l = shuffle(ids || window.MUSCLES.map(m => m.id)).sort((a, b) => (S.study["poznej." + a] ? 1 : 0) - (S.study["poznej." + b] ? 1 : 0));
+    const exs = shuffle(l.filter(id => exOf(id).length)).slice(0, 3); let c = 0;
+    MG = { i: 0, ok: 0, bad: [], l: l.map(id => {
+      const k = exs.includes(id) ? "ex" : kinds[c++ % 4], n = k === "ex" ? shuffle(exOf(id))[0] : "";
       return { id, k, n, opt: k === "find" ? [] : shuffle([id, ...shuffle(window.MUSCLES.filter(m => m.id !== id).map(m => m.id)).slice(0, 3)]) };
     }) };
     drawMg();
@@ -1936,14 +1936,14 @@
         <button type="button" class="btn sec wide" data-mg="all">Nové kolo</button></div>`);
       return renderLearn();
     }
-    const m = mgOf(q.id), good = a === q.id, lat = q.k === "lat";
+    const m = mgOf(q.id), good = a === q.id, lat = q.k === "lat" || q.k === "la", tech = x => q.k === "la" ? x.la : x.lat;
     const fig = s => { const t = bodySvg(s, x => a ? x.id === q.id : q.k !== "find" && x.id === q.id); return q.k === "find" && !a ? t.replace(' aria-hidden="true"', "").replace(/<path class="mu" d="([^"]+)"\/>/g, (_, d) => { const x = window.MUSCLES.find(y => MUSCLE_SHAPES[y.id] === d); return `<path class="mu" role="button" tabindex="0" aria-label="${esc(x.where)}" data-mgpick="${x.id}" d="${d}"/>`; }) : a && !good ? t.replace(`class="mu" d="${MUSCLE_SHAPES[a]}"`, `class="mu no" d="${MUSCLE_SHAPES[a]}"`) : t; };
     const figs2 = `<div class="mfig">${(q.k === "find" ? ["p", "z"] : [m.side]).map(s => `<figure>${fig(s)}<figcaption class="small muted">${s === "p" ? "zepředu" : "zezadu"}</figcaption></figure>`).join("")}</div>`;
-    const ask = { find: `Ťukni na: ${m.name}`, name: "Který sval je zelený?", lat: "Jak se zelený sval jmenuje odborně?", ex: `Co hlavně procvičí ${q.n.replace(" (sekundy)", "")}?` }[q.k];
+    const ask = { find: `Ťukni na: ${m.name}`, name: "Který sval je zelený?", lat: "Jak se zelený sval jmenuje odborně?", la: "Jak se zelený sval jmenuje latinsky?", ex: `Co hlavně procvičí ${q.n.replace(" (sekundy)", "")}?` }[q.k];
     openLearn(`<div id="learn" class="mgame"><p class="small muted">Poznej sval · ${MG.i + 1} z ${MG.l.length}</p><div class="lbar"><i style="width:${pct(MG.i, MG.l.length)}%"></i></div><h2 tabindex="-1">${esc(ask)}</h2>
       ${q.k === "ex" && !a ? `<div class="gtop">${gymPic(q.n, "auto")}</div>` : figs2}
-      ${q.opt.length ? `<div class="mgopt">${q.opt.map(id => `<button type="button" class="btn sec${a ? id === q.id ? " ok" : id === a ? " no" : "" : ""}" data-mgpick="${id}"${a ? " disabled" : ""}>${a && id === q.id ? "✓ " : a && id === a ? "✗ " : ""}${esc(lat ? Cap(mgOf(id).lat) : mgOf(id).name)}</button>`).join("")}</div>` : ""}
-      ${a ? `<div class="note" role="status"><b>${good ? "✓ Správně." : `✗ ${q.opt.length ? "Správně je" : `Tohle je ${esc(mgOf(a).name.toLowerCase())}. Zelený je`} ${esc((lat ? m.lat : m.name).toLowerCase())}.`}</b> <span class="small">${esc(m.name)}, odborně ${esc(m.lat)}. ${esc(m.where)} ${esc(m.does)}</span></div><button type="button" class="btn wide" data-mg="next">${MG.i < MG.l.length - 1 ? "Další →" : "Výsledek"}</button>` : ""}</div>`);
+      ${q.opt.length ? `<div class="mgopt">${q.opt.map(id => `<button type="button" class="btn sec${a ? id === q.id ? " ok" : id === a ? " no" : "" : ""}" data-mgpick="${id}"${a ? " disabled" : ""}>${a && id === q.id ? "✓ " : a && id === a ? "✗ " : ""}${esc(lat ? Cap(tech(mgOf(id))) : mgOf(id).name)}</button>`).join("")}</div>` : ""}
+      ${a ? `<div class="note" role="status"><b>${good ? "✓ Správně." : `✗ ${q.opt.length ? "Správně je" : `Tohle je ${esc(mgOf(a).name.toLowerCase())}. Zelený je`} ${esc((lat ? tech(m) : m.name).toLowerCase())}.`}</b> <span class="small">${esc(m.name)}, odborně ${esc(m.lat)}, latinsky <i lang="la">${esc(m.la)}</i>. ${esc(m.where)} ${esc(m.does)}</span></div><button type="button" class="btn wide" data-mg="next">${MG.i < MG.l.length - 1 ? "Další →" : "Výsledek"}</button>` : ""}</div>`);
   }
   // Ťuknutí kousek vedle úzkého svalu platí pro nejbližší sval
   function mgNear(e) {
@@ -1979,7 +1979,7 @@
     const m = window.MUSCLES.find(x => x.id === id), home = m.ex.filter(n => window.GYM_HOME.includes(n)), gym = m.ex.filter(n => !home.includes(n));
     const list = (t, l) => l.length ? `<h3 class="pickh">${t}</h3>${l.map(n => `<div class="mex">${gymPic(n, 1)}<div><b>${esc(n)}</b><br>${gymVideo(n)}${howTo(n)}</div></div>`).join("")}` : "";
     openLearn(`<div id="learn"><svg width="0" height="0" class="mdefs" aria-hidden="true"><defs><marker id="garr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg>
-      <div class="mhead">${bodySvg(m.side, x => x.id === id)}<div><h2 tabindex="-1">${esc(m.name)}</h2><p class="small muted">${esc(m.lat)}</p><p class="small"><b>Kde:</b> ${esc(m.where)}</p><p class="small"><b>Co dělá:</b> ${esc(m.does)}</p></div></div>
+      <div class="mhead">${bodySvg(m.side, x => x.id === id)}<div><h2 tabindex="-1">${esc(m.name)}</h2><p class="small muted">${esc(m.lat)}<br><i lang="la">${esc(m.la)}</i></p><p class="small"><b>Kde:</b> ${esc(m.where)}</p><p class="small"><b>Co dělá:</b> ${esc(m.does)}</p></div></div>
       <p class="note">⚠️ <b>Častá chyba:</b> ${esc(m.err)}</p><p class="small">🧘 <b>Protažení po tréninku:</b> ${esc(m.stretch)}</p><div class="gtop">${gymPic("s:" + m.id, 1, `protažení, ${m.name.toLowerCase()}`)}</div>
       ${list("🏋️ Ve fitku", gym)}${list("🏠 Doma", home)}</div>`);
   }

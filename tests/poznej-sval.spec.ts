@@ -19,13 +19,13 @@ test('celé kolo bez chyby: každý sval jednou a všechno se zapíše', async (
   const seen: string[] = [], kinds = new Set<string>();
   for (let i = 0; i < 13; i++) {
     await expect(page.locator('.mgame')).toContainText(`${i + 1} z 13`);
-    kinds.add((await page.locator('.mgame h2').innerText()).slice(0, 8));
+    kinds.add((await page.locator('.mgame h2').innerText()).replace(/^(Ťukni na|Co hlavně).*/, '$1'));
     const id = await answer(page), h = await page.locator('.mgame h2').innerText(); seen.push(id);
     if (h.startsWith('Co hlavně')) expect(h).not.toMatch(/triceps|biceps|lýtka|hrudník|ramen/i); await pick(page, id);
     await expect(page.locator('.mgame [role="status"]')).toContainText('✓ Správně');
     await page.locator('[data-mg="next"]').click();
   }
-  expect(new Set(seen).size).toBe(13); expect(kinds.size).toBe(4);
+  expect(new Set(seen).size).toBe(13); expect(kinds.size).toBe(5);
   await expect(page.locator('.mgame')).toContainText('Poznáš 13 z 13 svalů');
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await expect(page.locator('#view [data-mg]')).toContainText('13 / 13');
@@ -78,4 +78,13 @@ for (const theme of ['light', 'dark']) test(`poznej sval na 320 px (${theme})`, 
     }
     await page.locator('[data-mg="next"]').click();
   }
+});
+
+test('každý sval má český i latinský odborný název a karta ukáže oba', async ({ page }) => {
+  await openApp(page); await openTab(page, 'learn'); await page.locator('[data-lpart="muscles"]').click();
+  const la = await page.evaluate(() => (window as any).MUSCLES.map((m: any) => m.la));
+  expect(new Set(la).size).toBe(13); for (const x of la) expect(x).toMatch(/^muscul(us|i) /);
+  await page.locator('.llist [data-muscle="triceps"]').click();
+  await expect(page.locator('#learn')).toContainText('trojhlavý sval pažní');
+  await expect(page.locator('#learn [lang="la"]')).toHaveText('musculus triceps brachii');
 });
