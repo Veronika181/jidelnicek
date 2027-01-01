@@ -37,6 +37,7 @@ test('klepnutí na obrázek spustí a zastaví pohyb', async ({ page }) => {
   await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'true');
   expect(await moves(page, '.gx .gplay .gb')).toBeGreaterThan(3);
   await b.click(); await expect(b).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(400); // prohlížeč animaci ukončí až v dalším snímku
   expect(await moves(page, '.gx .gplay .gb')).toBe(1);
 });
 

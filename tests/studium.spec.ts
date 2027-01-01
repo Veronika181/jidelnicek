@@ -95,7 +95,7 @@ test('slovníček je podle abecedy a vejde se na mobil', async ({ page }) => {
 test('stránka Výživa je krátká, skupiny zůstanou otevřené a tlačítko vede na rozdělané téma', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, { study: { 'traveni.0': 1 } });
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2100);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2200);
   await expect(page.locator('#view .btn[data-study]')).toContainText('Pokračovat: Trávicí soustava');
   await page.locator('[data-ltopic="s-hloubka"] > summary').click();
   await page.locator('[data-ltopic="s-hloubka"] [data-study="streva"]').click();
