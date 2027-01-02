@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", habits: [], habitLog: {}, learnDays: {}, pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", ghi: 0, habits: [], habitLog: {}, learnDays: {}, pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -40,6 +40,7 @@
   // Kolikrát větší porci má manžel
   const HUS_SIZES = [1, 1.25, 1.5, 1.75, 2];
   // musí být před load(), ten ho hned používá
+  const GHI = "Ghí (přepuštěné máslo)", GHI_DISHES = ["Kuřecí kari s jasmínovou rýží a hráškem", "Sous-vide kuřecí kari s jasmínovou rýží a hráškem", "Cizrnové kari s tofu, špenátem a rýží", "Čočkový dál s chlebem", "Čočkové karbanátky s jogurtem a bramborem", "Čočka na kyselo s vejcem a okurkou", "Kuřecí noky s brokolicí", "Kuřecí noky se špenátem", "Sázené vejce na chlebu se šunkou", "Omeleta s tvarůžky a chlebem", "Špenátová omeleta s mozzarellou", "Smažená rýže se šunkou a vajíčkem", "Sous-vide kuřecí stehna s rýží a paprikou"];
   const GONE = {"Koprová omáčka s vejci a bramborem": "Čočkové karbanátky s jogurtem a bramborem", "Tortilla s tuňákem a kukuřicí": "Tuňákový salát s fazolemi a chlebem", "Kuřecí quesadilla": "Kuřecí noky s brokolicí", "Kuřecí tortilla se sýrem a kečupem": "Toastový sendvič s kuřetem, sýrem a kečupem", "Snídaňové burrito s vejci a sýrem": "Míchaná vejce s chlebem a rajčaty", "Mini wrap se šunkou a cottage": "Toast se sýrem a rajčaty", "Kuřecí wrap s kečupovým dresinkem": "Toastový sendvič s kuřetem, sýrem a kečupem", "Mexické fazole s mletým masem a tortillou": "Kuřecí salát s toastovými krutony", "Pizza z tortilly se šunkou a mozzarellou": "Kuřecí salát s toastovými krutony", "Kuřecí tortilla se zeleninou": "Toastový sendvič s kuřetem, sýrem a kečupem", "Tortilla s vejci, špenátem a balkánským sýrem": "Míchaná vejce s chlebem a rajčaty", "Rybí tacos s treskou a avokádem": "Těstoviny s tuňákem, kukuřicí a parmazánem", "Falafel z fritézy v tortille": "Kuřecí salát s toastovými krutony", "Vajíčková tortilla se špenátem a sýrem": "Míchaná vejce s chlebem a rajčaty", "Tortilla s trhaným sous-vide vepřovým": "Kuřecí salát s toastovými krutony", "Wrap se sous-vide kuřetem do krabičky": "Kuřecí salát s toastovými krutony", "Kuřecí kousky z fritézy v tortille": "Kuřecí salát s toastovými krutony"};
   let S = load();
   // Jména a kalorie druhého jsou jen v datech uživatelky, v kódu nejsou
@@ -93,6 +94,12 @@
       const r = GONE[m.dish] && window.MORE_RECIPES.find(x => x.dish === GONE[m.dish]); if (r) { m.dish = r.dish; m.items = JSON.parse(JSON.stringify(r.items)); m.note = ""; }
       if (m.dish === "Celozrnné špagety s boloňskou omáčkou") m.dish = "Špagety s boloňskou omáčkou";
       for (const x of m.items || []) if (x[0] === "Celozrnné těstoviny (suché)") x[0] = "Těstoviny klasické (suché)";
+    }
+    // ghí místo oleje u opékaných jídel: jednou i v týdnech s upravenými porcemi, pozdější vlastní změna už zůstane
+    if (!o.ghi) {
+      for (const wk of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (wk && wk.days) || []) for (const m of d.meals || [])
+        if (GHI_DISHES.includes(m.dish) && !(m.items || []).some(x => x[0] === GHI)) for (const x of m.items || []) if (x[0] === "Olivový olej") x[0] = GHI;
+      o.ghi = 1;
     }
     o.fridge = Object.fromEntries(Object.entries(o.fridge && typeof o.fridge === "object" && !Array.isArray(o.fridge) ? o.fridge : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 60 * 864e5));
     o.sunday = Object.fromEntries(Object.entries(o.sunday && typeof o.sunday === "object" && !Array.isArray(o.sunday) ? o.sunday : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 30 * 864e5));
