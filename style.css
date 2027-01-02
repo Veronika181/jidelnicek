@@ -1383,4 +1383,22 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .cbar i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--green) var(--w), var(--line) var(--w)); } .cbar b { min-width: 64px; text-align: right; }
 .mcost .howto .cbar { grid-template-columns: 130px 1fr auto; }
 @media (min-width: 900px) { .mrow .mdh .mprice { float: none; display: block; } }
-.meal .dish:has(.recpic) { display: flex; gap: 10px; align-items: center; } .meal .dish .recpic { width: 46px; height: 46px; font-size: 25px; }
+.dishrow { display: flex; gap: 10px; align-items: center; } .dishrow .dish { flex: 1; } .dishrow .recpic { width: 46px; height: 46px; font-size: 25px; }
+
+/* výživa v obrázcích */
+.picstart { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 0; } .picstart button { background: var(--green-bg); border: 1px solid var(--green-line); border-radius: 14px; min-height: 64px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; padding: 8px 4px; } .picstart span { display: block; font-size: 24px; line-height: 1.25; }
+.plate { display: block; width: min(230px, 70%); margin: 10px auto; } .pl-rim { fill: var(--card); stroke: var(--line); stroke-width: 3; } .pl-in { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.pl-z { fill: #8cc97f; background: #8cc97f; } .pl-b { fill: #f0a28f; background: #f0a28f; } .pl-p { fill: #f3cf7a; background: #f3cf7a; } .plate path { stroke: var(--card); stroke-width: 2; }
+.plegend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 14px; margin-bottom: 10px; } .plegend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.plates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: center; } .plates .plate { width: 100%; max-width: 180px; } .plates p { margin: 4px 0; }
+.hpic, .spic { display: flex; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .hpic > span { font-size: 42px; width: 56px; text-align: center; flex: none; } .spic > span { font-size: 32px; width: 42px; text-align: center; flex: none; } .hpic p { margin: 2px 0 0; } .spic > div { display: grid; gap: 4px; }
+.cubes { display: flex; flex-wrap: wrap; gap: 4px; } .cubes i { width: 16px; height: 16px; border-radius: 4px; background: #fff; border: 1px solid #b9b2a6; box-shadow: inset -2px -2px 0 #e4dfd6; }
+.pbar { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .pbar .recpic { width: 40px; height: 40px; font-size: 22px; } .pbar i { display: block; height: 10px; border-radius: 6px; margin: 5px 0 2px; background: linear-gradient(90deg, var(--green) var(--w), var(--line) var(--w)); } .pbar .pv { min-width: 58px; text-align: right; }
+.bigpic { font-size: 84px; text-align: center; line-height: 1.3; } .macbar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; margin: 6px 0 10px; } .mb { background: #d9634a; } .ms { background: #e9a23b; } .mt { background: #7b7fd8; }
+.ytrow { display: flex; gap: 12px; align-items: center; padding: 10px 0; min-height: 48px; border-top: 1px solid var(--line); color: var(--text); text-decoration: none; } .ytrow > span:first-child { flex: none; width: 44px; height: 32px; border-radius: 9px; background: #c4302b; color: #fff; display: grid; place-items: center; font-size: 14px; }
+
+/* hezčí recept a témata ve Vzdělávání */
+.rhero { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; } .rhero h2 { margin: 0; flex: 1; } .rhero .recpic { width: 72px; height: 72px; font-size: 42px; border-radius: 20px; }
+.ltopic { border-top: 0; padding: 4px 0; } .ltopic > summary { color: var(--text); display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--green-line); background: linear-gradient(var(--green), var(--green)) 0 100% / var(--w, 0%) 4px no-repeat var(--green-bg); overflow: hidden; list-style: none; }
+.ltopic > summary::-webkit-details-marker { display: none; } .ltopic > summary > span { margin-left: auto; white-space: nowrap; } .ltopic > summary::after { content: "▾"; color: var(--muted); transition: transform .2s; } .ltopic[open] > summary::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .ltopic > summary::after { transition: none; } }

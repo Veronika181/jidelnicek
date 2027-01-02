@@ -193,7 +193,7 @@
     out.study = Object.assign({}, older.study, newer.study);
     out.rep = Object.assign({}, older.rep, newer.rep);
     if (older.study.exam > (out.study.exam || 0)) out.study.exam = older.study.exam; if (older.study.myth > (out.study.myth || 0)) out.study.myth = older.study.myth;
-    for (const k of ["tip", "label", "form"]) if (older.study[k] > (out.study[k] || 0)) out.study[k] = older.study[k];
+    for (const k of ["tip", "label", "form", "pic"]) if (older.study[k] > (out.study[k] || 0)) out.study[k] = older.study[k];
     out.meat = Object.assign({}, older.meat, newer.meat);
     out.light = Object.assign({}, older.light, newer.light);
     out.prices = Object.assign({}, older.prices, newer.prices);
@@ -1025,7 +1025,7 @@
       const more = full || open || moreMeals.has(id), compact = !full && !open && !isEaten && !a && mi !== nextMi && !shownMeals.has(id);
       h += `<div class="card meal ${mealKind(m.meal)}${isEaten ? " eaten" : ""}${a ? " swapped" : ""}${open ? " open" : isEaten ? " folded" : ""}${compact ? " compact" : ""}">
         <div class="meal-h"><span class="tag">${MEAL_ICON[mealKind(m.meal)]} ${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
-        <div class="dish">${recPic(m)}<span>${esc(m.dish)}</span></div>
+        <div class="dishrow">${recPic(m)}<div class="dish">${esc(m.dish)}</div></div>
         ${isEaten && !a ? rateBox(m, open) : ""}
         ${!isEaten && !a && canSwap(m) ? `<div class="altbox"><span>👎 ${[S.fav[m.dish] === -1 && Cap(me()), S.favHus[m.dish] === -1 && isHus(m) && Cap(hus())].filter(Boolean).join(" + ")}: tohle nechutnalo.</span><span><button class="chip" data-swapbad="${mi}">🔁 Vyměnit za jiné</button></span></div>` : ""}
         ${m.note ? `<div class="note">💡 ${esc(noteOf(m))}</div>` : ""}
@@ -1549,7 +1549,7 @@
     ["⚖️ Zapsat váhu", "vážení kilo", "weight", "h:Zapsat vážení"], ["📏 Míry", "pas boky obvod centimetr", "weight", "h:Míry"], ["🌸 Cyklus u váhy", "menstruace perioda", "weight", "#cycle"], ["🎁 Moje odměny", "mezicíl dárek", "weight", "#rewards"], ["📊 Týden v kostce", "shrnutí", "weight", "#sumcard"], ["📊 Měsíc v kostce", "shrnutí měsíční přehled", "weight", "#monthcard"], ["📈 Grafy", "vývoj váhy kolik jím hýbu graf", "weight", "h:Vývoj váhy"], ["🏅 Odznaky", "úspěchy", "weight", "h:Odznaky"], ["📄 Přehled do PDF", "tisk doktor lékař", "weight", "h:Přehled do PDF"], ["👖 Zkušební kousek", "džíny kalhoty oblečení", "weight", "#fitCard"], ["💛 Proč to dělám", "motivace důvod", "weight", "#whyCard"], ["📸 Fotky postupu", "fotografie před a po", "weight", "#photos"],
     ["🥕 Co se zbytky", "lednice suroviny", "recipes", "c:[data-leftopen]"], ["📊 Kde co najdu", "bílkoviny vláknina levné žebříček", "recipes", "c:#view [data-tops]"], ["🥣 Omáčky a zálivky", "dresink dip salsa", "recipes", "c:#view [data-sauces]"], ["✍️ Vlastní recept", "přidat můj", "recipes", "c:[data-newrec]"], ["🍟 Recepty do fritézy", "horkovzdušná airfryer", "recipes", "c:[data-rf=\"🍟 Fritéza\"]"], ["🌡️ Sous-vide recepty", "maso vakuum", "recipes", "c:[data-rf=\"🌡️ Sous-vide\"]"],
     ["🏋️ Dnešní trénink", "fitko cviky stroje série váhy", "gym", "#todayGym"], ["🏠 Cvičení doma", "gumy činky domácí pamela video", "gym", "#todayGym", { gym: "D" }], ["▶ Pamela na tenhle týden", "pamela reif video plán domácí cvičení", "gym", "#pamTip", { gym: "D" }], ["🛍️ Co dokoupit na cvičení", "pomůcky guma domů", "gym", "#gear", { gym: "D" }], ["🤸 Rozcvička a krátké sestavy", "zahřátí protažení pauza počítač večer ráno", "gym", "#routines"], ["🌀 Válec s časovačem", "roller masáž uvolnění lýtka záda", "gym", "#routines"], ["🔁 Domácí kruháče", "časovač kardio břicho zadek ramena ruce činky", "gym", "#routines"], ["🚶 Chození", "procházka kroky minuty", "gym", "h:Chození"], ["👟 Tréninky na pásu", "chodící pás plán týden", "gym", "#belt"], ["🔊 Moje rychlosti a hlas na pásu", "rychlost km kilometr mluvit nahlas", "gym", "#beltSet"], ["👟 Jak cvičit na pásu", "sklon rychlost nástup držení těla chyby technika", "gym", "#beltHow"], ["🗺️ Celý plán pohybu", "návod plán pás procházky posilovna doma běh týden etapy co cvičit", "gym", "c:[data-moveplan]"], ["📒 Moje běhy", "zapsat běh záznam kilometry km tempo deník", "gym", "#runLog"], ["🏃 Běhání", "běh běžet rozběhat tempo rychlost příprava", "gym", "#run"], ["🩹 Něco mě bolí", "bolest koleno záda rameno", "gym", "#pain"], ["💢 Bolí mě svaly po cvičení", "namožené namoženina svalovka horečka", "gym", "c:[data-sore]"], ["⏱️ Mám málo času", "krátký trénink rychle 20 minut zkrátit", "gym", "#gwShort", { gym: "A" }], ["📈 Graf u každého cviku", "jak se zlepšuju váhy pokrok", "gym", "#progCard"], ["🔊 Hlas při cvičení", "mluvit nahlas říkat cviky", "gym", "#routines"], ["📏 Měsíční test kondice", "síla rovnováha židle", "gym", "#kond"], ["🏆 Moje rekordy", "nejvíc váha", "gym", "#records"],
-    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🍽️ Trávicí soustava", "orgány žaludek střevo játra žlučník slinivka dvanáctník vstřebávání trávení", "learn", "#digest", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
+    ["📚 Lekce", "číst minuta", "learn", "", { part: "lessons" }], ["🤔 Pravda, nebo mýtus", "kvíz", "learn", "c:#view [data-myth]", { part: "lessons" }], ["🖼️ Výživa v obrázcích", "talíř ruka porce cukr kostky video videa názorně", "learn", "c:#view .picstart [data-pics]", { part: "study" }], ["🎓 Výživa do hloubky", "témata studium otázky", "learn", "", { part: "study" }], ["👀 Správně a špatně", "chyby u cviků technika najdi chybu", "learn", "c:#view [data-formgame]", { part: "muscles" }], ["🍽️ Trávicí soustava", "orgány žaludek střevo játra žlučník slinivka dvanáctník vstřebávání trávení", "learn", "#digest", { part: "study" }], ["🧍 Držení těla", "páteř skolióza kyfóza lordóza kulatá záda postava zkrácené oslabené svaly", "learn", "#postures", { part: "muscles" }], ["🎯 Poznej sval", "svaly poznat hra kvíz postava anatomie", "learn", "c:#view [data-mg]", { part: "muscles" }], ["🃏 Kartičky pojmů", "slovníček učit", "learn", "c:#view [data-cards]", { part: "study" }], ["🥕 Tipni si kalorie", "odhad hra kvíz bílkoviny", "learn", "c:#view [data-tipgame]", { part: "lessons" }], ["🏷️ Přečti etiketu", "obal složení alergeny tvrzení", "learn", "c:#view [data-labels]", { part: "study" }], ["📊 Co už mi jde", "slabá místa body pokrok zkouška", "learn", "#weakCard", { part: "exam" }], ["🗣️ Zkoušení do sluchátek", "poslech otázky nahlas chůze", "learn", "#examPlan", { part: "exam" }], ["⚡ Rychlé počty", "výpočty příklady bmi", "learn", "c:#view [data-math]", { part: "study" }], ["💪 Svaly", "partie anatomie", "learn", "", { part: "muscles" }], ["📝 Zkouška", "komise ústní písemná certifikát plán", "learn", "", { part: "exam" }],
     ["⚙️ Moje údaje a cíle", "výška věk aktivita kalorie začátek", "profile", "h:Moje údaje"], ["👫 Jména a porce", "manžel partner", "profile", "#names"], ["💾 Záloha a přenos do mobilu", "data icloud soubor uložit načíst", "profile", "#storage"], ["🔠 Velikost písma a vzhled", "tmavý režim fialová noc větší tlačítka", "profile", "#appcard"]
   ];
   let appQ = "";
@@ -1627,7 +1627,7 @@
         <button type="button" class="btn sec wide" data-myth style="margin-bottom:8px">🤔 Pravda, nebo mýtus?${S.study.myth ? ` Nejlíp ${S.study.myth} z 10` : ""}</button>
         <button type="button" class="btn sec wide" data-tipgame style="margin-bottom:8px">🥕 Tipni si kalorie${S.study.tip ? ` Nejlíp ${S.study.tip} z 10` : ""}</button>
         <button type="button" class="btn wide" data-lesson="${nx.id}">${done === L.length ? "🔁 Zopakovat" : "▶ Teď se hodí"}: ${esc(nx.name)}</button>
-        ${Object.entries(T).map(([k, v]) => { const l = L.filter(x => x.t === k); return `<details class="xdet ltopic" data-ltopic="${k}"${openTopics.has(k) ? " open" : ""}><summary>${v.icon} ${v.name} <span class="small muted">${l.filter(x => S.learned[x.id]).length} z ${l.length}</span></summary>
+        ${Object.entries(T).map(([k, v]) => { const l = L.filter(x => x.t === k); return `<details class="xdet ltopic" data-ltopic="${k}"${openTopics.has(k) ? " open" : ""}><summary style="--w:${r0(l.filter(x => S.learned[x.id]).length / l.length * 100)}%">${v.icon} ${v.name} <span class="small muted">${l.filter(x => S.learned[x.id]).length} z ${l.length}</span></summary>
         <ul class="llist">${l.map(x => { const r = S.learned[x.id]; return `<li><button type="button" data-lesson="${x.id}"><span aria-hidden="true">${v.icon}</span><span>${esc(x.name)}</span><span class="small muted">${r ? r.ok ? "✓ umím" : "🔁 zopakovat" : ""}</span></button></li>`; }).join("")}</ul></details>`; }).join("")}</div>`;
       return;
     }
@@ -1643,6 +1643,8 @@
       ${S.study.exam ? `<p class="small">Nejlepší zkouška nanečisto: <b>${S.study.exam} %</b>${S.study.exam >= 80 ? " ✓" : ", potřebuješ 80 %"}</p>` : ""}
       ${next ? `<button type="button" class="btn sec wide" data-study="${next.id}">▶ ${studyDone(next) ? "Pokračovat" : "Další téma"}: ${esc(next.name)}</button>` : ""}
       ${grp("zaklad", "Základ ke zkoušce", M.filter(m => !m.deep))}${grp("hloubka", "Do hloubky", M.filter(m => m.deep))}</div>
+      <div class="card picscard"><h2>🖼️ Výživa v obrázcích</h2><div class="picstart">${Object.entries(PICS0).map(([x, t]) => `<button type="button" data-pics="${x}"><span aria-hidden="true">${t.split(" ")[0]}</span>${esc(t.replace(/^\S+ /, ""))}</button>`).join("")}</div>
+        <div class="row lchips" style="margin-bottom:0"><button type="button" class="chip" data-pics="video">🎬 Videa</button><button type="button" class="chip" data-picgame>🎲 Poznej z obrázku</button></div></div>
       ${digestCard()}<div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
         <button type="button" class="btn sec wide" data-math style="margin-top:8px">⚡ Rychlé počty</button>
@@ -2282,6 +2284,73 @@
     }
     return out.slice(0, 10);
   }
+
+  // ---------- výživa v obrázcích: nazorne.js ----------
+  const CUBE = 4, cubes = g => r0(g / CUBE), ytUrl = id => `https://www.youtube.com/watch?v=${id}`;
+  const cubeRow = n => n ? `<span class="cubes" aria-hidden="true">${"<i></i>".repeat(n)}</span>` : `<span class="small okt">bez cukru</span>`;
+  const foodPic = n => recPic({ dish: n.replace(/ \(.*\)$| salátová$/, ""), items: [[n, 1]] });
+  // Talíř: p = [[podíl, druh, nápis, obrázek]], druh z = zelenina, b = bílkovina, p = příloha, j = jiné
+  function plateSvg(p, label) {
+    let a = -Math.PI / 2; const sum = p.reduce((x, y) => x + y[0], 0) || 1, P = (r, t) => `${(100 + r * Math.cos(t)).toFixed(1)} ${(100 + r * Math.sin(t)).toFixed(1)}`;
+    const seg = p.filter(x => x[0] > 0).map(([v, k, , ico]) => {
+      const w = Math.min(v / sum, .9999) * 2 * Math.PI, b = a + w, m = a + w / 2, d = `M100 100 L${P(74, a)} A74 74 0 ${w > Math.PI ? 1 : 0} 1 ${P(74, b)} Z`; a = b;
+      return `<path class="pl-${k}" d="${d}"/>${v / sum > .07 ? `<text x="${(100 + 46 * Math.cos(m)).toFixed(1)}" y="${(100 + 46 * Math.sin(m) + 9).toFixed(1)}" text-anchor="middle" font-size="26">${ico}</text>` : ""}`;
+    }).join("");
+    return `<svg class="plate" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}"><circle class="pl-rim" cx="100" cy="100" r="96"/><circle class="pl-in" cx="100" cy="100" r="78"/>${seg}</svg>`;
+  }
+  // Uvařená váha: suchá rýže, těstoviny a luštěniny zhruba zdvojnásobí až ztrojnásobí, maso čtvrtinu ztratí
+  const PLATE_P = /brambor|batát|rýže \(|rýže |těstovin|kuskus|bulgur|pohanka|noky|chléb|rohlík|toast|bageta|tortilla|vločky|hranolky/i, PLATE_B = /kuřecí|krůtí|hovězí|vepřov|kachní|mleté|losos|treska|tuňák|krevet|vejce|tofu|šunka|tvaroh|skyr|cottage|čočka|fazole|cizrna|jogurt|mozzarella|eidam|sýr/i;
+  function plateOf(items) {
+    const o = { z: 0, b: 0, p: 0 };
+    items.forEach(([n, g]) => { const f = FOOD[n]; if (!f || f.kcal > 500) return; const w = /such/i.test(n) ? g * 2.5 : /syrov/i.test(n) ? g * .75 : g; if (/passat/i.test(n)) o.z += w; else if (PLATE_P.test(n)) o.p += w; else if (PLATE_B.test(n)) o.b += w; else if (/Ovoce a zelenina|Mražené/.test(f.dep) || /kysané|okurka|kukuřice/i.test(n)) o.z += w; });
+    return o;
+  }
+  const PICS0 = { talir: "🍽️ Talíř", ruka: "🖐️ Ruka", cukr: "🧊 Cukr", kcal: "🔥 100 kcal", bilk: "💪 Bílkoviny", vlak: "🌾 Vláknina" };
+  const PICS = { ...PICS0, video: "🎬 Videa" };
+  const picBar = (n, v, max, txt, sub) => `<div class="pbar">${foodPic(n)}<div><b>${esc(n.replace(/ \((syrov|okap|mraž|bez ).*\)$/, ""))}</b><i style="--w:${Math.max(3, Math.min(100, v / max * 100)).toFixed(1)}%"></i>${sub ? `<span class="small muted">${sub}</span>` : ""}</div><b class="pv">${txt}</b></div>`;
+  function picBody(k) {
+    if (k === "talir") {
+      const A = planAt(tOf(todayISO())), W = A ? week(A.w, A.mon) : week(S.week), di = A ? (new Date(tOf(todayISO())).getDay() + 6) % 7 : S.day, d = W.days[di], ms = d.meals.filter(isMain).slice(0, 2);
+      return `<p>Půlka talíře zelenina, čtvrtina bílkovina, čtvrtina příloha. Nemusíš nic vážit a zasytí tě to.</p>${plateSvg([[50, "z", "", "🥦"], [25, "b", "", "🍗"], [25, "p", "", "🥔"]], "Talíř: půlka zelenina, čtvrtina bílkovina, čtvrtina příloha")}
+        <div class="plegend"><span><i class="pl-z"></i>zelenina</span><span><i class="pl-b"></i>bílkovina</span><span><i class="pl-p"></i>příloha</span></div>
+        <h3 class="pickh">Jak vypadá ${A ? "dnešek" : esc(d.day.toLowerCase())}</h3><div class="plates">${ms.map(m => { const o = plateOf(m.items), sum = o.z + o.b + o.p || 1, pc = x => r0(x / sum * 100); return `<div>${plateSvg([[o.z, "z", "", "🥦"], [o.b, "b", "", "🍗"], [o.p, "p", "", "🥔"]], `${m.dish}: zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %`)}<b>${esc(m.dish)}</b><p class="small muted">zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %${pc(o.z) < 35 ? "<br>👉 Přidej hrst zeleniny navíc, kalorií skoro nepřibude." : ""}</p></div>`; }).join("")}</div>
+        <p class="small muted">Počítá se přibližná váha po uvaření.</p>`;
+    }
+    if (k === "video") return `<div class="ytbox">${window.STUDY_VIDEOS.map(ytRow).join("")}<p class="small muted">Videa natočil někdo jiný. Když se v něčem liší od appky, drž se u zkoušky textu v appce.</p></div>`;
+    if (k === "ruka") return `<p>Když nemáš váhu po ruce. Větší člověk má větší ruku, takže mu vyjde i větší porce.</p>${window.HAND_PICS.map(([i, a, b, c]) => `<div class="hpic"><span aria-hidden="true">${i}</span><div><b>${esc(a)} = ${esc(b)}</b><p class="small muted">${esc(c)}</p></div></div>`).join("")}`;
+    if (k === "cukr") return `<p>Jedna kostka je ${CUBE} g cukru. Volných cukrů má být za den nejvýš asi 50 g, tedy 12 kostek, a lepší je polovina.</p>${window.SUGAR_PICS.map(([i, n, g, t]) => `<div class="spic"><span aria-hidden="true">${i}</span><div><b>${esc(n)}</b>${cubeRow(cubes(g))}<span class="small muted">${g ? `${g} g, asi ${cubes(g)} ${plural(cubes(g), "kostka", "kostky", "kostek")}. ` : ""}${esc(t)}</span></div></div>`).join("")}<p class="small muted">Doporučení WHO pro volné cukry: pod 10 % energie, ideálně pod 5 %. Kostky jsou přepočtené pro 2 000 kcal.</p>`;
+    if (k === "kcal") { const l = ["Okurka salátová", "Rajčata", "Jablko", "Skyr bílý", "Brambory", "Kuřecí prsa (syrová)", "Vejce", "Celozrnný chléb", "Eidam 30 %", "Mléčná čokoláda", "Vlašské ořechy", "Olivový olej"].filter(n => FOOD[n]).map(n => [n, 10000 / FOOD[n].kcal]).sort((a, b) => b[1] - a[1]); return `<p>Každý řádek má stejně, 100 kcal. Čím delší pruh, tím víc jídla za to dostaneš.</p>${l.map(([n, g]) => picBar(n, Math.sqrt(g), Math.sqrt(l[0][1]), `${g5(g)} g`)).join("")}<p class="small muted">Délka pruhů je kvůli přehlednosti zmenšená, řiď se gramy.</p>`; }
+    if (k === "bilk") { const l = ["Kuřecí prsa (syrová)", "Tuňák ve vlastní šťávě (okapaný)", "Losos filet (syrový)", "Tvaroh netučný", "Skyr bílý", "Cottage sýr", "Vejce", "Eidam 30 %", "Hnědá čočka (suchá)", "Cizrna (okapaná)", "Arašídové máslo 100 %", "Celozrnný chléb"].filter(n => FOOD[n] && FOOD[n].b).map(n => [n, 2000 / FOOD[n].b]).map(([n, g]) => [n, g, FOOD[n].kcal * g / 100]).sort((a, b) => a[2] - b[2]); return `<p>Kolik toho sníš, abys měla 20 g bílkovin, a kolik kalorií s tím přijde. Nahoře jsou ty nejvýhodnější.</p>${l.map(([n, g, c]) => picBar(n, c, l[l.length - 1][2], `${g5(g)} g`, `${r0(c)} kcal`)).join("")}<p class="small muted">Pruh ukazuje kalorie: kratší je lepší.</p>`; }
+    const V = window.FIBER, l = [["Červené fazole (okapané)", 120], ["Čočka", 0], ["Hnědá čočka (suchá)", 50], ["Ovesné vločky", 50], ["Celozrnný chléb", 80], ["Lesní ovoce (mražené)", 100], ["Brokolice", 150], ["Jablko", 150], ["Mrkev", 100], ["Cizrna (okapaná)", 100], ["Vlašské ořechy", 20], ["Rajčata", 150]].filter(([n, g]) => g && V[n]).map(([n, g]) => [n, g, V[n] * g / 100]).sort((a, b) => b[2] - a[2]);
+    return `<p>Cíl je aspoň 25 g za den. Stačí pár kousků z tohoto seznamu. Přidávej po troškách a hodně pij.</p>${l.map(([n, g, v]) => picBar(n, v, l[0][2], `${r1(v)} g`, `porce ${g} g`)).join("")}`;
+  }
+  let picTab = "talir";
+  function showPics(k) {
+    picTab = PICS[k] ? k : picTab;
+    openLearn(`<div id="learn" class="pics"><h2 tabindex="-1">🖼️ Výživa v obrázcích</h2><div class="row lchips" role="group" aria-label="Co ukázat">${Object.entries(PICS).map(([x, t]) => `<button type="button" class="chip${x === picTab ? " on" : ""}" aria-pressed="${x === picTab}" data-pics="${x}">${t}</button>`).join("")}</div>${picBody(picTab)}<button type="button" class="btn wide" data-picgame>🎲 Poznej z obrázku${S.study.pic ? ` (nejlíp ${S.study.pic} z 10)` : ""}</button></div>`);
+  }
+  // Hra z obrázků: kostky cukru, co chybí na talíři, a potravina podle toho, z čeho má energii
+  function picQs() {
+    const sug = shuffle(window.SUGAR_PICS.filter(x => x[2] >= 15)).slice(0, 3).map(([i, n, g, t]) => { const c = cubes(g), o = shuffle([Math.round(c / 2.5), Math.round(c * 1.8), c * 3].filter(x => Math.abs(x - c) >= 2)).slice(0, 2); return { q: `Kolik kostek cukru je tady? ${n}`, o: [c, ...o].map(x => `${x} ${plural(x, "kostka", "kostky", "kostek")}`), why: `${g} g cukrů, kostka má ${CUBE} g. ${t}`, html: `<div class="bigpic" aria-hidden="true">${i}</div>` }; });
+    const miss = shuffle([
+      ["Co na talíři chybí?", [[0, "z"], [45, "b", "", "🍗"], [55, "p", "", "🍚"]], ["Zelenina", "Příloha", "Maso"], "Zelenina má být zhruba půlka talíře."],
+      ["Co na talíři chybí?", [[55, "z", "", "🥗"], [0, "b"], [45, "p", "", "🥖"]], ["Bílkovina", "Pečivo", "Zelenina"], "Bez bílkovin tě to nezasytí nadlouho. Přidej vejce, tuňáka nebo sýr."],
+      ["Čeho je na talíři moc?", [[15, "z", "", "🥒"], [20, "b", "", "🥩"], [65, "p", "", "🍝"]], ["Přílohy", "Zeleniny", "Masa"], "Příloze stačí zhruba čtvrtina talíře."],
+      ["Jak je talíř složený?", [[50, "z", "", "🥦"], [25, "b", "", "🐟"], [25, "p", "", "🥔"]], ["Dobře, nech ho tak", "Chybí bílkovina", "Chybí příloha"], "Půlka zelenina, čtvrtina bílkovina, čtvrtina příloha."],
+      ["Čeho je na talíři málo?", [[20, "z", "", "🍅"], [40, "b", "", "🍗"], [40, "p", "", "🥔"]], ["Zeleniny", "Bílkovin", "Přílohy"], "Zelenina je jen pětina, má být zhruba půlka."]
+    ]).slice(0, 3).map(([q, p, o, why]) => ({ q, o, why, html: plateSvg(p, "Talíř k otázce") }));
+    const E = f => { const b = f.b * 4, s = f.s * 4, t = f.t * 9, x = b + s + t || 1; return [b / x, s / x, t / x]; }, F = ["Kuřecí prsa (syrová)", "Olivový olej", "Rýže basmati (suchá)", "Vejce", "Vlašské ořechy", "Jablko", "Skyr bílý", "Avokádo", "Celozrnný chléb", "Hnědá čočka (suchá)", "Eidam 30 %", "Tuňák ve vlastní šťávě (okapaný)", "Banán (bez slupky)", "Hořká čokoláda 70 %"].filter(n => FOOD[n]);
+    const far = (a, b) => E(FOOD[a]).reduce((x, v, i) => x + Math.abs(v - E(FOOD[b])[i]), 0) > .5, nm = n => n.replace(/ \(.*\)$/, "").replace(/ \d+ %$/, "");
+    const mac = shuffle(F).map(n => { const o = shuffle(F.filter(x => far(x, n))).slice(0, 2), e = E(FOOD[n]).map(x => r0(x * 100)); return o.length < 2 ? 0 : { q: "Která potravina to je?", o: [n, ...o].map(nm), why: `${nm(n)}: z bílkovin ${e[0]} %, ze sacharidů ${e[1]} %, z tuků ${e[2]} % energie.`, html: `<p class="small">Odkud má energii:</p><div class="macbar" role="img" aria-label="Bílkoviny ${e[0]} %, sacharidy ${e[1]} %, tuky ${e[2]} %"><i class="mb" style="flex:${e[0]}"></i><i class="ms" style="flex:${e[1]}"></i><i class="mt" style="flex:${e[2]}"></i></div><div class="plegend"><span><i class="mb"></i>bílkoviny ${e[0]} %</span><span><i class="ms"></i>sacharidy ${e[1]} %</span><span><i class="mt"></i>tuky ${e[2]} %</span></div>` }; }).filter(Boolean).slice(0, 4);
+    return shuffle([...sug, ...miss, ...mac]);
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-pics], [data-picgame]"); if (!b) return;
+    if (b.dataset.pics != null) return showPics(b.dataset.pics);
+    GM = { title: "Poznej z obrázku", icon: "🖼️", key: "pic", again: "picgame", l: picQs(), i: 0, ok: 0, wrong: [] }; drawGame();
+  });
+  const ytRow = ([id, t, who, info]) => `<a class="ytrow" target="_blank" rel="noopener" href="${ytUrl(id)}"><span aria-hidden="true">▶</span><span><b>${esc(t)}</b><br><span class="small muted">${esc([who, info].filter(Boolean).join(" · "))} · YouTube</span></span></a>`;
+  const cookVids = dish => window.COOK_VIDEOS.filter(v => v[4].test(dish) && !(v[0] === "EJ9LRrYsb7o" && /sous-vide/i.test(dish))).slice(0, 2);
 
   // ---------- zkoušení do sluchátek: otázka, chvíle na odpověď, správně a proč; ruce zůstanou volné ----------
   let HQ = null, hqT = null;
@@ -2932,7 +3001,7 @@
     const steps = (entry && entry.steps) || window.RECIPES[dish];
     const fromCatalog = !meal;
     if (!meal && entry) meal = { items: entry.items, meal: entry.meal };
-    let h = `<h2>${esc(dish)}${entry && entry.isMine ? ` <span class="mine">můj recept</span>` : ""}</h2>
+    let h = `<div class="rhero">${recPic({ dish, items: (meal && meal.items) || (entry && entry.items) || [] })}<h2>${esc(dish)}${entry && entry.isMine ? ` <span class="mine">můj recept</span>` : ""}</h2></div>
       <div class="row favrow">${voteRow(dish, "me", 'data-m="fav"')}${husSlot((meal && meal.meal) || (entry && entry.meal)) ? voteRow(dish, "hus", 'data-m="fav"') : ""}
       ${entry && entry.isMine ? `<button class="chip" type="button" data-m="edit" data-dish="${esc(dish)}">✏️ Upravit</button><button class="chip" type="button" data-m="delmine" data-dish="${esc(dish)}">🗑 Smazat</button>` : ""}</div>`;
     if (meal) {
@@ -2941,6 +3010,7 @@
     } else RC = null;
     if (steps && steps.length > 1 && RC) h += `<button type="button" class="btn wide" data-ck="start" data-dish="${esc(dish)}" style="margin-top:12px">▶ Vařit krok za krokem</button>`;
     h += steps && steps.length ? `<ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">Bez vaření, stačí připravit a sníst.</p>`;
+    const vids = cookVids(dish); if (vids.length) h += `<div class="ytbox"><h3 class="pickh">🎬 Podívej se na video</h3>${vids.map(ytRow).join("")}<p class="small muted">Postup ve videu se může trochu lišit. Gramy drž podle appky.</p></div>`;
     h += svHtml(dish, meal ? meal.items : entry && entry.items, meal && meal.meal) + airHtml(dish, meal ? meal.items : entry && entry.items);
     if (fromCatalog && entry) {
       const wk = week(S.week), slots = wk.days[0].meals.map(m => m.meal);
@@ -3091,7 +3161,7 @@
   const REC_PICS = [[/polévk|vývar|guláš|krém|šakšuk/, "🍲", 15], [/tacos/, "🌮", 40], [/falafel/, "🧆", 35], [/muffin/, "🧁", 32], [/sušenk/, "🍪", 30], [/nudle/, "🍜", 20], [/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
     [/ovesná kaše|chia|müsli/, "🥣", 30], [/těstovin|špaget/, "🍝", 10], [/salát(?!em)|caprese/, "🥗", 110], [/losos|tresk|tuňák/, "🐟", 200], [/čočk|fazole|chilli/, "🍲", 20], [/kuř|krůt/, "🍗", 25], [/vepřov|hověz|mlet/, "🥩", 355],
     [/rýže/, "🍚", 210], [/květák|brokolic/, "🥦", 120], [/vejc|vajíč/, "🥚", 45], [/chléb|chleb|rohlík/, "🍞", 35], [/banán/, "🍌", 52], [/jablk/, "🍎", 0], [/hrušk/, "🍐", 80], [/jahod/, "🍓", 350], [/kiwi/, "🥝", 95], [/pomeranč|mandarin/, "🍊", 28], [/hrozn/, "🍇", 280], [/ovoce/, "🫐", 235],
-    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205]];
+    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205], [/cizrn/, "🫘", 30], [/vločk/, "🥣", 30], [/eidam|gouda|hermel|mozzar|parmaz/, "🧀", 48], [/čokolád/, "🍫", 20], [/ořech|mandl|arašíd/, "🥜", 32], [/olej|olivov/, "🫒", 75]];
   function recPic(e) {
     const find = s => REC_PICS.find(([re]) => re.test(s.toLowerCase()));
     const p = find(e.dish) || find([...e.items].sort((a, b) => b[1] - a[1]).map(x => x[0]).join(" ")) || [0, "🍽️", 90];

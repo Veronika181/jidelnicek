@@ -98,7 +98,7 @@ test('recepty jdou vyfiltrovat na sezónní a základní jídla nezmizí', async
   await allRecipes(page);
   for (const dish of ['Čočkový dál s chlebem', 'Zapečený květák se šunkou a sýrem', 'Kuřecí nudličky s rýží a zeleninou']) await expect(page.locator(`[data-openrec="${dish}"]`)).toHaveCount(1);
   await page.locator('[data-rf="🌱 V sezóně"]').click();
-  await expect(page.locator('[data-openrec="Mandarinky s mandlemi"]')).toHaveCount(1);
   await allRecipes(page);
+  await expect(page.locator('[data-openrec="Mandarinky s mandlemi"]')).toHaveCount(1);
   await expect(page.locator('[data-openrec="Meloun s balkánským sýrem"]')).toHaveCount(0);
 });

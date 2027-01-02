@@ -21,7 +21,7 @@ test('filtr Nové ukáže poslední várku a polévka nenabízí sous-vide', asy
   await openTab(page, 'recipes');
   await page.locator('[data-rf="Nové"]').click();
   await allRecipes(page);
-  await expect(page.locator('[data-openrec]')).toHaveCount(74);
+  await expect(page.locator('[data-openrec]')).toHaveCount(88);
   await page.locator('[data-openrec="Kuřecí vývar s nudlemi a zeleninou"]').click();
   await expect(page.locator('#modal .steps').first()).toBeVisible();
   await expect(page.locator('#modal .sv')).toHaveCount(0);
