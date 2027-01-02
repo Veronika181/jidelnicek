@@ -11,3 +11,10 @@ test('zimní výměny míří na recepty, které v appce jsou', async ({ page })
   await openApp(page);
   expect(await page.evaluate(() => { const w = window as any, r = new Set(w.MORE_RECIPES.map((x: any) => x.dish)); return Object.entries<any>(w.SEASONS.zima.swap).flatMap(([i, m]) => Object.entries<string>(m).filter(([a, b]) => !r.has(b) || !w.WEEKS[+i].days.some((d: any) => d.meals.some((x: any) => x.dish === a))).map(x => x.join(' → '))); })).toEqual([]);
 });
+
+test('pomeranč v jídelníčku není v žádném období, v zimě jsou místo něj mandarinky', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => { const w = window as any; return Object.entries<any>(w.SEASONS).map(([s, x]) => [s, w.WEEKS.flatMap((wk: any, i: number) => wk.days.flatMap((d: any) => d.meals.map((m: any) => x.swap[i]?.[m.dish] || m.dish))).filter((d: string) => /Pomeran|Mandarin/.test(d))]); });
+  const by = Object.fromEntries(r as any) as Record<string, string[]>;
+  expect(Object.values(by).flat().filter(d => /Pomeran/.test(d))).toEqual([]); expect(by.zima).toContain('Mandarinky s ořechy');
+});
