@@ -73,3 +73,24 @@ test('rychlé odkazy na dlouhých stránkách vedou na správnou kartu', async (
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test('kroužek Snědeno je vidět, nic ho nezakrývá', async ({ page }) => {
+  await openApp(page);
+  expect(await page.locator('.ring .rc').evaluate(e => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopWidth]; })).toEqual(['rgba(0, 0, 0, 0)', '0px']);
+});
+
+test('schéma energie jde projít šipkami i klepnutím a hormony mají kartičky', async ({ page }) => {
+  await study(page); await page.locator('#view [data-pics="vit"]').click(); await page.locator('#learn [data-pics="metab"]').click();
+  await expect(page.locator('#learn .note')).toContainText('Acetyl-CoA'); await expect(page.locator('#learn .mn')).toHaveCount(10);
+  await page.locator('#learn .btn[data-metab]').last().click(); await expect(page.locator('#learn .note')).toContainText('Krebsův cyklus');
+  await page.locator('#learn .mn-gluk').click(); await expect(page.locator('#learn .note')).toContainText('glykogen');
+  const over = await page.evaluate(() => { const r = [...document.querySelectorAll('.metab rect')].map(x => x.getBoundingClientRect()); return r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom && b.top < a.bottom)); }); expect(over).toBe(false);
+  await page.locator('#learn [data-pics="horm"]').click(); await expect(page.locator('#learn .vcard')).toHaveCount(8);
+});
+
+test('ceny u receptů: filtr Levné ukáže jen levné a hrnec pro dva stojí víc než porce', async ({ page }) => {
+  await openApp(page); await openTab(page, 'recipes'); await page.locator('[data-rf="💰 Levné"]').click();
+  const p = (await page.locator('#rlist .kc').allTextContents()).map(t => +t.match(/· (\d+)\s?Kč/)![1]); expect(p.length).toBeGreaterThan(10); expect(Math.max(...p)).toBeLessThanOrEqual(50);
+  await page.locator('#rlist [data-openrec]').first().click(); await expect(page.locator('#rcBox')).toContainText(/Celý hrnec: asi \d+\s?Kč/);
+  await page.keyboard.press('Escape'); await openTab(page, 'plan'); await expect(page.locator('.hero')).toContainText(/Jídlo na tenhle den vyjde pro oba asi na \d+/);
+});

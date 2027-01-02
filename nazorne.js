@@ -59,3 +59,46 @@ window.VIT_PICS = [
   ["Draslík", "🥔🍌🍅", "brambory, luštěniny, banány", "krevní tlak, srdce", "slabost svalů, nepravidelný tep", "m"],
   ["Zinek", "🥩🧀", "hovězí, sýry, semínka", "hojení, obranyschopnost, chuť", "horší hojení a ztráta chuti", "m"]
 ];
+// Schéma metabolismu: [klíč, název, x, y, co se tam děje]. Souřadnice v obrázku 340 × 430.
+window.METAB = {
+  nodes: [
+    ["sach", "Sacharidy", 48, 24, "Škrob a cukry se ve střevě rozštěpí na jednoduché cukry, hlavně na glukózu."],
+    ["tuky", "Tuky", 172, 24, "Lipáza je rozštěpí na mastné kyseliny a monoacylglyceroly. Pomáhá jí žluč."],
+    ["bilk", "Bílkoviny", 284, 24, "Pepsin v žaludku a trypsin ve střevě je rozštěpí na aminokyseliny."],
+    ["gluk", "Glukóza", 48, 104, "Hlavní palivo mozku. Co se hned nespotřebuje, uloží se jako glykogen, zbytek se může změnit na tuk."],
+    ["mk", "Mastné kyseliny", 172, 104, "V mitochondriích je rozloží beta-oxidace. Dovnitř je přenáší karnitin."],
+    ["amk", "Aminokyseliny", 284, 104, "Hlavně stavba těla. Přebytek ztratí dusík (deaminace), ten odejde jako močovina."],
+    ["pyr", "Pyruvát", 48, 184, "Vzniká z glukózy při glykolýze. Bez dostatku kyslíku se mění na laktát."],
+    ["acoa", "Acetyl-CoA", 172, 224, "Křižovatka všech tří živin. Může jít na energii, na tuk, cholesterol nebo ketolátky."],
+    ["krebs", "Krebsův cyklus", 172, 304, "V mitochondriích. Uvolní oxid uhličitý a přenašeče NADH a FADH₂."],
+    ["atp", "Dýchací řetězec: ATP", 172, 390, "S kyslíkem tu vznikne nejvíc ATP, tedy energie pro buňku, a voda."]
+  ],
+  lines: [["sach", "gluk"], ["tuky", "mk"], ["bilk", "amk"], ["gluk", "pyr"], ["pyr", "acoa"], ["mk", "acoa"], ["amk", "acoa"], ["acoa", "krebs"], ["krebs", "atp"]]
+};
+// Hormony: [název, obrázek, kde vzniká, co dělá, kdy ho přibývá]
+window.HORM_PICS = [
+  ["Ghrelin", "😋", "žaludek", "zvyšuje hlad", "před jídlem a po špatném spánku"],
+  ["Leptin", "🛑", "tuková tkáň", "dlouhodobě tlumí hlad", "při větších zásobách tuku, po zhubnutí klesá"],
+  ["Inzulin", "⬇️", "slinivka, beta-buňky", "snižuje cukr v krvi, podporuje ukládání", "po jídle se sacharidy"],
+  ["Glukagon", "⬆️", "slinivka, alfa-buňky", "zvyšuje cukr v krvi z jaterního glykogenu", "nalačno"],
+  ["GLP-1", "⏳", "tenké a tlusté střevo", "zpomaluje žaludek, sytí, zvyšuje inzulin", "po jídle"],
+  ["Cholecystokinin", "🟡", "dvanáctník", "stahuje žlučník, spouští enzymy slinivky", "po tuku a bílkovinách"],
+  ["Gastrin", "🔥", "žaludek", "zvyšuje tvorbu žaludeční kyseliny", "když je v žaludku jídlo"],
+  ["Sekretin", "🧯", "dvanáctník", "spouští tvorbu zásaditého hydrogenuhličitanu", "když do střeva přijde kyselina"]
+];
+window.CASES.push(
+  ["Klient jí zdravě přes týden a o víkendu všechno zničí.", "Nehodnoť. Spočítejte spolu průměr za sedm dní a vyberte jednu víkendovou situaci, kterou změní jako první, třeba alkohol nebo noční dojídání."],
+  ["Klientka se bojí chleba, protože se z něj tloustne.", "Ukaž jí, že rozhoduje celkové množství: dva krajíce mají kolem 250 kcal. Nabídni pokus, chléb každý den po 60 g a váhu sledovat měsíc."],
+  ["Klient chce jíst jen jednou denně.", "Zeptej se proč a jak se u toho cítí. Vysvětli, že hubnutí zajistí celkový příjem, ne počet jídel. Zkontroluj léky, cukrovku a jestli dokáže sníst dost bílkovin."],
+  ["Klientka po porodu kojí a chce rychle zhubnout.", "Nespěchat. Při kojení je potřeba energie navíc. Doporuč pestré jídlo, pití a pomalý úbytek až po domluvě s lékařem."],
+  ["Klient má dnu a ptá se, co nejíst.", "Dietu při dně řeší lékař. Obecně můžeš mluvit o omezení alkoholu, hlavně piva, vnitřností a slazených nápojů a o dostatku vody."],
+  ["Klientka nesnáší zeleninu.", "Zjisti, co jí vadí: chuť, struktura, vzpomínka. Začni jednou, kterou snese, třeba rozmixovanou v omáčce nebo polévce, a přidávej po malých kouscích."],
+  ["Klient chce bílkoviny hlavně z prášku.", "Prášek je jen pohodlné jídlo. Spočítej, kolik mu chybí, a nejdřív nabídni tvaroh, vejce, maso a luštěniny. Jedna porce denně nevadí zdravému člověku."],
+  ["Klientka bere léky na štítnou žlázu a ráno je zapíjí kávou.", "Léky nikdy neměň. Řekni jí, že káva a vápník mohou zhoršit vstřebání, a pošli ji s tím za lékařem nebo lékárníkem."],
+  ["Klient říká, že nemá čas vařit.", "Najdi dvě jídla, která zvládne za deset minut, a jedno vaření na dva dny. Pomůže mražená zelenina, tuňák, vejce a předvařené luštěniny."],
+  ["Klientka je nešťastná, že váha za týden stoupla o kilo.", "Vysvětli vodu, sůl, menstruaci, sacharidy a obsah střev. Kilo tuku by znamenalo asi 7 700 kcal navíc. Dívejte se na průměr za dva až čtyři týdny."],
+  ["Senior jí málo a hubne, i když nechce.", "Nechtěný úbytek je důvod k lékaři. Do té doby nabídni menší a častější porce s bílkovinou a zeptej se na zuby, chuť, léky a osamělost."],
+  ["Klient chce vědět, kolik jí tvůj jiný klient.", "Údaje o klientech neříkáš nikomu, ani bez jména, když by ho mohl poznat. Vrať se k jeho vlastnímu plánu."],
+  ["Klientka s celiakií se ptá, jestli občas může rohlík.", "Nemůže, ani malé množství. Celiakie znamená přísnou bezlepkovou dietu na celý život pod dohledem lékaře. Pomoz jí najít bezlepkové náhrady a číst obaly."],
+  ["Klient splnil cíl a neví, co dál.", "Pochval ho. Zvedněte příjem po malých krocích k udržovacímu, nechte vážení jednou týdně a domluvte se, při jaké váze se vrátí k plánu."]
+);

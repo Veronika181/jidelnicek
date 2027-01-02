@@ -998,7 +998,7 @@
         </div>
       </div>
       <div class="macros">${macro("Bílkoviny", tot.b, T && T.b, "g")}${macro("Sacharidy", tot.s, T && T.s, "g")}${macro("Tuky", tot.t, T && T.t, "g")}${macro("Vláknina", tot.v, 25, "g")}</div>
-      <div class="small muted" style="margin-top:4px">Za celý den podle plánu. Vlákniny aspoň 25 g, víc nevadí.</div>
+      <div class="small muted" style="margin-top:4px">💰 Jídlo na tenhle den vyjde${day.meals.some(isHus) ? " pro oba" : ""} asi na <b>${kc(withWeek(S.week, () => dayCost(day)))}</b>.</div><div class="small muted" style="margin-top:4px">Za celý den podle plánu. Vlákniny aspoň 25 g, víc nevadí.</div>
       ${altAdvice(day, key, T, tot)}
     </div>`;
     const showWater = !P || isToday(S.week, S.day), gc = gymCard(day, key), fc = fuelCard(key), cc = cookCard(wk), CI = cookInfo(wk, S.day);
@@ -2334,7 +2334,7 @@
     return o;
   }
   const PICS0 = { talir: "🍽️ Talíř", ruka: "🖐️ Ruka", cukr: "🧊 Cukr", kcal: "🔥 100 kcal", bilk: "💪 Bílkoviny", vlak: "🌾 Vláknina" };
-  const PICS = { ...PICS0, vit: "🍊 Vitaminy a minerály", video: "🎬 Videa" };
+  const PICS = { ...PICS0, vit: "🍊 Vitaminy a minerály", metab: "⚡ Jak vzniká energie", horm: "🧪 Hormony", video: "🎬 Videa" };
   const picBar = (n, v, max, txt, sub) => `<div class="pbar">${foodPic(n)}<div><b>${esc(n.replace(/ \((syrov|okap|mraž|bez ).*\)$/, ""))}</b><i style="--w:${Math.max(3, Math.min(100, v / max * 100)).toFixed(1)}%"></i>${sub ? `<span class="small muted">${sub}</span>` : ""}</div><b class="pv">${txt}</b></div>`;
   function picBody(k) {
     if (k === "talir") {
@@ -2346,6 +2346,8 @@
     }
     if (k === "video") return `<div class="ytbox">${window.STUDY_VIDEOS.map(ytRow).join("")}<p class="small muted">Videa natočil někdo jiný. Když se v něčem liší od appky, drž se u zkoušky textu v appce.</p></div>`;
     if (k === "vit") return `<p>Kde co je, k čemu to tělo potřebuje a co hrozí, když to dlouho chybí.</p>${[["v", "Vitaminy"], ["m", "Minerály"]].map(([t, n]) => `<h3 class="pickh">${n}</h3><div class="vgrid">${window.VIT_PICS.filter(x => x[5] === t).map(([a, i, kde, co, nd]) => `<div class="vcard"><span class="vico" aria-hidden="true">${i}</span><b>${esc(a)}</b><p>${esc(kde)}</p><p class="small"><b>K čemu:</b> ${esc(co)}</p><p class="small"><b>Nedostatek:</b> ${esc(nd)}</p></div>`).join("")}</div>`).join("")}<p class="small muted">Nedostatek potvrdí jen lékař z krve, podle příznaků se poznat nedá.</p>`;
+    if (k === "metab") { const n = window.METAB.nodes.find(x => x[0] === metabOn), i = window.METAB.nodes.indexOf(n), l = window.METAB.nodes.length; return `<p>Klepni na políčko, nebo projdi schéma šipkami.</p>${metabSvg(metabOn)}<div class="note" role="status"><b>${esc(n[1])}.</b> ${esc(n[4])}</div><div class="row lchips"><button type="button" class="btn sec" data-metab="${window.METAB.nodes[(i + l - 1) % l][0]}">← Předchozí</button><button type="button" class="btn sec" data-metab="${window.METAB.nodes[(i + 1) % l][0]}">Další →</button></div>`; }
+    if (k === "horm") return `<p>Osm hormonů, na které se ptají nejčastěji.</p><div class="vgrid">${window.HORM_PICS.map(([a, i, kde, co, kdy]) => `<div class="vcard"><span class="vico" aria-hidden="true">${i}</span><b>${esc(a)}</b><p>${esc(co)}</p><p class="small"><b>Kde vzniká:</b> ${esc(kde)}</p><p class="small"><b>Kdy:</b> ${esc(kdy)}</p></div>`).join("")}</div>`;
     if (k === "ruka") return `<p>Když nemáš váhu po ruce. Větší člověk má větší ruku, takže mu vyjde i větší porce.</p>${window.HAND_PICS.map(([i, a, b, c]) => `<div class="hpic"><span aria-hidden="true">${i}</span><div><b>${esc(a)} = ${esc(b)}</b><p class="small muted">${esc(c)}</p></div></div>`).join("")}`;
     if (k === "cukr") return `<p>Jedna kostka je ${CUBE} g cukru. Volných cukrů má být za den nejvýš asi 50 g, tedy 12 kostek, a lepší je polovina.</p>${window.SUGAR_PICS.map(([i, n, g, t]) => `<div class="spic"><span aria-hidden="true">${i}</span><div><b>${esc(n)}</b>${cubeRow(cubes(g))}<span class="small muted">${g ? `${g} g, asi ${cubes(g)} ${plural(cubes(g), "kostka", "kostky", "kostek")}. ` : ""}${esc(t)}</span></div></div>`).join("")}<p class="small muted">Doporučení WHO pro volné cukry: pod 10 % energie, ideálně pod 5 %. Kostky jsou přepočtené pro 2 000 kcal.</p>`;
     if (k === "kcal") { const l = ["Okurka salátová", "Rajčata", "Jablko", "Skyr bílý", "Brambory", "Kuřecí prsa (syrová)", "Vejce", "Celozrnný chléb", "Eidam 30 %", "Mléčná čokoláda", "Vlašské ořechy", "Olivový olej"].filter(n => FOOD[n]).map(n => [n, 10000 / FOOD[n].kcal]).sort((a, b) => b[1] - a[1]); return `<p>Každý řádek má stejně, 100 kcal. Čím delší pruh, tím víc jídla za to dostaneš.</p>${l.map(([n, g]) => picBar(n, Math.sqrt(g), Math.sqrt(l[0][1]), `${g5(g)} g`)).join("")}<p class="small muted">Délka pruhů je kvůli přehlednosti zmenšená, řiď se gramy.</p>`; }
@@ -2353,10 +2355,18 @@
     const V = window.FIBER, l = [["Červené fazole (okapané)", 120], ["Čočka", 0], ["Hnědá čočka (suchá)", 50], ["Ovesné vločky", 50], ["Celozrnný chléb", 80], ["Lesní ovoce (mražené)", 100], ["Brokolice", 150], ["Jablko", 150], ["Mrkev", 100], ["Cizrna (okapaná)", 100], ["Vlašské ořechy", 20], ["Rajčata", 150]].filter(([n, g]) => g && V[n]).map(([n, g]) => [n, g, V[n] * g / 100]).sort((a, b) => b[2] - a[2]);
     return `<p>Cíl je aspoň 25 g za den. Stačí pár kousků z tohoto seznamu. Přidávej po troškách a hodně pij.</p>${l.map(([n, g, v]) => picBar(n, v, l[0][2], `${r1(v)} g`, `porce ${g} g`)).join("")}`;
   }
+  // q = uzel schovaný za otazník
+  function metabSvg(on, q) {
+    const N = window.METAB.nodes, at = k => N.find(n => n[0] === k), wd = n => Math.max(76, (n[0] === q ? 5 : n[1].length) * 6.7 + 15);
+    return `<svg class="metab" viewBox="0 0 340 420" role="img" aria-label="Schéma: sacharidy, tuky a bílkoviny se přes acetyl-CoA mění na energii ATP"><defs><marker id="mar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z"/></marker></defs>${window.METAB.lines.map(([a, b]) => { const p = at(a), t = at(b), side = b === "acoa" && p[2] !== t[2]; return `<path class="ml" marker-end="url(#mar)" d="M${p[2]} ${p[3] + 17} ${side ? `L${p[2]} ${t[3]} L${t[2] + (p[2] < t[2] ? -1 : 1) * (wd(t) / 2 + 4)} ${t[3]}` : `L${t[2]} ${t[3] - 21}`}"/>`; }).join("")}${N.map(n => `<g class="mn mn-${n[0]}${n[0] === on ? " on" : ""}"${q ? "" : ` data-metab="${n[0]}"`}><rect x="${(n[2] - wd(n) / 2).toFixed(1)}" y="${n[3] - 17}" width="${wd(n).toFixed(1)}" height="34" rx="11"/><text x="${n[2]}" y="${n[3] + 5}" text-anchor="middle">${n[0] === q ? "?" : esc(n[1])}</text></g>`).join("")}</svg>`;
+  }
+  let metabOn = "acoa";
+  document.addEventListener("click", e => { const b = e.target.closest("[data-metab]"); if (!b) return; metabOn = b.dataset.metab; showPics("metab"); });
   let picTab = "talir";
   function showPics(k) {
     picTab = PICS[k] ? k : picTab;
     openLearn(`<div id="learn" class="pics"><h2 tabindex="-1">🖼️ Výživa v obrázcích</h2><div class="row lchips" role="group" aria-label="Co ukázat">${Object.entries(PICS).map(([x, t]) => `<button type="button" class="chip${x === picTab ? " on" : ""}" aria-pressed="${x === picTab}" data-pics="${x}">${t}</button>`).join("")}</div>${picBody(picTab)}<button type="button" class="btn wide" data-picgame>🎲 Poznej z obrázku${S.study.pic ? ` (nejlíp ${S.study.pic} z 10)` : ""}</button></div>`);
+    const on = $("#learn .lchips .on"); if (on) on.parentElement.scrollLeft = on.offsetLeft - 60; // vybraná část je v řádku vidět
   }
   // Hra z obrázků: kostky cukru, co chybí na talíři, a potravina podle toho, z čeho má energii
   function picQs() {
@@ -2375,7 +2385,9 @@
       if (i) { const o = shuffle(V.filter(y => y !== x && !/chudokrev/.test(x[4] + y[4]) && !/slabost/.test(x[4] + y[4]) && !(/kost/.test(x[4]) && /kost/.test(y[4])))).slice(0, 2); if (!/chudokrev|slabost/.test(x[4])) return { q: `Co hrozí, když dlouho chybí ${x[0][0].toLowerCase() + x[0].slice(1)}?`, o: [x, ...o].map(y => Cap(y[4])), why: `${x[0]} je hlavně tady: ${x[2]}.`, html: `<div class="bigpic" aria-hidden="true">${x[1]}</div>` }; }
       const o = shuffle(V.filter(y => y !== x && apart(x, y))).slice(0, 2); return { q: "Čeho je tady hodně?", o: [x, ...o].map(y => y[0]), why: `${x[0]}: ${x[2]}. K čemu je: ${x[3]}.`, html: `<div class="bigpic" aria-hidden="true">${x[1]}</div><p class="center small">${esc(x[2])}</p>` };
     });
-    return shuffle([...sug.slice(0, 2), ...miss.slice(0, 2), ...mac.slice(0, 3), ...vit]);
+    const M = window.METAB.nodes, met = shuffle(M.slice(3)).slice(0, 1).map(n => ({ q: "Co patří místo otazníku?", o: [n, ...shuffle(M.slice(3).filter(x => x !== n)).slice(0, 2)].map(x => x[1]), why: n[4], html: metabSvg("", n[0]) }));
+    const H = window.HORM_PICS, hor = shuffle(H).slice(0, 2).map((h, i) => ({ q: i ? `Co dělá ${h[0]}?` : `Který hormon ${h[3]}?`, o: [h, ...shuffle(H.filter(x => x !== h)).slice(0, 2)].map(x => i ? Cap(x[3]) : x[0]), why: `${h[0]}: vzniká ${h[2]}, ${h[3]}. Přibývá ho ${h[4]}.`.replace(": vzniká ", ". Kde vzniká: ").replace(/, (?=zvyš|dlouh|sniž|zpom|stah|spou)/, ". Co dělá: ").replace("Přibývá ho", "Kdy:") }));
+    return shuffle([...sug.slice(0, 2), ...miss.slice(0, 2), ...mac.slice(0, 1), ...vit.slice(0, 2), ...met, ...hor]);
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-pics], [data-picgame]"); if (!b) return;
@@ -2910,7 +2922,7 @@
         <div class="seg"><button type="button" data-m="rc2" data-v="0" class="${two ? "" : "on"}">Jen já</button><button type="button" data-m="rc2" data-v="1" class="${two ? "on" : ""}">Pro nás dva</button></div>
         ${canDays ? `<div class="seg"><button type="button" data-m="rcd" data-v="1" class="${days === 1 ? "on" : ""}">Na 1 den</button><button type="button" data-m="rcd" data-v="2" class="${days === 2 ? "on" : ""}">Na 2 dny</button></div>` : ""}
       </div>
-      <div class="small muted" style="margin:8px 0">Moje porce: <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g</div>
+      <div class="small muted" style="margin:8px 0">Moje porce: <b>${r0(n.kcal)} kcal</b> · bílkoviny ${r0(n.b)} g · sacharidy ${r0(n.s)} g · tuky ${r0(n.t)} g${eatCost(list) ? ` · asi ${kc1(eatCost(list))}` : ""}${eatCost(list) && mult > 1 ? `<br>Celý hrnec: asi <b>${kc1(eatCost(list, mult))}</b>` : ""}</div>
       <table class="items rctable"><tr class="muted small"><td>Surovina</td><td class="k">${me()}</td>${two ? `<td class="k">${hus()}</td>` : ""}<td class="k">do hrnce${days === 2 ? " (2 dny)" : ""}</td></tr>` +
       list.map(([nm, g]) => `<tr><td>${esc(nm)}</td><td class="k">${r0(g)} g</td>${two ? `<td class="k">${r0(g5(g * k))} g</td>` : ""}<td class="k"><b>${grams(g5(g * mult))}</b>${pcs(nm, g * mult)}</td></tr>`).join("") +
       `</table>
@@ -3170,7 +3182,7 @@
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-tops], [data-sauces]"); if (b) b.dataset.tops != null ? showTops(b.dataset.tops || "b") : showSauces(); });
   function renderRecipes() {
-    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "🌱 V sezóně", "🌡️ Sous-vide", "🍟 Fritéza", "❤️ Oblíbené", "Moje", "Nové"];
+    const cats = ["Vše", "Snídaně", "Svačina", "Oběd / večeře", "💰 Levné", "🌱 V sezóně", "🌡️ Sous-vide", "🍟 Fritéza", "❤️ Oblíbené", "Moje", "Nové"];
     $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><input class="inp search" id="rsearch" placeholder="Hledat recept…" aria-label="Hledat recept, třeba kuřecí nebo toast" value="${esc(recQuery)}" style="flex:1;margin:0">
       <button class="btn" data-newrec>+ Vlastní recept</button></div>
       <button class="btn sec wide" data-leftopen style="margin:0 0 10px">🥕 Co se zbytky? Najdi recept</button>
@@ -3205,17 +3217,20 @@
     const n = recLimit; recLimit += REC_STEP; drawRecList();
     const b = document.querySelectorAll("#rlist [data-openrec]")[n]; if (b) b.focus({ preventScroll: true });
   }
+  // Levné = zhruba nejlevnější třetina v každé skupině, cena je za jednu moji porci
+  const CHEAP = { "Snídaně": 28, "Svačina": 18, "Oběd / večeře": 50 };
+  const kc1 = x => `${Math.max(1, r0(x))} Kč`;
   function drawRecList() {
     if (!$("#rlist")) return;
     const q = fold(recQuery), air = recFilter === "🍟 Fritéza";
     $("#airown").hidden = !air;
-    const ok = e => air ? !!e.air || S.profile.airfryer && !!airOf(e.dish, e.items) : airHidden(e) ? false : recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "🌡️ Sous-vide" ? !!svOf(e.dish, e.items) : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
+    const ok = e => air ? !!e.air || S.profile.airfryer && !!airOf(e.dish, e.items) : airHidden(e) ? false : recFilter === "Vše" || recFilter === "🌱 V sezóně" ? recFilter === "Vše" || inSeason(e.items) : (recFilter === "💰 Levné" ? eatCost(e.items) > 0 && eatCost(e.items) <= (CHEAP[e.meal] || 45) : recFilter === "Nové" ? e.isNew : recFilter === "Moje" ? e.isMine : recFilter === "🌡️ Sous-vide" ? !!svOf(e.dish, e.items) : recFilter === "❤️ Oblíbené" ? S.fav[e.dish] === 1 : e.meal === recFilter);
     const list = catalog().filter(e => ok(e) && (fold(e.dish).includes(q) || e.items.some(([n]) => fold(n).includes(q))));
     $("#rcount").textContent = `${list.length} ${plural(list.length, "recept", "recepty", "receptů")}`;
     $("#rlist").innerHTML = list.slice(0, recLimit).map(e => {
       const n = nutr(e.items), f = S.fav[e.dish];
       return `<button class="card rec${f === -1 ? " disliked" : ""}" data-openrec="${esc(e.dish)}">${recPic(e)}<span class="recb">
-        <span class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isMine ? `<span class="new mine">můj</span>` : e.isNew ? `<span class="new">nové</span>` : ""}${f === 1 ? "❤️" : f === -1 ? "👎" : ""}${S.favHus[e.dish] ? `<span class="small">${hus()} ${S.favHus[e.dish] === 1 ? "❤️" : "👎"}</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></span>
+        <span class="rec-top"><span class="tag">${esc(e.meal)}</span>${e.isMine ? `<span class="new mine">můj</span>` : e.isNew ? `<span class="new">nové</span>` : ""}${f === 1 ? "❤️" : f === -1 ? "👎" : ""}${S.favHus[e.dish] ? `<span class="small">${hus()} ${S.favHus[e.dish] === 1 ? "❤️" : "👎"}</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.${eatCost(e.items) ? ` · ${kc1(eatCost(e.items))}` : ""}</span></span>
         <span class="rec-n">${esc(e.dish)}</span><span class="muted">${e.where.size ? "V jídelníčku: " + [...e.where].slice(0, 6).join(" · ") + (e.where.size > 6 ? " …" : "") : "Zatím není v jídelníčku"}</span></span></button>`;
     }).join("") || `<div class="empty muted">${recFilter === "Moje" ? "Zatím nemáš žádný vlastní recept. Přidej ho tlačítkem + Vlastní recept." : recFilter === "❤️ Oblíbené" ? "Zatím nic. Otevři recept a dej mu ❤️." : "Nic nenalezeno."}</div>`;
     const rest = list.length - recLimit, m = $("#rmore"); m.hidden = rest <= 0; m.textContent = `Ukázat další (zbývá ${rest})`;

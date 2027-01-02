@@ -551,7 +551,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .ring .rt { stroke: var(--line); }
 .ring .rv { stroke: var(--green-2); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
 .ring.over .rv { stroke: var(--warn); }
-.ring .rc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring .rc { border: 0; background: none; cursor: auto; border-radius: 0; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ring .rc b { font-size: 26px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .ring .rc span { font-size: 11.5px; color: var(--muted); }
 .hero-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1407,3 +1407,7 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .tw2 { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .tw2 .recpic { width: 38px; height: 38px; font-size: 21px; } .tw2 > b { text-align: right; max-width: 130px; } .big2 { font-size: 24px; }
 .jump { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px 10px; padding: 2px 12px 6px; scrollbar-width: none; } .jump::-webkit-scrollbar { display: none; } .jump button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--green-line); background: var(--green-bg); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 #report .mp { width: 100%; border-collapse: collapse; } #report .mp th, #report .mp td { border: 1px solid #bbb; padding: .35em .5em; text-align: left; vertical-align: top; } #report .mp th { white-space: nowrap; background: #eef5f0; } #report .mp-w > * { border-top: 2.5px solid #2e7d46; }
+
+.metab { display: block; width: 100%; max-width: 420px; margin: 6px auto; } .metab .ml { fill: none; stroke: var(--muted); stroke-width: 2; } .metab marker path { fill: var(--muted); } .mn { cursor: pointer; } .mn rect { fill: var(--green-bg); stroke: var(--green-line); stroke-width: 1.5; } .mn text { font-size: 12.5px; font-weight: 600; fill: var(--text); } .mn.on rect { stroke: var(--green); stroke-width: 3; }
+.mn-sach rect { fill: #e9a23b33; } .mn-tuky rect { fill: #7b7fd833; } .mn-bilk rect { fill: #d9634a33; }
+@media (max-width: 600px) { .pics > .lchips:first-of-type { flex-wrap: nowrap; overflow-x: auto; margin: 10px -16px 8px; padding: 0 16px 6px; scrollbar-width: none; } .pics > .lchips:first-of-type::-webkit-scrollbar { display: none; } .pics > .lchips:first-of-type .chip { flex: none; } }
