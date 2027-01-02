@@ -147,13 +147,13 @@ window.MORE_RECIPES = [
     80
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     3
    ]
   ],
   "steps": [
    "Vejce rozšlehej s mlékem a špetkou skořice.",
-   "Plátky toastu v tom namoč a opeč na pánvi s kapkou oleje dozlatova.",
+   "Plátky toastu v tom namoč a opeč na pánvi s trochou ghí dozlatova.",
    "Podávej se skyrem a ohřátým lesním ovocem."
   ]
  },
@@ -494,12 +494,12 @@ window.MORE_RECIPES = [
     10
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
-   "Na oleji opeč kuře na kostky.",
+   "Na ghí opeč kuře na kostky.",
    "Přidej rýži a zeleninu, zalij dvojnásobkem vody nebo vývaru, osol.",
    "Duš pod pokličkou asi 15 minut. Nakonec vmíchej parmazán."
   ]
@@ -565,13 +565,13 @@ window.MORE_RECIPES = [
     80
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
    "Rýži uvař.",
-   "Na oleji osmahni cibuli, přidej sladkou papriku (koření) a kuře na kostky.",
+   "Na ghí osmahni cibuli, přidej sladkou papriku (koření) a kuře na kostky.",
    "Přidej nakrájenou papriku, podlij vodou a duš 10 minut.",
    "Zjemni mlékem (můžeš zahustit lžičkou mouky) a podávej s rýží."
   ]
@@ -686,13 +686,13 @@ window.MORE_RECIPES = [
     150
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
    "Bulgur zalij dvojnásobkem vroucí osolené vody a nech 10 minut stát pod pokličkou.",
-   "Krůtí maso na nudličky opeč na oleji, přidej papriku a cuketu a 5 minut restuj.",
+   "Krůtí maso na nudličky opeč na ghí, přidej papriku a cuketu a 5 minut restuj.",
    "Dochuť sójovou omáčkou nebo kořením a podávej s bulgurem."
   ]
  },
@@ -749,7 +749,7 @@ window.MORE_RECIPES = [
     100
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     3
    ]
   ],
@@ -784,12 +784,12 @@ window.MORE_RECIPES = [
     60
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
-   "Na oleji osmahni cibuli a mrkev, přidej kuře na kostky.",
+   "Na ghí osmahni cibuli a mrkev, přidej kuře na kostky.",
    "Přidej propláchnutou čočku, passatu a 200 ml vody.",
    "Vař 15 minut, až je čočka měkká. Okořeň kmínem a paprikou."
   ]
@@ -811,12 +811,12 @@ window.MORE_RECIPES = [
     150
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
-   "Batáty nakrájej na měsíčky, promíchej s olejem a solí.",
+   "Batáty nakrájej na měsíčky, promíchej s rozpuštěným ghí a solí.",
    "Stehna okořeň (paprika, česnek, sůl) a dej s batáty na plech.",
    "Peč 30 minut na 200 °C, posledních 10 minut přidej brokolici."
   ]
@@ -838,12 +838,12 @@ window.MORE_RECIPES = [
     150
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
-   "Panenku nakrájej na medailonky, osol, opepři a opeč na oleji 3 minuty z každé strany.",
+   "Panenku nakrájej na medailonky, osol, opepři a opeč na ghí 3 minuty z každé strany.",
    "Rýži a fazolky uvař.",
    "Výpek podlij trochou vody a přelij maso."
   ]
@@ -1383,13 +1383,13 @@ window.MORE_RECIPES.push(...[
     30
    ],
    [
-    "Olivový olej",
+    "Ghí (přepuštěné máslo)",
     5
    ]
   ],
   "steps": [
    "Brambory uvař ve slupce nebo oloupané.",
-   "Panenku nakrájej na medailonky, osol, opepři a opeč na oleji z obou stran.",
+   "Panenku nakrájej na medailonky, osol, opepři a opeč na ghí z obou stran.",
    "Na stejné pánvi osmahni cibuli, přidej zelí s kmínem a trochou vody a dus 10 minut."
   ]
  },
@@ -1732,14 +1732,14 @@ window.MORE_RECIPES.push(
  {"meal": "Oběd / večeře", "dish": "Kuřecí noky se špenátem", "items": [["Kuřecí prsa (syrová)", 130], ["Bramborové noky", 150], ["Špenát listový (mražený)", 150], ["Smetana na vaření 12 %", 30], ["Česnek", 3], ["Ghí (přepuštěné máslo)", 3]], "steps": ["Kuře nakrájej na kostky a opeč na ghí dozlatova.", "Přidej česnek a špenát a nech ho rozmrazit a odpařit vodu.", "Vmíchej smetanu a uvařené noky, osol, opepři a minutu prohřej."]},
  {"meal": "Oběd / večeře", "dish": "Hovězí noky v rajčatové omáčce", "items": [["Hovězí mleté libové (syrové)", 100], ["Bramborové noky", 150], ["Rajčatové pasírované (passata)", 150], ["Cibule", 40], ["Parmazán (Grana Padano)", 10]], "steps": ["Maso opeč s nakrájenou cibulí nasucho v nepřilnavé pánvi.", "Zalij rajčaty, přidej bazalku nebo oregano a 10 minut dus pod pokličkou.", "Vmíchej uvařené noky a posyp parmazánem. Omáčka vydrží 2 dny v lednici, noky uvař čerstvé."]},
  {"meal": "Oběd / večeře", "dish": "Zapečené brambory s květákem a sýrem", "items": [["Brambory", 250], ["Květák", 200], ["Eidam 30 %", 40], ["Krůtí šunka výběrová", 50], ["Vejce", 55], ["Mléko polotučné 1,5 %", 60]], "steps": ["Brambory i květák předvař 8 minut v osolené vodě a sceď.", "Dej je do pekáčku se šunkou, zalij vejcem rozšlehaným v mléce a posyp sýrem.", "Peč na 200 °C asi 20 minut. Druhý den ohřej v troubě."]},
- {"meal": "Oběd / večeře", "dish": "Kuře s rýží a hráškem z jednoho pekáčku", "items": [["Kuřecí prsa (syrová)", 140], ["Rýže basmati (suchá)", 60], ["Hrášek (mražený)", 80], ["Mrkev", 60], ["Cibule", 40], ["Olivový olej", 5]], "steps": ["Do pekáčku dej rýži, nadrobno nakrájenou cibuli a mrkev, hrášek a 150 ml horké vody. Osol.", "Navrch polož kuře potřené olejem, paprikou a česnekem.", "Přikryj a peč na 180 °C asi 35 minut, až je kuře uvnitř propečené a rýže měkká. Zbytek dej do hodiny do lednice."]},
+ {"meal": "Oběd / večeře", "dish": "Kuře s rýží a hráškem z jednoho pekáčku", "items": [["Kuřecí prsa (syrová)", 140], ["Rýže basmati (suchá)", 60], ["Hrášek (mražený)", 80], ["Mrkev", 60], ["Cibule", 40], ["Ghí (přepuštěné máslo)", 5]], "steps": ["Do pekáčku dej rýži, nadrobno nakrájenou cibuli a mrkev, hrášek a 150 ml horké vody. Osol.", "Navrch polož kuře potřené rozpuštěným ghí, paprikou a česnekem.", "Přikryj a peč na 180 °C asi 35 minut, až je kuře uvnitř propečené a rýže měkká. Zbytek dej do hodiny do lednice."]},
  {"meal": "Oběd / večeře", "dish": "Mleté maso s rýží, paprikou a hráškem", "items": [["Hovězí mleté libové (syrové)", 110], ["Rýže basmati (suchá)", 60], ["Paprika", 120], ["Hrášek (mražený)", 50], ["Cibule", 40], ["Kečup", 15]], "steps": ["Cibuli a maso opeč do hněda, přidej papriku na kostičky a dus 10 minut.", "Vsyp hrášek a kečup, osol a okořeň sladkou paprikou.", "Smíchej s uvařenou rýží. Zbytek dej do hodiny do lednice, druhý den ho dobře prohřej."]},
  {"meal": "Oběd / večeře", "dish": "Čočka na kyselo s vejcem a okurkou", "items": [["Hnědá čočka (suchá)", 70], ["Vejce", 110], ["Kyselá okurka", 80], ["Cibule", 40], ["Ghí (přepuštěné máslo)", 3]], "steps": ["Čočku uvař doměkka bez soli, asi 25 minut.", "Cibuli osmahni na ghí, přidej k čočce, dochuť solí, octem a špetkou cukru.", "Podávej s vařenými vejci a okurkou. Vydrží 2 dny, vejce si uvař rovnou na oba."]},
  {"meal": "Oběd / večeře", "dish": "Lečo s vejci, šunkou a chlebem", "items": [["Paprika", 200], ["Rajčata", 200], ["Cibule", 50], ["Vejce", 110], ["Krůtí šunka výběrová", 50], ["Chléb pšenično-žitný", 60], ["Olivový olej", 5]], "steps": ["Cibuli osmahni na oleji, přidej papriku a 5 minut dus.", "Přidej rajčata a šunku a vař, dokud lečo nezhoustne.", "Vlij rozšlehaná vejce, zamíchej a nech ztuhnout. Podávej s chlebem."]},
  {"meal": "Oběd / večeře", "dish": "Pečený hermelín s bramborem a salátem", "items": [["Hermelín light", 80], ["Brambory", 250], ["Ledový salát", 80], ["Rajčata", 100], ["Olivový olej", 4]], "steps": ["Brambory nakrájej na měsíčky, promíchej s olejem a paprikou a peč na 200 °C asi 30 minut.", "Posledních 8 minut k nim přidej hermelín.", "Podávej se salátem a rajčaty."]},
  {"meal": "Oběd / večeře", "dish": "Brambory s tvarohem a ředkvičkami", "items": [["Brambory", 300], ["Tvaroh polotučný", 150], ["Ředkvičky", 100], ["Lučina light", 20], ["Cibule", 20]], "steps": ["Brambory uvař ve slupce.", "Tvaroh rozmíchej s Lučinou, solí a nadrobno nakrájenou cibulí.", "Podávej s ředkvičkami. Tvarohová směs vydrží v lednici 2 dny."]},
  {"meal": "Oběd / večeře", "dish": "Tuňáková pomazánka s chlebem a zeleninou", "items": [["Tuňák ve vlastní šťávě (okapaný)", 100], ["Lučina light", 40], ["Kyselá okurka", 40], ["Cibule", 15], ["Chléb pšenično-žitný", 80], ["Rajčata", 150]], "steps": ["Tuňáka rozmačkej s Lučinou.", "Přidej nadrobno okurku a cibuli, opepři.", "Namaž na chléb a přidej rajčata. Pomazánku udělej rovnou na 2 dny."]},
- {"meal": "Oběd / večeře", "dish": "Krůtí plátek s bramborem a máslovým hráškem", "items": [["Krůtí prsa (syrová)", 150], ["Brambory", 250], ["Hrášek (mražený)", 100], ["Máslo", 5], ["Olivový olej", 4]], "steps": ["Brambory uvař v osolené vodě.", "Krůtí plátek osol, opepři a opeč na oleji 3–4 minuty z každé strany, uvnitř nesmí být růžový.", "Hrášek krátce povař a promíchej s máslem."]}
+ {"meal": "Oběd / večeře", "dish": "Krůtí plátek s bramborem a máslovým hráškem", "items": [["Krůtí prsa (syrová)", 150], ["Brambory", 250], ["Hrášek (mražený)", 100], ["Máslo", 5], ["Ghí (přepuštěné máslo)", 4]], "steps": ["Brambory uvař v osolené vodě.", "Krůtí plátek osol, opepři a opeč na ghí 3–4 minuty z každé strany, uvnitř nesmí být růžový.", "Hrášek krátce povař a promíchej s máslem."]}
 );
 
 // Základní jídla z týdnů. Jsou tu, aby v Receptech zůstala, i když je zrovna žádný týden nepoužívá.
@@ -1757,17 +1757,17 @@ window.MORE_RECIPES.push(
  {"meal":"Snídaně","dish":"Tvarohové lívance s lesním ovocem","items":[["Tvaroh netučný",150],["Vejce",55],["Ovesné vločky",40],["Lesní ovoce (mražené)",100]],"steps":["Tvaroh, vejce a vločky promíchej na husté těsto (vločky můžeš rozmixovat).","Peč malé lívance na nepřilnavé pánvi z obou stran do zlatova.","Podávej s ohřátým lesním ovocem."],"base":true},
  {"meal":"Svačina","dish":"Hruška s ořechy","items":[["Hruška",170],["Vlašské ořechy",10]],"base":true},
  {"meal":"Oběd / večeře","dish":"Chilli con carne s rýží","items":[["Hovězí mleté libové (syrové)",110],["Červené fazole (okapané)",80],["Rajčatové pasírované (passata)",150],["Cibule",40],["Paprika",50],["Rýže basmati (suchá)",40]],"steps":["Na pánvi opeč cibuli a mleté maso do sypka.","Přidej papriku, passatu a fazole, okořeň (chilli, kmín, paprika, česnek, sůl) a duš 15–20 minut.","Podávej s rýží. Uvař dvojitou dávku, druhá je na zítřejší oběd."],"base":true},
- {"meal":"Oběd / večeře","dish":"Kuřecí stehna s pohankou a mrkví","items":[["Kuřecí stehna bez kůže a kosti (syrová)",150],["Pohanka (suchá)",60],["Mrkev",100],["Olivový olej",5]],"steps":["Pohanku propláchni a vař 12–15 minut (1 díl pohanky na 2 díly vody).","Stehna okořeň (sůl, paprika, česnek) a upeč na 200 °C asi 30 minut nebo opeč na pánvi.","Mrkev nakrájej a povař nebo upeč spolu s masem."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Kuřecí stehna s pohankou a mrkví","items":[["Kuřecí stehna bez kůže a kosti (syrová)",150],["Pohanka (suchá)",60],["Mrkev",100],["Ghí (přepuštěné máslo)",5]],"steps":["Pohanku propláchni a vař 12–15 minut (1 díl pohanky na 2 díly vody).","Stehna okořeň (sůl, paprika, česnek) a upeč na 200 °C asi 30 minut nebo opeč na pánvi.","Mrkev nakrájej a povař nebo upeč spolu s masem."],"base":true},
  {"meal":"Svačina","dish":"Hruška a cottage","items":[["Hruška",170],["Cottage sýr",100]],"base":true},
  {"meal":"Snídaně","dish":"Chléb se šunkou, cottage a zeleninou","items":[["Celozrnný chléb",70],["Krůtí šunka výběrová",60],["Cottage sýr",80],["Okurka salátová",100],["Paprika",50],["Rajčata",100]],"steps":["Chléb potři cottage, oblož šunkou.","Přidej okurku, papriku a rajčata."],"base":true},
- {"meal":"Oběd / večeře","dish":"Vepřová panenka na paprice s těstovinami","items":[["Vepřová panenka (syrová)",140],["Těstoviny klasické (suché)",70],["Paprika",100],["Cibule",40],["Rajčatové pasírované (passata)",100],["Olivový olej",5]],"steps":["Panenku nakrájej na medailonky a opeč na oleji.","Přidej cibuli a papriku, orestuj, přilij passatu a sladkou papriku, duš 10 minut.","Podávej s těstovinami."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Vepřová panenka na paprice s těstovinami","items":[["Vepřová panenka (syrová)",140],["Těstoviny klasické (suché)",70],["Paprika",100],["Cibule",40],["Rajčatové pasírované (passata)",100],["Ghí (přepuštěné máslo)",5]],"steps":["Panenku nakrájej na medailonky a opeč na ghí.","Přidej cibuli a papriku, orestuj, přilij passatu a sladkou papriku, duš 10 minut.","Podávej s těstovinami."],"base":true},
  {"meal":"Snídaně","dish":"Míchaná vejce se šunkou a chlebem","items":[["Vejce",110],["Krůtí šunka výběrová",40],["Celozrnný chléb",50],["Paprika",100]],"steps":["Šunku nakrájej na kostičky a krátce opeč na pánvi.","Přilej rozšlehaná vejce a za míchání zatáhni.","Podávej s chlebem a paprikou."],"base":true},
  {"meal":"Svačina","dish":"Banán s arašídovým máslem","items":[["Banán (bez slupky)",100],["Arašídové máslo 100 %",10]],"base":true},
  {"meal":"Svačina","dish":"Pomeranč s ořechy","items":[["Pomeranč (bez slupky)",150],["Vlašské ořechy",15]],"base":true},
  {"meal":"Oběd / večeře","dish":"Treska s bramborem a fazolkami","items":[["Treska filé (mražená)",180],["Brambory",200],["Zelené fazolky (mražené)",150],["Olivový olej",10]],"steps":["Brambory uvař v osolené vodě.","Tresku osol, okořeň a opeč na oleji 3–4 minuty z každé strany.","Fazolky povař 6 minut."],"base":true},
  {"meal":"Snídaně","dish":"Toasty se šunkou, sýrem a kečupem + skyr","items":[["Toastový chléb celozrnný",50],["Šunka vepřová nejvyšší jakosti",50],["Eidam 30 %",20],["Kečup",15],["Okurka salátová",100],["Skyr bílý",100]],"steps":["Toast potři kečupem, oblož šunkou a sýrem, přiklop druhým plátkem.","Opeč v toustovači, sendvičovači nebo na suché pánvi z obou stran.","K tomu okurka a skyr."],"base":true},
  {"meal":"Oběd / večeře","dish":"Těstoviny s kuřecím v rajčatové omáčce s parmazánem","items":[["Kuřecí prsa (syrová)",130],["Těstoviny klasické (suché)",70],["Rajčatové pasírované (passata)",150],["Cibule",30],["Parmazán (Grana Padano)",10],["Olivový olej",5]],"steps":["Těstoviny uvař.","Na oleji osmahni cibuli, přidej kuřecí kostky a opeč.","Přilej passatu, okořeň (oregano, bazalka, česnek) a 10 minut povař.","Smíchej s těstovinami a posyp parmazánem."],"base":true},
- {"meal":"Oběd / večeře","dish":"Domácí burger v toastu","items":[["Hovězí mleté libové (syrové)",110],["Toastový chléb celozrnný",50],["Eidam 30 %",20],["Kečup",15],["Ledový salát",50],["Rajčata",80],["Okurka salátová",50],["Olivový olej",5]],"steps":["Mleté maso osol, opepři, vytvaruj placku a opeč na oleji 3–4 minuty z každé strany. Nakonec na něj dej sýr.","Toasty opeč.","Slož: toast, salát, maso se sýrem, rajčata, okurka, kečup, toast."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Domácí burger v toastu","items":[["Hovězí mleté libové (syrové)",110],["Toastový chléb celozrnný",50],["Eidam 30 %",20],["Kečup",15],["Ledový salát",50],["Rajčata",80],["Okurka salátová",50],["Ghí (přepuštěné máslo)",5]],"steps":["Mleté maso osol, opepři, vytvaruj placku a opeč na ghí 3–4 minuty z každé strany. Nakonec na něj dej sýr.","Toasty opeč.","Slož: toast, salát, maso se sýrem, rajčata, okurka, kečup, toast."],"base":true},
  {"meal":"Snídaně","dish":"Toast s vejci, sýrem a kečupem","items":[["Toastový chléb celozrnný",50],["Vejce",110],["Eidam 30 %",20],["Rajčata",100],["Kečup",10]],"steps":["Vejce připrav jako míchaná nebo volské oko na kapce oleje.","Toast opeč, dej na něj plátek sýra a vejce.","Přidej rajčata a lžičku kečupu."],"base":true},
  {"meal":"Svačina","dish":"Jablko a sýr","items":[["Jablko",150],["Eidam 30 %",30]],"base":true},
  {"meal":"Snídaně","dish":"Toast s cottage, šunkou a paprikou + jablko","items":[["Toastový chléb celozrnný",50],["Cottage sýr",100],["Šunka vepřová nejvyšší jakosti",40],["Paprika",100],["Jablko",150]],"steps":["Toast opeč, potři cottage.","Oblož šunkou a paprikou. Jablko na zakousnutí."],"base":true},
@@ -1783,14 +1783,14 @@ window.MORE_RECIPES.push(
  {"meal":"Snídaně","dish":"Míchaná vejce se šunkou a toastem","items":[["Vejce",110],["Šunka vepřová nejvyšší jakosti",40],["Toastový chléb celozrnný",50],["Rajčata",100],["Kečup",10]],"steps":["Šunku nakrájej a krátce opeč, přilej rozšlehaná vejce a zatáhni.","Toast opeč v toustovači.","Podávej s rajčaty a lžičkou kečupu."],"base":true},
  {"meal":"Svačina","dish":"Jablko s ořechy","items":[["Jablko",150],["Vlašské ořechy",10]],"base":true},
  
- {"meal":"Oběd / večeře","dish":"Kuřecí prsa s rýží a brokolicí","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",60],["Brokolice",200],["Olivový olej",5]],"steps":["Rýži uvař podle návodu (na 1 díl rýže 1,5 dílu vody, 12 min pod pokličkou).","Kuřecí prsa osol, opepři, okořeň (paprika, česnek) a opeč na oleji 5–6 min z každé strany.","Brokolici povař 4 minuty nebo dej na páru."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Kuřecí prsa s rýží a brokolicí","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",60],["Brokolice",200],["Ghí (přepuštěné máslo)",5]],"steps":["Rýži uvař podle návodu (na 1 díl rýže 1,5 dílu vody, 12 min pod pokličkou).","Kuřecí prsa osol, opepři, okořeň (paprika, česnek) a opeč na ghí 5–6 min z každé strany.","Brokolici povař 4 minuty nebo dej na páru."],"base":true},
  {"meal":"Oběd / večeře","dish":"Špenátová omeleta se sýrem a chlebem","items":[["Vejce",110],["Špenát listový (mražený)",100],["Eidam 30 %",30],["Celozrnný chléb",50],["Rajčata",100]],"steps":["Špenát rozmraz na pánvi a odpař vodu, osol, přidej česnek.","Přilej rozšlehaná vejce, nech ztuhnout, posyp sýrem a překlop.","Podávej s chlebem a rajčaty."],"base":true},
  {"meal":"Snídaně","dish":"Chléb s vejcem, cottage a paprikou","items":[["Celozrnný chléb",60],["Vejce",110],["Cottage sýr",50],["Paprika",100]],"steps":["Vejce uvař natvrdo (10 min) nebo připrav jako volské oko na kapce vody pod pokličkou.","Chléb potři cottage, dej na něj vejce a přidej nakrájenou papriku."],"base":true},
  {"meal":"Svačina","dish":"Cottage s okurkou a chlebíčky","items":[["Cottage sýr",120],["Okurka salátová",100],["Rýžové chlebíčky",16]],"base":true},
  
  {"meal":"Oběd / večeře","dish":"Čočkový dál s chlebem","items":[["Červená čočka (suchá)",70],["Rajčatové pasírované (passata)",100],["Cibule",50],["Mrkev",80],["Ghí (přepuštěné máslo)",5],["Celozrnný chléb",40]],"steps":["Na ghí osmahni cibuli, přidej nastrouhanou mrkev a kari koření.","Přidej propláchnutou čočku, passatu a asi 300 ml vody.","Vař 15–20 minut, až se čočka rozpadne. Osol a podávej s chlebem."],"base":true},
  {"meal":"Snídaně","dish":"Chléb s tvarohovou pomazánkou a vejcem","items":[["Celozrnný chléb",70],["Tvaroh netučný",100],["Vejce",55],["Paprika",100],["Rajčata",100]],"steps":["Vejce uvař natvrdo a nasekej.","Tvaroh smíchej s vejcem, solí, pepřem a pažitkou nebo cibulkou.","Natři na chléb, přidej papriku a rajčata."],"base":true},
- {"meal":"Oběd / večeře","dish":"Vepřová panenka s bramborem a mrkví","items":[["Vepřová panenka (syrová)",140],["Brambory",250],["Mrkev",100],["Olivový olej",5]],"steps":["Panenku osol, opepři, opeč dozlatova ze všech stran a dopeč v troubě na 180 °C asi 15 minut.","Brambory uvař v osolené vodě.","Mrkev povař nebo upeč spolu s masem."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Vepřová panenka s bramborem a mrkví","items":[["Vepřová panenka (syrová)",140],["Brambory",250],["Mrkev",100],["Ghí (přepuštěné máslo)",5]],"steps":["Panenku osol, opepři, opeč dozlatova ze všech stran a dopeč v troubě na 180 °C asi 15 minut.","Brambory uvař v osolené vodě.","Mrkev povař nebo upeč spolu s masem."],"base":true},
  {"meal":"Oběd / večeře","dish":"Tuňákový salát s vejcem a chlebem","items":[["Tuňák ve vlastní šťávě (okapaný)",120],["Ledový salát",100],["Rajčata",150],["Okurka salátová",100],["Vejce",55],["Olivový olej",10],["Celozrnný chléb",40]],"steps":["Vejce uvař natvrdo.","Salát, rajčata a okurku nakrájej, přidej okapaného tuňáka a vejce.","Zakápni olejem a citronem, osol. K tomu chléb."],"base":true},
  {"meal":"Svačina","dish":"Cottage s rajčaty a chlebíčky","items":[["Cottage sýr",120],["Rajčata",100],["Rýžové chlebíčky",16]],"base":true},
  {"meal":"Oběd / večeře","dish":"Treska s bramborem a špenátem","items":[["Treska filé (mražená)",180],["Brambory",250],["Špenát listový (mražený)",150],["Olivový olej",5]],"steps":["Brambory uvař v osolené vodě.","Tresku rozmraz, osol, okořeň citronem a opeč na oleji 3–4 minuty z každé strany.","Špenát rozmraz na pánvi s česnekem a solí."],"base":true},
@@ -1800,7 +1800,7 @@ window.MORE_RECIPES.push(
  {"meal":"Oběd / večeře","dish":"Pečené kuře s brambory a zeleninou","items":[["Kuřecí prsa (syrová)",150],["Brambory",250],["Mrkev",100],["Cuketa",150],["Olivový olej",10]],"steps":["Brambory nakrájej na měsíčky, mrkev a cuketu na kousky.","Vše promíchej s olejem, solí, kmínem a paprikou, rozlož na plech, navrch kuřecí prsa.","Peč na 200 °C asi 30–35 minut."],"base":true},
  {"meal":"Oběd / večeře","dish":"Salát s vejci a mozzarellou","items":[["Vejce",110],["Mozzarella light",50],["Rajčata",150],["Okurka salátová",150],["Paprika",100],["Olivový olej",5]],"steps":["Vejce uvař natvrdo.","Rajčata, okurku a papriku nakrájej, přidej vejce a mozzarellu.","Zakápni olejem, osol, přidej bazalku nebo oregano."],"base":true},
  {"meal":"Snídaně","dish":"Skyr miska s vločkami, banánem a ořechy","items":[["Skyr bílý",200],["Ovesné vločky",40],["Banán (bez slupky)",80],["Vlašské ořechy",10]],"steps":["Skyr dej do misky, zasyp vločkami.","Přidej nakrájený banán a nasekané ořechy."],"base":true},
- {"meal":"Oběd / večeře","dish":"Krůtí prsa s bulgurem a zeleninou","items":[["Krůtí prsa (syrová)",150],["Bulgur (suchý)",60],["Cuketa",150],["Paprika",100],["Olivový olej",5]],"steps":["Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat.","Krůtí prsa okořeň a opeč na oleji.","Cuketu a papriku nakrájej a orestuj na stejné pánvi."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Krůtí prsa s bulgurem a zeleninou","items":[["Krůtí prsa (syrová)",150],["Bulgur (suchý)",60],["Cuketa",150],["Paprika",100],["Ghí (přepuštěné máslo)",5]],"steps":["Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat.","Krůtí prsa okořeň a opeč na ghí.","Cuketu a papriku nakrájej a orestuj na stejné pánvi."],"base":true},
  {"meal":"Snídaně","dish":"Chléb s vejcem, avokádem a rajčaty","items":[["Celozrnný chléb",60],["Vejce",110],["Avokádo",40],["Rajčata",100]],"steps":["Avokádo rozmačkej vidličkou se solí a citronem a natři na chléb.","Vejce připrav natvrdo nebo jako volské oko, dej navrch.","Přidej plátky rajčat."],"base":true},
  {"meal":"Svačina","dish":"Cottage s paprikou a chlebíčkem","items":[["Cottage sýr",120],["Paprika",100],["Rýžové chlebíčky",8]],"base":true},
  
@@ -1809,16 +1809,16 @@ window.MORE_RECIPES.push(
  {"meal":"Oběd / večeře","dish":"Losos s rýží a brokolicí","items":[["Losos filet (syrový)",120],["Rýže basmati (suchá)",50],["Brokolice",200]],"steps":["Rýži uvař.","Losos osol, opepři a upeč na 200 °C 12–15 minut (nebo opeč na pánvi kůží dolů).","Brokolici povař nebo dej na páru."],"base":true},
  {"meal":"Oběd / večeře","dish":"Kuřecí salát s bulgurem","items":[["Kuřecí prsa (syrová)",120],["Bulgur (suchý)",50],["Okurka salátová",100],["Rajčata",100],["Olivový olej",10]],"steps":["Bulgur zalij dvojnásobkem vroucí vody a nech 10 minut nabobtnat pod pokličkou.","Kuřecí maso okořeň, opeč a nakrájej.","Smíchej s bulgurem, okurkou a rajčaty, zakápni olejem a citronem, osol."],"base":true},
  {"meal":"Oběd / večeře","dish":"Pečené batáty s cottage a salátem","items":[["Batáty",200],["Cottage sýr",150],["Ledový salát",100],["Okurka salátová",100],["Olivový olej",5]],"steps":["Batáty nakrájej, promíchej s olejem a solí a peč na 200 °C asi 25–30 minut.","Podávej s cottage a salátem s okurkou."],"base":true},
- {"meal":"Oběd / večeře","dish":"Krůtí prsa s bramborovou kaší a mrkví","items":[["Krůtí prsa (syrová)",150],["Brambory",250],["Mléko polotučné 1,5 %",50],["Mrkev",150],["Olivový olej",5]],"steps":["Brambory uvař v osolené vodě a rozmačkej s teplým mlékem.","Krůtí prsa okořeň a opeč na oleji.","Mrkev povař nebo udus."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Krůtí prsa s bramborovou kaší a mrkví","items":[["Krůtí prsa (syrová)",150],["Brambory",250],["Mléko polotučné 1,5 %",50],["Mrkev",150],["Ghí (přepuštěné máslo)",5]],"steps":["Brambory uvař v osolené vodě a rozmačkej s teplým mlékem.","Krůtí prsa okořeň a opeč na ghí.","Mrkev povař nebo udus."],"base":true},
  {"meal":"Oběd / večeře","dish":"Tuňákový salát s fazolemi a chlebem","items":[["Tuňák ve vlastní šťávě (okapaný)",100],["Červené fazole (okapané)",80],["Kukuřice (okapaná)",40],["Ledový salát",100],["Rajčata",100],["Olivový olej",5],["Celozrnný chléb",40]],"steps":["Fazole a kukuřici propláchni a okapej.","Smíchej se salátem, rajčaty a okapaným tuňákem.","Zakápni olejem a citronem, osol. K tomu chléb."],"base":true},
- {"meal":"Oběd / večeře","dish":"Kuřecí nudličky s rýží a zeleninou","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",70],["Zeleninová směs na pánev (mražená)",200],["Olivový olej",5]],"steps":["Rýži uvař.","Kuřecí maso nakrájej na nudličky, okořeň a prudce opeč na oleji.","Přidej mraženou zeleninu, 5–7 minut restuj, dochuť sójovou omáčkou.","Podávej s rýží."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Kuřecí nudličky s rýží a zeleninou","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",70],["Zeleninová směs na pánev (mražená)",200],["Ghí (přepuštěné máslo)",5]],"steps":["Rýži uvař.","Kuřecí maso nakrájej na nudličky, okořeň a prudce opeč na ghí.","Přidej mraženou zeleninu, 5–7 minut restuj, dochuť sójovou omáčkou.","Podávej s rýží."],"base":true},
  {"meal":"Svačina","dish":"Skyr s lesním ovocem","items":[["Skyr bílý",150],["Lesní ovoce (mražené)",100]],"base":true},
  {"meal":"Oběd / večeře","dish":"Těstoviny s rajčatovou omáčkou, šunkou a sýrem","items":[["Těstoviny klasické (suché)",70],["Šunka vepřová nejvyšší jakosti",50],["Rajčatové pasírované (passata)",100],["Cuketa",100],["Eidam 30 %",30],["Olivový olej",5]],"steps":["Těstoviny uvař.","Na oleji orestuj cuketu, přidej passatu, česnek, oregano a sůl, povař 5 minut.","Vmíchej nakrájenou šunku, smíchej s těstovinami a posyp strouhaným sýrem."],"base":true},
- {"meal":"Oběd / večeře","dish":"Kuřecí rizoto s parmazánem","items":[["Rýže basmati (suchá)",70],["Kuřecí prsa (syrová)",130],["Zeleninová směs na pánev (mražená)",150],["Parmazán (Grana Padano)",10],["Olivový olej",5]],"steps":["Kuřecí maso nakrájej na kostičky a opeč na oleji.","Přidej rýži, krátce orestuj a podlij vodou nebo vývarem (asi 2,5× tolik co rýže).","Po 10 minutách přidej zeleninovou směs a vař doměkka, občas zamíchej.","Nakonec vmíchej strouhaný parmazán."],"base":true},
+ {"meal":"Oběd / večeře","dish":"Kuřecí rizoto s parmazánem","items":[["Rýže basmati (suchá)",70],["Kuřecí prsa (syrová)",130],["Zeleninová směs na pánev (mražená)",150],["Parmazán (Grana Padano)",10],["Ghí (přepuštěné máslo)",5]],"steps":["Kuřecí maso nakrájej na kostičky a opeč na ghí.","Přidej rýži, krátce orestuj a podlij vodou nebo vývarem (asi 2,5× tolik co rýže).","Po 10 minutách přidej zeleninovou směs a vař doměkka, občas zamíchej.","Nakonec vmíchej strouhaný parmazán."],"base":true},
  {"meal":"Svačina","dish":"Chlebíčky se šunkou a rajčaty","items":[["Rýžové chlebíčky",16],["Šunka vepřová nejvyšší jakosti",40],["Rajčata",100]],"base":true},
  {"meal":"Oběd / večeře","dish":"Omeleta se šunkou a sýrem, toast s kečupem","items":[["Vejce",110],["Šunka vepřová nejvyšší jakosti",40],["Eidam 30 %",20],["Toastový chléb celozrnný",50],["Paprika",100],["Kečup",10]],"steps":["Vejce rozšlehej se solí a pepřem, přidej nakrájenou šunku.","Nalij na nepřilnavou pánev, na mírném ohni nech ztuhnout, navrch dej sýr a překlop napůl.","Podávej s opečeným toastem, paprikou a kečupem."],"base":true},
  {"meal":"Svačina","dish":"Toast se sýrem a rajčaty","items":[["Toastový chléb celozrnný",25],["Eidam 30 %",20],["Rajčata",100]],"steps":["Toast oblož sýrem a rajčaty a krátce zapeč (sendvičovač, trouba nebo mikrovlnka)."],"base":true},
  {"meal":"Svačina","dish":"Cottage s okurkou","items":[["Cottage sýr",120],["Okurka salátová",100]],"base":true},
  {"meal":"Oběd / večeře","dish":"Těstoviny s kuřecím, brokolicí a parmazánem","items":[["Kuřecí prsa (syrová)",130],["Těstoviny klasické (suché)",70],["Brokolice",150],["Parmazán (Grana Padano)",15],["Olivový olej",5]],"steps":["Těstoviny uvař, poslední 4 minuty k nim přidej růžičky brokolice.","Kuřecí kostky opeč na oleji s česnekem.","Vše smíchej, přidej lžíci vody z těstovin a posyp parmazánem."],"base":true},
- {"meal":"Oběd / večeře","dish":"Kuřecí prsa s rýží, mrkví a fazolkami","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",60],["Mrkev",100],["Zelené fazolky (mražené)",150],["Olivový olej",5]],"steps":["Rýži uvař.","Kuřecí prsa okořeň a opeč na oleji (nebo upeč v troubě na 200 °C 20 min).","Mrkev a fazolky povař 6–8 minut v osolené vodě."],"base":true}
+ {"meal":"Oběd / večeře","dish":"Kuřecí prsa s rýží, mrkví a fazolkami","items":[["Kuřecí prsa (syrová)",150],["Rýže basmati (suchá)",60],["Mrkev",100],["Zelené fazolky (mražené)",150],["Ghí (přepuštěné máslo)",5]],"steps":["Rýži uvař.","Kuřecí prsa okořeň a opeč na ghí (nebo upeč v troubě na 200 °C 20 min).","Mrkev a fazolky povař 6–8 minut v osolené vodě."],"base":true}
 );

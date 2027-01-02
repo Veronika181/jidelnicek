@@ -19,3 +19,9 @@ test('týden s upravenými porcemi dostane ghí jednou, vlastní změna pak vydr
   await inp.evaluate((e: HTMLInputElement, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, OIL); await expect.poll(async () => (await stored(page)).plans[0].days[2].meals[0].items[1]).toEqual([OIL, 4]);
   await page.reload(); await expect(page.locator('input.food').nth(1)).toHaveValue(OIL);
 });
+
+test('druhá vlna: kdo už první ghí dostal, tomu se vlastní návrat k oleji nepřepíše', async ({ page }) => {
+  const m = (dish: string) => ({ meal: 'Oběd', dish, note: '', items: [['Kuřecí prsa (syrová)', 155], [OIL, 4]] });
+  await openApp(page, { ghi: 1, plans: { 0: { name: 'Týden 1', days: ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'].map(day => ({ day, meals: [m('Kuřecí noky s brokolicí'), m('Kuřecí prsa s rýží a brokolicí')] })) } } });
+  await expect(page.locator('input.food').nth(1)).toHaveValue(OIL); await expect(page.locator('input.food').nth(3)).toHaveValue(GHI);
+});
