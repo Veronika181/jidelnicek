@@ -1745,6 +1745,7 @@ window.MORE_RECIPES.push(
 // Základní jídla z týdnů. Jsou tu, aby v Receptech zůstala, i když je zrovna žádný týden nepoužívá.
 window.MORE_RECIPES.push(
  {"meal":"Snídaně","dish":"Ovesná kaše s lesním ovocem a skyrem","items":[["Ovesné vločky",50],["Mléko polotučné 1,5 %",150],["Skyr bílý",150],["Lesní ovoce (mražené)",100]],"steps":["Vločky povař v mléce 3–4 minuty, až zhoustnou.","Přidej rozmražené nebo ohřáté lesní ovoce.","Navrch dej skyr. Večer předem se dá připravit i za studena, vločky nechej přes noc v mléce v lednici."],"base":true},
+ {"meal":"Svačina","dish":"Tvarohová svačinka s paprikou","items":[["Tvarohová svačinka paprika",140]],"steps":["Je to hotový kelímek, třeba Milko Svačinka. Jez lžičkou, nebo jako pomazánku k zelenině.","Ber příchuť paprika."]},
  {"meal":"Svačina","dish":"Tvaroh s medem","items":[["Tvaroh netučný",150],["Med",10]],"base":true},
  {"meal":"Oběd / večeře","dish":"Špagety s boloňskou omáčkou","items":[["Hovězí mleté libové (syrové)",120],["Těstoviny klasické (suché)",70],["Rajčatové pasírované (passata)",150],["Cibule",30],["Olivový olej",5]],"steps":["Na oleji osmahni cibuli, přidej mleté maso a opeč do sypka.","Přilej passatu, okořeň (oregano, bazalka, česnek, sůl) a vař aspoň 15 minut.","Podávej se špagetami."],"base":true},
  {"meal":"Svačina","dish":"Mrkev s hummusem","items":[["Mrkev",100],["Hummus",40]],"base":true},

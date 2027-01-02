@@ -71,8 +71,8 @@ test.describe('Výrobky na Rohlíku', () => {
     await expect(row.locator('.rk')).toContainText(/Na Rohlíku: \d× Dobré řeznictví/);
     await expect(row.locator('.qlinks a').first()).toHaveAttribute('href', /rohlik\.cz\/1476272-/);
     await expect(row.locator('.rk a')).toHaveAttribute('href', /rohlik\.cz\/hledat/);
-    const other = page.locator('.shop-item', { has: page.locator('[data-shop="Med"]') });
-    await expect(other.locator('.qlinks a').first()).toHaveAttribute('href', /rohlik\.cz\/hledat\?q=Med/);
+    const other = page.locator('.shop-item', { has: page.locator('[data-shop="Jablko"]') });
+    await expect(other.locator('.qlinks a').first()).toHaveAttribute('href', /rohlik\.cz\/hledat\?q=Jablko/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });

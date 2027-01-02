@@ -29,7 +29,7 @@
     week: 0, day: (new Date().getDay() + 6) % 7, tab: "plan", planView: "day", theme: "auto", accent: "green",
     plans: {}, shop: {}, weights: [], savedAt: 0,
     eaten: {}, water: {}, measures: [], fav: {}, favHus: {}, myRecipes: [], customWeeks: [], shopExtra: {},
-    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", ghi: 0, sun1: 0, habits: [], habitLog: {}, learnDays: {}, pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
+    workouts: [], walks: [], train: null, portionBase: null, del: {}, lastBackup: 0, backupSnooze: 0, ate: {}, badges: {}, sumSeen: "", prices: {}, pantry: {}, stock: {}, fridge: {}, sunday: {}, watch: {}, body: [], husW: [], gymAdd: {}, sale: {}, shopPrices: {}, gymNotes: {}, fitKcal: 0, fitB: 0, fitAt: "", ghi: 0, sun1: 0, mil1: 0, habits: [], habitLog: {}, learnDays: {}, pauses: [], cycle: [], rep: {}, sim: null, light: {}, left: [], learned: {}, study: {}, meat: {}, pain: {}, oneShop: false, rewards: {}, fitName: "", fitTry: {}, belt: {}, voice: {}, sup: {}, fuel: {}, notes: [], chal: {}, cards: {}, kond: {}, why: ""
   };
   const UI_KEYS = ["tab", "week", "day", "planView", "theme", "accent", "savedAt", "lastBackup", "backupSnooze", "sumSeen", "weighSkip", "voiceOk"];
   // Skutečné datum od roku 2026. Prohlížeč hlásí i rozepsaný rok (0002, 0020…), ten se nesmí uložit.
@@ -107,6 +107,11 @@
       for (const k in o.plans || {}) { const D = /^0(@|$)/.test(k) && (o.plans[k] || {}).days, T = "Toast se sýrem a rajčaty"; if (!Array.isArray(D) || D.filter(d => (d.meals || []).some(m => m.dish === T)).length < 3) continue;
         const m = ((D[6] || {}).meals || []).find(x => x.dish === T); if (m) { m.dish = "Šunka, sýr a cherry rajčata"; m.note = ""; m.items = [["Kuřecí šunka výběrová",40],["Eidam 30 %",20],["Cherry rajčata",150]]; } }
       o.sun1 = 1;
+    }
+    // Týden 1 v zimě: místo tvarohu s medem kelímek Svačinky, v uloženém týdnu jednou
+    if (!o.mil1) {
+      for (const d of ((o.plans || {})["0@zima"] || {}).days || []) for (const m of d.meals || []) if (m.dish === "Tvaroh s medem") { m.dish = "Tvarohová svačinka s paprikou"; m.note = ""; m.items = [["Tvarohová svačinka paprika", 140]]; }
+      o.mil1 = 1;
     }
     o.fridge = Object.fromEntries(Object.entries(o.fridge && typeof o.fridge === "object" && !Array.isArray(o.fridge) ? o.fridge : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 60 * 864e5));
     o.sunday = Object.fromEntries(Object.entries(o.sunday && typeof o.sunday === "object" && !Array.isArray(o.sunday) ? o.sunday : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 30 * 864e5));

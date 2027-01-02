@@ -8,6 +8,7 @@ window.ROHLIK = {
   "Krůtí prsa (syrová)": { url: "https://www.rohlik.cz/1448831-ceska-kruta-kruti-prsa", name: "Česká krůta, krůtí prsa", g: 660 },
   "Šunka vepřová nejvyšší jakosti": { url: "https://www.rohlik.cz/1410543-dacello-veprova-sunka-nejvyssi-jakosti-se-snizenym-obsahem-soli-92", name: "Dacello šunka, méně soli", g: 100 },
   "Tvaroh netučný": { url: "https://www.rohlik.cz/1469745-miil-tvaroh-odtucneny", name: "Miil tvaroh odtučněný", g: 250 },
+  "Tvarohová svačinka paprika": { url: "https://www.rohlik.cz/712373-milko-svacinka-zeleninovy-tvaroh-paprika", name: "Milko Svačinka paprika", g: 140 },
   "Skyr bílý": { url: "https://www.rohlik.cz/1481959-ehrmann-high-protein-skyr-natural", name: "Ehrmann skyr natural", g: 450 },
   "Eidam 30 %": { url: "https://www.rohlik.cz/1413424-miil-eidam-30-platky", name: "Miil eidam 30 % plátky", g: 100 },
   "Mozzarella light": { url: "https://www.rohlik.cz/1451465-miil-mozzarella-light", name: "Miil mozzarella light", g: 125 },
