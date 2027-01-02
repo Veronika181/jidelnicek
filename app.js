@@ -93,6 +93,8 @@
     for (const wk of [...Object.values(o.plans || {}), ...(o.customWeeks || [])]) for (const d of (wk && wk.days) || []) for (const m of d.meals || []) {
       const r = GONE[m.dish] && window.MORE_RECIPES.find(x => x.dish === GONE[m.dish]); if (r) { m.dish = r.dish; m.items = JSON.parse(JSON.stringify(r.items)); m.note = ""; }
       if (m.dish === "Celozrnné špagety s boloňskou omáčkou") m.dish = "Špagety s boloňskou omáčkou";
+      if (m.dish === "Tvarohová svačinka s paprikou") m.dish = "Tvarohová svačinka se zahradní směsí"; // jiná příchuť, stejné hodnoty
+      for (const x of m.items || []) if (x[0] === "Tvarohová svačinka paprika") x[0] = "Tvarohová svačinka zahradní směs";
       for (const x of m.items || []) if (x[0] === "Celozrnné těstoviny (suché)") x[0] = "Těstoviny klasické (suché)";
     }
     // ghí místo oleje u opékaných jídel: jednou i v týdnech s upravenými porcemi, pozdější vlastní změna už zůstane
@@ -110,7 +112,7 @@
     }
     // Týden 1 v zimě: místo tvarohu s medem kelímek Svačinky, v uloženém týdnu jednou
     if (!o.mil1) {
-      for (const d of ((o.plans || {})["0@zima"] || {}).days || []) for (const m of d.meals || []) if (m.dish === "Tvaroh s medem") { m.dish = "Tvarohová svačinka s paprikou"; m.note = ""; m.items = [["Tvarohová svačinka paprika", 140]]; }
+      for (const d of ((o.plans || {})["0@zima"] || {}).days || []) for (const m of d.meals || []) if (m.dish === "Tvaroh s medem") { m.dish = "Tvarohová svačinka se zahradní směsí"; m.note = ""; m.items = [["Tvarohová svačinka zahradní směs", 140]]; }
       o.mil1 = 1;
     }
     o.fridge = Object.fromEntries(Object.entries(o.fridge && typeof o.fridge === "object" && !Array.isArray(o.fridge) ? o.fridge : {}).filter(([d, x]) => okDate(d) && x && typeof x === "object" && Date.now() - Date.parse(d) < 60 * 864e5));

@@ -177,7 +177,7 @@ window.FOODS = [
 "pc": null
 },
 {
-"n": "Tvarohová svačinka paprika",
+"n": "Tvarohová svačinka zahradní směs",
 "dep": "Mléčné",
 "kcal": 90,
 "b": 9,
@@ -1016,7 +1016,7 @@ window.PRICES = {
 "Celozrnná tortilla": 125,
 "Celozrnný chléb": 90,
 "Cottage sýr": 167,
-"Tvarohová svačinka paprika": 170,
+"Tvarohová svačinka zahradní směs": 170,
 "Eidam 30 %": 300,
 "Mléko polotučné 1,5 %": 25,
 "Mozzarella light": 200,
