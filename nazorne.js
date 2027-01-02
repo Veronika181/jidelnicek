@@ -20,6 +20,12 @@ window.HAND_PICS = [
 ];
 // Videa na YouTube: [id, název, od koho, jazyk nebo poznámka, ke kterým jídlům nebo postupům patří]
 window.COOK_VIDEOS = [
+  ["l7V9mBJzJtg", "Čočka na kyselo krok za krokem", "domácí recept", "česky", /čočka na kyselo/i],
+  ["m0SDvdqC4m8", "Kuře na paprice", "Roman Paulus", "česky", /kuře na paprice/i],
+  ["V1RzO24Akg4", "Bramboračka rychle a jednoduše", "domácí recept", "česky", /bramborová polévka/i],
+  ["UAEmi6kmlLc", "Boloňské špagety", "Roman Paulus", "česky", /boloň/i],
+  ["BIW6DRJF3Ks", "Lívance z vloček a banánu", "Toprecepty", "česky", /(banánové|ovesné|jablečné|tvarohové) lívance/i],
+  ["BwSYLjNPS4w", "Pečené ovesné vločky", "domácí recept", "česky", /pečená ovesná kaše/i],
   ["zF2jnT5Flxo", "Segedínský guláš", "domácí recept", "česky", /segedín/i],
   ["MurqjEGxbIk", "Šakšuka", "domácí recept", "česky", /šakšuka/i],
   ["bmrPHP6U1h4", "Kuřecí prsa sous-vide", "Roman Paulus", "česky", /sous-vide kuřecí prsa/i],
