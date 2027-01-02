@@ -949,7 +949,7 @@
     let h = `<div class="viewbar planbar">
       <div class="seg" role="group" aria-label="Zobrazení"><button data-pv="day" class="${!["week", "month"].includes(S.planView) ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button><button data-pv="month" class="${S.planView === "month" ? "on" : ""}">Měsíc</button></div>
       ${P && P.since >= 0 && (S.planView === "month" || !isToday(S.week, S.day)) ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
-      ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
+      ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : S.planView === "month" ? `<button class="chip" data-monthprint>🖨️ Vytisknout</button>` : ""}
       <button class="chip" data-out>🍴 Jím venku</button>
       <button class="chip" data-hungry>😮 Mám hlad</button>
       <details class="moreacts"><summary class="chip">⋯ Další</summary><div class="morerow">
@@ -1434,6 +1434,34 @@
       return { days: wk.days.map(dayCost), eat: Object.values(by).reduce((a, x) => a + x, 0), buy: Object.keys(g).reduce((a, n) => a + (costOf(n, g[n]) || 0), 0), by };
     });
   }
+  function monthPrintHTML() {
+    const ws = Array.from({ length: BUILTIN }, (_, w) => w).sort((a, b) => (dayDate(a, 0) ?? a) - (dayDate(b, 0) ?? b)), a = dayDate(ws[0], 0);
+    return `<div class="rp-head"><h1>Jídelníček na 4 týdny</h1><span>${a != null ? `${fmtDM(a)}–${fmtDM(dayDate(ws[ws.length - 1], 6))}` : ""}</span></div><table class="mp"><tr><th></th>${week(0).days[0].meals.map(m => `<th>${esc(m.meal)}</th>`).join("")}</tr>${ws.map(w => dayGroups(week(w)).map((g, i) => `<tr${i ? "" : ` class="mp-w"`}><th>${g.map(d => `${DAY_SHORT[d]}${dayDate(w, d) != null ? " " + fmtDM(dayDate(w, d)) : ""}`).join("<br>")}</th>${week(w).days[g[0]].meals.map(m => `<td>${esc(m.dish)}</td>`).join("")}</tr>`).join("")).join("")}</table>`;
+  }
+  // Nákup na dva týdny naráz: součet obou seznamů, celá balení se počítají až ze součtu
+  function twoWeeks() {
+    const w1 = S.week, w2 = (S.week + 1) % BUILTIN, out = {};
+    [w1, w2].forEach((w, i) => withWeek(w, () => { const l = buyList(w), done = S.shop[w] || {}; for (const n in l) { if (done[n]) continue; const o = out[n] = out[n] || { g: 0, p: [0, 0] }, x = l[n].me + l[n].hus; o.g += x; o.p[i] += x; } }));
+    return { w1, w2, out };
+  }
+  const SPOILS = /^(Rajčata|Cherry rajčata|Ledový salát|Polníček|Rukola|Okurka salátová|Jahody|Banán|Avokádo)/;
+  function showTwo() {
+    const { w1, w2, out } = twoWeeks(), by = {}; let sum = 0;
+    Object.keys(out).sort((a, b) => a.localeCompare(b, "cs")).forEach(n => { (by[FOOD[n].dep] = by[FOOD[n].dep] || []).push(n); sum += costOf(n, out[n].g) || 0; });
+    const late = Object.keys(out).filter(n => SPOILS.test(n) && out[n].p[1]), meat = Object.keys(out).filter(n => isMeat(n) && !/mražen/i.test(n));
+    $("#modalBody").innerHTML = `<div id="two"><h2 tabindex="-1">🛒 Nákup na 14 dní</h2><p class="small muted">${esc(week(w1).name)} a ${esc(week(w2).name)} dohromady, pro oba. Chybí tu, co máš označené 🏠 nebo už odškrtnuté.</p>
+      ${sum ? `<p><b class="big2">asi ${kc(sum)}</b></p>` : ""}${DEP_ORDER.filter(d => by[d]).map(d => `<h3 class="pickh">${esc(d)}</h3>${by[d].map(n => `<div class="tw2">${foodPic(n)}<span><b>${esc(n)}</b><br><span class="small muted">${grams(out[n].g)}</span></span><b>${esc(qtyOf(n, out[n].g))}</b></div>`).join("")}`).join("") || "<p>Všechno už máš.</p>"}
+      ${meat.length ? `<p class="note">🧊 Maso na víc než dva dny hned rozděl na porce a zmraz.</p>` : ""}${late.length ? `<p class="note">🥬 Druhý týden by nemusely vydržet: ${late.map(n => esc(searchName(n).toLowerCase())).join(", ")}. Dokup je později, nebo vyměň jídlo.</p>` : ""}
+      <button type="button" class="btn wide" data-twocopy>📋 Zkopírovat seznam</button><p class="small muted">Odškrtávej v nákupu u jednotlivých týdnů, appka si pak pamatuje i zbytky.</p></div>`;
+    if (!$("#modal").open) $("#modal").showModal(); $("#modal").scrollTop = 0; $("#two h2").focus({ preventScroll: true });
+  }
+  document.addEventListener("click", async e => {
+    if (e.target.closest("[data-two]")) return showTwo();
+    if (e.target.closest("[data-monthprint]")) return printHTML(sheet(monthPrintHTML()), true);
+    if (!e.target.closest("[data-twocopy]")) return;
+    const { out } = twoWeeks(), t = Object.keys(out).sort((a, b) => a.localeCompare(b, "cs")).map(n => `${n}: ${qtyOf(n, out[n].g)} (${grams(out[n].g)})`).join("\n");
+    try { await navigator.clipboard.writeText(t); say("Seznam je zkopírovaný"); } catch (x) { say("Kopírování nejde, označ seznam prstem"); }
+  });
   function monthCostCard(ws, C) {
     const sum = k => C.reduce((a, c) => a + c[k], 0), eat = sum("eat"), max = Math.max(...C.map(c => c.eat), 1), by = {}, two = ws.some(w => week(w).days.some(d => d.meals.some(isHus)));
     C.forEach(c => { for (const n in c.by) by[n] = (by[n] || 0) + c.by[n]; });
@@ -1644,7 +1672,7 @@
       ${next ? `<button type="button" class="btn sec wide" data-study="${next.id}">▶ ${studyDone(next) ? "Pokračovat" : "Další téma"}: ${esc(next.name)}</button>` : ""}
       ${grp("zaklad", "Základ ke zkoušce", M.filter(m => !m.deep))}${grp("hloubka", "Do hloubky", M.filter(m => m.deep))}</div>
       <div class="card picscard"><h2>🖼️ Výživa v obrázcích</h2><div class="picstart">${Object.entries(PICS0).map(([x, t]) => `<button type="button" data-pics="${x}"><span aria-hidden="true">${t.split(" ")[0]}</span>${esc(t.replace(/^\S+ /, ""))}</button>`).join("")}</div>
-        <div class="row lchips" style="margin-bottom:0"><button type="button" class="chip" data-pics="video">🎬 Videa</button><button type="button" class="chip" data-picgame>🎲 Poznej z obrázku</button></div></div>
+        <div class="row lchips" style="margin-bottom:0"><button type="button" class="chip" data-pics="vit">🍊 Vitaminy</button><button type="button" class="chip" data-pics="video">🎬 Videa</button><button type="button" class="chip" data-picgame>🎲 Hra</button></div></div>
       ${digestCard()}<div class="card"><h2>🧮 Procvičit praxi</h2><p class="small muted">U zkoušky počítáš a mluvíš s klientem. Tady si to vyzkoušíš nanečisto.</p>
         <button type="button" class="btn wide" data-client>Spočítat cvičného klienta</button>
         <button type="button" class="btn sec wide" data-math style="margin-top:8px">⚡ Rychlé počty</button>
@@ -2306,7 +2334,7 @@
     return o;
   }
   const PICS0 = { talir: "🍽️ Talíř", ruka: "🖐️ Ruka", cukr: "🧊 Cukr", kcal: "🔥 100 kcal", bilk: "💪 Bílkoviny", vlak: "🌾 Vláknina" };
-  const PICS = { ...PICS0, video: "🎬 Videa" };
+  const PICS = { ...PICS0, vit: "🍊 Vitaminy a minerály", video: "🎬 Videa" };
   const picBar = (n, v, max, txt, sub) => `<div class="pbar">${foodPic(n)}<div><b>${esc(n.replace(/ \((syrov|okap|mraž|bez ).*\)$/, ""))}</b><i style="--w:${Math.max(3, Math.min(100, v / max * 100)).toFixed(1)}%"></i>${sub ? `<span class="small muted">${sub}</span>` : ""}</div><b class="pv">${txt}</b></div>`;
   function picBody(k) {
     if (k === "talir") {
@@ -2317,6 +2345,7 @@
         <p class="small muted">Počítá se přibližná váha po uvaření.</p>`;
     }
     if (k === "video") return `<div class="ytbox">${window.STUDY_VIDEOS.map(ytRow).join("")}<p class="small muted">Videa natočil někdo jiný. Když se v něčem liší od appky, drž se u zkoušky textu v appce.</p></div>`;
+    if (k === "vit") return `<p>Kde co je, k čemu to tělo potřebuje a co hrozí, když to dlouho chybí.</p>${[["v", "Vitaminy"], ["m", "Minerály"]].map(([t, n]) => `<h3 class="pickh">${n}</h3><div class="vgrid">${window.VIT_PICS.filter(x => x[5] === t).map(([a, i, kde, co, nd]) => `<div class="vcard"><span class="vico" aria-hidden="true">${i}</span><b>${esc(a)}</b><p>${esc(kde)}</p><p class="small"><b>K čemu:</b> ${esc(co)}</p><p class="small"><b>Nedostatek:</b> ${esc(nd)}</p></div>`).join("")}</div>`).join("")}<p class="small muted">Nedostatek potvrdí jen lékař z krve, podle příznaků se poznat nedá.</p>`;
     if (k === "ruka") return `<p>Když nemáš váhu po ruce. Větší člověk má větší ruku, takže mu vyjde i větší porce.</p>${window.HAND_PICS.map(([i, a, b, c]) => `<div class="hpic"><span aria-hidden="true">${i}</span><div><b>${esc(a)} = ${esc(b)}</b><p class="small muted">${esc(c)}</p></div></div>`).join("")}`;
     if (k === "cukr") return `<p>Jedna kostka je ${CUBE} g cukru. Volných cukrů má být za den nejvýš asi 50 g, tedy 12 kostek, a lepší je polovina.</p>${window.SUGAR_PICS.map(([i, n, g, t]) => `<div class="spic"><span aria-hidden="true">${i}</span><div><b>${esc(n)}</b>${cubeRow(cubes(g))}<span class="small muted">${g ? `${g} g, asi ${cubes(g)} ${plural(cubes(g), "kostka", "kostky", "kostek")}. ` : ""}${esc(t)}</span></div></div>`).join("")}<p class="small muted">Doporučení WHO pro volné cukry: pod 10 % energie, ideálně pod 5 %. Kostky jsou přepočtené pro 2 000 kcal.</p>`;
     if (k === "kcal") { const l = ["Okurka salátová", "Rajčata", "Jablko", "Skyr bílý", "Brambory", "Kuřecí prsa (syrová)", "Vejce", "Celozrnný chléb", "Eidam 30 %", "Mléčná čokoláda", "Vlašské ořechy", "Olivový olej"].filter(n => FOOD[n]).map(n => [n, 10000 / FOOD[n].kcal]).sort((a, b) => b[1] - a[1]); return `<p>Každý řádek má stejně, 100 kcal. Čím delší pruh, tím víc jídla za to dostaneš.</p>${l.map(([n, g]) => picBar(n, Math.sqrt(g), Math.sqrt(l[0][1]), `${g5(g)} g`)).join("")}<p class="small muted">Délka pruhů je kvůli přehlednosti zmenšená, řiď se gramy.</p>`; }
@@ -2342,7 +2371,11 @@
     const E = f => { const b = f.b * 4, s = f.s * 4, t = f.t * 9, x = b + s + t || 1; return [b / x, s / x, t / x]; }, F = ["Kuřecí prsa (syrová)", "Olivový olej", "Rýže basmati (suchá)", "Vejce", "Vlašské ořechy", "Jablko", "Skyr bílý", "Avokádo", "Celozrnný chléb", "Hnědá čočka (suchá)", "Eidam 30 %", "Tuňák ve vlastní šťávě (okapaný)", "Banán (bez slupky)", "Hořká čokoláda 70 %"].filter(n => FOOD[n]);
     const far = (a, b) => E(FOOD[a]).reduce((x, v, i) => x + Math.abs(v - E(FOOD[b])[i]), 0) > .5, nm = n => n.replace(/ \(.*\)$/, "").replace(/ \d+ %$/, "");
     const mac = shuffle(F).map(n => { const o = shuffle(F.filter(x => far(x, n))).slice(0, 2), e = E(FOOD[n]).map(x => r0(x * 100)); return o.length < 2 ? 0 : { q: "Která potravina to je?", o: [n, ...o].map(nm), why: `${nm(n)}: z bílkovin ${e[0]} %, ze sacharidů ${e[1]} %, z tuků ${e[2]} % energie.`, html: `<p class="small">Odkud má energii:</p><div class="macbar" role="img" aria-label="Bílkoviny ${e[0]} %, sacharidy ${e[1]} %, tuky ${e[2]} %"><i class="mb" style="flex:${e[0]}"></i><i class="ms" style="flex:${e[1]}"></i><i class="mt" style="flex:${e[2]}"></i></div><div class="plegend"><span><i class="mb"></i>bílkoviny ${e[0]} %</span><span><i class="ms"></i>sacharidy ${e[1]} %</span><span><i class="mt"></i>tuky ${e[2]} %</span></div>` }; }).filter(Boolean).slice(0, 4);
-    return shuffle([...sug, ...miss, ...mac]);
+    const V = window.VIT_PICS, apart = (a, b) => ![...a[1]].some(c => c.codePointAt(0) > 0xff00 && b[1].includes(c)), vit = shuffle(V).slice(0, 3).map((x, i) => {
+      if (i) { const o = shuffle(V.filter(y => y !== x && !/chudokrev/.test(x[4] + y[4]) && !/slabost/.test(x[4] + y[4]) && !(/kost/.test(x[4]) && /kost/.test(y[4])))).slice(0, 2); if (!/chudokrev|slabost/.test(x[4])) return { q: `Co hrozí, když dlouho chybí ${x[0][0].toLowerCase() + x[0].slice(1)}?`, o: [x, ...o].map(y => Cap(y[4])), why: `${x[0]} je hlavně tady: ${x[2]}.`, html: `<div class="bigpic" aria-hidden="true">${x[1]}</div>` }; }
+      const o = shuffle(V.filter(y => y !== x && apart(x, y))).slice(0, 2); return { q: "Čeho je tady hodně?", o: [x, ...o].map(y => y[0]), why: `${x[0]}: ${x[2]}. K čemu je: ${x[3]}.`, html: `<div class="bigpic" aria-hidden="true">${x[1]}</div><p class="center small">${esc(x[2])}</p>` };
+    });
+    return shuffle([...sug.slice(0, 2), ...miss.slice(0, 2), ...mac.slice(0, 3), ...vit]);
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-pics], [data-picgame]"); if (!b) return;
@@ -3161,7 +3194,7 @@
   const REC_PICS = [[/polévk|vývar|guláš|krém|šakšuk/, "🍲", 15], [/tacos/, "🌮", 40], [/falafel/, "🧆", 35], [/muffin/, "🧁", 32], [/sušenk/, "🍪", 30], [/nudle/, "🍜", 20], [/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
     [/ovesná kaše|chia|müsli/, "🥣", 30], [/těstovin|špaget/, "🍝", 10], [/salát(?!em)|caprese/, "🥗", 110], [/losos|tresk|tuňák/, "🐟", 200], [/čočk|fazole|chilli/, "🍲", 20], [/kuř|krůt/, "🍗", 25], [/vepřov|hověz|mlet/, "🥩", 355],
     [/rýže/, "🍚", 210], [/květák|brokolic/, "🥦", 120], [/vejc|vajíč/, "🥚", 45], [/chléb|chleb|rohlík/, "🍞", 35], [/banán/, "🍌", 52], [/jablk/, "🍎", 0], [/hrušk/, "🍐", 80], [/jahod/, "🍓", 350], [/kiwi/, "🥝", 95], [/pomeranč|mandarin/, "🍊", 28], [/hrozn/, "🍇", 280], [/ovoce/, "🫐", 235],
-    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205], [/cizrn/, "🫘", 30], [/vločk/, "🥣", 30], [/eidam|gouda|hermel|mozzar|parmaz/, "🧀", 48], [/čokolád/, "🍫", 20], [/ořech|mandl|arašíd/, "🥜", 32], [/olej|olivov/, "🫒", 75]];
+    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205], [/cibul|česnek/, "🧅", 30], [/zelí|kapust/, "🥬", 110], [/cizrn/, "🫘", 30], [/vločk/, "🥣", 30], [/eidam|gouda|hermel|mozzar|parmaz/, "🧀", 48], [/čokolád/, "🍫", 20], [/ořech|mandl|arašíd/, "🥜", 32], [/olej|olivov/, "🫒", 75]];
   function recPic(e) {
     const find = s => REC_PICS.find(([re]) => re.test(s.toLowerCase()));
     const p = find(e.dish) || find([...e.items].sort((a, b) => b[1] - a[1]).map(x => x[0]).join(" ")) || [0, "🍽️", 90];
@@ -3402,7 +3435,7 @@
       <div class="big" id="shopCount">${c.done}<span> / ${c.total} v košíku</span></div></div>
       <div class="pricebox" id="shopPrice">${priceLine()}</div></div>
       <div class="bar no-print"><i id="shopBar" style="width:${pct(c.done, c.total)}%"></i></div>${inShop ? `<p id="shopDone" role="status" style="margin:10px 0 0"></p>` : ""}
-      <div class="row no-print" style="margin-top:10px"><button class="btn${inShop ? "" : " sec"}" data-shopmode id="shopModeBtn" aria-pressed="${inShop}">${inShop ? "✕ Ukázat celý seznam" : "🛒 Jsem v obchodě"}</button><button class="btn sec" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : tickAllTxt()}</button></div>
+      <div class="row no-print" style="margin-top:10px"><button class="btn${inShop ? "" : " sec"}" data-shopmode id="shopModeBtn" aria-pressed="${inShop}">${inShop ? "✕ Ukázat celý seznam" : "🛒 Jsem v obchodě"}</button>${S.week < BUILTIN ? `<button class="btn sec" data-two>🗓️ Na 14 dní</button>` : ""}<button class="btn sec" data-share>${MOBILE ? "📤 Sdílet seznam" : "📤 Poslat do mobilu"}</button><button class="btn sec" data-shopprint>🖨️ Vytisknout</button><button class="btn sec" data-shopreset id="shopAll">${c.done ? "↺ Zrušit zaškrtnutí" : tickAllTxt()}</button></div>
       <div class="no-print husmeals"><div class="small muted" id="husLbl">Která jídla má i ${hus()}</div><div class="seg" role="group" aria-labelledby="husLbl">${HUS_MODES.map(([v, n]) => `<button type="button" data-husmeals="${v}" class="${v === S.profile.husMeals ? "on" : ""}" aria-pressed="${v === S.profile.husMeals}">${n}</button>`).join("")}</div>
         ${okHusKcal() ? `<p class="small" id="husAuto" style="margin:10px 0 0">${Cap(hus())} má porci <b>${kx(husK())}</b> proti tvojí, podle ${r0(okHusKcal())} kcal denně. <button type="button" class="chip" data-go="profile">Změnit</button></p>` : `<div class="small muted" id="husSz" style="margin-top:10px">Jeho porce proti tvojí</div><div class="seg" role="group" aria-labelledby="husSz">${HUS_SIZES.map(v => `<button type="button" data-hussize="${v}" class="${v === S.profile.husband ? "on" : ""}" aria-pressed="${v === S.profile.husband}">${String(v).replace(".", ",")}×</button>`).join("")}</div>`}</div></div>${saleCard(all0)}<div class="shop">`;
     const lk = lateKeys(S.week);
@@ -3691,7 +3724,8 @@ Prázdné = vrátit původní odhad.`, per);
     if (e.target.id === "bform") { e.preventDefault(); const x = { w: e.target.dataset.w, date: $("#bdate").value, kg: v("#bkg"), f: v("#bf"), m: v("#bm"), v: v("#bv") }; withUndo("Měření uložené", () => { S.body = S.body.filter(y => bKey(y) !== bKey(x)).concat(x); }); }
   });
 
-  function renderWeight() {
+  function renderWeight() { weightView(); jumpBar(); }
+  function weightView() {
     if (progWho === "hus") return renderHus();
     const ws = sortedWeights(), goal = num(S.profile.goal), hgt = num(S.profile.height);
     const form = `<div class="card"><h2>Zapsat vážení</h2>
@@ -5975,7 +6009,16 @@ Prázdné = vrátit původní odhad.`, per);
   const harderBox = n => { const h = window.GYM_HARDER[n]; return h ? `<details class="harder small"><summary>⬆️ Když je to lehké</summary><ol>${h.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p>Zkoušej vždycky jen jednu změnu a zůstaň u ní, dokud nezvládneš zase celý cíl. Když se zhorší provedení nebo něco zabolí, vrať se zpátky.</p></details>` : ""; };
   const howTo = n => { const h = window.GYM_HOWTO[n]; return h ? `<details class="howto small"><summary>Jak na to</summary><ol><li>${esc(h[0])}</li><li>${esc(h[1])}</li></ol>${formBox(n)}<p>⚠️ ${esc(h[2])}</p></details>${harderBox(n)}` : harderBox(n); };
   const isTime = n => /sekund/i.test(n);
-  function renderGym() {
+  // Dlouhé stránky: řádek s odkazy na jednotlivé karty
+  function jumpBar(only) {
+    const V = $("#view"), l = [...V.querySelectorAll(".card h2")].filter(h => h.offsetParent && !h.closest(".hello, dialog") && (!only || only.test(h.textContent)));
+    if (l.length < 4) return; l.forEach((h, i) => h.closest(".card").dataset.jt = i);
+    const short = h => { const t = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild : h).textContent.trim(); return t.length > 22 ? t.slice(0, 20).replace(/\s+\S*$/, "") + "…" : t; };
+    V.insertAdjacentHTML("afterbegin", `<nav class="jump no-print" aria-label="Přejít na část stránky">${l.map((h, i) => `<button type="button" data-jump="${i}">${esc(short(h))}</button>`).join("")}</nav>`);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-jump]"); if (!b) return; const c = $(`#view [data-jt="${b.dataset.jump}"]`); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 130, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  function renderGym() { gymView(); jumpBar(); }
+  function gymView() {
     const tr = trains();
     const ws = S.workouts.map((w, i) => Object.assign({ i }, w)).sort((a, b) => a.date.localeCompare(b.date));
     const lastW = ws[ws.length - 1];

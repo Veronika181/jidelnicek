@@ -41,3 +41,21 @@ window.STUDY_VIDEOS = [
   ["DLmAdnmDz0w", "Sacharidy: druhy cukrů a sladidla", "biochemie"],
   ["8b2SmsdA1sw", "Živiny a energie", "metabolismus sacharidů a tuků"]
 ];
+// Vitaminy a minerály na jeden pohled: [název, obrázky potravin, kde je, k čemu je, co hrozí při nedostatku, v = vitamin, m = minerál]
+window.VIT_PICS = [
+  ["Vitamin A", "🥕🍠🧈", "mrkev, batáty, máslo, vejce", "zrak, kůže, sliznice", "šeroslepost", "v"],
+  ["Vitamin D", "☀️🐟", "slunce, tučné ryby, žloutek", "kosti, svaly", "křivice u dětí, měknutí kostí u dospělých", "v"],
+  ["Vitamin E", "🌻🥜", "rostlinné oleje, ořechy, semínka", "chrání tuky v buňkách", "vzácný, potíže s nervy", "v"],
+  ["Vitamin K", "🥬🥦", "kapusta, špenát, brokolice", "srážení krve, kosti", "krvácení", "v"],
+  ["Vitamin C", "🫑🍋🥝", "paprika, rybíz, kiwi, citrusy", "kolagen, železo z rostlin", "kurděje", "v"],
+  ["Vitamin B1", "🌾🥩", "celozrnné obiloviny, vepřové, luštěniny", "energie ze sacharidů, nervy", "beri-beri", "v"],
+  ["Vitamin B3 (niacin)", "🍗🥜", "maso, ryby, arašídy", "energie, kůže", "pelagra", "v"],
+  ["Kyselina listová", "🥬🫘🍊", "listová zelenina, luštěniny", "krev, vývoj plodu", "chudokrevnost, vady páteře plodu", "v"],
+  ["Vitamin B12", "🥩🥚🥛", "jen živočišné potraviny", "krev, nervy", "chudokrevnost a poškození nervů, hlavně u veganů", "v"],
+  ["Vápník", "🥛🧀", "mléko, sýry, mák, sardinky", "kosti, svaly, srážení krve", "řídnutí kostí", "m"],
+  ["Železo", "🥩🫘", "maso, luštěniny", "přenos kyslíku v krvi", "únava a chudokrevnost", "m"],
+  ["Jod", "🧂🐟", "jodovaná sůl, mořské ryby", "hormony štítné žlázy", "struma (zvětšená štítná žláza)", "m"],
+  ["Hořčík", "🥜🌾🍫", "ořechy, semínka, celozrnné obiloviny", "svaly, nervy, energie", "slabost, poruchy rytmu srdce", "m"],
+  ["Draslík", "🥔🍌🍅", "brambory, luštěniny, banány", "krevní tlak, srdce", "slabost svalů, nepravidelný tep", "m"],
+  ["Zinek", "🥩🧀", "hovězí, sýry, semínka", "hojení, obranyschopnost, chuť", "horší hojení a ztráta chuti", "m"]
+];

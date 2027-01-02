@@ -6,7 +6,7 @@ test('výživa v obrázcích: všech šest částí má obsah, čísla sedí s p
   await study(page);
   await expect(page.locator('.picstart [data-pics]')).toHaveCount(6);
   await page.locator('.picstart [data-pics="talir"]').click(); await expect(page.locator('#learn .plate')).toHaveCount(3);
-  for (const [k, sel, n] of [['ruka', '.hpic', 5], ['cukr', '.spic', 9], ['kcal', '.pbar', 12], ['bilk', '.pbar', 12], ['vlak', '.pbar', 9]] as const) {
+  for (const [k, sel, n] of [['ruka', '.hpic', 5], ['cukr', '.spic', 9], ['kcal', '.pbar', 12], ['bilk', '.pbar', 12], ['vlak', '.pbar', 9], ['vit', '.vcard', 15]] as const) {
     await page.locator(`#learn [data-pics="${k}"]`).click(); expect(await page.locator(`#learn ${sel}`).count(), k).toBeGreaterThanOrEqual(n);
     await expect(page.locator(`#learn [data-pics="${k}"]`)).toHaveAttribute('aria-pressed', 'true');
     expect(await page.locator('#learn').innerText()).not.toMatch(/NaN|undefined|Infinity/);
@@ -46,4 +46,30 @@ test('zimní Týdny 3 a 4 mají dost bílkovin a jídla se neopakují dokola', a
   for (const wk of r) for (const d of wk) expect(d.b).toBeGreaterThanOrEqual(112);
   const count: Record<string, number> = {}; r.flatMap((wk: any) => [0, 2, 4, 6].flatMap(i => wk[i].main)).forEach((x: string) => count[x] = (count[x] || 0) + 1);
   expect(Object.entries(count).filter(([, n]) => n > 1)).toEqual([]);
+});
+
+test('nákup na 14 dní sečte oba týdny a vynechá, co je odškrtnuté', async ({ page }) => {
+  await openApp(page); await openTab(page, 'shop');
+  await page.locator('[data-two]').click(); const egg = page.locator('#two .tw2', { hasText: 'Vejce' }); await expect(egg).toBeVisible();
+  expect(await page.locator('#two .tw2').count()).toBeGreaterThan(30); expect(await page.locator('#two').innerText()).not.toMatch(/NaN|undefined/);
+  expect(await page.locator('#modal').evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  const kg = async () => parseFloat((await egg.locator('.muted').innerText()).replace(',', '.')); const both = await kg(); await page.keyboard.press('Escape');
+  await page.locator('[data-shop="Vejce"]').check(); await page.locator('[data-two]').click(); expect(await kg()).toBeLessThan(both);
+});
+
+test('měsíc jde vytisknout a vejde se na jednu stránku', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => {}; });
+  await openApp(page); await page.locator('[data-pv="month"]').click(); await page.locator('[data-monthprint]').click();
+  await expect(page.locator('#report .mp tr')).toHaveCount(17);
+  const h = await page.evaluate(() => { const r = document.querySelector('#report') as HTMLElement, mm = 96 / 25.4; r.style.cssText = `display:block;position:absolute;visibility:hidden;width:${281 * mm}px`; const x = (r.querySelector('.sheet') as HTMLElement).offsetHeight / mm; r.style.cssText = ''; return x; });
+  expect(h).toBeLessThanOrEqual(194);
+});
+
+test('rychlé odkazy na dlouhých stránkách vedou na správnou kartu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await openApp(page);
+  for (const tab of ['gym', 'weight']) {
+    await openTab(page, tab); const b = page.locator('.jump button').nth(2); await b.click();
+    const top = await page.evaluate(() => document.querySelector('#view [data-jt="2"]')!.getBoundingClientRect().top); expect(top, tab).toBeGreaterThan(40); expect(top, tab).toBeLessThan(260);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
 });
