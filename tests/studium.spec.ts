@@ -70,14 +70,14 @@ test('témata do hloubky mají výklad, kvíz a nikde se neopakuje otázka', asy
   const r = await page.evaluate(() => {
     const S = (window as any).STUDY, D = S.filter((m: any) => m.deep), q = S.flatMap((m: any) => m.q.map((x: any) => x[0]));
     return { n: D.length, ids: new Set(S.map((m: any) => m.id)).size, dup: q.filter((x: string, i: number) => q.indexOf(x) !== i),
-      short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 20 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
+      short: D.filter((m: any) => m.more.length !== 6 || m.q.length !== 23 || m.more.some((x: any) => x[1].length < 500)).map((m: any) => m.id) };
   });
   expect(r).toEqual({ n: 16, ids: 28, dup: [], short: [] });
   await page.evaluate(() => document.querySelectorAll('#view .ltopic').forEach(d => { (d as HTMLDetailsElement).open = true; }));
   await page.locator('.llist [data-study="streva"]').click();
   await expect(page.locator('#learn .smore h4')).toHaveCount(6);
   await page.locator('#learn [data-squiz]').click();
-  await expect(page.locator('#learn')).toContainText('otázka 1 z 20');
+  await expect(page.locator('#learn')).toContainText('otázka 1 z 23');
 });
 
 test('slovníček je podle abecedy a vejde se na mobil', async ({ page }) => {

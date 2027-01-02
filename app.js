@@ -2341,7 +2341,7 @@
       const A = planAt(tOf(todayISO())), W = A ? week(A.w, A.mon) : week(S.week), di = A ? (new Date(tOf(todayISO())).getDay() + 6) % 7 : S.day, d = W.days[di], ms = d.meals.filter(isMain).slice(0, 2);
       return `<p>Půlka talíře zelenina, čtvrtina bílkovina, čtvrtina příloha. Nemusíš nic vážit a zasytí tě to.</p>${plateSvg([[50, "z", "", "🥦"], [25, "b", "", "🍗"], [25, "p", "", "🥔"]], "Talíř: půlka zelenina, čtvrtina bílkovina, čtvrtina příloha")}
         <div class="plegend"><span><i class="pl-z"></i>zelenina</span><span><i class="pl-b"></i>bílkovina</span><span><i class="pl-p"></i>příloha</span></div>
-        <h3 class="pickh">Jak vypadá ${A ? "dnešek" : esc(d.day.toLowerCase())}</h3><div class="plates">${ms.map(m => { const o = plateOf(m.items), sum = o.z + o.b + o.p || 1, pc = x => r0(x / sum * 100); return `<div>${plateSvg([[o.z, "z", "", "🥦"], [o.b, "b", "", "🍗"], [o.p, "p", "", "🥔"]], `${m.dish}: zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %`)}<b>${esc(m.dish)}</b><p class="small muted">zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %${pc(o.z) < 35 ? "<br>👉 Přidej hrst zeleniny navíc, kalorií skoro nepřibude." : ""}</p></div>`; }).join("")}</div>
+        <h3 class="pickh">Jak vypadá ${A ? "dnešek" : esc(d.day.toLowerCase())}</h3><div class="plates">${ms.map(m => { const o = plateOf(m.items), sum = o.z + o.b + o.p || 1, pc = x => r0(x / sum * 100); return `<div>${plateSvg([[o.z, "z", "", "🥦"], [o.b, "b", "", "🍗"], [o.p, "p", "", "🥔"]], `${m.dish}: zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %`)}<b>${esc(m.dish)}</b><p class="small muted">zelenina ${pc(o.z)} %, bílkovina ${pc(o.b)} %, příloha ${pc(o.p)} %${pc(o.z) < 35 ? "<br>👉 Přidej hrst zeleniny navíc, kalorií skoro nepřibude." : ""}</p></div>`; }).join("")}</div>
         <p class="small muted">Počítá se přibližná váha po uvaření.</p>`;
     }
     if (k === "video") return `<div class="ytbox">${window.STUDY_VIDEOS.map(ytRow).join("")}<p class="small muted">Videa natočil někdo jiný. Když se v něčem liší od appky, drž se u zkoušky textu v appce.</p></div>`;
@@ -3206,7 +3206,7 @@
   const REC_PICS = [[/polévk|vývar|guláš|krém|šakšuk/, "🍲", 15], [/tacos/, "🌮", 40], [/falafel/, "🧆", 35], [/muffin/, "🧁", 32], [/sušenk/, "🍪", 30], [/nudle/, "🍜", 20], [/noky/, "🥟", 40], [/lečo/, "🍲", 10], [/meloun/, "🍉", 350], [/nektarink/, "🍑", 20], [/kefír/, "🥛", 205], [/omelet|míchaná/, "🍳", 45], [/burger/, "🍔", 28], [/pizza/, "🍕", 12], [/tortill|wrap|burrit|quesadill/, "🌯", 35], [/toast|sendvič/, "🥪", 40], [/lívan/, "🥞", 32], [/koktejl/, "🥤", 340], [/krevet/, "🍤", 15],
     [/ovesná kaše|chia|müsli/, "🥣", 30], [/těstovin|špaget/, "🍝", 10], [/salát(?!em)|caprese/, "🥗", 110], [/losos|tresk|tuňák/, "🐟", 200], [/čočk|fazole|chilli/, "🍲", 20], [/kuř|krůt/, "🍗", 25], [/vepřov|hověz|mlet/, "🥩", 355],
     [/rýže/, "🍚", 210], [/květák|brokolic/, "🥦", 120], [/vejc|vajíč/, "🥚", 45], [/chléb|chleb|rohlík/, "🍞", 35], [/banán/, "🍌", 52], [/jablk/, "🍎", 0], [/hrušk/, "🍐", 80], [/jahod/, "🍓", 350], [/kiwi/, "🥝", 95], [/pomeranč|mandarin/, "🍊", 28], [/hrozn/, "🍇", 280], [/ovoce/, "🫐", 235],
-    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt/, "🥛", 205], [/cibul|česnek/, "🧅", 30], [/zelí|kapust/, "🥬", 110], [/cizrn/, "🫘", 30], [/vločk/, "🥣", 30], [/eidam|gouda|hermel|mozzar|parmaz/, "🧀", 48], [/čokolád/, "🍫", 20], [/ořech|mandl|arašíd/, "🥜", 32], [/olej|olivov/, "🫒", 75]];
+    [/mrkev|mrkv/, "🥕", 25], [/okurk/, "🥒", 115], [/rajč/, "🍅", 5], [/paprik/, "🫑", 100], [/sýr/, "🧀", 48], [/batát|brambor/, "🥔", 35], [/skyr|tvaroh|cottage|jogurt|mlék|smetan/, "🥛", 205], [/cibul|česnek/, "🧅", 30], [/zelí|kapust/, "🥬", 110], [/cizrn/, "🫘", 30], [/vločk/, "🥣", 30], [/eidam|gouda|hermel|mozzar|parmaz/, "🧀", 48], [/čokolád/, "🍫", 20], [/ořech|mandl|arašíd/, "🥜", 32], [/olej|olivov/, "🫒", 75]];
   function recPic(e) {
     const find = s => REC_PICS.find(([re]) => re.test(s.toLowerCase()));
     const p = find(e.dish) || find([...e.items].sort((a, b) => b[1] - a[1]).map(x => x[0]).join(" ")) || [0, "🍽️", 90];
@@ -3768,6 +3768,7 @@ Prázdné = vrátit původní odhad.`, per);
           ${stat(P.monthDays ? sign(monthLost) : "–", P.monthDays ? `za posledních ${P.monthDays} dní` : "za poslední měsíc", monthLost > 0 ? "good" : "")}
           ${stat(toGoal != null ? r1(toGoal) : "–", "kg do cíle")}
         </div>`;
+      if (lost >= .25) { const n = Math.floor(lost / .25 + 1e-6); left += `<div class="card butter"><h2>🧈 Kolik už je dole</h2><p>To je jako <b>${n} ${plural(n, "kostka", "kostky", "kostek")} másla</b> po 250 g.</p><div class="bpacks" aria-hidden="true">${"<i></i>".repeat(Math.min(n, 120))}</div><p class="small muted">Na začátku je v tom i voda, to je v pořádku.</p></div>`; }
       if (goal && P.start > goal) {
         const done = pct(lost, P.start - goal);
         left += `<div class="card"><h2>Cesta k cíli</h2>

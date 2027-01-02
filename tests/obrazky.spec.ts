@@ -94,3 +94,8 @@ test('ceny u receptů: filtr Levné ukáže jen levné a hrnec pro dva stojí v�
   await page.locator('#rlist [data-openrec]').first().click(); await expect(page.locator('#rcBox')).toContainText(/Celý hrnec: asi \d+\s?Kč/);
   await page.keyboard.press('Escape'); await openTab(page, 'plan'); await expect(page.locator('.hero')).toContainText(/Jídlo na tenhle den vyjde pro oba asi na \d+/);
 });
+
+test('úbytek se ukáže v kostkách másla', async ({ page }) => {
+  await openApp(page, { weights: [{ date: '2026-12-28', kg: 91 }, { date: '2027-01-04', kg: 89.9 }] }); await openTab(page, 'weight');
+  await expect(page.locator('.butter')).toContainText('4 kostky másla'); await expect(page.locator('.bpacks i')).toHaveCount(4);
+});

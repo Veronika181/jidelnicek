@@ -35,7 +35,7 @@ test('kvíz o svalech se počítá zvlášť a ne do zkoušky', async ({ page })
   await page.getByRole('button', { name: 'Zavřít' }).click();
   await expect(page.locator('[data-squiz="svaly"]')).toContainText('(1 / 18)');
   await page.locator('[data-lpart="study"]').click();
-  await expect(page.locator('#view')).toContainText('Umíš 0 z 566 otázek');
+  await expect(page.locator('#view')).toContainText('Umíš 0 z 614 otázek');
 });
 
 test('na 320 px nic nepřetéká a karta je přístupná', async ({ page }) => {
