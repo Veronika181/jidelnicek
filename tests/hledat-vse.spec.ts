@@ -18,7 +18,7 @@ test('každé místo z mapy appky se opravdu otevře', async ({ page }) => {
       const m = document.querySelector('#modal') as HTMLDialogElement, f = document.querySelector('.flashy');
       return { modal: m.open && !m.querySelector('#appfind'), flash: !!f && f.getBoundingClientRect().height > 0, tab: document.querySelector('.tabs .active')?.getAttribute('data-tab') };
     });
-    const plain = /na dnes|Nákupní seznam|📚 Lekce|Výživa do hloubky|💪 Svaly|📝 Zkouška|Celý týden|Vytisknout týden|Recepty do fritézy|Sous-vide recepty|Nestihla jsem|Roční období|Vlastní recept|zbytky/.test(name!);
+    const plain = /na dnes|Nákupní seznam|📚 Lekce|Výživa do hloubky|💪 Svaly|📝 Zkouška|Celý týden|celý měsíc|Vytisknout týden|Recepty do fritézy|Sous-vide recepty|Nestihla jsem|Roční období|Vlastní recept|zbytky/.test(name!);
     if (!res.modal && !res.flash && !plain) bad.push(`${name}: ${JSON.stringify(res)}`);
     if (res.modal) await page.keyboard.press('Escape');
   }

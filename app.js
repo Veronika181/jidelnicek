@@ -650,7 +650,7 @@
       return `<option value="${i}">${esc(week(i).name)}${a != null ? ` (${fmtDM(a)}–${fmtDM(b)})` : ""}</option>`;
     }).join("");
     weekSel.value = S.week;
-    weekSel.hidden = S.tab !== "plan" && S.tab !== "shop";
+    weekSel.hidden = S.tab !== "shop" && (S.tab !== "plan" || S.planView === "month"); // v měsíci jsou všechny týdny pod sebou
     const titles = { plan: "Jídelníček", shop: MOBILE ? "Nákup" : "Nákupní seznam", weight: "Můj postup", recipes: "Recepty", gym: "Fitko", learn: "Vzdělávání", profile: MOBILE ? "Profil" : "Profil a ukládání" };
     if (!titles[S.tab]) S.tab = "plan";
     $("#title").textContent = titles[S.tab];
@@ -947,8 +947,8 @@
     const wk = week(S.week);
     const P = planInfo();
     let h = `<div class="viewbar planbar">
-      <div class="seg" role="group" aria-label="Zobrazení"><button data-pv="day" class="${S.planView !== "week" ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button></div>
-      ${P && P.since >= 0 && !isToday(S.week, S.day) ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
+      <div class="seg" role="group" aria-label="Zobrazení"><button data-pv="day" class="${!["week", "month"].includes(S.planView) ? "on" : ""}">Den</button><button data-pv="week" class="${S.planView === "week" ? "on" : ""}">Celý týden</button><button data-pv="month" class="${S.planView === "month" ? "on" : ""}">Měsíc</button></div>
+      ${P && P.since >= 0 && (S.planView === "month" || !isToday(S.week, S.day)) ? `<button class="chip" data-today>📅 Dnes</button>` : ""}
       ${S.planView === "week" ? `<button class="chip" data-print>🖨️ Vytisknout</button>` : ""}
       <button class="chip" data-out>🍴 Jím venku</button>
       <button class="chip" data-hungry>😮 Mám hlad</button>
@@ -965,6 +965,7 @@
         ${P ? `<button class="chip" data-pause>⏸️ Pauza</button>` : ""}
       </div></details>
     </div>`;
+    if (S.planView === "month") { $("#view").innerHTML = h + monthView(); return; }
     h += `<div id="helloBox">${helloCard(P)}</div>`;
     if (!P) h += `<div class="card notice small"><span>Nastav si v Profilu, kdy začíná Týden 1. Pak uvidíš u dnů data, appka po otevření skočí na dnešek a bude počítat, jak plán dodržuješ.</span> <button class="btn sec" data-go="profile">Nastavit</button></div>`;
     const start = startCard();
@@ -1419,6 +1420,21 @@
       ${bad.length ? `<ul class="chk">${bad.map(x => `<li><b>${esc(x[2])}.</b> ${esc(x[3])}</li>`).join("")}</ul>` : ""}
       <details class="howto small"${bad.length ? "" : " open"}><summary>Co je v pořádku</summary><ul class="chk ok">${l.filter(x => x[0]).map(x => `<li>${esc(x[1])}</li>`).join("")}</ul></details><p class="small muted">Orientační kontrola pro zdravé dospělé, počítá moje porce.</p></div>`;
   }
+  // ---------- celý měsíc ----------
+  // čtyři týdny pod sebou podle data. Dny se stejným jídlem jsou v jednom řádku, klepnutí otevře den.
+  function monthView() {
+    const ws = Array.from({ length: BUILTIN }, (_, w) => w).sort((a, b) => (dayDate(a, 0) ?? a) - (dayDate(b, 0) ?? b));
+    const same = (a, b) => a.meals.length === b.meals.length && a.meals.every((m, i) => m.dish === b.meals[i].dish);
+    return `<p class="small muted" style="margin:0 0 10px">Stejné dny jsou spolu. Klepni na řádek a otevře se celý den s porcemi.</p>` + ws.map(w => {
+      const wk = week(w), a = dayDate(w, 0), b = dayDate(w, 6), rows = [];
+      wk.days.forEach((d, i) => { const l = rows[rows.length - 1]; if (l && same(wk.days[l[l.length - 1]], d)) l.push(i); else rows.push([i]); });
+      return `<section class="card month" aria-label="${esc(wk.name)}"><h2>${esc(wk.name)}${a != null ? ` <span class="muted">${fmtDM(a)} až ${fmtDM(b)}</span>` : ""}</h2>${rows.map(l => {
+        const now = l.find(i => isToday(w, i)), i = now ?? l[0];
+        return `<button type="button" class="mrow${now != null ? " today" : ""}" data-monthday="${w}.${i}"><b class="md">${l.map(i => `${DAY_SHORT[i]}${dayDate(w, i) != null ? " " + fmtDM(dayDate(w, i)) : ""}`).join(" + ")}${now != null ? " · dnes" : ""}</b>${wk.days[i].meals.map(m => `<span class="mm ${mealKind(m.meal)}"><i aria-hidden="true">${MEAL_ICON[mealKind(m.meal)]}</i><span><span class="sr-only">${esc(m.meal)}: </span>${esc(m.dish)}</span></span>`).join("")}</button>`;
+      }).join("")}</section>`;
+    }).join("");
+  }
+
   function weekTable(wk, T) {
     const slots = wk.days[0].meals.map(m => m.meal);
     const a = dayDate(S.week, 0), b = dayDate(S.week, 6);
@@ -1503,7 +1519,7 @@
   // ---------- hledání v celé appce ----------
   // [název, další slova, záložka, co otevřít]: "#id" nebo "h:nadpis" se ukáže, "c:výběr" se klepne. gym/part/week přepnou část záložky.
   const APP_MAP = [
-    ["🍽️ Jídelníček na dnes", "plán den snědeno jídlo dneska", "plan", ""], ["📅 Celý týden", "přehled týden jídelníček", "plan", "c:[data-pv=\"week\"]"], ["🔎 Je týden vyvážený?", "kontrola bílkoviny vláknina ryba šunka", "plan", "#weekCheck", { week: 1 }],
+    ["🍽️ Jídelníček na dnes", "plán den snědeno jídlo dneska", "plan", ""], ["📅 Celý týden", "přehled týden jídelníček", "plan", "c:[data-pv=\"week\"]"], ["🗓️ Jídelníček na celý měsíc", "přehled měsíc čtyři týdny", "plan", "c:[data-pv=\"month\"]"], ["🔎 Je týden vyvážený?", "kontrola bílkoviny vláknina ryba šunka", "plan", "#weekCheck", { week: 1 }],
     ["🖨️ Vytisknout týden", "tisk papír lednice", "plan", "c:[data-pv=\"week\"]"], ["🗓️ Neděle krok za krokem", "příprava rozmrazit objednat uvařit dopředu krabičky víkend", "plan", "c:[data-sunday]"], ["🧊 Maso na týden", "sous-vide zamrazit mrazák naložit rozmrazit", "plan", "c:[data-meat]"], ["🍳 Co kdy uvařit", "tisk vaření rozpis", "plan", "m:[data-cookprint]"], ["📖 Tisk s recepty", "papír postupy", "plan", "m:[data-printrec]"],
     ["🌱 Můj strom a návyky", "návyk rytmus body úroveň odkliknout denně spánek", "plan", "c:[data-grow]"], ["✨ Nový týden", "sestavit vygenerovat jídelníček", "plan", "c:[data-gen]"], ["🥩 Jiné maso než kuřecí", "hovězí vepřové kachna krůta vyměnit kuře", "plan", "c:[data-other]"], ["🍽️ Jídlo kolem pohybu", "co jíst před během po běhu před fitkem po tréninku nalačno načasování", "plan", "c:[data-fuel]"], ["💊 Vitamíny a doplňky", "vitamin protein prášek hořčík magnesium elektrolyty kreatin omega železo co brát", "plan", "c:[data-sup]"], ["❄️ Roční období", "sezóna jaro léto podzim zima", "plan", "c:[data-season]"], ["🍴 Jím venku", "restaurace hospoda oběd", "plan", "c:[data-out]"], ["😮 Mám hlad", "chuť mlsná svačina jídlo", "plan", "c:[data-hungry]"], ["📝 Poznámky k týdnu", "napsat poznámka chutnalo zbylo", "plan", "#notes"], ["🏆 Výzva týdne", "úkol motivace", "plan", "#chal"], ["⏱️ Nestihla jsem navařit", "rychlé záchrana deset minut", "plan", "c:[data-rescue]"], ["➕ Snědla jsem něco navíc", "zapsat kalorie mlsání hlas", "plan", "c:[data-alt=\"x\"]"],
     ["🛒 Nákupní seznam", "koupit obchod rohlík", "shop", ""], ["🏷️ Ušetřit podle akcí", "sleva levně rohlík akce", "shop", "#saleBox"], ["🛒 Jsem v obchodě", "jen co chybí košík", "shop", "#shopModeBtn"], ["🥬 Čtvrteční dokup", "čerstvé zelenina dvakrát", "shop", "#late"], ["🧂 Koření", "dochucení doma", "shop", "#spices"],
@@ -2529,6 +2545,7 @@
     if (t.dataset.scale != null) return scaleAllWeeks();
     if (t.dataset.quickx != null) return addQuick(+t.dataset.quickx);
     if (t.dataset.calib != null) return setCalib(+t.dataset.calib);
+    if (t.dataset.monthday) { [S.week, S.day] = t.dataset.monthday.split(".").map(Number); S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.cell != null) { S.day = +t.dataset.cell; S.planView = "day"; save(true); render(); return window.scrollTo(0, 0); }
     if (t.dataset.day != null) { S.day = +t.dataset.day; save(true); return render(); }
     if (t.dataset.eat != null) {

@@ -1368,3 +1368,11 @@ ul.fuel li.after { border-left-color: var(--green-2); }
   --accent: #ff9ecb; --accent-bg: #3d1f38; --warn: #ff9a9a; --warn-bg: #431f2b; --ok: #c3a6ff;
   --top-a: #241842; --top-b: #652a5c; --top-t: #f8f0ff; --top-c: rgba(255, 255, 255, .15);
 }
+
+/* jídelníček na celý měsíc */
+.month h2 { margin: 0 0 4px; } .month h2 .muted { font-size: 15px; font-weight: 500; }
+.mrow { display: block; position: relative; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 4px; color: var(--text); font: inherit; cursor: pointer; }
+.mrow.today { box-shadow: inset 4px 0 0 var(--green); padding-left: 12px; }
+.mrow .md { display: block; margin-bottom: 4px; } .mrow .mm { display: flex; gap: 8px; font-size: 15px; line-height: 1.35; padding: 2px 0; }
+.mrow .mm i { font-style: normal; flex: none; } .mrow .mk-obed, .mrow .mk-vec { font-weight: 600; }
+@media (min-width: 900px) { .mrow { display: grid; grid-template-columns: 150px repeat(5, 1fr); gap: 10px; } .mrow .mm { font-size: 14px; } }
