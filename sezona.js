@@ -14,7 +14,7 @@ window.SEASON_FOOD = {
 window.SEASONS = {
   zima: { name: "Zima", adj: "Zimní", icon: "❄️", months: [12, 1, 2], swap: {
     // levnější zimní týdny: míň šunky, hovězího a tvarohu, ryby zůstávají
-    0: { "Šunkové rolky se sýrem a paprikou": "Toast se sýrem a rajčaty", "Chléb s tvarohovou pomazánkou a vejcem": "Pečená ovesná kaše s jablkem a ořechy", "Zapečený toast se šunkou a sýrem": "Toast s vejci, sýrem a kečupem" },
+    0: { "Šunkové rolky se sýrem a paprikou": "Toast se sýrem a rajčaty", "Toast se sýrem a rajčaty": "Šunka, sýr a cherry rajčata", "Chléb s tvarohovou pomazánkou a vejcem": "Pečená ovesná kaše s jablkem a ořechy", "Zapečený toast se šunkou a sýrem": "Toast s vejci, sýrem a kečupem" },
     1: { "Chlebíčky se šunkou a okurkou": "Jablko a sýr", "Sous-vide krůtí prsa s kuskusem a cuketou": "Sous-vide vepřová panenka s čočkou a mrkví", "Tvarohové lívance s lesním ovocem": "Banánové lívance se skyrem", "Chilli con carne s rýží": "Krůtí karbanátky z trouby s bramborovou kaší", "Avokádo s rajčaty na chlebíčcích": "Mrkev s hummusem" },
     2: { "Kukuřičný salátek se sýrem": "Jablko a sýr", "Zapečené toasty se šunkou a sýrem + skyr": "Skyr miska s vločkami a banánem", "Špagety boloňské s parmazánem": "Kuřecí stehna s kuskusem a pečenou mrkví" },
     3: { "Skyrový pohár s ovocem a ořechy": "Skyr miska s vločkami a banánem", "Špagety po boloňsku": "Kuře na paprice s rýží", "Šunkové rolky se sýrem a paprikou": "Toast se sýrem a rajčaty", "Zapečený toast se šunkou a sýrem": "Míchaná vejce s chlebem a polníčkem", "Sous-vide hovězí steak s bramborem a fazolkami": "Sous-vide vepřová panenka s bramborovou kaší a kysaným zelím" } } },
