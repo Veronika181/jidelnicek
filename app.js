@@ -1025,7 +1025,7 @@
       const more = full || open || moreMeals.has(id), compact = !full && !open && !isEaten && !a && mi !== nextMi && !shownMeals.has(id);
       h += `<div class="card meal ${mealKind(m.meal)}${isEaten ? " eaten" : ""}${a ? " swapped" : ""}${open ? " open" : isEaten ? " folded" : ""}${compact ? " compact" : ""}">
         <div class="meal-h"><span class="tag">${MEAL_ICON[mealKind(m.meal)]} ${esc(m.meal)}</span>${S.fav[m.dish] === 1 ? `<span title="Oblíbené">❤️</span>` : ""}<span class="kc">${r0(n.kcal)} kcal · ${r0(n.b)} g bílk.</span></div>
-        <div class="dish">${esc(m.dish)}</div>
+        <div class="dish">${recPic(m)}<span>${esc(m.dish)}</span></div>
         ${isEaten && !a ? rateBox(m, open) : ""}
         ${!isEaten && !a && canSwap(m) ? `<div class="altbox"><span>👎 ${[S.fav[m.dish] === -1 && Cap(me()), S.favHus[m.dish] === -1 && isHus(m) && Cap(hus())].filter(Boolean).join(" + ")}: tohle nechutnalo.</span><span><button class="chip" data-swapbad="${mi}">🔁 Vyměnit za jiné</button></span></div>` : ""}
         ${m.note ? `<div class="note">💡 ${esc(noteOf(m))}</div>` : ""}
@@ -1422,15 +1422,38 @@
   }
   // ---------- celý měsíc ----------
   // čtyři týdny pod sebou podle data. Dny se stejným jídlem jsou v jednom řádku, klepnutí otevře den.
+  // Cena: "eat" je jen snědené množství pro všechny, "buy" jsou celá balení na ten týden
+  const eatCost = (items, k = 1) => items.reduce((a, [n, g]) => a + (n && FOOD[n] ? (pricePerKg(n) || 0) * g * k / 1000 : 0), 0);
+  const mealCost = m => eatCost(m.items) + (isHus(m) ? eatCost(m.items.map(([n, g]) => [n, husG(g)])) : 0);
+  const dayCost = d => d.meals.reduce((a, m) => a + mealCost(m), 0);
+  function planCost(w) {
+    return withWeek(w, () => {
+      const g = {}, by = {}, wk = week(w);
+      wk.days.forEach(d => d.meals.forEach(m => m.items.forEach(([n, x]) => { if (n && FOOD[n]) g[n] = (g[n] || 0) + x + (isHus(m) ? husG(x) : 0); })));
+      for (const n in g) by[n] = (pricePerKg(n) || 0) * g[n] / 1000;
+      return { days: wk.days.map(dayCost), eat: Object.values(by).reduce((a, x) => a + x, 0), buy: Object.keys(g).reduce((a, n) => a + (costOf(n, g[n]) || 0), 0), by };
+    });
+  }
+  function monthCostCard(ws, C) {
+    const sum = k => C.reduce((a, c) => a + c[k], 0), eat = sum("eat"), max = Math.max(...C.map(c => c.eat), 1), by = {}, two = ws.some(w => week(w).days.some(d => d.meals.some(isHus)));
+    C.forEach(c => { for (const n in c.by) by[n] = (by[n] || 0) + c.by[n]; });
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), days = ws.reduce((a, w) => a + week(w).days.filter(d => d.meals.length).length, 0) || 1;
+    return `<section class="card mcost" id="monthCost"><h2>💰 Kolik to stojí</h2>
+      <div class="mbig"><div><b>${kc(eat)}</b><span>jídlo za ${ws.length} týdny${two ? ` pro oba` : ""}</span></div><div><b>${kc(eat / days)}</b><span>na den</span></div></div>
+      ${ws.map((w, i) => `<div class="cbar"><span>${esc(week(w).name.replace(/ [–-].*$/, ""))}</span><i style="--w:${Math.max(4, C[i].eat / max * 100).toFixed(1)}%"></i><b>${kc(C[i].eat)}</b></div>`).join("")}
+      <details class="howto"><summary>Za co dáš nejvíc</summary>${top.map(([n, x]) => `<div class="cbar"><span>${esc(searchName(n))}</span><i style="--w:${Math.max(4, x / top[0][1] * 100).toFixed(1)}%"></i><b>${kc(x)}</b></div>`).join("")}</details>
+      <p class="small muted" style="margin:8px 0 0">Odhad podle cen v appce, počítá jen to, co sníte. V obchodě dáš víc, protože kupuješ celá balení: když nemáš doma nic, asi ${kc(sum("buy"))}. Co zbyde, použiješ příště.</p></section>`;
+  }
   function monthView() {
     const ws = Array.from({ length: BUILTIN }, (_, w) => w).sort((a, b) => (dayDate(a, 0) ?? a) - (dayDate(b, 0) ?? b));
     const same = (a, b) => a.meals.length === b.meals.length && a.meals.every((m, i) => m.dish === b.meals[i].dish);
-    return `<p class="small muted" style="margin:0 0 10px">Stejné dny jsou spolu. Klepni na řádek a otevře se celý den s porcemi.</p>` + ws.map(w => {
+    const C = ws.map(planCost);
+    return monthCostCard(ws, C) + `<p class="small muted" style="margin:0 0 10px">Stejné dny jsou spolu. Klepni na řádek a otevře se celý den s porcemi.</p>` + ws.map((w, wi) => {
       const wk = week(w), a = dayDate(w, 0), b = dayDate(w, 6), rows = [];
       wk.days.forEach((d, i) => { const l = rows[rows.length - 1]; if (l && same(wk.days[l[l.length - 1]], d)) l.push(i); else rows.push([i]); });
-      return `<section class="card month" aria-label="${esc(wk.name)}"><h2>${esc(wk.name)}${a != null ? ` <span class="muted">${fmtDM(a)} až ${fmtDM(b)}</span>` : ""}</h2>${rows.map(l => {
+      return `<section class="card month" aria-label="${esc(wk.name)}"><h2>${esc(wk.name)}${a != null ? ` <span class="muted">${fmtDM(a)} až ${fmtDM(b)}</span>` : ""}<span class="mprice">${kc(C[wi].eat)}</span></h2>${rows.map(l => {
         const now = l.find(i => isToday(w, i)), i = now ?? l[0];
-        return `<button type="button" class="mrow${now != null ? " today" : ""}" data-monthday="${w}.${i}"><b class="md">${l.map(i => `${DAY_SHORT[i]}${dayDate(w, i) != null ? " " + fmtDM(dayDate(w, i)) : ""}`).join(" + ")}${now != null ? " · dnes" : ""}</b>${wk.days[i].meals.map(m => `<span class="mm ${mealKind(m.meal)}"><i aria-hidden="true">${MEAL_ICON[mealKind(m.meal)]}</i><span><span class="sr-only">${esc(m.meal)}: </span>${esc(m.dish)}</span></span>`).join("")}</button>`;
+        return `<button type="button" class="mrow${now != null ? " today" : ""}" data-monthday="${w}.${i}"><b class="mdh">${l.map(i => `${DAY_SHORT[i]}${dayDate(w, i) != null ? " " + fmtDM(dayDate(w, i)) : ""}`).join(" + ")}${now != null ? " · dnes" : ""}<span class="mprice">${kc(C[wi].days[i])} na den</span></b>${wk.days[i].meals.map(m => `<span class="mm ${mealKind(m.meal)}">${recPic(m)}<span><span class="sr-only">${esc(m.meal)}: </span>${esc(m.dish)}</span></span>`).join("")}</button>`;
       }).join("")}</section>`;
     }).join("");
   }

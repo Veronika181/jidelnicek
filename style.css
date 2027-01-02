@@ -1373,6 +1373,14 @@ ul.fuel li.after { border-left-color: var(--green-2); }
 .month h2 { margin: 0 0 4px; } .month h2 .muted { font-size: 15px; font-weight: 500; }
 .mrow { display: block; position: relative; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 4px; color: var(--text); font: inherit; cursor: pointer; }
 .mrow.today { box-shadow: inset 4px 0 0 var(--green); padding-left: 12px; }
-.mrow .md { display: block; margin-bottom: 4px; } .mrow .mm { display: flex; gap: 8px; font-size: 15px; line-height: 1.35; padding: 2px 0; }
-.mrow .mm i { font-style: normal; flex: none; } .mrow .mk-obed, .mrow .mk-vec { font-weight: 600; }
+.mrow .mdh { display: block; margin-bottom: 4px; } .mrow .mm { display: flex; gap: 8px; font-size: 15px; line-height: 1.35; padding: 2px 0; }
+.mrow .mm { align-items: center; } .mrow .recpic { width: 30px; height: 30px; font-size: 17px; border-radius: 9px; } .mrow .mk-obed, .mrow .mk-vec { font-weight: 600; }
 @media (min-width: 900px) { .mrow { display: grid; grid-template-columns: 150px repeat(5, 1fr); gap: 10px; } .mrow .mm { font-size: 14px; } }
+.mprice { float: right; font-size: 14px; font-weight: 600; color: var(--green); }
+.mbig { display: flex; gap: 12px; margin: 8px 0 12px; } .mbig > div { flex: 1; background: var(--green-bg); border-radius: 14px; padding: 12px; }
+.mbig b { display: block; font-size: 24px; line-height: 1.2; } .mbig span { font-size: 14px; color: var(--muted); }
+.cbar { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding: 4px 0; }
+.cbar i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--green) var(--w), var(--line) var(--w)); } .cbar b { min-width: 64px; text-align: right; }
+.mcost .howto .cbar { grid-template-columns: 130px 1fr auto; }
+@media (min-width: 900px) { .mrow .mdh .mprice { float: none; display: block; } }
+.meal .dish:has(.recpic) { display: flex; gap: 10px; align-items: center; } .meal .dish .recpic { width: 46px; height: 46px; font-size: 25px; }
